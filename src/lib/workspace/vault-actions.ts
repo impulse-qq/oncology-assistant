@@ -66,7 +66,6 @@ import {
 	removeTreeNode,
 	removeVaultPath,
 	saveVaultPath,
-	seededSkillIdsFromCreated,
 	treeFindNode,
 	vaultPathExists,
 	vaultRelativePath,
@@ -383,7 +382,7 @@ export function refreshAll(): void {
 	if (path) void refreshVaultContents(path);
 }
 
-/** Bootstrap fresh vaults, then check for package updates off the startup path. */
+/** Ensure the vault exists without prompting to install optional agent skills. */
 export function seedVaultSkills(path: string): void {
 	if (!isTauri() || !path) return;
 	void (async () => {
@@ -394,38 +393,7 @@ export function seedVaultSkills(path: string): void {
 				const { exists } = await import("@tauri-apps/plugin-fs");
 				if (!(await exists(path))) return;
 			}
-			const result = await ensureVault(path, i18n.language);
-			if (getVaultPath() === path) {
-				const { checkInstructions } = await import(
-					"@/lib/shell/instruction-reminder"
-				);
-				void checkInstructions(path).catch(() => {
-					/* optional check on open */
-				});
-			}
-			const installed = seededSkillIdsFromCreated(result.created);
-			const updated = seededSkillIdsFromCreated(result.updated);
-			if (installed.length === 0 && updated.length === 0) return;
-			// Path may have changed while ensure was in flight.
-			if (getVaultPath() !== path) return;
-			if (installed.length > 0) {
-				notifySuccess(
-					i18n.t("app:vault.skillsSeeded", {
-						count: installed.length,
-						names: installed.join(", "),
-					}),
-					{ id: "vault-skills-seeded" },
-				);
-			}
-			if (updated.length > 0) {
-				notifySuccess(
-					i18n.t("app:vault.skillsUpdated", {
-						count: updated.length,
-						names: updated.join(", "),
-					}),
-					{ id: "vault-skills-updated" },
-				);
-			}
+			await ensureVault(path, i18n.language);
 		} catch {
 			// Best-effort: opening the vault must not fail if seed is blocked.
 		}

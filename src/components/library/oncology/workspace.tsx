@@ -1,0 +1,716 @@
+import {
+	BookMarked,
+	BookOpenCheck,
+	CalendarClock,
+	ChartNoAxesCombined,
+	ChevronRight,
+	FileText,
+	Library,
+	Microscope,
+	Radio,
+	Settings2,
+} from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { useLibraryStore } from "@/hooks/use-app-stores";
+import { errorText } from "@/lib/core/error";
+import { enqueueLookup, importLocalPdf } from "@/lib/paper/import-actions";
+import { exportText, type Profile } from "@/lib/paper/oncology/api";
+import { notes } from "@/lib/paper/oncology/evidence";
+import {
+	dateKey,
+	digest,
+	fromLibrary,
+	linked,
+	matches,
+	type Paper,
+	patchPaper,
+	type Topic,
+	type Workspace,
+} from "@/lib/paper/oncology/workspace";
+import { joinVaultPath } from "@/lib/vault";
+import { openEvidenceLocation, openPaper } from "@/lib/workspace/actions";
+import { EvidencePanel } from "./analysis";
+import { PaperCard } from "./papers";
+import { Settings } from "./settings";
+import { useReadingWorkspace } from "./use-workspace";
+import "./workspace.css";
+
+const sections = {
+	discover: Radio,
+	queue: BookMarked,
+	library: Library,
+	review: CalendarClock,
+	evidence: Microscope,
+	analysis: ChartNoAxesCombined,
+	digest: FileText,
+	settings: Settings2,
+};
+type Tab = keyof typeof sections;
+const examples = [
+	'"non-small cell lung cancer" AND immunotherapy',
+	'"breast cancer" AND randomized controlled trial[pt]',
+	'"colorectal cancer" AND ctDNA',
+];
+const filters = ["all", "unread", "queue", "read"] as const;
+const chunk = 25;
+
+export function OncologyWorkspace({ vault }: { vault: string }) {
+	const { t, i18n } = useTranslation("oncology");
+	const zh = i18n.language.startsWith("zh");
+	const { state, run, refresh, error, setError, busy, reload, cancel } =
+		useReadingWorkspace(vault);
+	const library = useLibraryStore((s) => s.papers);
+	const [open, setOpen] = useState(false);
+	const [tab, setTab] = useState<Tab>("discover");
+	const [query, setQuery] = useState("");
+	const [days, setDays] = useState(7);
+	const [topic, setTopic] = useState("");
+	const [filter, setFilter] = useState("");
+	const [stage, setStage] = useState<(typeof filters)[number]>("all");
+	const [limit, setLimit] = useState(chunk);
+	const [selected, select] = useState<string[]>([]);
+	const [message, setMessage] = useState("");
+	const [profile, setProfile] = useState<Profile>({
+		base: "",
+		model: "",
+		key: "",
+		stored: false,
+	});
+	const [imports, setImports] = useState<Set<string>>(new Set());
+	const [confirmRemove, setConfirmRemove] = useState("");
+	const today = dateKey();
+	const papers = state?.papers || [];
+	const chosen = selected.flatMap((id) => papers.filter((p) => p.id === id));
+	const queue = papers.filter((p) => p.stage === "queue");
+	const due = papers.filter((p) => p.due && p.due <= today);
+	const counts: Partial<Record<Tab, number>> = {
+		queue: queue.length,
+		review: due.length,
+		library: library.length,
+	};
+	function go(target: Tab) {
+		setTab(target);
+		setFilter("");
+		setLimit(chunk);
+		setMessage("");
+	}
+	function openSource(p: Paper, page?: number) {
+		const row = linked(p, library);
+		if (!row) return;
+		setOpen(false);
+		if (page)
+			void openEvidenceLocation(row.path, { page }).catch((e) =>
+				setError(errorText(e)),
+			);
+		else openPaper(joinVaultPath(vault, row.path));
+	}
+	async function addTopic(subscribe: boolean) {
+		const value = query.trim();
+		if (!value || !state) return;
+		const existing = state.topics.find(
+			(s) => s.query === value && s.days === days,
+		);
+		const next: Topic = existing
+			? { ...existing, enabled: subscribe || existing.enabled }
+			: { id: crypto.randomUUID(), query: value, days, enabled: subscribe };
+		if (!existing || next.enabled !== existing.enabled) {
+			if (
+				!(await run((s) => ({
+					...s,
+					topics: [next, ...s.topics.filter((t) => t.id !== next.id)],
+				})))
+			)
+				return;
+		}
+		setTopic(next.id);
+		setFilter("");
+		setStage("all");
+		setLimit(chunk);
+		await refresh(next);
+	}
+	async function importPaper(p: Paper) {
+		const input = p.pmid ? `PMID:${p.pmid}` : p.doi;
+		if (!input || imports.has(p.id)) return;
+		setImports((current) => new Set([...current, p.id]));
+		try {
+			const queued = await enqueueLookup([input]);
+			if (queued.jobIds.length) setMessage(t("queued"));
+			await queued.settled;
+		} catch (e) {
+			setError(errorText(e));
+		} finally {
+			setImports((current) => {
+				const next = new Set(current);
+				next.delete(p.id);
+				return next;
+			});
+		}
+	}
+	const list = tab === "queue" ? queue : tab === "review" ? due : papers;
+	const search = filter.trim().toLowerCase();
+	const results = list.filter(
+		(p) =>
+			(tab !== "discover" ||
+				((!topic || p.topics.includes(topic)) &&
+					(stage === "all" ||
+						p.stage === (stage === "unread" ? "new" : stage)))) &&
+			[p.title, p.journal, p.doi, p.pmid].some((v) =>
+				v?.toLowerCase().includes(search),
+			),
+	);
+	const latest = state?.runs.find((r) => !topic || r.topic === topic);
+	const local =
+		tab === "library"
+			? library.filter((row) =>
+					[row.title, row.pmid, row.doi, row.publication].some((v) =>
+						v?.toLowerCase().includes(search),
+					),
+				)
+			: [];
+	const toggle = (id: string) => {
+		if (selected.includes(id)) select(selected.filter((x) => x !== id));
+		else if (selected.length >= 4) setError(t("max"));
+		else select([...selected, id]);
+	};
+	const paperCard = (p: Paper) => (
+		<PaperCard
+			key={p.id}
+			paper={p}
+			selected={selected.includes(p.id)}
+			local={!!linked(p, library)}
+			onOpen={() => openSource(p)}
+			onImport={() => void importPaper(p)}
+			onSelect={() => toggle(p.id)}
+			busy={busy || imports.has(p.id)}
+			onPatch={(changed) => run((s) => patchPaper(s, changed))}
+		/>
+	);
+	async function restore(next: Workspace) {
+		const ok = await run(() => next);
+		if (ok) {
+			select([]);
+			setTopic("");
+			setStage("all");
+			setMessage(t("saved"));
+		}
+		return ok;
+	}
+	return (
+		<>
+			<button type="button" className="oa-launch" onClick={() => setOpen(true)}>
+				<BookOpenCheck size={16} />
+				<span className="truncate">{t("title")}</span>
+				{error ? (
+					<strong>!</strong>
+				) : due.length ? (
+					<strong>{due.length}</strong>
+				) : (
+					<ChevronRight className="ml-auto" size={14} />
+				)}
+			</button>
+			<Dialog open={open} onOpenChange={setOpen}>
+				<DialogContent
+					className="oa-dialog sm:max-w-[1120px]"
+					onOpenAutoFocus={(e) => e.preventDefault()}
+				>
+					<div className="oa-head">
+						<div>
+							<DialogTitle className="flex items-center gap-2">
+								<BookOpenCheck size={20} />
+								{t("title")}
+							</DialogTitle>
+							<DialogDescription className="mt-1">
+								{t("subtitle")}
+							</DialogDescription>
+						</div>
+						<div className="oa-line">
+							<span>
+								{t("today")}{" "}
+								<b>{papers.filter((p) => p.found === today).length}</b>
+							</span>
+							<span>
+								{t("due")} <b>{due.length}</b>
+							</span>
+						</div>
+					</div>
+					<div className="oa-grid">
+						<nav aria-label={t("title")}>
+							{(Object.keys(sections) as Tab[]).map((key) => {
+								const Icon = sections[key];
+								return (
+									<button
+										type="button"
+										key={key}
+										aria-current={tab === key ? "page" : undefined}
+										onClick={() => go(key)}
+									>
+										<Icon size={16} />
+										<span>{t(key)}</span>
+										{counts[key] !== undefined && <small>{counts[key]}</small>}
+									</button>
+								);
+							})}
+						</nav>
+						<div className="flex min-h-0 min-w-0 flex-col">
+							{(busy || error || message) && (
+								<div className="oa-line oa-status" role="status">
+									<span className="flex-1">
+										{busy ? t("loading") : error || message}
+									</span>
+									{busy ? (
+										<Button variant="ghost" size="sm" onClick={cancel}>
+											{t("cancel")}
+										</Button>
+									) : (
+										<>
+											{error && (
+												<Button variant="outline" size="sm" onClick={reload}>
+													{t("retry")}
+												</Button>
+											)}
+											<Button
+												variant="ghost"
+												size="sm"
+												onClick={() => {
+													setError("");
+													setMessage("");
+												}}
+											>
+												{t("dismiss")}
+											</Button>
+										</>
+									)}
+								</div>
+							)}
+							{state && (
+								<div key={tab} className="oa-main agentero-scroll">
+									{tab === "discover" && (
+										<>
+											<section className="oa-card">
+												<form
+													onSubmit={(e) => {
+														e.preventDefault();
+														void addTopic(false);
+													}}
+													className="oa-line"
+												>
+													<input
+														type="search"
+														className="min-w-40 flex-1"
+														aria-label={t("query")}
+														placeholder={t("query")}
+														maxLength={500}
+														value={query}
+														onChange={(e) => setQuery(e.target.value)}
+													/>
+													<select
+														aria-label={t("days")}
+														value={days}
+														onChange={(e) => setDays(Number(e.target.value))}
+													>
+														{[1, 7, 14, 30, 90].map((n) => (
+															<option key={n} value={n}>
+																{n} {t("days")}
+															</option>
+														))}
+													</select>
+													<Button
+														type="submit"
+														variant="outline"
+														disabled={busy || !query.trim()}
+													>
+														{t("search")}
+													</Button>
+													<Button
+														type="button"
+														disabled={busy || !query.trim()}
+														onClick={() => void addTopic(true)}
+													>
+														{t("subscribe")}
+													</Button>
+												</form>
+												<p>{t("subscribeHint")}</p>
+												{!state.topics.length && (
+													<>
+														<p>{t("begin")}</p>
+														{examples.map((item) => (
+															<button
+																key={item}
+																type="button"
+																className="oa-example"
+																onClick={() => setQuery(item)}
+															>
+																{item}
+															</button>
+														))}
+													</>
+												)}
+												{state.topics.map((item) => (
+													<div key={item.id} className="oa-line border-t pt-2">
+														<button
+															type="button"
+															className="min-w-0 flex-1 text-left"
+															aria-pressed={topic === item.id}
+															onClick={() => {
+																setTopic(topic === item.id ? "" : item.id);
+																setQuery(item.query);
+																setDays(item.days);
+																setLimit(chunk);
+																setStage("all");
+																setFilter("");
+															}}
+														>
+															<span className="block font-medium">
+																{item.query}
+															</span>
+															<small>
+																{item.days} {t("days")} · {item.last || "—"}{" "}
+																{!item.enabled && ` · ${t("paused")}`}
+															</small>
+														</button>
+														<Button
+															size="sm"
+															variant="outline"
+															disabled={busy}
+															onClick={() => {
+																setTopic(item.id);
+																void refresh(item);
+															}}
+														>
+															{t("refresh")}
+														</Button>
+														<Button
+															size="sm"
+															variant="ghost"
+															disabled={busy}
+															onClick={() =>
+																void run((s) => ({
+																	...s,
+																	topics: s.topics.map((x) =>
+																		x.id === item.id
+																			? { ...x, enabled: !x.enabled }
+																			: x,
+																	),
+																}))
+															}
+														>
+															{t(item.enabled ? "pause" : "resume")}
+														</Button>
+														{confirmRemove === item.id ? (
+															<>
+																<Button
+																	size="sm"
+																	variant="destructive"
+																	disabled={busy}
+																	onClick={async () => {
+																		if (
+																			await run((s) => ({
+																				...s,
+																				topics: s.topics.filter(
+																					(x) => x.id !== item.id,
+																				),
+																				papers: s.papers.map((p) => ({
+																					...p,
+																					topics: p.topics.filter(
+																						(id) => id !== item.id,
+																					),
+																				})),
+																			}))
+																		) {
+																			setConfirmRemove("");
+																			setTopic("");
+																		}
+																	}}
+																>
+																	{t("remove")}?
+																</Button>
+																<Button
+																	size="sm"
+																	variant="ghost"
+																	onClick={() => setConfirmRemove("")}
+																>
+																	{t("cancel")}
+																</Button>
+															</>
+														) : (
+															<Button
+																size="sm"
+																variant="ghost"
+																onClick={() => setConfirmRemove(item.id)}
+															>
+																{t("remove")}
+															</Button>
+														)}
+													</div>
+												))}
+												{latest && (
+													<div className="oa-line text-xs">
+														<span>
+															EDAT {latest.start} – {latest.end}
+														</span>
+														<span>
+															{t("found")} {latest.total} · {t("returned")}{" "}
+															{latest.returned} · {t("added")} {latest.added}
+														</span>
+														{latest.returned < latest.total && (
+															<strong>{t("partial")}</strong>
+														)}
+														{latest.warnings.map((w) => (
+															<span key={w}>{w}</span>
+														))}
+													</div>
+												)}
+												{state.runs.length > 0 && (
+													<details>
+														<summary>{t("history")}</summary>
+														{state.runs.slice(0, 12).map((r, index) => (
+															<p key={r.topic + r.end + String(index)}>
+																{r.start} – {r.end} · {r.returned}/{r.total} ·{" "}
+																{r.translated || r.query}
+															</p>
+														))}
+													</details>
+												)}
+											</section>
+											<div className="oa-line">
+												{topic && (
+													<Button
+														size="sm"
+														variant="outline"
+														onClick={() => setTopic("")}
+													>
+														{t("all")} · PubMed
+													</Button>
+												)}
+												{filters.map((f) => (
+													<Button
+														size="sm"
+														key={f}
+														variant={stage === f ? "default" : "ghost"}
+														onClick={() => {
+															setStage(f);
+															setLimit(chunk);
+														}}
+													>
+														{t(f)}
+													</Button>
+												))}
+											</div>
+										</>
+									)}
+									{["discover", "queue", "library", "review"].includes(tab) && (
+										<input
+											type="search"
+											className="w-full"
+											aria-label={t("filter")}
+											placeholder={t("filter")}
+											value={filter}
+											onChange={(e) => {
+												setFilter(e.target.value);
+												setLimit(chunk);
+											}}
+										/>
+									)}
+									{tab === "library" && (
+										<>
+											<div className="oa-line">
+												<p className="flex-1 text-muted-foreground">
+													{t("pickLocal")}
+												</p>
+												<Button
+													onClick={() => {
+														setOpen(false);
+														void importLocalPdf();
+													}}
+												>
+													{t("importPdf")}
+												</Button>
+											</div>
+											{local.slice(0, limit).map((row) => {
+												const tracked = papers.find(
+													(p) => p.libraryId === row.id || matches(p, row),
+												);
+												if (tracked) return paperCard(tracked);
+												const p = fromLibrary(row, today);
+												return (
+													<article key={row.id} className="oa-paper">
+														<h3 className="font-medium">
+															{row.title || row.path}
+														</h3>
+														<div className="oa-line mt-2">
+															<small>
+																{row.has_pdf
+																	? "PDF"
+																	: row.abstract
+																		? t("abstract")
+																		: t("metadata")}
+															</small>
+															<Button
+																size="sm"
+																variant="outline"
+																onClick={() => openSource(p)}
+															>
+																{t("open")}
+															</Button>
+															<Button
+																size="sm"
+																disabled={busy}
+																onClick={async () => {
+																	if (
+																		(await run((s) => patchPaper(s, p))) &&
+																		selected.length < 4
+																	)
+																		toggle(p.id);
+																}}
+															>
+																{t("enqueue")}
+															</Button>
+														</div>
+													</article>
+												);
+											})}
+											{!local.length && (
+												<p className="oa-empty">{t("noMatch")}</p>
+											)}
+										</>
+									)}
+									{["discover", "queue", "review"].includes(tab) && (
+										<>
+											{results.slice(0, limit).map(paperCard)}
+											{!results.length && (
+												<p className="oa-empty">
+													{t(tab === "review" ? "noDue" : "empty")}
+												</p>
+											)}
+										</>
+									)}
+									{["discover", "queue", "library", "review"].includes(tab) &&
+										(tab === "library" ? local : results).length > limit && (
+											<Button
+												variant="outline"
+												onClick={() => setLimit(limit + chunk)}
+											>
+												+ {chunk}
+											</Button>
+										)}
+									{(tab === "analysis" || tab === "evidence") && (
+										<EvidencePanel
+											key={JSON.stringify(selected)}
+											vault={vault}
+											offline={tab === "evidence"}
+											papers={chosen}
+											library={library}
+											profile={profile}
+											busy={busy}
+											report={setError}
+											open={openSource}
+											append={(result) =>
+												run((s) => ({
+													...s,
+													papers: s.papers.map((p) => {
+														const text = notes(result, p, zh);
+														return text
+															? {
+																	...p,
+																	memo: [
+																		p.memo,
+																		`### ${t("findings")} · ${today}`,
+																		text,
+																	]
+																		.filter(Boolean)
+																		.join("\n\n"),
+																}
+															: p;
+													}),
+												}))
+											}
+										/>
+									)}
+									{tab === "digest" && (
+										<>
+											<div className="oa-line">
+												<p className="flex-1">{t("weeklyHint")}</p>
+												<Button
+													onClick={() =>
+														void exportText(
+															"reading-digest",
+															"md",
+															digest(state, today, zh),
+														).catch((e) => setError(errorText(e)))
+													}
+												>
+													{t("export")}
+												</Button>
+											</div>
+											<pre className="oa-pre select-text">
+												{digest(state, today, zh)}
+											</pre>
+										</>
+									)}
+									{tab === "settings" && (
+										<Settings
+											profile={profile}
+											setProfile={setProfile}
+											state={state}
+											restore={restore}
+											report={setError}
+											busy={busy}
+										/>
+									)}
+								</div>
+							)}
+							{chosen.length > 0 && (
+								<div className="oa-foot">
+									<div className="oa-line">
+										<span>
+											{t("selected")} {chosen.length}/4
+										</span>
+										<Button
+											variant="ghost"
+											size="sm"
+											onClick={() => select([])}
+										>
+											{t("clear")}
+										</Button>
+										<Button
+											variant="outline"
+											className="ml-auto"
+											size="sm"
+											onClick={() => go("evidence")}
+										>
+											{t("evidence")}
+										</Button>
+										<Button size="sm" onClick={() => go("analysis")}>
+											{t("analysis")}
+										</Button>
+									</div>
+									<div className="oa-line">
+										{chosen.map((p) => (
+											<button
+												type="button"
+												key={p.id}
+												className="max-w-48 truncate text-xs"
+												title={p.title}
+												onClick={() => toggle(p.id)}
+											>
+												× {p.title}
+											</button>
+										))}
+									</div>
+								</div>
+							)}
+						</div>
+					</div>
+				</DialogContent>
+			</Dialog>
+		</>
+	);
+}

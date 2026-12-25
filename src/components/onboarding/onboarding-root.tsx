@@ -1,20 +1,9 @@
-import {
-	ArrowRight,
-	BookOpen,
-	BookOpenCheck,
-	FileInput,
-	RefreshCw,
-} from "lucide-react";
+import { ArrowRight, BookOpen, BookOpenCheck, FileInput } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
-import type { AgentStepHandle } from "@/components/onboarding/steps/agent-step";
-import { AgentStep } from "@/components/onboarding/steps/agent-step";
-import { LayoutStep } from "@/components/onboarding/steps/layout-step";
-import { ProxyStep } from "@/components/onboarding/steps/proxy-step";
 import { ThemeStep } from "@/components/onboarding/steps/theme-step";
-import { TranslateStep } from "@/components/onboarding/steps/translate-step";
 import { VaultChoiceStep } from "@/components/onboarding/steps/vault-choice-step";
 import { WelcomeStep } from "@/components/onboarding/steps/welcome-step";
 import { ThemeModeSwitch } from "@/components/onboarding/theme-mode-switch";
@@ -39,7 +28,6 @@ import {
 	createNewVault,
 	openLocalVaultPath,
 } from "@/lib/workspace/vault-actions";
-import type { OnboardingStepId } from "./flow";
 import { onboardingFlow } from "./flow";
 import {
 	closeOnboarding,
@@ -162,27 +150,11 @@ function OnboardingDialog({ onVaultCreated }: { onVaultCreated: () => void }) {
 	const stepper = useOnboardingStepper();
 	const settings = useSettings((s) => s);
 	const patch = patchSettings;
-	const agentStepRef = useRef<AgentStepHandle>(null);
-	/** Per-step "choice made" gate for the footer Next button. */
-	const [gate, setGate] = useState<{
-		id: OnboardingStepId;
-		allowed: boolean;
-	} | null>(null);
-	const reportGate = useCallback((id: OnboardingStepId, allowed: boolean) => {
-		setGate((prev) =>
-			prev?.id === id && prev.allowed === allowed ? prev : { id, allowed },
-		);
-	}, []);
-
 	const stepLabels = stepper.steps.map((step) => t(`steps.${step.id}`));
 	const dotIndex = stepper.steps.findIndex(
 		(step) => step.id === stepper.current.id,
 	);
 
-	const gated = ["translate", "layout"].includes(stepper.current.id);
-	const canNext = gated
-		? gate?.id === stepper.current.id && gate.allowed
-		: true;
 	const nextLabel = stepper.isLast
 		? t("actions.finish")
 		: stepper.isFirst
@@ -227,28 +199,6 @@ function OnboardingDialog({ onVaultCreated }: { onVaultCreated: () => void }) {
 				return <WelcomeStep />;
 			case "theme":
 				return <ThemeStep settings={settings} patch={patch} />;
-			case "proxy":
-				return <ProxyStep settings={settings} patch={patch} />;
-			case "agent":
-				return <AgentStep ref={agentStepRef} />;
-			case "translate":
-				return (
-					<TranslateStep
-						settings={settings}
-						patch={patch}
-						onUseDefault={() => void stepper.next()}
-						onNextChange={reportGate}
-					/>
-				);
-			case "layout":
-				return (
-					<LayoutStep
-						settings={settings}
-						patch={patch}
-						onUseDefault={() => void stepper.next()}
-						onNextChange={reportGate}
-					/>
-				);
 			case "vault":
 				return (
 					<VaultChoiceStep
@@ -266,14 +216,6 @@ function OnboardingDialog({ onVaultCreated }: { onVaultCreated: () => void }) {
 		switch (stepper.current.id) {
 			case "theme":
 				return { title: t("theme.title"), desc: t("theme.desc") };
-			case "proxy":
-				return { title: t("proxy.title"), desc: t("proxy.desc") };
-			case "agent":
-				return { title: t("agent.title"), desc: t("agent.desc") };
-			case "translate":
-				return { title: t("translate.title"), desc: t("translate.desc") };
-			case "layout":
-				return { title: t("layout.title"), desc: undefined };
 			case "vault":
 				return { title: t("vault.title"), desc: t("vault.desc") };
 			default:
@@ -314,17 +256,6 @@ function OnboardingDialog({ onVaultCreated }: { onVaultCreated: () => void }) {
 							onChange={(next) => patch({ theme: next })}
 						/>
 					) : null}
-					{stepper.current.id === "agent" ? (
-						<Button
-							type="button"
-							variant="ghost"
-							size="sm"
-							onClick={() => agentStepRef.current?.rescan()}
-						>
-							<RefreshCw data-icon="inline-start" />
-							{t("agent.rescan")}
-						</Button>
-					) : null}
 				</div>
 
 				<div className="agentero-scroll max-h-[24rem] overflow-y-auto px-6 py-5">
@@ -358,7 +289,7 @@ function OnboardingDialog({ onVaultCreated }: { onVaultCreated: () => void }) {
 							<FlowDots index={dotIndex} labels={stepLabels} />
 						</div>
 					)}
-					<Button type="button" disabled={!canNext} onClick={onNext}>
+					<Button type="button" onClick={onNext}>
 						{nextLabel}
 						{stepper.isFirst ? <ArrowRight data-icon="inline-end" /> : null}
 					</Button>

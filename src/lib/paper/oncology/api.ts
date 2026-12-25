@@ -1,0 +1,107 @@
+import { open, save } from "@tauri-apps/plugin-dialog";
+import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
+import { commands } from "@/generated/bindings";
+import type { PaperLibraryRow } from "@/lib/paper/types";
+import { callCommand } from "@/lib/platform/ipc";
+import { type Segment, segment } from "./evidence";
+import {
+	collect,
+	dateKey,
+	empty,
+	linked,
+	type Paper,
+	type Topic,
+	type Workspace,
+	windowStart,
+	workspaceSchema,
+} from "./workspace";
+
+export async function load(vault: string) {
+	const data = await callCommand(() => commands.oncologyLoad(vault));
+	return {
+		revision: data.revision,
+		state:
+			data.content === null
+				? empty()
+				: workspaceSchema.parse(JSON.parse(data.content)),
+	};
+}
+export async function persist(
+	vault: string,
+	revision: number,
+	state: Workspace,
+) {
+	const content = JSON.stringify(workspaceSchema.parse(state));
+	return callCommand(() => commands.oncologySave(vault, revision, content));
+}
+export async function discover(state: Workspace, topic: Topic) {
+	const end = dateKey(),
+		start = windowStart(topic, end);
+	const data = await callCommand(() =>
+		commands.oncologyPubmed(topic.query, start, end),
+	);
+	return collect(state, topic, start, end, data);
+}
+export async function exportText(
+	name: string,
+	ext: "md" | "json" | "csv",
+	content: string,
+) {
+	const path = await save({
+		defaultPath: `${name}-${dateKey()}.${ext}`,
+		filters: [{ name: ext, extensions: [ext] }],
+	});
+	if (!path) return false;
+	await writeTextFile(path, content);
+	return true;
+}
+export async function selectBackup() {
+	const file = await open({
+		multiple: false,
+		directory: false,
+		filters: [{ name: "JSON", extensions: ["json"] }],
+	});
+	if (!file) return null;
+	const data = workspaceSchema.parse(JSON.parse(await readTextFile(file)));
+	// An imported file must never initiate network requests on its own.
+	return {
+		...data,
+		topics: data.topics.map((t) => ({ ...t, enabled: false })),
+	};
+}
+export type Profile = {
+	base: string;
+	model: string;
+	key: string;
+	stored: boolean;
+};
+export function setKey(base: string, secret: string | null) {
+	return callCommand(() => commands.oncologyKey(base, secret));
+}
+export function complete(profile: Profile, input: string) {
+	return callCommand(() =>
+		commands.oncologyComplete(
+			profile.base,
+			profile.model,
+			profile.key,
+			profile.stored,
+			input,
+		),
+	);
+}
+export async function material(
+	vault: string,
+	p: Paper,
+	library: PaperLibraryRow[],
+	pdf: boolean,
+): Promise<Segment[]> {
+	const row = linked(p, library);
+	if (pdf && row?.has_pdf) {
+		const pages = await callCommand(() =>
+			commands.oncologyPages(vault, row.path),
+		);
+		if (pages.length)
+			return pages.flatMap((page) => segment(p.id, page.page, page.text));
+	}
+	return segment(p.id, null, p.summary || row?.abstract || "");
+}

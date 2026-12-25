@@ -35,19 +35,15 @@ import {
 import { resolveActivePdfHandle } from "@/components/viewer";
 import { WorkspaceHost } from "@/components/workspace/workspace-host";
 import { WritingDialogs } from "@/components/writing/writing-dialogs";
-import { useAgentCatalogPrefetch } from "@/hooks/use-agent-catalog-prefetch";
 import { useAppBootstrap } from "@/hooks/use-app-bootstrap";
 import { useAppShortcuts } from "@/hooks/use-app-shortcuts";
 import { useUiStore, useVaultStore } from "@/hooks/use-app-stores";
-import { useConfigReminders } from "@/hooks/use-config-reminders";
 import { useConnectorSync } from "@/hooks/use-connector-sync";
 import { useExternalFileDrop } from "@/hooks/use-external-file-drop";
 import { useFeatureTour } from "@/hooks/use-feature-tour";
-import { useLayoutModelPrefetch } from "@/hooks/use-layout-model-prefetch";
 import { useMcpSync } from "@/hooks/use-mcp-sync";
 import { useNativeMenuEvents } from "@/hooks/use-native-menu-events";
 import { useAnyModalOverlayOpen } from "@/hooks/use-overlay-registration";
-import { usePaperBackfillPrompt } from "@/hooks/use-paper-backfill-prompt";
 import { useSaveOnWindowClose } from "@/hooks/use-save-on-window-close";
 import {
 	RIGHT_SIDEBAR_MAX_RATIO,
@@ -253,17 +249,10 @@ export default function App() {
 	useAppBootstrap();
 	useConnectorSync();
 	useMcpSync();
-	useLayoutModelPrefetch();
-	// Soft-probe catalog ACP agents at open (sidebar panel is lazy-mounted).
-	useAgentCatalogPrefetch();
 	// Cancel WebView navigation and route unclaimed external PDF drops globally.
 	useExternalFileDrop();
 	// First-vault highlight tour (driver.js) + Settings replay listener.
 	useFeatureTour();
-	// Low-frequency config reminders (#658): startup layout-model hint.
-	useConfigReminders();
-	// Vault backfill prompt: lib decides when, this window renders the toast.
-	usePaperBackfillPrompt();
 	const vaultPath = useVaultStore((s) => s.vaultPath);
 	const {
 		groupElementRef,

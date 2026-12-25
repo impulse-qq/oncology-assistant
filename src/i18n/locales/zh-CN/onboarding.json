@@ -1,6 +1,6 @@
 {
 	"title": "欢迎使用 Oncology Assistant",
-	"subtitle": "在这里，你和 AI 助手一起读论文、记笔记。接下来几步，帮你把工作区调成顺手的样子。",
+	"subtitle": "在本地知识库中阅读和批注 PDF。进入侧栏的“肿瘤学工作台”，追踪 PubMed、比较研究并复习笔记。AI 服务可稍后选配。",
 	"recommended": "推荐",
 	"steps": {
 		"welcome": "欢迎",

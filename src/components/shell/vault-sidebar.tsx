@@ -12,6 +12,7 @@ import {
 	useRef,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { OncologyWorkspace } from "@/components/library/oncology/workspace";
 import { registerFileTreeHandle } from "@/components/shell/file-tree-registry";
 import {
 	FileTree,
@@ -355,6 +356,9 @@ export function VaultSidebar() {
 					onImportAlphaXiv={onImportAlphaXiv}
 					onSyncZotero={onSyncZotero}
 				/>
+				{vaultPath && !isRemoteVaultHandle(vaultPath) && (
+					<OncologyWorkspace key={vaultPath} vault={vaultPath} />
+				)}
 			</div>
 			<div className="flex min-h-0 flex-1 flex-col">
 				<div className="flex min-h-0 flex-1 flex-col pl-1">

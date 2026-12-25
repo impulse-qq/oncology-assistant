@@ -95,7 +95,8 @@ export function useFeatureTour(): void {
 		if (!isTauri() || isMobileApp() || perfActive() || !vaultPath) return;
 		let active: Driver | null = null;
 		let disposed = false;
-		let paused = false;
+		// The upstream tour remains available on request in Settings.
+		let paused = true;
 		let interrupted = false;
 		let complete = featureTourDone;
 		let timer: number | undefined;

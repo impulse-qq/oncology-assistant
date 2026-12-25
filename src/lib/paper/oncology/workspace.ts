@@ -1,0 +1,266 @@
+import { z } from "zod";
+import type { PaperLibraryRow } from "@/lib/paper/types";
+
+const day = z.iso.date();
+const id = z.string().min(1).max(512);
+const topicSchema = z
+	.object({
+		id,
+		query: z.string().trim().min(1).max(500),
+		days: z.number().int().min(1).max(90),
+		enabled: z.boolean(),
+		last: day.optional(),
+	})
+	.strict();
+const paperSchema = z
+	.object({
+		id,
+		pmid: z
+			.string()
+			.regex(/^\d{1,12}$/)
+			.nullable(),
+		doi: z.string().max(1024).nullable(),
+		libraryId: id.optional(),
+		title: z.string().min(1),
+		journal: z.string().nullable(),
+		date: z.string().nullable(),
+		summary: z.string().nullable(),
+		found: day,
+		topics: z.array(id),
+		stage: z.enum(["new", "queue", "read"]),
+		due: day.optional(),
+		memo: z.string().max(100000),
+	})
+	.strict();
+const runSchema = z
+	.object({
+		topic: id,
+		query: z.string(),
+		start: day,
+		end: day,
+		total: z.number().int().nonnegative(),
+		returned: z.number().int().nonnegative(),
+		added: z.number().int().nonnegative(),
+		translated: z.string().nullable(),
+		warnings: z.array(z.string()),
+		ids: z.array(id),
+	})
+	.strict();
+export const workspaceSchema = z
+	.object({
+		version: z.literal(1),
+		topics: z.array(topicSchema).max(50),
+		papers: z.array(paperSchema).max(10000),
+		runs: z.array(runSchema).max(120),
+	})
+	.strict()
+	.refine(
+		(s) =>
+			new Set(s.papers.map((p) => p.id)).size === s.papers.length &&
+			new Set(s.topics.map((t) => t.id)).size === s.topics.length,
+		"Duplicate identifiers",
+	);
+export type Workspace = z.infer<typeof workspaceSchema>;
+export type Paper = z.infer<typeof paperSchema>;
+export type Topic = z.infer<typeof topicSchema>;
+export type Article = Pick<
+	Paper,
+	"pmid" | "doi" | "title" | "journal" | "date" | "summary"
+>;
+export type DiscoveryResult = {
+	articles: Article[];
+	total: number;
+	translated: string | null;
+	warnings: string[];
+};
+export const empty = (): Workspace => ({
+	version: 1,
+	topics: [],
+	papers: [],
+	runs: [],
+});
+
+export function dateKey(date = new Date()) {
+	return [
+		date.getFullYear(),
+		String(date.getMonth() + 1).padStart(2, "0"),
+		String(date.getDate()).padStart(2, "0"),
+	].join("-");
+}
+export function shift(day: string, n: number) {
+	const date = new Date(`${day}T12:00:00Z`);
+	date.setUTCDate(date.getUTCDate() + n);
+	return date.toISOString().slice(0, 10);
+}
+
+export function normalizeDoi(doi?: string | null) {
+	return (
+		doi
+			?.trim()
+			.replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, "")
+			.toLowerCase() || null
+	);
+}
+type Identity = { pmid?: string | null; doi?: string | null };
+export function matches(a: Identity, b: Identity) {
+	if (a.pmid && b.pmid && a.pmid !== b.pmid) return false;
+	const left = normalizeDoi(a.doi),
+		right = normalizeDoi(b.doi);
+	if (left && right && left !== right) return false;
+	return Boolean((a.pmid && a.pmid === b.pmid) || (left && left === right));
+}
+export function linked(paper: Paper, rows: PaperLibraryRow[]) {
+	return (
+		rows.find((row) => row.id === paper.libraryId) ||
+		rows.find((row) => matches(paper, row))
+	);
+}
+export function fromLibrary(row: PaperLibraryRow, now: string): Paper {
+	return {
+		id: `local:${row.id}`,
+		libraryId: row.id,
+		pmid: row.pmid || null,
+		doi: normalizeDoi(row.doi),
+		title: row.title || row.path,
+		journal: row.publication || null,
+		date: row.date || row.year?.toString() || null,
+		summary: row.abstract || null,
+		found: now,
+		topics: [],
+		memo: "",
+		stage: "queue",
+	};
+}
+
+export function patchPaper(s: Workspace, paper: Paper) {
+	const exists = s.papers.some((p) => p.id === paper.id);
+	return {
+		...s,
+		papers: exists
+			? s.papers.map((p) => (p.id === paper.id ? paper : p))
+			: [paper, ...s.papers],
+	};
+}
+
+export function collect(
+	s: Workspace,
+	topic: Topic,
+	start: string,
+	end: string,
+	result: DiscoveryResult,
+): Workspace {
+	const papers = [...s.papers],
+		added: Paper[] = [],
+		ids = new Set<string>();
+	for (const article of result.articles) {
+		if (!article.pmid) continue;
+		const index = papers.findIndex((p) => matches(p, article));
+		const existing = papers[index];
+		const id = existing?.id || `pmid:${article.pmid}`;
+		if (!existing && papers.some((p) => p.id === id))
+			throw new Error(
+				"Conflicting PMID and DOI. Verify the source before retrying.",
+			);
+		const paper: Paper = {
+			...article,
+			id,
+			doi: normalizeDoi(article.doi) || existing?.doi || null,
+			summary: article.summary || existing?.summary || null,
+			libraryId: existing?.libraryId,
+			topics: [...new Set([...(existing?.topics || []), topic.id])],
+			found: existing?.found || end,
+			stage: existing?.stage || "new",
+			due: existing?.due,
+			memo: existing?.memo || "",
+		};
+		ids.add(id);
+		if (existing) papers[index] = paper;
+		else {
+			papers.push(paper);
+			added.push(paper);
+		}
+	}
+	const run = {
+		topic: topic.id,
+		query: topic.query,
+		start,
+		end,
+		total: result.total,
+		translated: result.translated,
+		warnings: result.warnings,
+		returned: ids.size,
+		added: added.length,
+		ids: [...ids],
+	};
+	return {
+		...s,
+		topics: s.topics.map((t) => (t.id === topic.id ? { ...t, last: end } : t)),
+		papers: papers
+			.slice(s.papers.length)
+			.concat(papers.slice(0, s.papers.length)),
+		runs: [run, ...s.runs].slice(0, 120),
+	};
+}
+
+export function windowStart(topic: Topic, today: string) {
+	// Catch up missed days but keep the query within the host's one-year bound.
+	const normal = shift(today, 1 - topic.days);
+	if (!topic.last || topic.last >= normal) return normal;
+	const oldest = shift(today, -365);
+	return topic.last < oldest ? oldest : topic.last;
+}
+
+export function weekly(s: Workspace, today: string) {
+	const from = shift(today, -6);
+	return s.papers.filter((p) => p.found >= from && p.found <= today);
+}
+export function sourceLink(p: Paper) {
+	if (p.pmid) return `https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`;
+	return p.doi
+		? `https://doi.org/${p.doi.split("/").map(encodeURIComponent).join("/")}`
+		: "";
+}
+export function digest(s: Workspace, today: string, zh: boolean) {
+	const list = weekly(s, today);
+	const title = zh ? "肿瘤学文献周报" : "Oncology reading digest";
+	const lines = [
+		`# ${title} · ${shift(today, -6)} – ${today}`,
+		"",
+		zh
+			? "按首次收录日期汇总，题录和摘要需回到原文核查。"
+			: "By date added. Verify abstracts against the original papers.",
+		"",
+	];
+	for (const r of s.runs.filter(
+		(r) => r.end >= shift(today, -6) && r.end <= today,
+	)) {
+		lines.push(
+			"- " +
+				r.query +
+				" · EDAT " +
+				r.start +
+				" – " +
+				r.end +
+				" · " +
+				r.returned +
+				"/" +
+				r.total +
+				(r.returned < r.total ? (zh ? "（未完整取回）" : " (partial)") : ""),
+		);
+	}
+	for (const p of list) {
+		const url = sourceLink(p);
+		lines.push(
+			"",
+			`## ${p.title}`,
+			[p.journal, p.date, p.pmid ? `PMID ${p.pmid}` : "", url]
+				.filter(Boolean)
+				.join(" · "),
+			"",
+			p.summary || (zh ? "未取得摘要" : "No abstract available"),
+			"",
+			p.memo,
+		);
+	}
+	return lines.join("\n");
+}

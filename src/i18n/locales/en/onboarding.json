@@ -1,6 +1,6 @@
 {
 	"title": "Welcome to Oncology Assistant",
-	"subtitle": "Read papers and take notes alongside your AI assistant. A few quick steps to set up your workspace.",
+	"subtitle": "Read and annotate local PDFs. Open Oncology workspace in the sidebar to track PubMed, compare studies and review notes. AI services are optional.",
 	"recommended": "Recommended",
 	"steps": {
 		"welcome": "Welcome",

@@ -1,0 +1,275 @@
+import { z } from "zod";
+import type { Paper } from "./workspace";
+
+export type Segment = { paper: string; page: number | null; text: string };
+export type Passage = Segment & {
+	id: string;
+	counter: boolean;
+	expanded: boolean;
+};
+export type ReadingMode =
+	| "clinical"
+	| "basic"
+	| "review"
+	| "compare"
+	| "question";
+const glossary: Record<string, string> = {
+	非小细胞肺癌: "NSCLC non small cell lung cancer",
+	肺癌: "lung cancer",
+	乳腺癌: "breast cancer",
+	结直肠癌: "colorectal cancer",
+	肝癌: "liver cancer HCC",
+	免疫治疗: "immunotherapy",
+	化疗: "chemotherapy",
+	放疗: "radiotherapy",
+	随机: "randomized",
+	对照: "control",
+	随访: "follow-up",
+	总生存: "overall survival OS",
+	无进展生存: "progression free survival PFS",
+	缓解率: "response rate ORR",
+	不良事件: "adverse events",
+	毒性: "toxicity",
+	生物标志物: "biomarker",
+	阴性: "negative",
+	反例: "no significant",
+	未改善: "no improvement",
+	局限: "limitations",
+	入组: "eligibility inclusion",
+	终点: "endpoint",
+	预后: "prognosis",
+	复发: "recurrence",
+};
+const stop = new Set(
+	"the and for with from were was are has had that this which who have into but than among between more when what did does can not no how why any".split(
+		" ",
+	),
+);
+const negative =
+	/\b(?:no (?:statistically )?(?:significant|benefit|improvement|difference|association|effect)|not (?:statistically )?(?:significant|associated|improve|superior|met)|failed to|did not|inconsistent|contrary|null result|negative result)\b|无显著|差异无统计|未见改善|未达到/i;
+export const normalize = (s: string) => s.replace(/\s+/gu, " ").trim();
+function tokens(s: string) {
+	return [
+		...new Set(
+			s.toLowerCase().match(/[a-z0-9][a-z0-9-]+|[\u4e00-\u9fff]{2,}/g) || [],
+		),
+	].filter((w) => !stop.has(w));
+}
+export function segment(
+	paper: string,
+	page: number | null,
+	raw: string,
+): Segment[] {
+	const text = normalize(raw);
+	const result: Segment[] = [];
+	let start = 0;
+	while (start < text.length) {
+		let end = Math.min(start + 850, text.length);
+		if (end < text.length) {
+			const split = Math.max(
+				text.lastIndexOf(". ", end - 1),
+				text.lastIndexOf("。", end - 1),
+			);
+			if (split > start + 420) end = split + 1;
+		}
+		const part = text.slice(start, end).trim();
+		if (part) result.push({ paper, page, text: part });
+		start = end === text.length ? end : Math.max(start + 1, end - 80);
+	}
+	return result;
+}
+
+export function rank(
+	segments: Segment[],
+	question: string,
+	expand = true,
+	limit = 10,
+): Passage[] {
+	const translated = Object.entries(glossary)
+		.filter(([cn]) => question.includes(cn))
+		.map(([, en]) => en)
+		.join(" ");
+	const terms = tokens(`${question} ${translated}`);
+	const chinese = terms.filter((t) => /[\u4e00-\u9fff]/.test(t));
+	const df = new Map<string, number>();
+	const rows = segments.map((s, index) => {
+		const words = new Set(tokens(s.text));
+		for (const term of chinese) if (s.text.includes(term)) words.add(term);
+		for (const w of words) df.set(w, (df.get(w) || 0) + 1);
+		return {
+			s,
+			index,
+			words,
+			counter: negative.test(s.text),
+			score: 0,
+			expanded: false,
+		};
+	});
+	const idf = (w: string) =>
+		Math.log(1 + (rows.length + 1) / ((df.get(w) || 0) + 1));
+	for (const row of rows)
+		row.score = terms.reduce((n, t) => n + (row.words.has(t) ? idf(t) : 0), 0);
+	rows.sort((a, b) => b.score - a.score || a.index - b.index);
+	// One bounded hop through trial names or molecular identifiers shared by
+	// passages. A query with zero direct hits never acquires synthetic matches.
+	if (expand) {
+		const seeds = new Set<string>();
+		for (const row of rows.slice(0, 3)) {
+			if (!row.score) continue;
+			for (const match of row.s.text.matchAll(
+				/\b[A-Z][A-Za-z0-9]*-?\d+[A-Za-z0-9-]*\b/g,
+			)) {
+				const word = match[0].toLowerCase();
+				if (
+					seeds.size < 8 &&
+					word.length >= 4 &&
+					!terms.includes(word) &&
+					(df.get(word) || 0) > 1
+				)
+					seeds.add(word);
+			}
+		}
+		for (const row of rows) {
+			if (row.score) continue;
+			for (const word of seeds)
+				if (row.words.has(word)) {
+					row.expanded = true;
+					row.score = Math.max(row.score, 0.45 * idf(word));
+				}
+		}
+	}
+	const hits = rows.filter((r) => r.score > 0);
+	hits.sort((a, b) => b.score - a.score || a.index - b.index);
+	const chosen = hits.slice(0, limit);
+	// Reserve one slot for a possible conflicting passage only if relevant.
+	const opposing = hits.find((r) => r.counter);
+	if (opposing && chosen.length > 1 && !chosen.includes(opposing))
+		chosen[chosen.length - 1] = opposing;
+	return chosen.map(({ s, counter, expanded }, i) => ({
+		...s,
+		counter,
+		expanded,
+		id: `E${i + 1}`,
+	}));
+}
+
+const focus: Record<ReadingMode, string> = {
+	clinical:
+		"Study design, population, comparator, primary endpoint, follow-up, effect size and uncertainty, harms, limitations.",
+	basic:
+		"Hypothesis, model system, controls, assays, reproducibility, observations and limits of generalization.",
+	review:
+		"Review scope, inclusion criteria, sources of bias, primary versus secondary evidence and evidence gaps.",
+	compare:
+		"Compare populations, interventions, endpoints and follow-up, conflicting findings and limitations. Never assume cohorts are independent.",
+	question:
+		"Answer the question and look for conflicting observations. Distinguish interpretation from reported evidence.",
+};
+export function readingPassages(
+	sources: Segment[],
+	papers: Paper[],
+	mode: ReadingMode,
+	question: string,
+) {
+	const selected: Passage[] = [];
+	for (const paper of papers) {
+		const own = sources.filter((s) => s.paper === paper.id);
+		if (!own.length) continue;
+		const ranked = rank(
+			own,
+			question +
+				" " +
+				focus[mode] +
+				" methods results conclusion limitations survival endpoint",
+			true,
+			12,
+		);
+		const ordered = [own[0], ...ranked, own.at(-1), ...own];
+		const used = new Set<string>();
+		const cap = Math.floor(22 / papers.length);
+		for (const s of ordered) {
+			if (!s || used.has(s.text)) continue;
+			used.add(s.text);
+			selected.push({
+				...s,
+				id: `E${selected.length + 1}`,
+				counter: negative.test(s.text),
+				expanded: "expanded" in s && s.expanded === true,
+			});
+			if (used.size >= cap) break;
+		}
+	}
+	return selected;
+}
+export function prompt(
+	papers: Paper[],
+	passages: Passage[],
+	mode: ReadingMode,
+	question: string,
+	zh: boolean,
+) {
+	const sources = passages.map((p) => ({
+		id: p.id,
+		title: papers.find((r) => r.id === p.paper)?.title.slice(0, 350),
+		location: p.page === null ? "abstract" : `PDF page ${p.page}`,
+		text: p.text,
+	}));
+	return [
+		"Write all explanations in " +
+			(zh ? "Simplified Chinese" : "English") +
+			". " +
+			focus[mode],
+		`Question: ${question.trim().slice(0, 1000)}`,
+		'Return only valid JSON: {"findings":[{"claim":"one observation","source":"E1","quote":"exact contiguous excerpt"}],"gaps":["missing information"]}.',
+		"At most 12 findings. Every claim needs a direct quote of 8–400 characters copied verbatim from its own text. Do not translate quotes. Give separate findings per source. Gaps must describe missing information only. If evidence is insufficient return empty findings. These are selected excerpts, not complete papers.",
+		JSON.stringify(sources),
+	].join("\n");
+}
+
+const response = z.object({
+	findings: z
+		.array(
+			z.object({
+				claim: z.string().trim().min(1).max(2000),
+				source: z.string(),
+				quote: z.string().transform(normalize).pipe(z.string().min(8).max(400)),
+			}),
+		)
+		.max(12),
+	gaps: z.array(z.string().max(1000)).max(12),
+});
+export function verify(raw: string, passages: Passage[]) {
+	const json = JSON.parse(
+		raw
+			.trim()
+			.replace(/^```(?:json)?\s*/i, "")
+			.replace(/\s*```$/, ""),
+	);
+	const data = response.parse(json);
+	const accepted = data.findings.flatMap((f) => {
+		const source = passages.find((p) => p.id === f.source);
+		return source && normalize(source.text).includes(f.quote)
+			? [{ ...f, passage: source }]
+			: [];
+	});
+	return {
+		accepted,
+		rejected: data.findings.length - accepted.length,
+		gaps: data.gaps,
+	};
+}
+export type Analysis = ReturnType<typeof verify>;
+export function notes(analysis: Analysis, paper: Paper, zh: boolean) {
+	return analysis.accepted
+		.filter((f) => f.passage.paper === paper.id)
+		.map((f) => {
+			const ref =
+				f.passage.page === null
+					? zh
+						? "摘要"
+						: "Abstract"
+					: `PDF p.${f.passage.page}`;
+			return `- ${f.claim} [${ref}]\n  > ${f.quote}`;
+		})
+		.join("\n");
+}
