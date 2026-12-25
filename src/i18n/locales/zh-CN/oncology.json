@@ -109,5 +109,21 @@
 	"badFormat": "模型没有返回可核查的结构化结果，请更换模型或重试。",
 	"discard": "放弃尚未保存的修改？",
 	"page": "页",
-	"noMatch": "暂无匹配结果"
+	"noMatch": "暂无匹配结果",
+	"comparison": "研究对比",
+	"comparisonHint": "按字段并排展示英文摘要中的关键词匹配句。仅为阅读线索，需人工核查。横线表示未匹配到句子，不能推断研究未报告该项。",
+	"paperTitle": "论文标题",
+	"journal": "期刊",
+	"date": "发表日期",
+	"design": "研究设计",
+	"population": "研究人群",
+	"intervention": "干预与对照",
+	"endpoint": "主要终点",
+	"followUp": "随访",
+	"estimate": "效应与区间",
+	"limitation": "局限或阴性线索",
+	"profileSave": "记住服务地址和模型",
+	"profileInvalid": "请填写有效模型名和不含密钥的服务地址。",
+	"clearProfile": "清除服务配置",
+	"draft": "草稿（当前知识库会话）"
 }

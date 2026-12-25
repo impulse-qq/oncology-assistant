@@ -9,6 +9,7 @@ import {
 	Microscope,
 	Radio,
 	Settings2,
+	Table2,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -38,6 +39,7 @@ import {
 import { joinVaultPath } from "@/lib/vault";
 import { openEvidenceLocation, openPaper } from "@/lib/workspace/actions";
 import { EvidencePanel } from "./analysis";
+import { Comparison } from "./comparison";
 import { PaperCard } from "./papers";
 import { Settings } from "./settings";
 import { useReadingWorkspace } from "./use-workspace";
@@ -48,6 +50,7 @@ const sections = {
 	queue: BookMarked,
 	library: Library,
 	review: CalendarClock,
+	comparison: Table2,
 	evidence: Microscope,
 	analysis: ChartNoAxesCombined,
 	digest: FileText,
@@ -601,6 +604,9 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 												+ {chunk}
 											</Button>
 										)}
+									{tab === "comparison" && (
+										<Comparison papers={chosen} report={setError} />
+									)}
 									{(tab === "analysis" || tab === "evidence") && (
 										<EvidencePanel
 											key={JSON.stringify(selected)}
@@ -688,6 +694,15 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 										>
 											{t("evidence")}
 										</Button>
+										{chosen.length > 1 && (
+											<Button
+												variant="outline"
+												size="sm"
+												onClick={() => go("comparison")}
+											>
+												{t("comparison")}
+											</Button>
+										)}
 										<Button size="sm" onClick={() => go("analysis")}>
 											{t("analysis")}
 										</Button>

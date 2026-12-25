@@ -109,5 +109,21 @@
 	"badFormat": "The response was not verifiable. Retry or choose another model.",
 	"discard": "Discard unsaved edits?",
 	"page": "Page",
-	"noMatch": "No matching records"
+	"noMatch": "No matching records",
+	"comparison": "Comparison",
+	"comparisonHint": "These are keyword matches in English abstracts. Check each sentence in context. A dash means no match, not that the study omitted that item.",
+	"paperTitle": "Title",
+	"journal": "Journal",
+	"date": "Publication date",
+	"design": "Design",
+	"population": "Population",
+	"intervention": "Intervention / control",
+	"endpoint": "Primary endpoint",
+	"followUp": "Follow-up",
+	"estimate": "Estimate and interval",
+	"limitation": "Limitations or null findings",
+	"profileSave": "Remember endpoint and model",
+	"profileInvalid": "Enter a model and an endpoint without credentials.",
+	"clearProfile": "Clear service profile",
+	"draft": "Draft (this session)"
 }
