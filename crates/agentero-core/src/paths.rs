@@ -47,7 +47,7 @@ pub fn xdg_cache_home() -> PathBuf {
 
 /// `$XDG_CONFIG_HOME/agentero` (created on demand by callers).
 pub fn agentero_config_dir() -> PathBuf {
-    xdg_config_home().join("agentero")
+    xdg_config_home().join("oncology-assistant")
 }
 
 /// Resolve XDG data home (`$XDG_DATA_HOME` or platform default).
@@ -67,12 +67,12 @@ pub fn xdg_data_home() -> PathBuf {
 
 /// `$XDG_CACHE_HOME/agentero` (created on demand by callers).
 pub fn agentero_cache_dir() -> PathBuf {
-    xdg_cache_home().join("agentero")
+    xdg_cache_home().join("oncology-assistant")
 }
 
 /// `$XDG_DATA_HOME/agentero` (created on demand by callers).
 pub fn agentero_data_dir() -> PathBuf {
-    xdg_data_home().join("agentero")
+    xdg_data_home().join("oncology-assistant")
 }
 
 /// Device-local activity log: `…/agentero/usage.sqlite`.
@@ -178,7 +178,7 @@ fn agent_scratch_dir_in(data_dir: &Path, temp_dir: &Path) -> std::io::Result<Pat
     match std::fs::create_dir_all(&dir) {
         Ok(()) => Ok(dir),
         Err(primary_error) => {
-            let fallback = temp_dir.join("agentero").join("agent-cwd");
+            let fallback = temp_dir.join("oncology-assistant").join("agent-cwd");
             std::fs::create_dir_all(&fallback).map_err(|fallback_error| {
                 std::io::Error::new(
                     fallback_error.kind(),
@@ -198,7 +198,7 @@ fn agent_scratch_dir_in(data_dir: &Path, temp_dir: &Path) -> std::io::Result<Pat
 /// On Linux this often equals the XDG path; on macOS it was
 /// `~/Library/Application Support/agentero`.
 pub fn legacy_config_dir() -> Option<PathBuf> {
-    dirs::config_dir().map(|p| p.join("agentero"))
+    dirs::config_dir().map(|p| p.join("oncology-assistant"))
 }
 
 /// If `target` is missing but a legacy file exists, copy it once (best-effort).
@@ -260,7 +260,7 @@ mod tests {
     #[test]
     fn config_dir_ends_with_agentero() {
         let p = agentero_config_dir();
-        assert_eq!(p.file_name().and_then(|s| s.to_str()), Some("agentero"));
+        assert_eq!(p.file_name().and_then(|s| s.to_str()), Some("oncology-assistant"));
     }
 
     #[test]
@@ -273,7 +273,7 @@ mod tests {
     #[test]
     fn cache_dir_ends_with_agentero() {
         let p = agentero_cache_dir();
-        assert_eq!(p.file_name().and_then(|s| s.to_str()), Some("agentero"));
+        assert_eq!(p.file_name().and_then(|s| s.to_str()), Some("oncology-assistant"));
     }
 
     #[test]
@@ -293,7 +293,7 @@ mod tests {
     #[test]
     fn data_dir_ends_with_agentero() {
         let p = agentero_data_dir();
-        assert_eq!(p.file_name().and_then(|s| s.to_str()), Some("agentero"));
+        assert_eq!(p.file_name().and_then(|s| s.to_str()), Some("oncology-assistant"));
     }
 
     #[test]
@@ -320,7 +320,7 @@ mod tests {
         std::fs::create_dir(&temp_dir).unwrap();
 
         let cwd = agent_scratch_dir_in(&blocked_data_dir, &temp_dir).unwrap();
-        assert_eq!(cwd, temp_dir.join("agentero").join("agent-cwd"));
+        assert_eq!(cwd, temp_dir.join("oncology-assistant").join("agent-cwd"));
         assert!(cwd.is_dir());
     }
 
@@ -338,7 +338,7 @@ mod tests {
         assert!(message.contains(&data_dir.join("agent-cwd").display().to_string()));
         assert!(message.contains(
             &temp_dir
-                .join("agentero")
+                .join("oncology-assistant")
                 .join("agent-cwd")
                 .display()
                 .to_string()

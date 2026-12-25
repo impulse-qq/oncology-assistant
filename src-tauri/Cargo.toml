@@ -1,8 +1,8 @@
 [package]
 name = "agentero"
 version = "0.21.0"
-description = "A Tauri App"
-authors = ["you"]
+description = "Oncology literature reader and evidence workspace"
+authors = ["Oncology Assistant contributors"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

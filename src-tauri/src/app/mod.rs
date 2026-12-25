@@ -125,7 +125,6 @@ pub fn run() {
     {
         builder = builder
             .plugin(account::plugin())
-            .plugin(tauri_plugin_updater::Builder::new().build())
             .plugin(tauri_plugin_process::init())
             .plugin(tauri_plugin_notification::init())
             // Main window and singleton settings/feature windows remember size
@@ -518,15 +517,6 @@ pub fn run() {
             app.deep_link().on_open_url(move |event| {
                 let list: Vec<String> = event.urls().into_iter().map(|u| u.to_string()).collect();
                 crate::app::open_request::handle_deep_link_urls(&handle, &list);
-            });
-        }
-
-        // Finder "Open with Agentero" Quick Action: default-installed and kept
-        // current on macOS (opt-out remembered via a config marker).
-        #[cfg(target_os = "macos")]
-        {
-            tauri::async_runtime::spawn_blocking(|| {
-                crate::app::finder_service::ensure_installed();
             });
         }
 

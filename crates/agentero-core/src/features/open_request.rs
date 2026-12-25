@@ -1,14 +1,14 @@
 //! Deep-link / second-instance vault open requests (tauri-free core).
 //!
 //! Paths to open arrive via:
-//! 1. `agentero://open?path=…` deep link / second-instance argv
+//! 1. `oncology-assistant://open?path=…` deep link / second-instance argv
 //! 2. **CLI request file** (`…/agentero/cli-open-request.json`) — reliable when
 //!    deep-link is unregistered (dev) or a second GUI process would miss the
 //!    window the user is looking at
 //! 3. **Bare directory argv** — OS shell integrations (Finder Quick Action,
 //!    Explorer context menu) pass the folder path directly
 //!
-//! The same request-file / `agentero://ui` deep-link plumbing also carries
+//! The same request-file / `oncology-assistant://ui` deep-link plumbing also carries
 //! generic workspace **UI actions** (`open-paper` / `open-path` / `open-window`
 //! / `close-path`) as [`UiRequestPayload`] — the CLI-side of Herdr-like window
 //! management.
@@ -274,9 +274,9 @@ fn normalize_opt_rel(value: Option<String>) -> Result<Option<String>, AppError> 
     }
 }
 
-/// Build the `agentero://ui?action=…` deep link for a UI request.
+/// Build the `oncology-assistant://ui?action=…` deep link for a UI request.
 pub fn ui_deep_link_url(req: &UiRequestPayload) -> String {
-    let mut url = Url::parse("agentero://ui").expect("static ui url");
+    let mut url = Url::parse("oncology-assistant://ui").expect("static ui url");
     {
         let mut q = url.query_pairs_mut();
         q.append_pair("action", &req.action);
@@ -302,10 +302,10 @@ pub fn ui_deep_link_url(req: &UiRequestPayload) -> String {
     url.to_string()
 }
 
-/// Parse `agentero://ui?action=…` into a validated [`UiRequestPayload`].
+/// Parse `oncology-assistant://ui?action=…` into a validated [`UiRequestPayload`].
 pub fn parse_ui_url(raw: &str) -> Result<UiRequestPayload, AppError> {
     let url = Url::parse(raw).map_err(|e| AppError::message(format!("invalid ui URL: {e}")))?;
-    if url.scheme() != "agentero" {
+    if url.scheme() != "oncology-assistant" {
         return Err(AppError::message(format!(
             "unsupported URL scheme: {}",
             url.scheme()
@@ -365,16 +365,16 @@ pub fn normalize_vault_rel(rel: &str) -> Result<String, AppError> {
     Ok(parts.join("/"))
 }
 
-/// Parse `agentero://open?path=` (or `agentero:open?path=` variants).
+/// Parse `oncology-assistant://open?path=` (or `oncology-assistant:open?path=` variants).
 pub fn parse_open_url(raw: &str) -> Result<PathBuf, AppError> {
     let url = Url::parse(raw).map_err(|e| AppError::message(format!("invalid open URL: {e}")))?;
     let scheme = url.scheme();
-    if scheme != "agentero" {
+    if scheme != "oncology-assistant" {
         return Err(AppError::message(format!(
             "unsupported URL scheme: {scheme}"
         )));
     }
-    // `agentero://open?path=` → host "open"
+    // `oncology-assistant://open?path=` → host "open"
     let host = url.host_str().unwrap_or("");
     let path_seg = url.path().trim_matches('/');
     let is_open = host.eq_ignore_ascii_case("open") || path_seg.eq_ignore_ascii_case("open");
@@ -636,19 +636,19 @@ mod tests {
 
     #[test]
     fn parses_open_query() {
-        let p = parse_open_url("agentero://open?path=%2Ftmp%2Fresearch").unwrap();
+        let p = parse_open_url("oncology-assistant://open?path=%2Ftmp%2Fresearch").unwrap();
         assert_eq!(p, PathBuf::from("/tmp/research"));
     }
 
     #[test]
     fn parses_open_path_form() {
-        let p = parse_open_url("agentero:open?path=%2Ftmp%2Fresearch").unwrap();
+        let p = parse_open_url("oncology-assistant:open?path=%2Ftmp%2Fresearch").unwrap();
         assert_eq!(p, PathBuf::from("/tmp/research"));
     }
 
     #[test]
     fn rejects_missing_path() {
-        assert!(parse_open_url("agentero://open").is_err());
+        assert!(parse_open_url("oncology-assistant://open").is_err());
     }
 
     #[test]
@@ -665,7 +665,7 @@ mod tests {
         );
         let validated = validate_ui_request(req).unwrap();
         let url = ui_deep_link_url(&validated);
-        assert!(url.starts_with("agentero://ui?action=open-paper"));
+        assert!(url.starts_with("oncology-assistant://ui?action=open-paper"));
         assert_eq!(parse_ui_url(&url).unwrap(), validated);
         let _ = fs::remove_dir_all(&dir);
     }
@@ -729,12 +729,12 @@ mod tests {
 
     #[test]
     fn ui_url_requires_action() {
-        assert!(parse_ui_url("agentero://ui?vault=/tmp/vault&path=papers/demo").is_err());
+        assert!(parse_ui_url("oncology-assistant://ui?vault=/tmp/vault&path=papers/demo").is_err());
     }
 
     #[test]
     fn ui_url_rejects_other_action() {
-        assert!(parse_ui_url("agentero://open?path=%2Ftmp%2Fvault").is_err());
+        assert!(parse_ui_url("oncology-assistant://open?path=%2Ftmp%2Fvault").is_err());
     }
 
     #[test]
@@ -854,13 +854,13 @@ mod tests {
         let dir_b = test_dir("mixb");
         let (urls, picked) = collect_open_args(&argv(&[
             "/bin/agentero",
-            "agentero://open?path=%2Ftmp%2Fresearch",
+            "oncology-assistant://open?path=%2Ftmp%2Fresearch",
             dir_a.to_str().unwrap(),
             dir_b.to_str().unwrap(),
         ]));
         assert_eq!(
             urls,
-            vec!["agentero://open?path=%2Ftmp%2Fresearch".to_string()]
+            vec!["oncology-assistant://open?path=%2Ftmp%2Fresearch".to_string()]
         );
         assert_eq!(picked, Some(dir_a.clone()));
         let _ = fs::remove_dir_all(&dir_a);

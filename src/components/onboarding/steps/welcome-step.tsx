@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import agenteroAppIcon from "@/assets/agentero-app-icon.svg";
+import agenteroAppIcon from "@/assets/oncology.svg";
 
 export function WelcomeStep() {
 	const { t } = useTranslation("onboarding");

@@ -2,26 +2,21 @@ import { getVersion } from "@tauri-apps/api/app";
 import { appLogDir } from "@tauri-apps/api/path";
 import { openPath } from "@tauri-apps/plugin-opener";
 import {
-	ArrowRight,
-	Download,
 	FolderOpen,
-	History,
 	Languages,
 	LoaderCircle,
-	RefreshCw,
 	Star,
 	Telescope,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import agenteroAppIcon from "@/assets/agentero-app-icon.svg";
+import agenteroAppIcon from "@/assets/oncology.svg";
 import {
 	HelpLabel,
 	PageTitle,
 	SettingsGroup,
 	SettingsRow,
 } from "@/components/settings/settings-layout";
-import { openChangelog } from "@/components/shell/changelog-host";
 import { Button } from "@/components/ui/button";
 import {
 	plazaScratchClear,
@@ -36,21 +31,13 @@ import {
 import { clearLogs } from "@/lib/platform/logger";
 import { notifyError, notifySuccess } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
-import { isMobileApp, isTauri } from "@/lib/platform/tauri";
-import {
-	checkForUpdate,
-	getUpdateSnapshot,
-	installAvailableUpdate,
-	subscribeUpdate,
-	type UpdateSnapshot,
-} from "@/lib/update";
+import { isTauri } from "@/lib/platform/tauri";
 
-const GITHUB_REPO_URL = "https://github.com/poco-ai/Agentero";
+const GITHUB_REPO_URL = "https://github.com/impulse-qq/oncology-assistant";
 
 export function AboutPane() {
 	const { t } = useTranslation("settings");
 	const [version, setVersion] = useState<string>();
-	const [update, setUpdate] = useState<UpdateSnapshot>(getUpdateSnapshot);
 	const [logsBusy, setLogsBusy] = useState(false);
 	const [scratchStats, setScratchStats] = useState<{
 		papers: number;
@@ -68,17 +55,6 @@ export function AboutPane() {
 			.then(setVersion)
 			.catch(() => undefined);
 	}, []);
-	useEffect(() => subscribeUpdate(setUpdate), []);
-
-	const checking = update.phase === "checking";
-	const installing =
-		update.phase === "downloading" || update.phase === "installing";
-	const onCheck = () => {
-		void checkForUpdate();
-	};
-	const onInstall = () => {
-		void installAvailableUpdate();
-	};
 	const onOpenLogFolder = () => {
 		void appLogDir()
 			.then((dir) => openPath(dir))
@@ -167,28 +143,14 @@ export function AboutPane() {
 			<PageTitle
 				title={t("about.title")}
 				actions={
-					<>
-						{!isMobileApp() && (
-							<Button
-								variant="ghost"
-								size="sm"
-								onClick={() =>
-									openChangelog({ kind: "history", currentVersion: version })
-								}
-							>
-								<History data-icon="inline-start" aria-hidden />
-								{t("about.update.history")}
-							</Button>
-						)}
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => openExternalUrl(GITHUB_REPO_URL)}
-						>
-							<Star data-icon="inline-start" className="star-twinkle" />
-							{t("about.starGithub")}
-						</Button>
-					</>
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => openExternalUrl(GITHUB_REPO_URL)}
+					>
+						<Star data-icon="inline-start" className="star-twinkle" />
+						{t("about.starGithub")}
+					</Button>
 				}
 			/>
 			<SettingsGroup>
@@ -202,60 +164,14 @@ export function AboutPane() {
 						/>
 						<div className="min-w-0 space-y-0.5">
 							<p className="font-semibold text-base text-foreground">
-								Agentero
+								Oncology Assistant
 							</p>
 							{version && (
 								<p className="flex flex-wrap items-center gap-1.5 text-muted-foreground text-xs">
 									<span>{t("about.version", { version })}</span>
-									{update.availableVersion && (
-										<span className="inline-flex items-center gap-0.5 font-medium text-success-ink">
-											<ArrowRight aria-hidden className="size-3" />
-											{`v${update.availableVersion}`}
-										</span>
-									)}
 								</p>
 							)}
 						</div>
-					</div>
-					<div className="flex flex-wrap items-center gap-2">
-						{update.availableVersion && (
-							<Button
-								variant="link"
-								size="sm"
-								onClick={() => {
-									if (update.availableVersion)
-										openChangelog({
-											kind: "release",
-											version: update.availableVersion,
-										});
-								}}
-							>
-								{t("about.update.releaseNotes")}
-							</Button>
-						)}
-						{update.phase === "available" ? (
-							<Button size="sm" onClick={onInstall}>
-								<Download data-icon="inline-start" />
-								{t("about.update.downloadInstall")}
-							</Button>
-						) : update.phase === "unsupported" ? null : (
-							<Button
-								variant="outline"
-								size="sm"
-								disabled={checking || installing}
-								onClick={onCheck}
-							>
-								{checking || installing ? (
-									<LoaderCircle
-										data-icon="inline-start"
-										className="animate-spin"
-									/>
-								) : (
-									<RefreshCw data-icon="inline-start" />
-								)}
-								{t("about.update.check")}
-							</Button>
-						)}
 					</div>
 				</div>
 			</SettingsGroup>

@@ -109,7 +109,7 @@ pub fn handle_deep_link_urls<R: Runtime>(app: &AppHandle<R>, urls: &[String]) {
         // Auth callbacks belong to the identity plugin. Never log their one-use
         // authorization code through the generic open/UI diagnostics.
         if let Ok(url) = url::Url::parse(raw) {
-            if url.scheme() == "agentero"
+            if url.scheme() == "oncology-assistant"
                 && ((url.host_str() == Some("auth") && url.path() == "/callback")
                     || (url.host_str().is_none() && url.path() == "/auth/callback"))
             {
@@ -120,7 +120,7 @@ pub fn handle_deep_link_urls<R: Runtime>(app: &AppHandle<R>, urls: &[String]) {
             // Mobile pairing — leave to the mobile UI / other handlers.
             continue;
         }
-        // `agentero://ui?action=…` — workspace UI action (open paper/path/window).
+        // `oncology-assistant://ui?action=…` — workspace UI action (open paper/path/window).
         if let Ok(req) = parse_ui_url(raw) {
             if let Err(e) = handle_ui_request(app, req) {
                 log::warn!(
@@ -218,7 +218,7 @@ fn focus_main_window<R: Runtime>(app: &AppHandle<R>) -> String {
         let _ = std::process::Command::new("osascript")
             .args([
                 "-e",
-                r#"tell application "System Events" to set frontmost of first process whose name is "agentero" to true"#,
+                r#"tell application "System Events" to set frontmost of first process whose name is "oncology-assistant" to true"#,
             ])
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())

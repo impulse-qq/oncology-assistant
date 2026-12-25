@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Agentero",
+  "productName": "Oncology Assistant",
   "version": "0.21.0",
-  "identifier": "com.poco-ai.agentero",
+  "identifier": "io.github.impulse-qq.oncology-assistant",
   "build": {
     "beforeDevCommand": "pnpm cli:bundle && pnpm dictionary:stage && pnpm pdfium:stage && pnpm adapters:stage && pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Agentero",
+        "title": "Oncology Assistant",
         "dragDropEnabled": false,
         "width": 1280,
         "height": 800,
@@ -32,30 +32,31 @@
     "fs": {
       "requireLiteralLeadingDot": false
     },
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc4Q0VGREIxQjk3OTBDQkQKUldTOURIbTVzZjNPZUwzVW9OcExLS0VxUTVyOExrTEJ1VmZQcVdmVTBqaUZ0WW8zak53MnpNQ0oK",
-      "endpoints": [
-        "https://github.com/poco-ai/Agentero/releases/latest/download/latest.json"
-      ]
-    },
     "deep-link": {
       "desktop": {
-        "schemes": ["agentero"]
+        "schemes": [
+          "oncology-assistant"
+        ]
       },
       "mobile": [
         {
           "scheme": [
             "agentero"
           ],
-          "appLink": false
+          "appLink": false,
+          "schemes": [
+            "oncology-assistant"
+          ]
         }
       ]
     }
   },
   "bundle": {
     "active": true,
-    "createUpdaterArtifacts": true,
-    "targets": "all",
+    "createUpdaterArtifacts": false,
+    "targets": [
+      "deb"
+    ],
     "category": "Productivity",
     "externalBin": [],
     "resources": [
@@ -63,7 +64,8 @@
       "pdfium/*",
       "adapters/**/*",
       "rtex/tex/**/*",
-      "dictionary/*"
+      "dictionary/*",
+      "notices/*"
     ],
     "icon": [
       "icons/32x32.png",
@@ -79,9 +81,9 @@
     },
     "windows": {
       "nsis": {
-        "sidebarImage": "icons/nsis-sidebar.bmp",
-        "installerHooks": "nsis/hooks.nsh"
+        "sidebarImage": "icons/nsis-sidebar.bmp"
       }
     }
-  }
+  },
+  "mainBinaryName": "oncology-assistant"
 }

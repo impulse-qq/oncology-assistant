@@ -4,10 +4,7 @@ import ReactDOM from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import i18n, { applyLocale } from "@/app/bootstrap/i18n";
 import { initNotifySink } from "@/app/bootstrap/notify-sink";
-import {
-	ChangelogHost,
-	openChangelog,
-} from "@/components/shell/changelog-host";
+import { ChangelogHost } from "@/components/shell/changelog-host";
 import { WindowChromeSync } from "@/components/shell/window-chrome-sync";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,10 +20,9 @@ import {
 } from "@/lib/layout";
 import { fireCommand } from "@/lib/platform/ipc";
 import { initLogger, logger } from "@/lib/platform/logger";
-import { notifyError, notifyReminder } from "@/lib/platform/notify";
-import { perfActive, perfEmit } from "@/lib/platform/perf";
+import { perfEmit } from "@/lib/platform/perf";
 import { initAutoHideScrollbars } from "@/lib/platform/scrollbars";
-import { isMobileApp, isTauri } from "@/lib/platform/tauri";
+import { isTauri } from "@/lib/platform/tauri";
 import { startCcfStarredSync } from "@/lib/plaza/ccf-starred";
 import {
 	applyDocumentChrome,
@@ -42,10 +38,8 @@ import {
 	resolveWindowRuntime,
 	type WindowKind,
 } from "@/lib/shell/window-runtime";
-import { notifySystem } from "@/lib/system/notifications";
 import { startSoundUnlock } from "@/lib/ui/sound";
 import { applyUiTheme } from "@/lib/ui/theme";
-import { checkForUpdate, installAvailableUpdate } from "@/lib/update";
 import { getVaultPath, initVaultStore } from "@/lib/vault/store";
 import { currentWindowLabel, initWorkspaceStore } from "@/lib/workspace/store";
 
@@ -268,83 +262,6 @@ async function boot() {
 	);
 	if (runtime.kind === "desktop-main") {
 		perfEmit("frontend_boot", bootElapsed() * 1000, true, "window=main");
-	}
-	if (!runtime.needsStartupServices || perfActive()) return;
-	void checkForStartupUpdate();
-	// Install the same-version CLI, or re-align it after a GUI-only update.
-	void syncCliAtStartup();
-	// Layout model download is a Host background task; App mounts
-	// `useLayoutModelPrefetch` to surface it in the tasks panel.
-}
-
-/** A single main window owns the background update notification. */
-async function checkForStartupUpdate(): Promise<void> {
-	if (!isTauri() || isMobileApp()) return;
-	try {
-		const { getCurrentWindow } = await import("@tauri-apps/api/window");
-		if (getCurrentWindow().label !== "main") return;
-		if (!import.meta.env.DEV) {
-			void import("@/lib/update/changelog").then(({ refreshChangelog }) =>
-				refreshChangelog(),
-			);
-		}
-		const update = await checkForUpdate({ retryOnTimeout: true });
-		const version = update.availableVersion;
-		if (update.phase !== "available" || !version) return;
-		notifyReminder(
-			i18n.t("settings:about.update.toastTitle", {
-				version,
-			}),
-			{
-				id: "app-update-available",
-				description: i18n.t("settings:about.update.toastDescription"),
-				dismissLabel: i18n.t("settings:about.update.releaseNotes"),
-				onDismiss: () => openChangelog({ kind: "release", version }),
-				actionLabel: i18n.t("settings:about.update.downloadInstall"),
-				onAction: () => {
-					void installAvailableUpdate();
-				},
-			},
-		);
-		void notifySystem({
-			title: i18n.t("settings:about.update.toastTitle", { version }),
-			body: i18n.t("settings:about.update.toastDescription"),
-			key: `update:${version}`,
-		});
-	} catch (error) {
-		logger.warn("op end updater_startup_check ok=false", {
-			error: errorText(error),
-		});
-	}
-}
-
-/**
- * Install the same-version CLI on startup, or refresh it after a GUI update.
- * The Host preserves an explicit uninstall. Best-effort, silent on success.
- */
-async function syncCliAtStartup(): Promise<void> {
-	if (!isTauri() || isMobileApp()) return;
-	try {
-		const { getCurrentWindow } = await import("@tauri-apps/api/window");
-		if (getCurrentWindow().label !== "main") return;
-		const { syncCliWithApp } = await import("@/lib/cli/api");
-		// The updater publishes the desktop package and separate CLI archive
-		// independently. A just-relaunched app can reach the new desktop build
-		// before its matching CLI asset is downloadable, so retry installation.
-		for (const delayMs of [0, 15_000, 60_000]) {
-			if (delayMs > 0) {
-				await new Promise<void>((resolve) => {
-					window.setTimeout(resolve, delayMs);
-				});
-			}
-			const outcome = await syncCliWithApp();
-			if (outcome !== "failed") return;
-		}
-		notifyError(i18n.t("settings:about.cli.syncFailed"));
-	} catch (error) {
-		logger.warn("op end cli_sync ok=false", {
-			error: errorText(error),
-		});
 	}
 }
 
