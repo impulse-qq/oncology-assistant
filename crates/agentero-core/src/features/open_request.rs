@@ -426,7 +426,7 @@ pub fn validate_open_dir(path: &Path) -> Result<PathBuf, AppError> {
         .map_err(|e| AppError::message(format!("failed to resolve path: {e}")))
 }
 
-/// Collect open requests from argv: `agentero://` URLs plus at most one bare
+/// Collect open requests from argv: `oncology-assistant://` URLs plus at most one bare
 /// directory path. Skips argv[0] and flag-like args (`-` prefix, e.g. WebView2
 /// switches); a directory candidate must be an absolute existing directory, so
 /// stray args (e.g. the forwarded exe path on Windows) are ignored.
@@ -437,7 +437,7 @@ pub fn collect_open_args(argv: &[String]) -> (Vec<String>, Option<PathBuf>) {
         if idx == 0 {
             continue;
         }
-        if arg.starts_with("agentero://") || arg.starts_with("agentero:") {
+        if arg.starts_with("oncology-assistant:") {
             urls.push(arg.clone());
             continue;
         }

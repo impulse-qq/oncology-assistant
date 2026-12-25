@@ -21,6 +21,18 @@ macro_rules! command_list {
             crate::features::system::settings::commands::openreview_auth_login_open,
             crate::features::system::settings::commands::openreview_account_expiry,
             crate::features::system::builtin::builtin_provider_status,
+            $($desktop_only)*
+            crate::features::oncology::oncology_load,
+            $($desktop_only)*
+            crate::features::oncology::oncology_save,
+            $($desktop_only)*
+            crate::features::oncology::oncology_pubmed,
+            $($desktop_only)*
+            crate::features::oncology::oncology_pages,
+            $($desktop_only)*
+            crate::features::oncology::oncology_key,
+            $($desktop_only)*
+            crate::features::oncology::oncology_complete,
             crate::features::decision::commands::decision_gateway_decide,
             crate::features::paper::analyze::layout::reflow_fonts::ensure_reflow_fonts,
             crate::features::paper::analyze::layout::sidecar::layout_paper_identity,

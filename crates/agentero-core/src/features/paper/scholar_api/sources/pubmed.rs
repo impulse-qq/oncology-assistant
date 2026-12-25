@@ -13,9 +13,9 @@ use crate::features::scholar_api::{
 };
 
 const SOURCE: &str = "pubmed";
-const EUTILS_BASE: &str = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
-const EMAIL: &str = "agentero@users.noreply.github.com";
-const TOOL: &str = "agentero";
+pub(crate) const EUTILS_BASE: &str = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
+pub(crate) const EMAIL: &str = "impulse-qq@users.noreply.github.com";
+pub(crate) const TOOL: &str = "oncology_assistant";
 
 /// Optional `api_key` query suffix for NCBI E-utilities. A free key from
 /// NCBI raises the per-IP rate limit from 3 to 10 requests/second.
@@ -27,7 +27,7 @@ fn api_key_suffix(key: Option<&str>) -> String {
     }
 }
 
-fn env_api_key_suffix() -> String {
+pub(crate) fn env_api_key_suffix() -> String {
     api_key_suffix(std::env::var("NCBI_API_KEY").ok().as_deref())
 }
 
@@ -91,7 +91,7 @@ async fn fetch_by_pmid(pmid: &str) -> Result<ApiPaper, ApiError> {
     papers.into_iter().next().ok_or(ApiError::NotFound)
 }
 
-async fn fetch_by_pmids(pmids: &[String]) -> Result<Vec<ApiPaper>, ApiError> {
+pub(crate) async fn fetch_by_pmids(pmids: &[String]) -> Result<Vec<ApiPaper>, ApiError> {
     if pmids.is_empty() {
         return Ok(Vec::new());
     }

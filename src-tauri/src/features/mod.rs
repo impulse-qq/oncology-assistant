@@ -23,6 +23,8 @@ pub mod terminal;
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
 pub mod jev;
 pub mod markdown;
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+pub mod oncology;
 pub mod paper;
 pub mod pdf;
 #[cfg(not(any(target_os = "ios", target_os = "android")))]

@@ -77,6 +77,12 @@ export const commands = {
 	/** Return the expiry of the account session for the Settings indicator. */
 	openreviewAccountExpiry: (options?: InvokeOptions) => __TAURI_INVOKE<number | null>("openreview_account_expiry", undefined, options),
 	builtinProviderStatus: (options?: InvokeOptions) => typedError<BuiltinProviderStatus, ErrorBody_Serialize>(__TAURI_INVOKE("builtin_provider_status", undefined, options)),
+	oncologyLoad: (vaultPath: string, options?: InvokeOptions) => typedError<Snapshot_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_load", { vaultPath }, options)),
+	oncologySave: (vaultPath: string, revision: number, content: string, options?: InvokeOptions) => typedError<number, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_save", { vaultPath, revision, content }, options)),
+	oncologyPubmed: (query: string, start: string, end: string, options?: InvokeOptions) => typedError<Discovery_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pubmed", { query, start, end }, options)),
+	oncologyPages: (vaultPath: string, path: string, options?: InvokeOptions) => typedError<PageText[], ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pages", { vaultPath, path }, options)),
+	oncologyKey: (base: string, secret: string | null, options?: InvokeOptions) => typedError<null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_key", { base, secret }, options)),
+	oncologyComplete: (base: string, modelName: string, sessionKey: string, useKeyring: boolean, input: string, options?: InvokeOptions) => typedError<string, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_complete", { base, modelName, sessionKey, useKeyring, input }, options)),
 	decisionGatewayDecide: (request: DecisionGatewayRequest, options?: InvokeOptions) => typedError<DecisionGatewayResponse_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("decision_gateway_decide", { request }, options)),
 	/**
 	 * Prepare all six pinned fonts in the application cache. Concurrent windows
@@ -2456,6 +2462,26 @@ export type AppUpdate_Serialize = {
 	body: string | null,
 };
 
+export type Article = Article_Serialize | Article_Deserialize;
+
+export type Article_Deserialize = {
+	pmid: string,
+	doi?: string | null,
+	title: string,
+	journal?: string | null,
+	date?: string | null,
+	summary?: string | null,
+};
+
+export type Article_Serialize = {
+	pmid: string,
+	doi: string | null,
+	title: string,
+	journal: string | null,
+	date: string | null,
+	summary: string | null,
+};
+
 export type AskUserOptionDto = AskUserOptionDto_Serialize | AskUserOptionDto_Deserialize;
 
 export type AskUserOptionDto_Deserialize = {
@@ -4200,6 +4226,22 @@ export type DictionarySettings_Deserialize = {
 
 export type DictionarySettings_Serialize = {
 	mode: string,
+};
+
+export type Discovery = Discovery_Serialize | Discovery_Deserialize;
+
+export type Discovery_Deserialize = {
+	total: number,
+	articles: Article_Deserialize[],
+	translated?: string | null,
+	warnings: string[],
+};
+
+export type Discovery_Serialize = {
+	total: number,
+	articles: Article_Serialize[],
+	translated: string | null,
+	warnings: string[],
 };
 
 /**  Form field response: a scalar selection/text or multiple selected values. */
@@ -6388,6 +6430,11 @@ export type OverwritePreview = {
 	remoteVersion: number,
 };
 
+export type PageText = {
+	page: number,
+	text: string,
+};
+
 export type PairingRequest = {
 	requestId: string,
 	deviceId: string,
@@ -8395,6 +8442,18 @@ export type SkippedImport = {
 export type SkippedPaper = {
 	path: string,
 	title: string,
+};
+
+export type Snapshot = Snapshot_Serialize | Snapshot_Deserialize;
+
+export type Snapshot_Deserialize = {
+	revision: number,
+	content?: string | null,
+};
+
+export type Snapshot_Serialize = {
+	revision: number,
+	content: string | null,
 };
 
 /**

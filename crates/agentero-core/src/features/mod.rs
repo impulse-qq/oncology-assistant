@@ -10,6 +10,7 @@ pub mod context;
 pub mod evidence;
 pub mod lifecycle;
 pub mod markdown;
+pub mod oncology;
 pub mod open_request;
 pub mod paper;
 pub mod pdf;

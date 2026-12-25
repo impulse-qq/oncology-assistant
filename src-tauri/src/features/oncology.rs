@@ -1,0 +1,110 @@
+//! Desktop IPC for the local research workspace.
+use crate::core::{
+    blocking::run_blocking,
+    error::{AppError, CommandError},
+    fs::resolve_vault,
+};
+use agentero_core::features::oncology::{self, discovery, model};
+use sha2::{Digest, Sha256};
+
+#[tauri::command]
+pub async fn oncology_load(vault_path: String) -> Result<oncology::Snapshot, CommandError> {
+    run_blocking(move || Ok(oncology::load(&resolve_vault(&vault_path)?)?)).await
+}
+
+#[tauri::command]
+pub async fn oncology_save(
+    vault_path: String,
+    revision: u32,
+    content: String,
+) -> Result<u32, CommandError> {
+    run_blocking(move || {
+        Ok(oncology::save(
+            &resolve_vault(&vault_path)?,
+            revision,
+            &content,
+        )?)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn oncology_pubmed(
+    query: String,
+    start: String,
+    end: String,
+) -> Result<discovery::Discovery, CommandError> {
+    Ok(discovery::search(&query, &start, &end).await?)
+}
+
+#[tauri::command]
+pub async fn oncology_pages(
+    vault_path: String,
+    path: String,
+) -> Result<Vec<oncology::PageText>, CommandError> {
+    static PDF: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
+    let permit = PDF
+        .acquire()
+        .await
+        .map_err(|_| AppError::message("PDF reader closed"))?;
+    run_blocking(move || {
+        let _permit = permit;
+        Ok(oncology::pages(&resolve_vault(&vault_path)?, &path)?)
+    })
+    .await
+}
+
+fn entry(account: &str) -> Result<keyring::Entry, AppError> {
+    keyring::Entry::new("io.github.impulse-qq.oncology-assistant.model", account)
+        .map_err(|_| AppError::message("System keyring unavailable"))
+}
+
+fn account(base: &str) -> Result<String, AppError> {
+    Ok(hex::encode(Sha256::digest(
+        model::endpoint(base)?.as_str().as_bytes(),
+    )))
+}
+
+#[tauri::command]
+pub async fn oncology_key(base: String, secret: Option<String>) -> Result<(), CommandError> {
+    let id = account(&base)?;
+    run_blocking(move || {
+        let e = entry(&id)?;
+        match secret {
+            Some(value) if !value.trim().is_empty() => e.set_password(value.trim()),
+            Some(_) => return Err(AppError::message("Enter an API key").into()),
+            None => match e.delete_credential() {
+                Err(keyring::Error::NoEntry) => Ok(()),
+                other => other,
+            },
+        }
+        .map_err(|_| {
+            AppError::message("Cannot update system keyring. Use a session key instead.")
+        })?;
+        Ok(())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn oncology_complete(
+    base: String,
+    model_name: String,
+    session_key: String,
+    use_keyring: bool,
+    input: String,
+) -> Result<String, CommandError> {
+    let url = model::endpoint(&base)?;
+    let key = if use_keyring {
+        let id = account(&base)?;
+        run_blocking(move || {
+            Ok(entry(&id)?
+                .get_password()
+                .map_err(|_| AppError::message("Unlock the keyring or enter a session key"))?)
+        })
+        .await?
+    } else {
+        session_key
+    };
+    Ok(model::complete(url, &model_name, &key, &input).await?)
+}
