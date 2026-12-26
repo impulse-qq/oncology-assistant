@@ -1,6 +1,9 @@
 /** Offline development evaluation against the exact same ranker as the desktop UI. */
 import { writeFileSync } from "node:fs";
-import { missingNamedTerms, rank } from "../../src/lib/paper/oncology/evidence.ts";
+import {
+	missingNamedTerms,
+	rank,
+} from "../../src/lib/paper/oncology/evidence.ts";
 import { loadCatalog, read, selectFour } from "./catalog.mjs";
 
 const [input, output, split = "development", mode = "guarded"] =
@@ -23,23 +26,29 @@ if (mode === "wording") {
 		const short = catalog.filter((s) => selected.has(s.paper.split(":")[0]));
 		for (const language of ["zh", "en"]) {
 			for (const phrasing of ["original", "rephrased"]) {
-				const question = (phrasing === "original" ? c : variants[c.id])[language];
+				const question = (phrasing === "original" ? c : variants[c.id])[
+					language
+				];
 				for (const scope of ["all", "selected"]) {
 					const pool = scope === "all" ? catalog : short;
 					const missing = missingNamedTerms(pool, question);
 					const hits = missing.length ? [] : rank(pool, question, false);
 					const ids = hits.map((s) => s.paper);
 					rows.push({
-						id: c.id, language, phrasing, scope,
-						...(scope === "selected" ? {selected: [...selected]} : {}),
-						ids, found: c.targets.filter((key) => ids.includes(key)),
+						id: c.id,
+						language,
+						phrasing,
+						scope,
+						...(scope === "selected" ? { selected: [...selected] } : {}),
+						ids,
+						found: c.targets.filter((key) => ids.includes(key)),
 					});
 				}
 			}
 		}
 	}
 	if (rows.length !== 72) throw new Error("Incomplete wording comparison");
-	writeFileSync(output, JSON.stringify(rows, null, 2) + "\n");
+	writeFileSync(output, `${JSON.stringify(rows, null, 2)}\n`);
 	process.exit(0);
 }
 const results = [];

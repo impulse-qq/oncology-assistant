@@ -12,7 +12,10 @@ export function loadCatalog(input, split) {
 	const manifest = read(new URL("corpus.json", root));
 	const cases = read(new URL("cases.json", root));
 	const data = read(input);
-	if (new Set(data.map((d) => d.id)).size !== manifest.length || data.length !== manifest.length)
+	if (
+		new Set(data.map((d) => d.id)).size !== manifest.length ||
+		data.length !== manifest.length
+	)
 		throw new Error("Unexpected article list");
 	const catalog = [];
 	for (const entry of manifest) {

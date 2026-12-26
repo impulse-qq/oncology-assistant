@@ -1,0 +1,6702 @@
+[
+  {
+    "group": "development",
+    "id": "R01",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "criteria",
+      "threshold",
+      "success",
+      "postoperative",
+      "surgery",
+      "pain"
+    ],
+    "base": [
+      "PMC13512279:5",
+      "PMC13522077:9",
+      "PMC13512279:1",
+      "PMC13512279:2",
+      "PMC13512279:1",
+      "PMC13512279:2",
+      "PMC13512279:3",
+      "PMC13512279:31",
+      "PMC13259178:29",
+      "PMC13129483:16"
+    ],
+    "related": [
+      "PMC13512279:5",
+      "PMC13522077:9",
+      "PMC13175810:3",
+      "PMC13512279:1",
+      "PMC13512279:2",
+      "PMC13259178:29",
+      "PMC13129483:16",
+      "PMC13308909:45",
+      "PMC13117946:22",
+      "PMC13140518:32"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R01",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13512279",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "criteria",
+      "threshold",
+      "success",
+      "postoperative",
+      "surgery",
+      "pain"
+    ],
+    "base": [
+      "PMC13512279:5",
+      "PMC13512279:1",
+      "PMC13512279:2",
+      "PMC13512279:30",
+      "PMC13512279:1",
+      "PMC13512279:2",
+      "PMC13512279:3",
+      "PMC13512279:31",
+      "PMC13512279:15",
+      "PMC12916082:24"
+    ],
+    "related": [
+      "PMC13512279:5",
+      "PMC13512279:1",
+      "PMC13512279:2",
+      "PMC12900079:5",
+      "PMC12728071:17",
+      "PMC12728071:8",
+      "PMC13512279:13",
+      "PMC13512279:30",
+      "PMC13512279:1",
+      "PMC13512279:2"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R01",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "recruited",
+      "sampling",
+      "participants"
+    ],
+    "base": [
+      "PMC13512279:1",
+      "PMC13512279:5",
+      "PMC13512279:2",
+      "PMC13512279:32",
+      "PMC13430781:33",
+      "PMC13512279:1",
+      "PMC13512279:2",
+      "PMC13512279:3",
+      "PMC13512279:31",
+      "PMC13527388:8"
+    ],
+    "related": [
+      "PMC13512279:1",
+      "PMC13512279:5",
+      "PMC13530904:9",
+      "PMC13210196:9",
+      "PMC13454830:35",
+      "PMC13527388:8",
+      "PMC13512279:2",
+      "PMC12728071:8",
+      "PMC13512279:32",
+      "PMC13676304:25"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R01",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13512279",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "recruited",
+      "sampling",
+      "participants"
+    ],
+    "base": [
+      "PMC13512279:1",
+      "PMC13512279:5",
+      "PMC13512279:32",
+      "PMC13512279:2",
+      "PMC13512279:13",
+      "PMC13512279:1",
+      "PMC13512279:2",
+      "PMC13512279:3",
+      "PMC13512279:31",
+      "PMC13512279:15"
+    ],
+    "related": [
+      "PMC13512279:1",
+      "PMC13512279:5",
+      "PMC12728071:8",
+      "PMC13512279:32",
+      "PMC13512279:2",
+      "PMC12900079:25",
+      "PMC13512279:13",
+      "PMC13512279:31",
+      "PMC13512279:1",
+      "PMC13512279:2"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R02",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "hospitalization",
+      "hospitalized",
+      "hospital",
+      "inpatient",
+      "admission"
+    ],
+    "base": [
+      "PMC13308909:45",
+      "PMC13308909:9",
+      "PMC13530904:9",
+      "PMC13527388:8",
+      "PMC13170889:13",
+      "PMC13144206:9",
+      "PMC13453781:3",
+      "PMC13430781:7",
+      "PMC12728071:17",
+      "PMC13259178:29"
+    ],
+    "related": [
+      "PMC13308909:45",
+      "PMC13308909:9",
+      "PMC13530904:9",
+      "PMC13527388:8",
+      "PMC13676304:25",
+      "PMC13676304:27",
+      "PMC13170889:13",
+      "PMC13144206:9",
+      "PMC13259178:29",
+      "PMC12942117:21"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R02",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13170889",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "hospitalization",
+      "hospitalized",
+      "hospital",
+      "inpatient",
+      "admission"
+    ],
+    "base": [
+      "PMC13170889:13",
+      "PMC12728071:17",
+      "PMC13170889:3",
+      "PMC13170889:14",
+      "PMC13170889:21",
+      "PMC12916082:24",
+      "PMC12916082:30",
+      "PMC12900079:5",
+      "PMC12900079:5",
+      "PMC12900079:5"
+    ],
+    "related": [
+      "PMC13170889:13",
+      "PMC12728071:17",
+      "PMC13170889:3",
+      "PMC13170889:14",
+      "PMC13170889:21",
+      "PMC12916082:24",
+      "PMC12916082:30",
+      "PMC12900079:5",
+      "PMC12900079:5",
+      "PMC12900079:5"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R02",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13170889:13",
+      "PMC13308909:45",
+      "PMC13308909:9",
+      "PMC13522077:9",
+      "PMC13430781:7",
+      "PMC12728071:17",
+      "PMC13513956:6",
+      "PMC13513956:8",
+      "PMC13140518:8",
+      "PMC13132481:58"
+    ],
+    "related": [
+      "PMC13170889:13",
+      "PMC13308909:45",
+      "PMC13308909:9",
+      "PMC13522077:9",
+      "PMC13430781:7",
+      "PMC12728071:17",
+      "PMC13513956:6",
+      "PMC13513956:8",
+      "PMC13140518:8",
+      "PMC13132481:58"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R02",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13170889",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13170889:13",
+      "PMC12728071:17",
+      "PMC12900079:5",
+      "PMC12728071:8",
+      "PMC12916082:9",
+      "PMC13170889:21",
+      "PMC12900079:6",
+      "PMC13170889:3",
+      "PMC12916082:25",
+      "PMC12916082:29"
+    ],
+    "related": [
+      "PMC13170889:13",
+      "PMC12728071:17",
+      "PMC12900079:5",
+      "PMC12728071:8",
+      "PMC12916082:9",
+      "PMC13170889:21",
+      "PMC12900079:6",
+      "PMC13170889:3",
+      "PMC12916082:25",
+      "PMC12916082:29"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R03",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "decreased",
+      "reduction",
+      "lower",
+      "reduced"
+    ],
+    "base": [
+      "PMC13243390:17",
+      "PMC13243390:23",
+      "PMC13453781:20",
+      "PMC13243390:21",
+      "PMC13175810:6",
+      "PMC13259178:50",
+      "PMC13522077:38",
+      "PMC13454830:60",
+      "PMC13454830:60",
+      "PMC13512279:31"
+    ],
+    "related": [
+      "PMC13243390:17",
+      "PMC13243390:23",
+      "PMC13453781:20",
+      "PMC13243390:21",
+      "PMC13175810:6",
+      "PMC13259178:50",
+      "PMC13522077:38",
+      "PMC13454830:60",
+      "PMC13454830:60",
+      "PMC13512279:19"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R03",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13243390",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "decreased",
+      "reduction",
+      "lower",
+      "reduced"
+    ],
+    "base": [
+      "PMC13243390:17",
+      "PMC13243390:23",
+      "PMC13243390:21",
+      "PMC12728071:20",
+      "PMC13243390:23",
+      "PMC13243390:7",
+      "PMC12916082:11",
+      "PMC13243390:18",
+      "PMC12916082:34",
+      "PMC13243390:1"
+    ],
+    "related": [
+      "PMC13243390:17",
+      "PMC13243390:23",
+      "PMC13243390:21",
+      "PMC12900079:13",
+      "PMC12728071:20",
+      "PMC13243390:23",
+      "PMC13243390:7",
+      "PMC12916082:11",
+      "PMC13243390:26",
+      "PMC12900079:10"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R03",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "decreased",
+      "reduction",
+      "lower",
+      "reduced"
+    ],
+    "base": [
+      "PMC13243390:17",
+      "PMC13243390:23",
+      "PMC13243390:21",
+      "PMC13175810:6",
+      "PMC13243390:7",
+      "PMC13416165:45",
+      "PMC13243390:23",
+      "PMC13208209:33",
+      "PMC13512279:13",
+      "PMC12728071:20"
+    ],
+    "related": [
+      "PMC13243390:17",
+      "PMC13243390:23",
+      "PMC13243390:21",
+      "PMC13512279:19",
+      "PMC13175810:6",
+      "PMC13282274:33",
+      "PMC13243390:7",
+      "PMC13453781:1",
+      "PMC13166663:25",
+      "PMC13384892:26"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R03",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13243390",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "decreased",
+      "reduction",
+      "lower",
+      "reduced"
+    ],
+    "base": [
+      "PMC13243390:17",
+      "PMC13243390:23",
+      "PMC13243390:21",
+      "PMC12728071:20",
+      "PMC13243390:7",
+      "PMC13243390:23",
+      "PMC13243390:1",
+      "PMC13243390:8",
+      "PMC12916082:31",
+      "PMC12728071:8"
+    ],
+    "related": [
+      "PMC13243390:17",
+      "PMC13243390:23",
+      "PMC13243390:21",
+      "PMC12728071:20",
+      "PMC13243390:7",
+      "PMC13243390:23",
+      "PMC12728071:4",
+      "PMC12728071:31",
+      "PMC12900079:19",
+      "PMC12900079:10"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R04",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "randomized",
+      "assignment",
+      "allocation",
+      "randomization",
+      "randomised"
+    ],
+    "base": [
+      "PMC13243390:9",
+      "PMC13308909:11",
+      "PMC13308909:26",
+      "PMC13421397:8",
+      "PMC13522077:12",
+      "PMC13522077:22",
+      "PMC13308909:12",
+      "PMC13308909:12",
+      "PMC13308909:45",
+      "PMC13421397:21"
+    ],
+    "related": [
+      "PMC13243390:9",
+      "PMC13308909:12",
+      "PMC13308909:11",
+      "PMC13845919:5",
+      "PMC13308909:26",
+      "PMC13522077:26",
+      "PMC13421397:8",
+      "PMC13522077:12",
+      "PMC13522077:22",
+      "PMC13308909:12"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R04",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13243390",
+      "PMC13308909",
+      "PMC12728071",
+      "PMC12900079"
+    ],
+    "missing": [],
+    "hints": [
+      "randomized",
+      "assignment",
+      "allocation",
+      "randomization",
+      "randomised"
+    ],
+    "base": [
+      "PMC13243390:9",
+      "PMC13308909:11",
+      "PMC13308909:26",
+      "PMC13308909:25",
+      "PMC13308909:6",
+      "PMC13308909:12",
+      "PMC13308909:12",
+      "PMC13308909:45",
+      "PMC13243390:5",
+      "PMC13243390:4"
+    ],
+    "related": [
+      "PMC13243390:9",
+      "PMC13308909:11",
+      "PMC13308909:12",
+      "PMC13308909:26",
+      "PMC13308909:25",
+      "PMC13308909:6",
+      "PMC13308909:12",
+      "PMC13308909:45",
+      "PMC13243390:5",
+      "PMC13243390:4"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R04",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "randomized",
+      "assignment"
+    ],
+    "base": [
+      "PMC13243390:9",
+      "PMC13308909:11",
+      "PMC13454830:58",
+      "PMC13421397:8",
+      "PMC13243390:5",
+      "PMC13845919:5",
+      "PMC13175810:7",
+      "PMC13522077:22",
+      "PMC13308909:12",
+      "PMC13308909:12"
+    ],
+    "related": [
+      "PMC13308909:11",
+      "PMC13243390:9",
+      "PMC13845919:5",
+      "PMC13421397:8",
+      "PMC13308909:12",
+      "PMC13454830:58",
+      "PMC13308909:26",
+      "PMC13453781:45",
+      "PMC13308909:25",
+      "PMC13243390:5"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R04",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13243390",
+      "PMC13308909",
+      "PMC12728071",
+      "PMC12900079"
+    ],
+    "missing": [],
+    "hints": [
+      "randomized",
+      "assignment"
+    ],
+    "base": [
+      "PMC13308909:11",
+      "PMC13243390:9",
+      "PMC13243390:5",
+      "PMC13308909:25",
+      "PMC13308909:25",
+      "PMC13243390:10",
+      "PMC13308909:12",
+      "PMC13308909:12",
+      "PMC13308909:26",
+      "PMC13308909:45"
+    ],
+    "related": [
+      "PMC13308909:11",
+      "PMC13243390:9",
+      "PMC13308909:12",
+      "PMC13308909:25",
+      "PMC13308909:26",
+      "PMC13243390:5",
+      "PMC13308909:6",
+      "PMC13308909:25",
+      "PMC13243390:10",
+      "PMC13308909:12"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R05",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "single-center",
+      "single-centre",
+      "differences",
+      "difference",
+      "different"
+    ],
+    "base": [
+      "PMC13337682:24",
+      "PMC13511236:40",
+      "PMC13337682:21",
+      "PMC13512279:31",
+      "PMC13243390:3",
+      "PMC13212090:29",
+      "PMC13337682:22",
+      "PMC12916082:18",
+      "PMC13384892:32",
+      "PMC12942117:45"
+    ],
+    "related": [
+      "PMC13337682:24",
+      "PMC13511236:40",
+      "PMC13337682:21",
+      "PMC12916082:18",
+      "PMC13430781:46",
+      "PMC13175810:29",
+      "PMC13512279:31",
+      "PMC13522077:28",
+      "PMC12942117:45",
+      "PMC13430781:3"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R05",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13337682",
+      "PMC13511236",
+      "PMC12728071",
+      "PMC12900079"
+    ],
+    "missing": [],
+    "hints": [
+      "single-center",
+      "single-centre",
+      "differences",
+      "difference",
+      "different"
+    ],
+    "base": [
+      "PMC13337682:24",
+      "PMC13511236:40",
+      "PMC12728071:34",
+      "PMC13337682:21",
+      "PMC13337682:22",
+      "PMC12900079:23",
+      "PMC12900079:25",
+      "PMC13511236:7",
+      "PMC13511236:7",
+      "PMC13511236:18"
+    ],
+    "related": [
+      "PMC13337682:24",
+      "PMC13511236:40",
+      "PMC12900079:10",
+      "PMC13511236:7",
+      "PMC12728071:34",
+      "PMC13337682:21",
+      "PMC13337682:22",
+      "PMC13337682:20",
+      "PMC12900079:14",
+      "PMC12900079:14"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R05",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13337682:24",
+      "PMC13511236:40",
+      "PMC13337682:21",
+      "PMC13212090:29",
+      "PMC13337682:22",
+      "PMC13210196:54",
+      "PMC13512279:31",
+      "PMC13243390:3",
+      "PMC13149187:1",
+      "PMC13416165:47"
+    ],
+    "related": [
+      "PMC13337682:24",
+      "PMC13511236:40",
+      "PMC13337682:21",
+      "PMC13212090:29",
+      "PMC13337682:22",
+      "PMC13210196:54",
+      "PMC13512279:31",
+      "PMC13243390:3",
+      "PMC13149187:1",
+      "PMC13416165:47"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R05",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13337682",
+      "PMC13511236",
+      "PMC12728071",
+      "PMC12900079"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13337682:24",
+      "PMC13511236:40",
+      "PMC13337682:21",
+      "PMC13337682:22",
+      "PMC12728071:34",
+      "PMC12900079:25",
+      "PMC13511236:18",
+      "PMC13337682:25",
+      "PMC13337682:18",
+      "PMC13337682:1"
+    ],
+    "related": [
+      "PMC13337682:24",
+      "PMC13511236:40",
+      "PMC13337682:21",
+      "PMC13337682:22",
+      "PMC12728071:34",
+      "PMC12900079:25",
+      "PMC13511236:18",
+      "PMC13337682:25",
+      "PMC13337682:18",
+      "PMC13337682:1"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R06",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals"
+    ],
+    "base": [
+      "PMC13282274:22",
+      "PMC13511236:22",
+      "PMC13170889:8",
+      "PMC13430781:46",
+      "PMC13845919:6",
+      "PMC13379969:21",
+      "PMC13430781:3",
+      "PMC13282274:22",
+      "PMC13132481:12",
+      "PMC13512279:10"
+    ],
+    "related": [
+      "PMC13379969:21",
+      "PMC12916082:3",
+      "PMC13282274:22",
+      "PMC13430781:31",
+      "PMC13132481:12",
+      "PMC13117946:75",
+      "PMC13117946:47",
+      "PMC13511236:22",
+      "PMC13430781:46",
+      "PMC13512279:12"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R06",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13512279",
+      "PMC13845919",
+      "PMC12728071",
+      "PMC12900079"
+    ],
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals"
+    ],
+    "base": [
+      "PMC13845919:6",
+      "PMC13512279:3",
+      "PMC13512279:10",
+      "PMC13512279:29",
+      "PMC12900079:1",
+      "PMC12728071:1",
+      "PMC12728071:2",
+      "PMC12728071:32",
+      "PMC13512279:11",
+      "PMC13512279:1"
+    ],
+    "related": [
+      "PMC13845919:6",
+      "PMC13512279:3",
+      "PMC13512279:12",
+      "PMC13512279:11",
+      "PMC13512279:10",
+      "PMC13512279:31",
+      "PMC12728071:2",
+      "PMC13512279:17",
+      "PMC13512279:29",
+      "PMC12900079:11"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R06",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13282274:22",
+      "PMC13379969:21",
+      "PMC13845919:6",
+      "PMC13430781:3",
+      "PMC13430781:31",
+      "PMC13117946:54",
+      "PMC13117946:75",
+      "PMC13210196:11",
+      "PMC12916082:8",
+      "PMC13512279:10"
+    ],
+    "related": [
+      "PMC13282274:22",
+      "PMC13379969:21",
+      "PMC13845919:6",
+      "PMC13430781:3",
+      "PMC13430781:31",
+      "PMC13117946:54",
+      "PMC13117946:75",
+      "PMC13210196:11",
+      "PMC12916082:8",
+      "PMC13512279:10"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R06",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13512279",
+      "PMC13845919",
+      "PMC12728071",
+      "PMC12900079"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13845919:6",
+      "PMC13512279:10",
+      "PMC13512279:29",
+      "PMC13512279:3",
+      "PMC13512279:27",
+      "PMC13512279:27",
+      "PMC13512279:31",
+      "PMC12900079:1",
+      "PMC13845919:1",
+      "PMC13845919:3"
+    ],
+    "related": [
+      "PMC13845919:6",
+      "PMC13512279:10",
+      "PMC13512279:29",
+      "PMC13512279:3",
+      "PMC13512279:27",
+      "PMC13512279:27",
+      "PMC13512279:31",
+      "PMC12900079:1",
+      "PMC13845919:1",
+      "PMC13845919:3"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R07",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "improved",
+      "improvement",
+      "improvements",
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated"
+    ],
+    "base": [
+      "PMC13512279:21",
+      "PMC13512279:25",
+      "PMC13512279:31",
+      "PMC13512279:10",
+      "PMC13208209:40",
+      "PMC13210196:39",
+      "PMC13243390:18",
+      "PMC13527388:10",
+      "PMC13512279:10",
+      "PMC13511236:26"
+    ],
+    "related": [
+      "PMC13512279:21",
+      "PMC13512279:25",
+      "PMC13512279:31",
+      "PMC12942117:37",
+      "PMC13198997:19",
+      "PMC12728071:24",
+      "PMC13512279:24",
+      "PMC13527388:32",
+      "PMC13513956:50",
+      "PMC12900079:16"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R07",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13512279",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "improved",
+      "improvement",
+      "improvements",
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated"
+    ],
+    "base": [
+      "PMC13512279:21",
+      "PMC13512279:25",
+      "PMC13512279:31",
+      "PMC13512279:10",
+      "PMC12900079:16",
+      "PMC12900079:24",
+      "PMC13512279:10",
+      "PMC13512279:25",
+      "PMC12916082:22",
+      "PMC12728071:24"
+    ],
+    "related": [
+      "PMC13512279:21",
+      "PMC13512279:25",
+      "PMC12728071:24",
+      "PMC13512279:24",
+      "PMC13512279:31",
+      "PMC12900079:24",
+      "PMC12900079:16",
+      "PMC13512279:29",
+      "PMC12900079:4",
+      "PMC13512279:25"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R07",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13512279:21",
+      "PMC13512279:25",
+      "PMC13512279:31",
+      "PMC13282274:9",
+      "PMC13337682:7",
+      "PMC13308909:40",
+      "PMC13513956:59",
+      "PMC13140518:17",
+      "PMC13208209:40",
+      "PMC13144206:44"
+    ],
+    "related": [
+      "PMC13512279:21",
+      "PMC13512279:25",
+      "PMC13512279:31",
+      "PMC13282274:9",
+      "PMC13337682:7",
+      "PMC13308909:40",
+      "PMC13513956:59",
+      "PMC13140518:17",
+      "PMC13208209:40",
+      "PMC13144206:44"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R07",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13512279",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13512279:21",
+      "PMC13512279:25",
+      "PMC13512279:31",
+      "PMC12728071:4",
+      "PMC13512279:27",
+      "PMC12728071:32",
+      "PMC12728071:35",
+      "PMC13512279:10",
+      "PMC12728071:6",
+      "PMC12916082:1"
+    ],
+    "related": [
+      "PMC13512279:21",
+      "PMC13512279:25",
+      "PMC13512279:31",
+      "PMC12728071:4",
+      "PMC13512279:27",
+      "PMC12728071:32",
+      "PMC12728071:35",
+      "PMC13512279:10",
+      "PMC12728071:6",
+      "PMC12916082:1"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R08",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "effects",
+      "effect",
+      "impact",
+      "change",
+      "depression",
+      "depressive",
+      "mood"
+    ],
+    "base": [
+      "PMC13140518:20",
+      "PMC13140518:24",
+      "PMC13140518:25",
+      "PMC13140518:3",
+      "PMC13140518:16",
+      "PMC13140518:21",
+      "PMC13421397:30",
+      "PMC12900079:20",
+      "PMC13140518:18",
+      "PMC13140518:26"
+    ],
+    "related": [
+      "PMC13140518:24",
+      "PMC13140518:20",
+      "PMC13140518:3",
+      "PMC13140518:18",
+      "PMC13140518:25",
+      "PMC13140518:16",
+      "PMC12900079:24",
+      "PMC13140518:22",
+      "PMC13140518:23",
+      "PMC13421397:30"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R08",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13140518",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "effects",
+      "effect",
+      "impact",
+      "change",
+      "depression",
+      "depressive",
+      "mood"
+    ],
+    "base": [
+      "PMC13140518:25",
+      "PMC13140518:20",
+      "PMC13140518:24",
+      "PMC12900079:20",
+      "PMC13140518:16",
+      "PMC13140518:21",
+      "PMC13140518:18",
+      "PMC13140518:3",
+      "PMC12900079:24",
+      "PMC12900079:2"
+    ],
+    "related": [
+      "PMC13140518:18",
+      "PMC13140518:24",
+      "PMC13140518:3",
+      "PMC13140518:20",
+      "PMC12900079:24",
+      "PMC13140518:25",
+      "PMC13140518:22",
+      "PMC13140518:23",
+      "PMC13140518:16",
+      "PMC12900079:22"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R08",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13140518:24",
+      "PMC13140518:20",
+      "PMC13140518:3",
+      "PMC13140518:24",
+      "PMC13140518:22",
+      "PMC13140518:23",
+      "PMC13140518:26",
+      "PMC13140518:25",
+      "PMC12900079:9",
+      "PMC13166663:15"
+    ],
+    "related": [
+      "PMC13140518:24",
+      "PMC13140518:20",
+      "PMC13140518:3",
+      "PMC13140518:24",
+      "PMC13140518:22",
+      "PMC13140518:23",
+      "PMC13140518:26",
+      "PMC13140518:25",
+      "PMC12900079:9",
+      "PMC13166663:15"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R08",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13140518",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13140518:24",
+      "PMC13140518:20",
+      "PMC13140518:24",
+      "PMC12900079:9",
+      "PMC13140518:22",
+      "PMC13140518:23",
+      "PMC13140518:3",
+      "PMC13140518:25",
+      "PMC13140518:26",
+      "PMC12900079:12"
+    ],
+    "related": [
+      "PMC13140518:24",
+      "PMC13140518:20",
+      "PMC13140518:24",
+      "PMC12900079:9",
+      "PMC13140518:22",
+      "PMC13140518:23",
+      "PMC13140518:3",
+      "PMC13140518:25",
+      "PMC13140518:26",
+      "PMC12900079:12"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R09",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals",
+      "cognitive",
+      "cognition"
+    ],
+    "base": [
+      "PMC13511236:26",
+      "PMC13511236:24",
+      "PMC13511236:25",
+      "PMC13511236:22",
+      "PMC13511236:27",
+      "PMC13845919:13",
+      "PMC13511236:10",
+      "PMC13282274:22",
+      "PMC13132481:12",
+      "PMC13259178:5"
+    ],
+    "related": [
+      "PMC13511236:26",
+      "PMC13511236:22",
+      "PMC13511236:24",
+      "PMC13511236:25",
+      "PMC13511236:27",
+      "PMC13605262:46",
+      "PMC13132481:4",
+      "PMC13132481:49",
+      "PMC12916082:3",
+      "PMC13384892:26"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R09",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13511236",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals",
+      "cognitive",
+      "cognition"
+    ],
+    "base": [
+      "PMC13511236:26",
+      "PMC13511236:22",
+      "PMC13511236:27",
+      "PMC13511236:24",
+      "PMC13511236:25",
+      "PMC13511236:10",
+      "PMC13511236:45",
+      "PMC13511236:8",
+      "PMC13511236:1",
+      "PMC13511236:2"
+    ],
+    "related": [
+      "PMC13511236:22",
+      "PMC13511236:26",
+      "PMC13511236:27",
+      "PMC13511236:24",
+      "PMC13511236:25",
+      "PMC12916082:3",
+      "PMC13511236:20",
+      "PMC13511236:10",
+      "PMC13511236:45",
+      "PMC13511236:37"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R09",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessed",
+      "measures",
+      "intervals"
+    ],
+    "base": [
+      "PMC13511236:27",
+      "PMC13511236:26",
+      "PMC13511236:24",
+      "PMC13511236:25",
+      "PMC13511236:22",
+      "PMC13454830:10",
+      "PMC13170889:2",
+      "PMC13845919:13",
+      "PMC13511236:45",
+      "PMC13511236:10"
+    ],
+    "related": [
+      "PMC13511236:27",
+      "PMC13605262:46",
+      "PMC13511236:26",
+      "PMC13511236:22",
+      "PMC13379969:48",
+      "PMC13117946:47",
+      "PMC13379969:21",
+      "PMC13511236:20",
+      "PMC13511236:24",
+      "PMC13511236:25"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R09",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13511236",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessed",
+      "measures",
+      "intervals"
+    ],
+    "base": [
+      "PMC13511236:27",
+      "PMC13511236:26",
+      "PMC13511236:22",
+      "PMC13511236:24",
+      "PMC13511236:25",
+      "PMC13511236:45",
+      "PMC13511236:10",
+      "PMC12900079:12",
+      "PMC13511236:8",
+      "PMC13511236:37"
+    ],
+    "related": [
+      "PMC13511236:27",
+      "PMC13511236:26",
+      "PMC13511236:22",
+      "PMC12916082:3",
+      "PMC13511236:20",
+      "PMC13511236:24",
+      "PMC13511236:25",
+      "PMC13511236:45",
+      "PMC13511236:37",
+      "PMC13511236:23"
+    ]
+  },
+  {
+    "group": "development",
+    "id": "R10",
+    "language": "zh",
+    "scope": "all",
+    "missing": [
+      "NCT99998127"
+    ],
+    "hints": [
+      "follow-up",
+      "followup",
+      "longitudinal",
+      "time"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R10",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082",
+      "PMC12942117"
+    ],
+    "missing": [
+      "NCT99998127"
+    ],
+    "hints": [
+      "follow-up",
+      "followup",
+      "longitudinal",
+      "time"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R10",
+    "language": "en",
+    "scope": "all",
+    "missing": [
+      "NCT99998127"
+    ],
+    "hints": [
+      "followup",
+      "longitudinal",
+      "time"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R10",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082",
+      "PMC12942117"
+    ],
+    "missing": [
+      "NCT99998127"
+    ],
+    "hints": [
+      "followup",
+      "longitudinal",
+      "time"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R11",
+    "language": "zh",
+    "scope": "all",
+    "missing": [
+      "ZYXQ-9971"
+    ],
+    "hints": [
+      "scores",
+      "scoring",
+      "scales",
+      "scale"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R11",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082",
+      "PMC12942117"
+    ],
+    "missing": [
+      "ZYXQ-9971"
+    ],
+    "hints": [
+      "scores",
+      "scoring",
+      "scales",
+      "scale"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R11",
+    "language": "en",
+    "scope": "all",
+    "missing": [
+      "ZYXQ-9971"
+    ],
+    "hints": [],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R11",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082",
+      "PMC12942117"
+    ],
+    "missing": [
+      "ZYXQ-9971"
+    ],
+    "hints": [],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R12",
+    "language": "zh",
+    "scope": "all",
+    "missing": [
+      "OAX-72156"
+    ],
+    "hints": [],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R12",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082",
+      "PMC12942117"
+    ],
+    "missing": [
+      "OAX-72156"
+    ],
+    "hints": [],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R12",
+    "language": "en",
+    "scope": "all",
+    "missing": [
+      "OAX-72156"
+    ],
+    "hints": [],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "development",
+    "id": "R12",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082",
+      "PMC12942117"
+    ],
+    "missing": [
+      "OAX-72156"
+    ],
+    "hints": [],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "transfer",
+    "id": "T01",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "inconsistent",
+      "differences",
+      "heterogeneity",
+      "patients"
+    ],
+    "base": [],
+    "related": [
+      "PMC13454830:68",
+      "PMC13454830:122",
+      "PMC13454830:132",
+      "PMC12916082:29",
+      "PMC13149187:2",
+      "PMC13149187:2",
+      "PMC13379969:29",
+      "PMC13530904:6",
+      "PMC13132481:41",
+      "PMC13259178:25"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T01",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13605262",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "inconsistent",
+      "differences",
+      "heterogeneity",
+      "patients"
+    ],
+    "base": [],
+    "related": [
+      "PMC12916082:29",
+      "PMC13605262:22",
+      "PMC12916082:13",
+      "PMC12916082:30",
+      "PMC13605262:49",
+      "PMC12916082:34",
+      "PMC13605262:33",
+      "PMC13605262:36",
+      "PMC13605262:43",
+      "PMC13605262:46"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T01",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13166663:15",
+      "PMC13605262:12",
+      "PMC13605262:56",
+      "PMC13845919:8",
+      "PMC12942117:41",
+      "PMC13175810:12",
+      "PMC13175810:12",
+      "PMC13430781:18",
+      "PMC13605262:53",
+      "PMC13605262:32"
+    ],
+    "related": [
+      "PMC13166663:15",
+      "PMC13605262:12",
+      "PMC13605262:56",
+      "PMC13845919:8",
+      "PMC12942117:41",
+      "PMC13175810:12",
+      "PMC13175810:12",
+      "PMC13430781:18",
+      "PMC13605262:53",
+      "PMC13605262:32"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T01",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13605262",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13605262:12",
+      "PMC13605262:56",
+      "PMC13605262:44",
+      "PMC12900079:9",
+      "PMC13605262:53",
+      "PMC13605262:32",
+      "PMC13605262:11",
+      "PMC13605262:54",
+      "PMC13605262:42",
+      "PMC12916082:24"
+    ],
+    "related": [
+      "PMC13605262:12",
+      "PMC13605262:56",
+      "PMC13605262:44",
+      "PMC12900079:9",
+      "PMC13605262:53",
+      "PMC13605262:32",
+      "PMC13605262:11",
+      "PMC13605262:54",
+      "PMC13605262:42",
+      "PMC12916082:24"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T02",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "decreased",
+      "reduction",
+      "lower",
+      "reduced",
+      "mood",
+      "emotional",
+      "depression",
+      "depressive",
+      "worry",
+      "anxiety",
+      "anxious",
+      "distress"
+    ],
+    "base": [
+      "PMC13512279:1",
+      "PMC13512279:10",
+      "PMC13512279:10",
+      "PMC13512279:21",
+      "PMC13512279:25",
+      "PMC13512279:29",
+      "PMC13259178:6",
+      "PMC13259178:12",
+      "PMC13259178:54",
+      "PMC13140518:2"
+    ],
+    "related": [
+      "PMC13210196:52",
+      "PMC13454830:3",
+      "PMC13208209:3",
+      "PMC13530904:40",
+      "PMC13421397:31",
+      "PMC13530904:38",
+      "PMC13530904:31",
+      "PMC13430781:17",
+      "PMC13212090:26",
+      "PMC13208209:36"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T02",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13454830",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "decreased",
+      "reduction",
+      "lower",
+      "reduced",
+      "mood",
+      "emotional",
+      "depression",
+      "depressive",
+      "worry",
+      "anxiety",
+      "anxious",
+      "distress"
+    ],
+    "base": [
+      "PMC12916082:1",
+      "PMC12916082:28",
+      "PMC13454830:3",
+      "PMC13454830:5",
+      "PMC13454830:11",
+      "PMC13454830:25",
+      "PMC13454830:31",
+      "PMC13454830:34",
+      "PMC13454830:39",
+      "PMC13454830:44"
+    ],
+    "related": [
+      "PMC13454830:3",
+      "PMC13454830:111",
+      "PMC13454830:103",
+      "PMC12916082:26",
+      "PMC13454830:5",
+      "PMC13454830:50",
+      "PMC13454830:62",
+      "PMC13454830:63",
+      "PMC13454830:100",
+      "PMC12728071:29"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T02",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "statistically",
+      "significant"
+    ],
+    "base": [
+      "PMC13512279:29",
+      "PMC13140518:18",
+      "PMC12900079:2",
+      "PMC13259178:54",
+      "PMC13208209:36",
+      "PMC13337682:9",
+      "PMC13421397:4",
+      "PMC13421397:30",
+      "PMC13132481:1",
+      "PMC13198997:13"
+    ],
+    "related": [
+      "PMC13512279:29",
+      "PMC13140518:18",
+      "PMC13845919:19",
+      "PMC12942117:31",
+      "PMC13454830:110",
+      "PMC13512279:25",
+      "PMC13454830:44",
+      "PMC13454830:102",
+      "PMC13530904:24",
+      "PMC13384892:29"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T02",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13454830",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "statistically",
+      "significant"
+    ],
+    "base": [
+      "PMC12900079:2",
+      "PMC13454830:109",
+      "PMC13454830:40",
+      "PMC13454830:68",
+      "PMC13454830:132",
+      "PMC13454830:104",
+      "PMC13454830:111",
+      "PMC13454830:3",
+      "PMC13454830:44",
+      "PMC13454830:102"
+    ],
+    "related": [
+      "PMC13454830:44",
+      "PMC13454830:102",
+      "PMC13454830:110",
+      "PMC13454830:109",
+      "PMC12900079:2",
+      "PMC13454830:61",
+      "PMC13454830:116",
+      "PMC13454830:123",
+      "PMC13454830:104",
+      "PMC13454830:111"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T03",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "intervals",
+      "duration",
+      "frequency",
+      "months",
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "patients",
+      "postoperative",
+      "surgery",
+      "support",
+      "peer"
+    ],
+    "base": [],
+    "related": [
+      "PMC13513956:25",
+      "PMC13522077:40",
+      "PMC13513956:50",
+      "PMC13527388:32",
+      "PMC12728071:32",
+      "PMC13198997:19",
+      "PMC12728071:24",
+      "PMC13522077:3",
+      "PMC13210196:44",
+      "PMC13208209:24"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T03",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13513956",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "intervals",
+      "duration",
+      "frequency",
+      "months",
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "patients",
+      "postoperative",
+      "surgery",
+      "support",
+      "peer"
+    ],
+    "base": [],
+    "related": [
+      "PMC13513956:25",
+      "PMC12728071:32",
+      "PMC13513956:50",
+      "PMC13513956:9",
+      "PMC12728071:24",
+      "PMC12728071:8",
+      "PMC13513956:8",
+      "PMC12728071:3",
+      "PMC12728071:19",
+      "PMC12728071:25"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T03",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "statistically",
+      "significant"
+    ],
+    "base": [
+      "PMC12916082:30",
+      "PMC13132481:14",
+      "PMC13132481:4",
+      "PMC13605262:43",
+      "PMC13303212:1",
+      "PMC13117946:95",
+      "PMC13149187:19",
+      "PMC13416165:16",
+      "PMC13530904:8",
+      "PMC13243390:3"
+    ],
+    "related": [
+      "PMC12916082:30",
+      "PMC13513956:25",
+      "PMC13513956:50",
+      "PMC13527388:32",
+      "PMC13132481:14",
+      "PMC13527388:27",
+      "PMC13303212:25",
+      "PMC13303212:1",
+      "PMC13605262:43",
+      "PMC13243390:3"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T03",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13513956",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "statistically",
+      "significant"
+    ],
+    "base": [
+      "PMC12916082:30",
+      "PMC12728071:30",
+      "PMC12728071:31",
+      "PMC12916082:9",
+      "PMC12916082:2",
+      "PMC12728071:2",
+      "PMC12728071:3",
+      "PMC12728071:6",
+      "PMC12728071:17",
+      "PMC12728071:32"
+    ],
+    "related": [
+      "PMC12916082:30",
+      "PMC13513956:25",
+      "PMC13513956:50",
+      "PMC13513956:41",
+      "PMC12900079:12",
+      "PMC12728071:30",
+      "PMC12900079:18",
+      "PMC13513956:57",
+      "PMC12900079:16",
+      "PMC12728071:31"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T04",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "differences",
+      "difference",
+      "different",
+      "statistically",
+      "significant",
+      "financial",
+      "cost",
+      "costs",
+      "home",
+      "home-based"
+    ],
+    "base": [],
+    "related": [
+      "PMC13308909:4",
+      "PMC13243390:25",
+      "PMC13117946:90",
+      "PMC12942117:24",
+      "PMC13303212:29",
+      "PMC13384892:21",
+      "PMC13513956:51",
+      "PMC13149187:12",
+      "PMC13149187:17",
+      "PMC13337682:8"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T04",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13212090",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "differences",
+      "difference",
+      "different",
+      "statistically",
+      "significant",
+      "financial",
+      "cost",
+      "costs",
+      "home",
+      "home-based"
+    ],
+    "base": [],
+    "related": [
+      "PMC13212090:25",
+      "PMC12916082:27",
+      "PMC12916082:17",
+      "PMC12916082:23",
+      "PMC12728071:23",
+      "PMC12916082:19",
+      "PMC13212090:19",
+      "PMC13212090:21",
+      "PMC12900079:10",
+      "PMC12900079:16"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T04",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13149187:16",
+      "PMC13527388:13",
+      "PMC13212090:17",
+      "PMC13676304:8",
+      "PMC12728071:23",
+      "PMC13337682:1",
+      "PMC13243390:10",
+      "PMC12728071:22",
+      "PMC13676304:31",
+      "PMC13166663:29"
+    ],
+    "related": [
+      "PMC13149187:16",
+      "PMC13527388:13",
+      "PMC13212090:17",
+      "PMC13676304:8",
+      "PMC12728071:23",
+      "PMC13337682:1",
+      "PMC13243390:10",
+      "PMC12728071:22",
+      "PMC13676304:31",
+      "PMC13166663:29"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T04",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13212090",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13212090:17",
+      "PMC12728071:23",
+      "PMC12900079:14",
+      "PMC12728071:22",
+      "PMC12728071:11",
+      "PMC13212090:18",
+      "PMC13212090:19",
+      "PMC13212090:20",
+      "PMC13212090:21",
+      "PMC12916082:27"
+    ],
+    "related": [
+      "PMC13212090:17",
+      "PMC12728071:23",
+      "PMC12900079:14",
+      "PMC12728071:22",
+      "PMC12728071:11",
+      "PMC13212090:18",
+      "PMC13212090:19",
+      "PMC13212090:20",
+      "PMC13212090:21",
+      "PMC12916082:27"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T05",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "differences",
+      "difference",
+      "different",
+      "physical",
+      "support",
+      "peer"
+    ],
+    "base": [
+      "PMC13282274:6",
+      "PMC13282274:24",
+      "PMC13282274:25",
+      "PMC13282274:26",
+      "PMC13282274:27",
+      "PMC13282274:28",
+      "PMC13282274:28"
+    ],
+    "related": [
+      "PMC13282274:28",
+      "PMC13282274:28",
+      "PMC13282274:25",
+      "PMC13282274:26",
+      "PMC13282274:27",
+      "PMC13282274:6",
+      "PMC13282274:24",
+      "PMC13605262:39",
+      "PMC13129483:20",
+      "PMC13129483:23"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T05",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13282274",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "differences",
+      "difference",
+      "different",
+      "physical",
+      "support",
+      "peer"
+    ],
+    "base": [
+      "PMC13282274:6",
+      "PMC13282274:24",
+      "PMC13282274:25",
+      "PMC13282274:26",
+      "PMC13282274:27",
+      "PMC13282274:28",
+      "PMC13282274:28"
+    ],
+    "related": [
+      "PMC13282274:28",
+      "PMC13282274:28",
+      "PMC13282274:25",
+      "PMC13282274:26",
+      "PMC13282274:27",
+      "PMC12728071:31",
+      "PMC12916082:23",
+      "PMC13282274:6",
+      "PMC13282274:24",
+      "PMC13282274:41"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T05",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "difference",
+      "different"
+    ],
+    "base": [
+      "PMC13282274:25",
+      "PMC13282274:6",
+      "PMC13282274:26",
+      "PMC13282274:27",
+      "PMC13282274:28",
+      "PMC13282274:28",
+      "PMC13259178:25",
+      "PMC13282274:24",
+      "PMC13282274:36",
+      "PMC13210196:29"
+    ],
+    "related": [
+      "PMC13282274:25",
+      "PMC13282274:6",
+      "PMC13282274:28",
+      "PMC13282274:28",
+      "PMC13259178:25",
+      "PMC13282274:26",
+      "PMC13282274:27",
+      "PMC13282274:24",
+      "PMC13384892:4",
+      "PMC13210196:29"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T05",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13282274",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "difference",
+      "different"
+    ],
+    "base": [
+      "PMC13282274:25",
+      "PMC13282274:6",
+      "PMC13282274:26",
+      "PMC13282274:27",
+      "PMC13282274:28",
+      "PMC13282274:28",
+      "PMC13282274:24",
+      "PMC13282274:36",
+      "PMC12900079:6",
+      "PMC12900079:6"
+    ],
+    "related": [
+      "PMC13282274:25",
+      "PMC13282274:28",
+      "PMC13282274:28",
+      "PMC13282274:6",
+      "PMC13282274:26",
+      "PMC13282274:27",
+      "PMC12900079:25",
+      "PMC13282274:24",
+      "PMC13282274:36",
+      "PMC13282274:37"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T06",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "differences",
+      "difference",
+      "different",
+      "statistically",
+      "significant"
+    ],
+    "base": [
+      "PMC13259178:75",
+      "PMC12900079:16",
+      "PMC12900079:24",
+      "PMC13140518:16",
+      "PMC13140518:21",
+      "PMC13282274:26",
+      "PMC13282274:27",
+      "PMC13282274:28",
+      "PMC13282274:28",
+      "PMC13282274:31"
+    ],
+    "related": [
+      "PMC13605262:38",
+      "PMC13210196:28",
+      "PMC13527388:41",
+      "PMC13303212:29",
+      "PMC13384892:21",
+      "PMC13513956:51",
+      "PMC13149187:12",
+      "PMC13149187:17",
+      "PMC13522077:35",
+      "PMC13282274:28"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T06",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12900079",
+      "PMC12728071",
+      "PMC12916082",
+      "PMC12942117"
+    ],
+    "missing": [],
+    "hints": [
+      "differences",
+      "difference",
+      "different",
+      "statistically",
+      "significant"
+    ],
+    "base": [
+      "PMC12900079:16",
+      "PMC12900079:24",
+      "PMC12916082:21",
+      "PMC12916082:21",
+      "PMC12916082:22",
+      "PMC12728071:24",
+      "PMC12900079:10",
+      "PMC12900079:20",
+      "PMC12916082:4",
+      "PMC12916082:18"
+    ],
+    "related": [
+      "PMC12900079:10",
+      "PMC12942117:28",
+      "PMC12916082:17",
+      "PMC12916082:23",
+      "PMC12900079:16",
+      "PMC12942117:24",
+      "PMC12728071:23",
+      "PMC12916082:21",
+      "PMC12916082:21",
+      "PMC12916082:18"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T06",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "difference",
+      "different",
+      "statistically",
+      "significant"
+    ],
+    "base": [
+      "PMC12900079:25",
+      "PMC13132481:46",
+      "PMC13132481:46",
+      "PMC13175810:30",
+      "PMC13140518:25",
+      "PMC13845919:23",
+      "PMC13170889:1",
+      "PMC13676304:11",
+      "PMC13454830:56",
+      "PMC13379969:48"
+    ],
+    "related": [
+      "PMC13149187:17",
+      "PMC13117946:33",
+      "PMC13175810:21",
+      "PMC13210196:31",
+      "PMC13210196:29",
+      "PMC13379969:19",
+      "PMC13527388:41",
+      "PMC12900079:25",
+      "PMC13140518:25",
+      "PMC13379969:48"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T06",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12900079",
+      "PMC12728071",
+      "PMC12916082",
+      "PMC12942117"
+    ],
+    "missing": [],
+    "hints": [
+      "difference",
+      "different",
+      "statistically",
+      "significant"
+    ],
+    "base": [
+      "PMC12900079:25",
+      "PMC12900079:19",
+      "PMC12916082:27",
+      "PMC12916082:13",
+      "PMC12900079:12",
+      "PMC12728071:1",
+      "PMC12916082:30",
+      "PMC12900079:2",
+      "PMC12942117:2",
+      "PMC12942117:33"
+    ],
+    "related": [
+      "PMC12900079:25",
+      "PMC12942117:28",
+      "PMC12916082:17",
+      "PMC12916082:23",
+      "PMC12728071:23",
+      "PMC12916082:13",
+      "PMC12900079:12",
+      "PMC12728071:1",
+      "PMC12916082:30",
+      "PMC12900079:14"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T07",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "self-report",
+      "self-reported",
+      "questionnaire",
+      "questionnaires"
+    ],
+    "base": [
+      "PMC13512279:10",
+      "PMC13512279:10",
+      "PMC12900079:5",
+      "PMC12900079:5",
+      "PMC12900079:6",
+      "PMC12900079:6",
+      "PMC12900079:7",
+      "PMC12900079:8",
+      "PMC12900079:10",
+      "PMC13430781:8"
+    ],
+    "related": [
+      "PMC13198997:8",
+      "PMC13530904:45",
+      "PMC12728071:16",
+      "PMC13198997:15",
+      "PMC13259178:25",
+      "PMC13259178:25",
+      "PMC13170889:6",
+      "PMC13170889:45",
+      "PMC13337682:24",
+      "PMC13511236:42"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T07",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13430781",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "self-report",
+      "self-reported",
+      "questionnaire",
+      "questionnaires"
+    ],
+    "base": [
+      "PMC12900079:5",
+      "PMC12900079:5",
+      "PMC12900079:6",
+      "PMC12900079:6",
+      "PMC12900079:7",
+      "PMC12900079:8",
+      "PMC12900079:10",
+      "PMC12916082:3",
+      "PMC13430781:6",
+      "PMC13430781:8"
+    ],
+    "related": [
+      "PMC12728071:16",
+      "PMC12900079:6",
+      "PMC13430781:6",
+      "PMC12900079:5",
+      "PMC12916082:34",
+      "PMC13430781:16",
+      "PMC12728071:8",
+      "PMC12728071:10",
+      "PMC12728071:20",
+      "PMC12900079:5"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T07",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated"
+    ],
+    "base": [
+      "PMC13430781:8",
+      "PMC13527388:18",
+      "PMC13212090:4",
+      "PMC13308909:8",
+      "PMC13430781:7",
+      "PMC13210196:41",
+      "PMC13212090:6",
+      "PMC13453781:3",
+      "PMC13511236:14",
+      "PMC13170889:9"
+    ],
+    "related": [
+      "PMC13430781:8",
+      "PMC13513956:50",
+      "PMC13303212:25",
+      "PMC13527388:32",
+      "PMC13527388:18",
+      "PMC13212090:4",
+      "PMC13308909:8",
+      "PMC13430781:7",
+      "PMC13303212:20",
+      "PMC13170889:9"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T07",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13430781",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated"
+    ],
+    "base": [
+      "PMC13430781:8",
+      "PMC13430781:7",
+      "PMC12728071:11",
+      "PMC12900079:8",
+      "PMC12728071:17",
+      "PMC12916082:3",
+      "PMC12900079:6",
+      "PMC12916082:3",
+      "PMC13430781:46",
+      "PMC12728071:3"
+    ],
+    "related": [
+      "PMC13430781:8",
+      "PMC13430781:7",
+      "PMC12900079:4",
+      "PMC12728071:11",
+      "PMC12728071:24",
+      "PMC12900079:8",
+      "PMC12900079:2",
+      "PMC12900079:21",
+      "PMC12728071:17",
+      "PMC12728071:13"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T08",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13259178:13",
+      "PMC13140518:1",
+      "PMC13208209:44",
+      "PMC13308909:32",
+      "PMC13605262:2",
+      "PMC13605262:28",
+      "PMC13511236:4",
+      "PMC13511236:30",
+      "PMC13511236:39",
+      "PMC13421397:1"
+    ],
+    "related": [
+      "PMC13259178:13",
+      "PMC13140518:1",
+      "PMC13208209:44",
+      "PMC13308909:32",
+      "PMC13605262:2",
+      "PMC13605262:28",
+      "PMC13511236:4",
+      "PMC13511236:30",
+      "PMC13511236:39",
+      "PMC13421397:1"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T08",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13210196",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC12916082:9",
+      "PMC13210196:4",
+      "PMC13210196:9",
+      "PMC13210196:15",
+      "PMC13210196:14",
+      "PMC13210196:27",
+      "PMC13210196:32",
+      "PMC12916082:4",
+      "PMC12916082:34",
+      "PMC13210196:30"
+    ],
+    "related": [
+      "PMC12916082:9",
+      "PMC13210196:4",
+      "PMC13210196:9",
+      "PMC13210196:15",
+      "PMC13210196:14",
+      "PMC13210196:27",
+      "PMC13210196:32",
+      "PMC12916082:4",
+      "PMC12916082:34",
+      "PMC13210196:30"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T08",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13308909:2",
+      "PMC13175810:29",
+      "PMC13454830:119",
+      "PMC13198997:17",
+      "PMC13512279:2",
+      "PMC13208209:1",
+      "PMC13337682:16",
+      "PMC13166663:13",
+      "PMC12900079:12",
+      "PMC13308909:32"
+    ],
+    "related": [
+      "PMC13308909:2",
+      "PMC13175810:29",
+      "PMC13454830:119",
+      "PMC13198997:17",
+      "PMC13512279:2",
+      "PMC13208209:1",
+      "PMC13337682:16",
+      "PMC13166663:13",
+      "PMC12900079:12",
+      "PMC13308909:32"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T08",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13210196",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC12900079:12",
+      "PMC13210196:9",
+      "PMC13210196:32",
+      "PMC13210196:14",
+      "PMC13210196:55",
+      "PMC12916082:34",
+      "PMC13210196:15",
+      "PMC12916082:4",
+      "PMC13210196:4",
+      "PMC13210196:49"
+    ],
+    "related": [
+      "PMC12900079:12",
+      "PMC13210196:9",
+      "PMC13210196:32",
+      "PMC13210196:14",
+      "PMC13210196:55",
+      "PMC12916082:34",
+      "PMC13210196:15",
+      "PMC12916082:4",
+      "PMC13210196:4",
+      "PMC13210196:49"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T09",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "advice",
+      "guidance",
+      "counseling",
+      "weight"
+    ],
+    "base": [],
+    "related": [
+      "PMC13259178:57",
+      "PMC13170889:20",
+      "PMC13212090:7",
+      "PMC13129483:27",
+      "PMC13676304:10",
+      "PMC13170889:42",
+      "PMC13175810:8",
+      "PMC13144206:50",
+      "PMC13416165:22",
+      "PMC13416165:26"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T09",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13676304",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "advice",
+      "guidance",
+      "counseling",
+      "weight"
+    ],
+    "base": [],
+    "related": [
+      "PMC13676304:10",
+      "PMC12916082:32",
+      "PMC13676304:4",
+      "PMC13676304:11"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T09",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13676304:10",
+      "PMC13117946:1",
+      "PMC13530904:8",
+      "PMC12916082:3",
+      "PMC13512279:1",
+      "PMC13198997:25",
+      "PMC13337682:3",
+      "PMC13530904:37",
+      "PMC13530904:40",
+      "PMC13208209:4"
+    ],
+    "related": [
+      "PMC13676304:10",
+      "PMC13117946:1",
+      "PMC13530904:8",
+      "PMC12916082:3",
+      "PMC13512279:1",
+      "PMC13198997:25",
+      "PMC13337682:3",
+      "PMC13530904:37",
+      "PMC13530904:40",
+      "PMC13208209:4"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T09",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13676304",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13676304:10",
+      "PMC12916082:3",
+      "PMC12900079:6",
+      "PMC12916082:4",
+      "PMC13676304:11",
+      "PMC13676304:2",
+      "PMC12900079:25",
+      "PMC12900079:5",
+      "PMC13676304:8",
+      "PMC13676304:7"
+    ],
+    "related": [
+      "PMC13676304:10",
+      "PMC12916082:3",
+      "PMC12900079:6",
+      "PMC12916082:4",
+      "PMC13676304:11",
+      "PMC13676304:2",
+      "PMC12900079:25",
+      "PMC12900079:5",
+      "PMC13676304:8",
+      "PMC13676304:7"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T10",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "combined",
+      "pooled",
+      "overall",
+      "meta-analysis",
+      "exercise",
+      "activity",
+      "training",
+      "diet",
+      "dietary",
+      "nutrition"
+    ],
+    "base": [],
+    "related": [
+      "PMC13259178:18",
+      "PMC13259178:20",
+      "PMC13259178:56",
+      "PMC13259178:34",
+      "PMC13259178:25",
+      "PMC13259178:45",
+      "PMC13513956:50",
+      "PMC13282274:7",
+      "PMC13175810:25",
+      "PMC12942117:39"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T10",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13259178",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "combined",
+      "pooled",
+      "overall",
+      "meta-analysis",
+      "exercise",
+      "activity",
+      "training",
+      "diet",
+      "dietary",
+      "nutrition"
+    ],
+    "base": [],
+    "related": [
+      "PMC13259178:18",
+      "PMC13259178:20",
+      "PMC13259178:45",
+      "PMC13259178:25",
+      "PMC13259178:34",
+      "PMC13259178:56",
+      "PMC12916082:30",
+      "PMC13259178:40",
+      "PMC13259178:68",
+      "PMC12728071:24"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T10",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "exercise",
+      "training",
+      "dietary",
+      "nutrition"
+    ],
+    "base": [
+      "PMC13259178:18",
+      "PMC13454830:126",
+      "PMC12916082:7",
+      "PMC13140518:6",
+      "PMC13208209:11",
+      "PMC13259178:25",
+      "PMC13259178:34",
+      "PMC13259178:56",
+      "PMC13129483:9",
+      "PMC13511236:36"
+    ],
+    "related": [
+      "PMC13259178:18",
+      "PMC13259178:20",
+      "PMC13259178:56",
+      "PMC13282274:7",
+      "PMC13259178:34",
+      "PMC13175810:25",
+      "PMC13454830:126",
+      "PMC13282274:39",
+      "PMC13259178:71",
+      "PMC13259178:36"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T10",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13259178",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [
+      "exercise",
+      "training",
+      "dietary",
+      "nutrition"
+    ],
+    "base": [
+      "PMC13259178:18",
+      "PMC12916082:7",
+      "PMC13259178:25",
+      "PMC13259178:34",
+      "PMC12916082:7",
+      "PMC13259178:56",
+      "PMC12916082:24",
+      "PMC13259178:8",
+      "PMC13259178:70",
+      "PMC13259178:36"
+    ],
+    "related": [
+      "PMC13259178:18",
+      "PMC13259178:20",
+      "PMC13259178:34",
+      "PMC13259178:56",
+      "PMC13259178:63",
+      "PMC13259178:68",
+      "PMC13259178:79",
+      "PMC13259178:25",
+      "PMC12916082:7",
+      "PMC13259178:36"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T11",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "transfer",
+    "id": "T11",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13421397",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "transfer",
+    "id": "T11",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13421397:11",
+      "PMC13605262:20",
+      "PMC13421397:12",
+      "PMC13379969:16",
+      "PMC13129483:14",
+      "PMC13117946:28",
+      "PMC13144206:10",
+      "PMC13430781:8",
+      "PMC13676304:11",
+      "PMC13845919:21"
+    ],
+    "related": [
+      "PMC13421397:11",
+      "PMC13605262:20",
+      "PMC13421397:12",
+      "PMC13379969:16",
+      "PMC13129483:14",
+      "PMC13117946:28",
+      "PMC13144206:10",
+      "PMC13430781:8",
+      "PMC13676304:11",
+      "PMC13845919:21"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T11",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13421397",
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13421397:11",
+      "PMC13421397:12",
+      "PMC12728071:20",
+      "PMC12900079:25",
+      "PMC13421397:10",
+      "PMC12916082:7",
+      "PMC12916082:9",
+      "PMC12900079:23",
+      "PMC13421397:5",
+      "PMC12916082:34"
+    ],
+    "related": [
+      "PMC13421397:11",
+      "PMC13421397:12",
+      "PMC12728071:20",
+      "PMC12900079:25",
+      "PMC13421397:10",
+      "PMC12916082:7",
+      "PMC12916082:9",
+      "PMC12900079:23",
+      "PMC13421397:5",
+      "PMC12916082:34"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T12",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals",
+      "support",
+      "peer"
+    ],
+    "base": [
+      "PMC12728071:14"
+    ],
+    "related": [
+      "PMC13132481:4",
+      "PMC12728071:14",
+      "PMC13512279:31",
+      "PMC13132481:49",
+      "PMC13512279:12",
+      "PMC13416165:27",
+      "PMC12916082:3",
+      "PMC13117946:75",
+      "PMC13511236:23",
+      "PMC13132481:26"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T12",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082",
+      "PMC12942117"
+    ],
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals",
+      "support",
+      "peer"
+    ],
+    "base": [
+      "PMC12728071:14"
+    ],
+    "related": [
+      "PMC12728071:14",
+      "PMC12916082:3",
+      "PMC12728071:32",
+      "PMC12916082:3",
+      "PMC12916082:9",
+      "PMC12728071:12",
+      "PMC12916082:21",
+      "PMC12916082:32",
+      "PMC12900079:11",
+      "PMC12942117:10"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T12",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC12728071:14",
+      "PMC13605262:38",
+      "PMC13605262:28",
+      "PMC13166663:23",
+      "PMC13453781:27",
+      "PMC13208209:9",
+      "PMC13166663:9",
+      "PMC13144206:22",
+      "PMC13144206:28",
+      "PMC13384892:21"
+    ],
+    "related": [
+      "PMC12728071:14",
+      "PMC13605262:38",
+      "PMC13605262:28",
+      "PMC13166663:23",
+      "PMC13453781:27",
+      "PMC13208209:9",
+      "PMC13166663:9",
+      "PMC13144206:22",
+      "PMC13144206:28",
+      "PMC13384892:21"
+    ]
+  },
+  {
+    "group": "transfer",
+    "id": "T12",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12728071",
+      "PMC12900079",
+      "PMC12916082",
+      "PMC12942117"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC12728071:14",
+      "PMC12728071:4",
+      "PMC12900079:7",
+      "PMC12728071:9",
+      "PMC12728071:27",
+      "PMC12916082:31",
+      "PMC12942117:38",
+      "PMC12916082:11",
+      "PMC12728071:13",
+      "PMC12728071:15"
+    ],
+    "related": [
+      "PMC12728071:14",
+      "PMC12728071:4",
+      "PMC12900079:7",
+      "PMC12728071:9",
+      "PMC12728071:27",
+      "PMC12916082:31",
+      "PMC12942117:38",
+      "PMC12916082:11",
+      "PMC12728071:13",
+      "PMC12728071:15"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H01",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "screening",
+      "life",
+      "expectancy",
+      "years",
+      "survival"
+    ],
+    "base": [
+      "PMC13333999:1",
+      "PMC13565422:18",
+      "PMC12976965:5",
+      "PMC12976965:12",
+      "PMC13139992:1",
+      "PMC13565422:16",
+      "PMC13565422:19",
+      "PMC13139992:1",
+      "PMC13801753:4",
+      "PMC12976965:34"
+    ],
+    "related": [
+      "PMC13565422:18",
+      "PMC13565422:16",
+      "PMC13107805:1",
+      "PMC13565422:24",
+      "PMC13333999:1",
+      "PMC13362903:2",
+      "PMC13565422:25",
+      "PMC13565422:30",
+      "PMC13565422:35",
+      "PMC13139992:27"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H01",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13565422",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "screening",
+      "life",
+      "expectancy",
+      "years",
+      "survival"
+    ],
+    "base": [
+      "PMC13565422:18",
+      "PMC12588826:15",
+      "PMC12588826:15",
+      "PMC12945909:4",
+      "PMC13565422:16",
+      "PMC13565422:19",
+      "PMC13565422:12",
+      "PMC13565422:14",
+      "PMC13565422:14",
+      "PMC13565422:17"
+    ],
+    "related": [
+      "PMC13565422:18",
+      "PMC13565422:16",
+      "PMC13565422:24",
+      "PMC13565422:25",
+      "PMC13565422:30",
+      "PMC13565422:35",
+      "PMC13565422:45",
+      "PMC13565422:19",
+      "PMC12588826:15",
+      "PMC13565422:10"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H01",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13565422:18",
+      "PMC13565422:16",
+      "PMC13435863:7",
+      "PMC13144702:2",
+      "PMC12588826:23",
+      "PMC12588826:17",
+      "PMC13335198:23",
+      "PMC13565422:19",
+      "PMC13435863:41",
+      "PMC13435863:44"
+    ],
+    "related": [
+      "PMC13565422:18",
+      "PMC13565422:16",
+      "PMC13435863:7",
+      "PMC13144702:2",
+      "PMC12588826:23",
+      "PMC12588826:17",
+      "PMC13335198:23",
+      "PMC13565422:19",
+      "PMC13435863:41",
+      "PMC13435863:44"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H01",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13565422",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13565422:18",
+      "PMC13565422:16",
+      "PMC12588826:23",
+      "PMC12588826:17",
+      "PMC13565422:19",
+      "PMC13565422:12",
+      "PMC13565422:14",
+      "PMC13565422:17",
+      "PMC13565422:24",
+      "PMC13565422:41"
+    ],
+    "related": [
+      "PMC13565422:18",
+      "PMC13565422:16",
+      "PMC12588826:23",
+      "PMC12588826:17",
+      "PMC13565422:19",
+      "PMC13565422:12",
+      "PMC13565422:14",
+      "PMC13565422:17",
+      "PMC13565422:24",
+      "PMC13565422:41"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H02",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals",
+      "alopecia",
+      "hair",
+      "loss",
+      "criteria",
+      "threshold",
+      "success",
+      "scores",
+      "scoring",
+      "scales",
+      "scale",
+      "proportion",
+      "percentages",
+      "percentage"
+    ],
+    "base": [
+      "PMC13546731:26",
+      "PMC13144702:7",
+      "PMC13144702:8",
+      "PMC13546731:6",
+      "PMC13546731:12",
+      "PMC13546731:16",
+      "PMC13546731:17",
+      "PMC13546731:19",
+      "PMC13546731:20",
+      "PMC13546731:22"
+    ],
+    "related": [
+      "PMC13546731:6",
+      "PMC13546731:17",
+      "PMC13546731:12",
+      "PMC13801753:10",
+      "PMC13546731:19",
+      "PMC13546731:26",
+      "PMC13151383:11",
+      "PMC13144702:7",
+      "PMC13117978:115",
+      "PMC13151383:13"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H02",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13546731",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals",
+      "alopecia",
+      "hair",
+      "loss",
+      "criteria",
+      "threshold",
+      "success",
+      "scores",
+      "scoring",
+      "scales",
+      "scale",
+      "proportion",
+      "percentages",
+      "percentage"
+    ],
+    "base": [
+      "PMC13546731:26",
+      "PMC13546731:6",
+      "PMC13546731:12",
+      "PMC13546731:16",
+      "PMC13546731:17",
+      "PMC13546731:19",
+      "PMC13546731:20",
+      "PMC13546731:22",
+      "PMC12945909:6",
+      "PMC13546731:11"
+    ],
+    "related": [
+      "PMC13546731:6",
+      "PMC12588826:15",
+      "PMC13546731:17",
+      "PMC13546731:26",
+      "PMC13546731:12",
+      "PMC13546731:19",
+      "PMC12588826:15",
+      "PMC13546731:20",
+      "PMC13546731:21",
+      "PMC12588826:20"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H02",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13546731:6",
+      "PMC13546731:17",
+      "PMC13546731:19",
+      "PMC13546731:12",
+      "PMC13546731:22",
+      "PMC13546731:26",
+      "PMC13546731:21",
+      "PMC13546731:26",
+      "PMC13546731:28",
+      "PMC13546731:20"
+    ],
+    "related": [
+      "PMC13546731:6",
+      "PMC13546731:17",
+      "PMC13546731:19",
+      "PMC13546731:12",
+      "PMC13546731:22",
+      "PMC13546731:26",
+      "PMC13546731:21",
+      "PMC13546731:26",
+      "PMC13546731:28",
+      "PMC13546731:20"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H02",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13546731",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13546731:6",
+      "PMC13546731:17",
+      "PMC13546731:19",
+      "PMC13546731:12",
+      "PMC13546731:26",
+      "PMC13546731:22",
+      "PMC13546731:20",
+      "PMC13546731:21",
+      "PMC13546731:26",
+      "PMC13546731:28"
+    ],
+    "related": [
+      "PMC13546731:6",
+      "PMC13546731:17",
+      "PMC13546731:19",
+      "PMC13546731:12",
+      "PMC13546731:26",
+      "PMC13546731:22",
+      "PMC13546731:20",
+      "PMC13546731:21",
+      "PMC13546731:26",
+      "PMC13546731:28"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H03",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "follow-up",
+      "followup",
+      "longitudinal",
+      "time",
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "intervals",
+      "duration",
+      "frequency",
+      "months"
+    ],
+    "base": [
+      "PMC13117978:10",
+      "PMC13117978:44",
+      "PMC13117978:46",
+      "PMC13117978:76",
+      "PMC13117978:10",
+      "PMC13114941:9",
+      "PMC13801753:8",
+      "PMC13333999:9",
+      "PMC13333999:13",
+      "PMC13333999:13"
+    ],
+    "related": [
+      "PMC13117978:10",
+      "PMC13515326:36",
+      "PMC13117978:27",
+      "PMC13117978:24",
+      "PMC13114941:32",
+      "PMC13114941:13",
+      "PMC13193916:32",
+      "PMC13139992:28",
+      "PMC13414340:36",
+      "PMC13515326:151"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H03",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13117978",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "follow-up",
+      "followup",
+      "longitudinal",
+      "time",
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "intervals",
+      "duration",
+      "frequency",
+      "months"
+    ],
+    "base": [
+      "PMC13117978:10",
+      "PMC13117978:10",
+      "PMC13117978:44",
+      "PMC13117978:46",
+      "PMC13117978:76",
+      "PMC13117978:24",
+      "PMC13117978:45",
+      "PMC12942578:19",
+      "PMC12942578:50",
+      "PMC13117978:5"
+    ],
+    "related": [
+      "PMC13117978:10",
+      "PMC13117978:24",
+      "PMC13117978:27",
+      "PMC13117978:115",
+      "PMC13117978:10",
+      "PMC13117978:5",
+      "PMC13117978:33",
+      "PMC12942578:50",
+      "PMC13117978:20",
+      "PMC13117978:22"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H03",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "followup",
+      "longitudinal",
+      "time",
+      "assessments",
+      "assessed",
+      "measures"
+    ],
+    "base": [
+      "PMC13117978:10",
+      "PMC13151383:8",
+      "PMC13801753:8",
+      "PMC13117978:20",
+      "PMC13114941:32",
+      "PMC13801753:5",
+      "PMC13117978:125",
+      "PMC13414340:6",
+      "PMC13117978:10",
+      "PMC13333999:23"
+    ],
+    "related": [
+      "PMC13117978:10",
+      "PMC13114941:32",
+      "PMC13414340:6",
+      "PMC13117978:20",
+      "PMC13117978:24",
+      "PMC13139992:28",
+      "PMC13117978:27",
+      "PMC13151383:9",
+      "PMC13117978:10",
+      "PMC13151383:8"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H03",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13117978",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "followup",
+      "longitudinal",
+      "time",
+      "assessments",
+      "assessed",
+      "measures"
+    ],
+    "base": [
+      "PMC13117978:10",
+      "PMC13117978:20",
+      "PMC13117978:24",
+      "PMC13117978:10",
+      "PMC13117978:125",
+      "PMC13117978:115",
+      "PMC13117978:43",
+      "PMC13117978:27",
+      "PMC13117978:43",
+      "PMC13117978:43"
+    ],
+    "related": [
+      "PMC13117978:10",
+      "PMC13117978:24",
+      "PMC13117978:20",
+      "PMC13117978:27",
+      "PMC13117978:10",
+      "PMC12942578:50",
+      "PMC13117978:89",
+      "PMC13117978:12",
+      "PMC13117978:5",
+      "PMC13117978:125"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H04",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "waitlist-controlled",
+      "waitlist",
+      "waiting",
+      "pilot",
+      "feasibility",
+      "randomised",
+      "randomized",
+      "randomization",
+      "exercise",
+      "activity",
+      "training",
+      "aerobic"
+    ],
+    "base": [
+      "PMC13333999:6",
+      "PMC12945909:5",
+      "PMC13333999:7",
+      "PMC12945909:2",
+      "PMC13398076:80",
+      "PMC13333999:4",
+      "PMC13333999:41",
+      "PMC12945909:4",
+      "PMC13398076:34",
+      "PMC13398076:35"
+    ],
+    "related": [
+      "PMC12945909:5",
+      "PMC13333999:6",
+      "PMC13333999:7",
+      "PMC12945909:2",
+      "PMC12945909:2",
+      "PMC13398076:80",
+      "PMC12945909:25",
+      "PMC13379479:10",
+      "PMC12942578:8",
+      "PMC12945909:4"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H04",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13333999",
+      "PMC12945909",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "waitlist-controlled",
+      "waitlist",
+      "waiting",
+      "pilot",
+      "feasibility",
+      "randomised",
+      "randomized",
+      "randomization",
+      "exercise",
+      "activity",
+      "training",
+      "aerobic"
+    ],
+    "base": [
+      "PMC13333999:6",
+      "PMC12945909:5",
+      "PMC13333999:7",
+      "PMC12945909:2",
+      "PMC12945909:25",
+      "PMC13333999:4",
+      "PMC13333999:41",
+      "PMC12945909:4",
+      "PMC12945909:31",
+      "PMC12945909:32"
+    ],
+    "related": [
+      "PMC12945909:5",
+      "PMC13333999:6",
+      "PMC13333999:7",
+      "PMC12945909:2",
+      "PMC12945909:2",
+      "PMC12945909:25",
+      "PMC12945909:4",
+      "PMC12945909:30",
+      "PMC12942578:8",
+      "PMC12945909:32"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H04",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "activity",
+      "training"
+    ],
+    "base": [
+      "PMC12945909:5",
+      "PMC13333999:6",
+      "PMC12945909:4",
+      "PMC13333999:4",
+      "PMC13333999:41",
+      "PMC13398076:78",
+      "PMC13398076:83",
+      "PMC13333999:5",
+      "PMC13333999:11",
+      "PMC13529526:39"
+    ],
+    "related": [
+      "PMC12945909:5",
+      "PMC13333999:6",
+      "PMC12945909:4",
+      "PMC12945909:2",
+      "PMC13398076:78",
+      "PMC13398076:83",
+      "PMC13333999:4",
+      "PMC13333999:41",
+      "PMC13333999:7",
+      "PMC13529526:39"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H04",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13333999",
+      "PMC12945909",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "activity",
+      "training"
+    ],
+    "base": [
+      "PMC12945909:5",
+      "PMC13333999:6",
+      "PMC12945909:4",
+      "PMC13333999:4",
+      "PMC13333999:41",
+      "PMC13333999:5",
+      "PMC13333999:11",
+      "PMC12945909:4",
+      "PMC12945909:2",
+      "PMC12945909:32"
+    ],
+    "related": [
+      "PMC12945909:5",
+      "PMC13333999:6",
+      "PMC12945909:4",
+      "PMC12945909:2",
+      "PMC12942578:8",
+      "PMC13333999:4",
+      "PMC13333999:41",
+      "PMC13333999:7",
+      "PMC12945909:2",
+      "PMC12945909:33"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H05",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "participants",
+      "patients",
+      "subjects",
+      "recruitment",
+      "recruited",
+      "sampling",
+      "flyer",
+      "flyers",
+      "posters"
+    ],
+    "base": [
+      "PMC12945909:6",
+      "PMC13151383:5"
+    ],
+    "related": [
+      "PMC12945909:6",
+      "PMC13151383:5",
+      "PMC13144702:6",
+      "PMC13043552:7",
+      "PMC13333999:6",
+      "PMC12976965:17",
+      "PMC13192193:5",
+      "PMC13688890:5",
+      "PMC12945909:30",
+      "PMC13435863:9"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H05",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12945909",
+      "PMC13151383",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "participants",
+      "patients",
+      "subjects",
+      "recruitment",
+      "recruited",
+      "sampling",
+      "flyer",
+      "flyers",
+      "posters"
+    ],
+    "base": [
+      "PMC12945909:6",
+      "PMC13151383:5"
+    ],
+    "related": [
+      "PMC12945909:6",
+      "PMC13151383:5",
+      "PMC13151383:16",
+      "PMC12945909:30",
+      "PMC12942578:12",
+      "PMC12942578:24",
+      "PMC12588826:9",
+      "PMC12945909:4",
+      "PMC12945909:5",
+      "PMC12588826:10"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H05",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "recruited",
+      "participants",
+      "sample",
+      "differences",
+      "difference",
+      "different"
+    ],
+    "base": [
+      "PMC12945909:6",
+      "PMC13151383:5",
+      "PMC13546731:7",
+      "PMC13333999:6",
+      "PMC13117978:9",
+      "PMC12588826:9",
+      "PMC12945909:4",
+      "PMC12945909:5",
+      "PMC12945909:30",
+      "PMC13398076:64"
+    ],
+    "related": [
+      "PMC13151383:5",
+      "PMC12945909:6",
+      "PMC13144702:6",
+      "PMC13043552:7",
+      "PMC13414340:18",
+      "PMC13043552:33",
+      "PMC13688890:22",
+      "PMC13151383:17",
+      "PMC13513217:27",
+      "PMC12945909:30"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H05",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12945909",
+      "PMC13151383",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "recruited",
+      "participants",
+      "sample",
+      "differences",
+      "difference",
+      "different"
+    ],
+    "base": [
+      "PMC12945909:6",
+      "PMC13151383:5",
+      "PMC12588826:45",
+      "PMC12942578:46",
+      "PMC12588826:9",
+      "PMC12945909:4",
+      "PMC12945909:5",
+      "PMC12945909:30",
+      "PMC12945909:2",
+      "PMC12945909:13"
+    ],
+    "related": [
+      "PMC13151383:5",
+      "PMC12945909:6",
+      "PMC13151383:17",
+      "PMC12945909:13",
+      "PMC12945909:27",
+      "PMC12945909:30",
+      "PMC12588826:21",
+      "PMC12945909:23",
+      "PMC12945909:32",
+      "PMC12588826:13"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H06",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "bias",
+      "biased",
+      "missing",
+      "data",
+      "excluded",
+      "completeness",
+      "qualitative",
+      "interview",
+      "interviews",
+      "bilingual",
+      "community",
+      "community-based"
+    ],
+    "base": [
+      "PMC13501409:4",
+      "PMC13501409:20"
+    ],
+    "related": [
+      "PMC13501409:20",
+      "PMC13501409:7",
+      "PMC13501409:8",
+      "PMC13501409:6",
+      "PMC13117978:11",
+      "PMC13435863:15",
+      "PMC13043552:10",
+      "PMC13139992:9",
+      "PMC13117978:10",
+      "PMC13333999:38"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H06",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13117978",
+      "PMC13501409",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "bias",
+      "biased",
+      "missing",
+      "data",
+      "excluded",
+      "completeness",
+      "qualitative",
+      "interview",
+      "interviews",
+      "bilingual",
+      "community",
+      "community-based"
+    ],
+    "base": [
+      "PMC13501409:4",
+      "PMC13501409:20"
+    ],
+    "related": [
+      "PMC13501409:20",
+      "PMC13501409:7",
+      "PMC13501409:8",
+      "PMC13501409:6",
+      "PMC13117978:11",
+      "PMC13117978:10",
+      "PMC13117978:10",
+      "PMC12588826:11",
+      "PMC12588826:12",
+      "PMC13501409:20"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H06",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13117978:11",
+      "PMC13501409:20",
+      "PMC13117978:10",
+      "PMC13117978:10",
+      "PMC13279659:15",
+      "PMC13435863:42",
+      "PMC13279659:14",
+      "PMC13279659:16",
+      "PMC13546731:13",
+      "PMC13114941:31"
+    ],
+    "related": [
+      "PMC13117978:11",
+      "PMC13501409:20",
+      "PMC13117978:10",
+      "PMC13117978:10",
+      "PMC13279659:15",
+      "PMC13435863:42",
+      "PMC13279659:14",
+      "PMC13279659:16",
+      "PMC13546731:13",
+      "PMC13114941:31"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H06",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13117978",
+      "PMC13501409",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [],
+    "base": [
+      "PMC13117978:11",
+      "PMC13501409:20",
+      "PMC13117978:10",
+      "PMC13117978:10",
+      "PMC13117978:143",
+      "PMC13117978:143",
+      "PMC13501409:8",
+      "PMC13117978:23",
+      "PMC13117978:144",
+      "PMC12942578:7"
+    ],
+    "related": [
+      "PMC13117978:11",
+      "PMC13501409:20",
+      "PMC13117978:10",
+      "PMC13117978:10",
+      "PMC13117978:143",
+      "PMC13117978:143",
+      "PMC13501409:8",
+      "PMC13117978:23",
+      "PMC13117978:144",
+      "PMC12942578:7"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H07",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "combined",
+      "pooled",
+      "overall",
+      "meta-analysis",
+      "diet",
+      "dietary",
+      "nutrition",
+      "advice",
+      "guidance",
+      "counseling"
+    ],
+    "base": [
+      "PMC13362903:39",
+      "PMC13362903:42",
+      "PMC13333999:25",
+      "PMC13362903:22",
+      "PMC13043552:36",
+      "PMC13043552:36",
+      "PMC13546731:5",
+      "PMC13435863:27",
+      "PMC13435863:29",
+      "PMC13379479:1"
+    ],
+    "related": [
+      "PMC13362903:39",
+      "PMC13362903:42",
+      "PMC13362903:22",
+      "PMC13362903:58",
+      "PMC13362903:4",
+      "PMC12945909:2",
+      "PMC12976965:35",
+      "PMC12976965:42",
+      "PMC13337392:44",
+      "PMC13362903:45"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H07",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13362903",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "combined",
+      "pooled",
+      "overall",
+      "meta-analysis",
+      "diet",
+      "dietary",
+      "nutrition",
+      "advice",
+      "guidance",
+      "counseling"
+    ],
+    "base": [
+      "PMC13362903:39",
+      "PMC13362903:42",
+      "PMC13362903:22",
+      "PMC13362903:58",
+      "PMC13362903:58",
+      "PMC12588826:25",
+      "PMC12588826:26",
+      "PMC12942578:34",
+      "PMC12942578:37",
+      "PMC12942578:37"
+    ],
+    "related": [
+      "PMC13362903:39",
+      "PMC13362903:42",
+      "PMC13362903:58",
+      "PMC13362903:22",
+      "PMC13362903:4",
+      "PMC12945909:2",
+      "PMC13362903:58",
+      "PMC12945909:1",
+      "PMC12942578:6",
+      "PMC13362903:52"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H07",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "statistically",
+      "significant",
+      "pooled",
+      "overall",
+      "meta-analysis"
+    ],
+    "base": [
+      "PMC13362903:39",
+      "PMC13362903:42",
+      "PMC13362903:22",
+      "PMC13362903:58",
+      "PMC13333999:25",
+      "PMC13043552:36",
+      "PMC13362903:37",
+      "PMC13362903:4",
+      "PMC13362903:12",
+      "PMC13362903:14"
+    ],
+    "related": [
+      "PMC13362903:39",
+      "PMC13362903:42",
+      "PMC13362903:22",
+      "PMC13362903:58",
+      "PMC13398076:34",
+      "PMC13362903:58",
+      "PMC13362903:57",
+      "PMC13117978:34",
+      "PMC13398076:33",
+      "PMC13333999:25"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H07",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13362903",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "statistically",
+      "significant",
+      "pooled",
+      "overall",
+      "meta-analysis"
+    ],
+    "base": [
+      "PMC13362903:39",
+      "PMC13362903:42",
+      "PMC13362903:22",
+      "PMC13362903:58",
+      "PMC13362903:37",
+      "PMC13362903:54",
+      "PMC13362903:57",
+      "PMC13362903:52",
+      "PMC13362903:58",
+      "PMC13362903:40"
+    ],
+    "related": [
+      "PMC13362903:39",
+      "PMC13362903:42",
+      "PMC13362903:22",
+      "PMC13362903:58",
+      "PMC13362903:57",
+      "PMC13362903:58",
+      "PMC12945909:1",
+      "PMC13362903:37",
+      "PMC12942578:6",
+      "PMC13362903:54"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H08",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "differences",
+      "difference",
+      "different"
+    ],
+    "base": [
+      "PMC12945909:24",
+      "PMC12945909:22",
+      "PMC12945909:27",
+      "PMC12945909:27",
+      "PMC12945909:28",
+      "PMC12945909:32",
+      "PMC13546731:5",
+      "PMC13117978:66",
+      "PMC13269363:41",
+      "PMC12945909:23"
+    ],
+    "related": [
+      "PMC12945909:27",
+      "PMC12945909:24",
+      "PMC12945909:23",
+      "PMC13151383:17",
+      "PMC13335198:13",
+      "PMC12945909:22",
+      "PMC12945909:27",
+      "PMC13117978:66",
+      "PMC12945909:28",
+      "PMC12945909:32"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H08",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12945909",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12976965"
+    ],
+    "missing": [],
+    "hints": [
+      "differences",
+      "difference",
+      "different"
+    ],
+    "base": [
+      "PMC12945909:24",
+      "PMC12945909:22",
+      "PMC12945909:27",
+      "PMC12945909:27",
+      "PMC12945909:28",
+      "PMC12945909:32",
+      "PMC12945909:23",
+      "PMC12945909:25",
+      "PMC12945909:30",
+      "PMC12945909:36"
+    ],
+    "related": [
+      "PMC12945909:27",
+      "PMC12945909:24",
+      "PMC12945909:23",
+      "PMC12945909:22",
+      "PMC12945909:27",
+      "PMC12588826:21",
+      "PMC12945909:32",
+      "PMC12942578:31",
+      "PMC12945909:28",
+      "PMC12945909:32"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H08",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "completed",
+      "completion",
+      "participants",
+      "difference",
+      "different"
+    ],
+    "base": [
+      "PMC12945909:24",
+      "PMC13279659:20",
+      "PMC12945909:23",
+      "PMC13398076:80",
+      "PMC13513217:23",
+      "PMC12945909:22",
+      "PMC12945909:27",
+      "PMC12942578:31",
+      "PMC12945909:27",
+      "PMC13333999:26"
+    ],
+    "related": [
+      "PMC12945909:24",
+      "PMC12945909:27",
+      "PMC12945909:23",
+      "PMC13398076:80",
+      "PMC13279659:20",
+      "PMC13333999:26",
+      "PMC13139992:27",
+      "PMC12945909:30",
+      "PMC12945909:36",
+      "PMC13801753:9"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H08",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12945909",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12976965"
+    ],
+    "missing": [],
+    "hints": [
+      "completed",
+      "completion",
+      "participants",
+      "difference",
+      "different"
+    ],
+    "base": [
+      "PMC12945909:24",
+      "PMC12945909:23",
+      "PMC12942578:31",
+      "PMC12945909:22",
+      "PMC12945909:27",
+      "PMC12945909:27",
+      "PMC12588826:21",
+      "PMC12588826:23",
+      "PMC12942578:34",
+      "PMC12588826:22"
+    ],
+    "related": [
+      "PMC12945909:24",
+      "PMC12945909:27",
+      "PMC12945909:23",
+      "PMC12942578:49",
+      "PMC12588826:21",
+      "PMC12942578:36",
+      "PMC12945909:32",
+      "PMC12945909:30",
+      "PMC12945909:36",
+      "PMC12942578:31"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H09",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "effects",
+      "effect",
+      "impact",
+      "change",
+      "combined",
+      "pooled",
+      "overall",
+      "meta-analysis",
+      "exercise",
+      "activity",
+      "training",
+      "lactate",
+      "lactic"
+    ],
+    "base": [
+      "PMC13117978:66",
+      "PMC12945909:2",
+      "PMC12945909:32",
+      "PMC13688890:34",
+      "PMC13333999:7",
+      "PMC12945909:13",
+      "PMC13398076:26",
+      "PMC13398076:34",
+      "PMC13398076:37",
+      "PMC13398076:101"
+    ],
+    "related": [
+      "PMC13398076:34",
+      "PMC12945909:32",
+      "PMC13398076:56",
+      "PMC13398076:26",
+      "PMC13398076:101",
+      "PMC13269363:41",
+      "PMC13398076:37",
+      "PMC13398076:95",
+      "PMC13398076:78",
+      "PMC12942578:42"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H09",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13398076",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "effects",
+      "effect",
+      "impact",
+      "change",
+      "combined",
+      "pooled",
+      "overall",
+      "meta-analysis",
+      "exercise",
+      "activity",
+      "training",
+      "lactate",
+      "lactic"
+    ],
+    "base": [
+      "PMC12588826:25",
+      "PMC12588826:26",
+      "PMC12942578:34",
+      "PMC12942578:37",
+      "PMC12942578:37",
+      "PMC12942578:38",
+      "PMC12942578:41",
+      "PMC12942578:42",
+      "PMC12942578:44",
+      "PMC12945909:2"
+    ],
+    "related": [
+      "PMC12945909:32",
+      "PMC13398076:34",
+      "PMC12942578:6",
+      "PMC12942578:42",
+      "PMC13398076:56",
+      "PMC13398076:31",
+      "PMC13398076:37",
+      "PMC13398076:26",
+      "PMC13398076:101",
+      "PMC12942578:42"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H09",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "combined",
+      "overall",
+      "meta-analysis",
+      "activity",
+      "training"
+    ],
+    "base": [
+      "PMC13398076:26",
+      "PMC13398076:101",
+      "PMC13398076:34",
+      "PMC13398076:37",
+      "PMC13398076:36",
+      "PMC13398076:95",
+      "PMC13398076:70",
+      "PMC13398076:2",
+      "PMC13398076:3",
+      "PMC13398076:22"
+    ],
+    "related": [
+      "PMC13398076:26",
+      "PMC13398076:34",
+      "PMC13398076:37",
+      "PMC13398076:101",
+      "PMC13398076:56",
+      "PMC13398076:36",
+      "PMC13398076:95",
+      "PMC13398076:22",
+      "PMC13398076:31",
+      "PMC13398076:78"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H09",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13398076",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "combined",
+      "overall",
+      "meta-analysis",
+      "activity",
+      "training"
+    ],
+    "base": [
+      "PMC13398076:26",
+      "PMC13398076:34",
+      "PMC13398076:101",
+      "PMC13398076:37",
+      "PMC13398076:36",
+      "PMC13398076:95",
+      "PMC13398076:61",
+      "PMC13398076:70",
+      "PMC12588826:30",
+      "PMC13398076:2"
+    ],
+    "related": [
+      "PMC13398076:26",
+      "PMC13398076:34",
+      "PMC13398076:37",
+      "PMC13398076:101",
+      "PMC13398076:31",
+      "PMC13398076:36",
+      "PMC13398076:95",
+      "PMC13398076:56",
+      "PMC12945909:32",
+      "PMC13398076:78"
+    ]
+  },
+  {
+    "group": "holdout",
+    "id": "H10",
+    "language": "zh",
+    "scope": "all",
+    "missing": [
+      "MELD-Na"
+    ],
+    "hints": [
+      "criteria",
+      "threshold",
+      "success"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H10",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909",
+      "PMC12976965"
+    ],
+    "missing": [
+      "MELD-Na"
+    ],
+    "hints": [
+      "criteria",
+      "threshold",
+      "success"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H10",
+    "language": "en",
+    "scope": "all",
+    "missing": [
+      "MELD-Na"
+    ],
+    "hints": [],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H10",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909",
+      "PMC12976965"
+    ],
+    "missing": [
+      "MELD-Na"
+    ],
+    "hints": [],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H11",
+    "language": "zh",
+    "scope": "all",
+    "missing": [
+      "WOMAC"
+    ],
+    "hints": [
+      "follow-up",
+      "followup",
+      "longitudinal",
+      "time",
+      "median",
+      "duration"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H11",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909",
+      "PMC12976965"
+    ],
+    "missing": [
+      "WOMAC"
+    ],
+    "hints": [
+      "follow-up",
+      "followup",
+      "longitudinal",
+      "time",
+      "median",
+      "duration"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H11",
+    "language": "en",
+    "scope": "all",
+    "missing": [
+      "WOMAC"
+    ],
+    "hints": [
+      "followup",
+      "longitudinal",
+      "time"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H11",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909",
+      "PMC12976965"
+    ],
+    "missing": [
+      "WOMAC"
+    ],
+    "hints": [
+      "followup",
+      "longitudinal",
+      "time"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H12",
+    "language": "zh",
+    "scope": "all",
+    "missing": [
+      "Apgar"
+    ],
+    "hints": [
+      "differences",
+      "difference",
+      "different"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H12",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909",
+      "PMC12976965"
+    ],
+    "missing": [
+      "Apgar"
+    ],
+    "hints": [
+      "differences",
+      "difference",
+      "different"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H12",
+    "language": "en",
+    "scope": "all",
+    "missing": [
+      "Apgar"
+    ],
+    "hints": [
+      "differences",
+      "different"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "holdout",
+    "id": "H12",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909",
+      "PMC12976965"
+    ],
+    "missing": [
+      "Apgar"
+    ],
+    "hints": [
+      "differences",
+      "different"
+    ],
+    "base": [],
+    "related": []
+  },
+  {
+    "group": "rephrased",
+    "id": "H01",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "screening",
+      "benefits",
+      "benefit",
+      "life",
+      "expectancy",
+      "years",
+      "survival",
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals",
+      "duration",
+      "frequency",
+      "months"
+    ],
+    "base": [
+      "PMC13435863:20",
+      "PMC13435863:37",
+      "PMC13435863:44",
+      "PMC13379479:7",
+      "PMC13565422:2",
+      "PMC13565422:3",
+      "PMC13565422:4",
+      "PMC13565422:34",
+      "PMC13565422:43",
+      "PMC13801753:14"
+    ],
+    "related": [
+      "PMC13565422:35",
+      "PMC13565422:37",
+      "PMC13565422:24",
+      "PMC13515326:151",
+      "PMC13513217:2",
+      "PMC13565422:18",
+      "PMC13565422:3",
+      "PMC13515326:36",
+      "PMC13565422:25",
+      "PMC13565422:30"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H01",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13565422",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "screening",
+      "benefits",
+      "benefit",
+      "life",
+      "expectancy",
+      "years",
+      "survival",
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals",
+      "duration",
+      "frequency",
+      "months"
+    ],
+    "base": [
+      "PMC13565422:2",
+      "PMC13565422:3",
+      "PMC13565422:4",
+      "PMC13565422:34",
+      "PMC13565422:43",
+      "PMC12588826:12",
+      "PMC12588826:13",
+      "PMC12945909:6",
+      "PMC12945909:7",
+      "PMC12945909:7"
+    ],
+    "related": [
+      "PMC13565422:35",
+      "PMC13565422:37",
+      "PMC13565422:24",
+      "PMC13565422:18",
+      "PMC13565422:3",
+      "PMC13565422:43",
+      "PMC13565422:16",
+      "PMC13565422:25",
+      "PMC13565422:30",
+      "PMC13565422:26"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H01",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "pooled",
+      "overall",
+      "meta-analysis"
+    ],
+    "base": [
+      "PMC13362903:2",
+      "PMC13501409:14",
+      "PMC13501409:14",
+      "PMC13269363:1",
+      "PMC13501409:14",
+      "PMC13515326:166",
+      "PMC13515326:221",
+      "PMC13335198:22",
+      "PMC13565422:2",
+      "PMC13515326:2"
+    ],
+    "related": [
+      "PMC13461326:7",
+      "PMC13501409:14",
+      "PMC13362903:2",
+      "PMC13398076:31",
+      "PMC13515326:2",
+      "PMC13501409:14",
+      "PMC12945909:1",
+      "PMC13398076:34",
+      "PMC13461326:70",
+      "PMC13565422:2"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H01",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13565422",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "pooled",
+      "overall",
+      "meta-analysis"
+    ],
+    "base": [
+      "PMC12588826:42",
+      "PMC13565422:18",
+      "PMC12588826:15",
+      "PMC12942578:6",
+      "PMC13565422:8",
+      "PMC13565422:40",
+      "PMC12942578:22",
+      "PMC13565422:2",
+      "PMC13565422:2",
+      "PMC12942578:44"
+    ],
+    "related": [
+      "PMC12945909:1",
+      "PMC12588826:42",
+      "PMC12942578:6",
+      "PMC13565422:18",
+      "PMC12588826:15",
+      "PMC13565422:8",
+      "PMC13565422:40",
+      "PMC13565422:35",
+      "PMC12942578:22",
+      "PMC12945909:32"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H02",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "alopecia",
+      "hair",
+      "loss",
+      "criteria",
+      "threshold",
+      "success",
+      "grades",
+      "grading",
+      "scale"
+    ],
+    "base": [],
+    "related": [
+      "PMC13546731:17",
+      "PMC13546731:12",
+      "PMC13546731:6",
+      "PMC13546731:19",
+      "PMC13546731:21",
+      "PMC13546731:26",
+      "PMC13546731:28",
+      "PMC13546731:22",
+      "PMC13546731:2",
+      "PMC13114941:10"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H02",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13546731",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "alopecia",
+      "hair",
+      "loss",
+      "criteria",
+      "threshold",
+      "success",
+      "grades",
+      "grading",
+      "scale"
+    ],
+    "base": [],
+    "related": [
+      "PMC13546731:17",
+      "PMC13546731:12",
+      "PMC13546731:6",
+      "PMC13546731:19",
+      "PMC13546731:21",
+      "PMC13546731:26",
+      "PMC13546731:28",
+      "PMC13546731:2",
+      "PMC13546731:3",
+      "PMC13546731:26"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H02",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "alopecia",
+      "loss",
+      "grades",
+      "grading",
+      "scale"
+    ],
+    "base": [
+      "PMC13546731:6",
+      "PMC13546731:17",
+      "PMC13546731:21",
+      "PMC13546731:26",
+      "PMC13546731:28",
+      "PMC13043552:63",
+      "PMC13114941:26",
+      "PMC13513217:27",
+      "PMC13529526:25",
+      "PMC13114941:14"
+    ],
+    "related": [
+      "PMC13546731:17",
+      "PMC13546731:12",
+      "PMC13546731:6",
+      "PMC13546731:19",
+      "PMC13546731:21",
+      "PMC13546731:26",
+      "PMC13546731:28",
+      "PMC13546731:22",
+      "PMC13114941:32",
+      "PMC13529526:25"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H02",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13546731",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "alopecia",
+      "loss",
+      "grades",
+      "grading",
+      "scale"
+    ],
+    "base": [
+      "PMC13546731:6",
+      "PMC13546731:17",
+      "PMC13546731:21",
+      "PMC13546731:26",
+      "PMC13546731:28",
+      "PMC12945909:32",
+      "PMC12945909:35",
+      "PMC12942578:49",
+      "PMC12942578:7",
+      "PMC12588826:15"
+    ],
+    "related": [
+      "PMC13546731:17",
+      "PMC13546731:12",
+      "PMC13546731:6",
+      "PMC13546731:19",
+      "PMC13546731:21",
+      "PMC13546731:26",
+      "PMC13546731:28",
+      "PMC13546731:16",
+      "PMC12942578:7",
+      "PMC12588826:15"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H03",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "follow-up",
+      "followup",
+      "longitudinal",
+      "time",
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "intervals",
+      "duration",
+      "frequency",
+      "months",
+      "psychological",
+      "mental"
+    ],
+    "base": [
+      "PMC13546731:11",
+      "PMC13435863:5",
+      "PMC13435863:7",
+      "PMC13435863:17",
+      "PMC13435863:40",
+      "PMC13435863:44",
+      "PMC13379479:1",
+      "PMC13565422:6",
+      "PMC13565422:7",
+      "PMC13565422:17"
+    ],
+    "related": [
+      "PMC13117978:10",
+      "PMC13515326:36",
+      "PMC13193916:32",
+      "PMC13117978:24",
+      "PMC13515326:151",
+      "PMC13114941:13",
+      "PMC13114941:32",
+      "PMC13414340:36",
+      "PMC13107805:15",
+      "PMC13117978:27"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H03",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13117978",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "follow-up",
+      "followup",
+      "longitudinal",
+      "time",
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "intervals",
+      "duration",
+      "frequency",
+      "months",
+      "psychological",
+      "mental"
+    ],
+    "base": [
+      "PMC13117978:3",
+      "PMC13117978:3",
+      "PMC13117978:6",
+      "PMC13117978:10",
+      "PMC13117978:13",
+      "PMC13117978:21",
+      "PMC13117978:45",
+      "PMC13117978:45",
+      "PMC13117978:50",
+      "PMC13117978:51"
+    ],
+    "related": [
+      "PMC13117978:10",
+      "PMC13117978:24",
+      "PMC13117978:27",
+      "PMC13117978:144",
+      "PMC13117978:10",
+      "PMC13117978:115",
+      "PMC13117978:5",
+      "PMC12942578:50",
+      "PMC13117978:6",
+      "PMC13117978:113"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H03",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals",
+      "duration",
+      "frequency",
+      "months"
+    ],
+    "base": [
+      "PMC13333999:2",
+      "PMC13515326:96",
+      "PMC13193916:14",
+      "PMC13193916:14",
+      "PMC13435863:5",
+      "PMC13144702:2",
+      "PMC12945909:33",
+      "PMC13515326:175",
+      "PMC13379479:20",
+      "PMC13139992:26"
+    ],
+    "related": [
+      "PMC13117978:10",
+      "PMC13193916:32",
+      "PMC13515326:36",
+      "PMC13515326:151",
+      "PMC13193916:9",
+      "PMC13107805:18",
+      "PMC13414340:6",
+      "PMC13117978:24",
+      "PMC13515326:25",
+      "PMC13107805:15"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H03",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13117978",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "assessments",
+      "assessment",
+      "assessed",
+      "measures",
+      "time",
+      "intervals",
+      "duration",
+      "frequency",
+      "months"
+    ],
+    "base": [
+      "PMC12945909:33",
+      "PMC12588826:15",
+      "PMC12588826:37",
+      "PMC12945909:4",
+      "PMC12945909:7",
+      "PMC12945909:7",
+      "PMC13117978:40",
+      "PMC12588826:33",
+      "PMC12588826:34",
+      "PMC12945909:32"
+    ],
+    "related": [
+      "PMC13117978:10",
+      "PMC13117978:24",
+      "PMC13117978:115",
+      "PMC13117978:22",
+      "PMC12588826:15",
+      "PMC13117978:80",
+      "PMC13117978:144",
+      "PMC13117978:20",
+      "PMC12945909:33",
+      "PMC12588826:37"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H04",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "participants",
+      "patients",
+      "subjects",
+      "randomized",
+      "assignment",
+      "allocation",
+      "randomization",
+      "waitlist-controlled",
+      "waitlist",
+      "waiting",
+      "pilot",
+      "feasibility",
+      "exercise",
+      "activity",
+      "training",
+      "aerobic"
+    ],
+    "base": [
+      "PMC13546731:5",
+      "PMC13546731:27",
+      "PMC13565422:5",
+      "PMC13565422:6",
+      "PMC13565422:11",
+      "PMC13565422:14",
+      "PMC13279659:20",
+      "PMC13279659:21",
+      "PMC13279659:29",
+      "PMC13333999:7"
+    ],
+    "related": [
+      "PMC12945909:5",
+      "PMC13333999:7",
+      "PMC13333999:6",
+      "PMC12942578:15",
+      "PMC13398076:80",
+      "PMC12945909:2",
+      "PMC12945909:30",
+      "PMC13379479:10",
+      "PMC12945909:2",
+      "PMC13515326:39"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H04",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13333999",
+      "PMC12945909",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "participants",
+      "patients",
+      "subjects",
+      "randomized",
+      "assignment",
+      "allocation",
+      "randomization",
+      "waitlist-controlled",
+      "waitlist",
+      "waiting",
+      "pilot",
+      "feasibility",
+      "exercise",
+      "activity",
+      "training",
+      "aerobic"
+    ],
+    "base": [
+      "PMC13333999:7",
+      "PMC13333999:14",
+      "PMC12945909:2",
+      "PMC12945909:7",
+      "PMC12945909:17",
+      "PMC12945909:22",
+      "PMC12945909:23",
+      "PMC12945909:24",
+      "PMC12945909:24",
+      "PMC12945909:25"
+    ],
+    "related": [
+      "PMC12945909:5",
+      "PMC13333999:7",
+      "PMC13333999:6",
+      "PMC12942578:15",
+      "PMC12945909:30",
+      "PMC12945909:2",
+      "PMC12945909:2",
+      "PMC12945909:25",
+      "PMC12945909:4",
+      "PMC12942578:8"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H04",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "randomized",
+      "assignment",
+      "allocation",
+      "randomization",
+      "months",
+      "years",
+      "exercise",
+      "activity"
+    ],
+    "base": [
+      "PMC13333999:6",
+      "PMC13379479:10",
+      "PMC12945909:30",
+      "PMC12945909:5",
+      "PMC13501409:12",
+      "PMC12945909:2",
+      "PMC13398076:56",
+      "PMC12942578:8",
+      "PMC13501409:12",
+      "PMC13335198:22"
+    ],
+    "related": [
+      "PMC12945909:5",
+      "PMC12942578:15",
+      "PMC13333999:6",
+      "PMC13333999:7",
+      "PMC12945909:2",
+      "PMC12945909:30",
+      "PMC13114941:13",
+      "PMC12942578:8",
+      "PMC13362903:2",
+      "PMC13335198:22"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H04",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13333999",
+      "PMC12945909",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "randomized",
+      "assignment",
+      "allocation",
+      "randomization",
+      "months",
+      "years",
+      "exercise",
+      "activity"
+    ],
+    "base": [
+      "PMC12945909:30",
+      "PMC13333999:6",
+      "PMC12945909:5",
+      "PMC12945909:2",
+      "PMC12942578:8",
+      "PMC12945909:13",
+      "PMC12942578:8",
+      "PMC12942578:29",
+      "PMC12588826:15",
+      "PMC12945909:32"
+    ],
+    "related": [
+      "PMC12945909:5",
+      "PMC13333999:6",
+      "PMC12942578:15",
+      "PMC13333999:7",
+      "PMC12945909:30",
+      "PMC12945909:2",
+      "PMC12942578:8",
+      "PMC12945909:4",
+      "PMC12945909:13",
+      "PMC12588826:15"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H05",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "social",
+      "media",
+      "university",
+      "flyer",
+      "flyers",
+      "posters",
+      "psychological",
+      "mental",
+      "resilience",
+      "resilient"
+    ],
+    "base": [
+      "PMC13546731:1",
+      "PMC13546731:2",
+      "PMC13546731:5",
+      "PMC13546731:5",
+      "PMC13546731:6",
+      "PMC13546731:6",
+      "PMC13546731:6",
+      "PMC13546731:7",
+      "PMC13546731:15",
+      "PMC13546731:28"
+    ],
+    "related": [
+      "PMC12945909:6",
+      "PMC13117978:91",
+      "PMC13117978:6",
+      "PMC13117978:96",
+      "PMC13117978:2",
+      "PMC13269363:1",
+      "PMC13269363:51",
+      "PMC13117978:1",
+      "PMC13117978:50",
+      "PMC13117978:80"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H05",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12945909",
+      "PMC13151383",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "social",
+      "media",
+      "university",
+      "flyer",
+      "flyers",
+      "posters",
+      "psychological",
+      "mental",
+      "resilience",
+      "resilient"
+    ],
+    "base": [
+      "PMC12588826:6",
+      "PMC12588826:8",
+      "PMC12588826:12",
+      "PMC12588826:12",
+      "PMC12588826:19",
+      "PMC12588826:21",
+      "PMC12588826:22",
+      "PMC12588826:23",
+      "PMC12588826:24",
+      "PMC12588826:25"
+    ],
+    "related": [
+      "PMC12945909:6",
+      "PMC12588826:31",
+      "PMC12588826:42",
+      "PMC13151383:5",
+      "PMC13151383:25",
+      "PMC12942578:14",
+      "PMC12945909:30",
+      "PMC12945909:33",
+      "PMC12588826:50",
+      "PMC12942578:9"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H05",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "recruitment",
+      "sampling",
+      "participants"
+    ],
+    "base": [
+      "PMC12945909:6",
+      "PMC13414340:18",
+      "PMC13151383:5",
+      "PMC13117978:8",
+      "PMC13414340:3",
+      "PMC13269363:1",
+      "PMC13333999:6",
+      "PMC13117978:39",
+      "PMC13117978:80",
+      "PMC13117978:2"
+    ],
+    "related": [
+      "PMC12945909:6",
+      "PMC13151383:5",
+      "PMC12945909:30",
+      "PMC13414340:18",
+      "PMC13414340:3",
+      "PMC13144702:6",
+      "PMC13043552:7",
+      "PMC13688890:22",
+      "PMC13117978:128",
+      "PMC13269363:1"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H05",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12945909",
+      "PMC13151383",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "recruitment",
+      "sampling",
+      "participants"
+    ],
+    "base": [
+      "PMC12945909:6",
+      "PMC13151383:5",
+      "PMC12942578:46",
+      "PMC13151383:25",
+      "PMC12588826:42",
+      "PMC12945909:30",
+      "PMC12945909:33",
+      "PMC12942578:25",
+      "PMC12588826:15",
+      "PMC12945909:5"
+    ],
+    "related": [
+      "PMC12945909:6",
+      "PMC13151383:5",
+      "PMC12945909:30",
+      "PMC12945909:5",
+      "PMC12942578:46",
+      "PMC12945909:13",
+      "PMC12942578:24",
+      "PMC13151383:25",
+      "PMC12588826:42",
+      "PMC12945909:34"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H06",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "benefits",
+      "benefit",
+      "differences",
+      "difference",
+      "different",
+      "missing",
+      "data",
+      "excluded",
+      "completeness"
+    ],
+    "base": [],
+    "related": [
+      "PMC13117978:11",
+      "PMC13117978:10",
+      "PMC13117978:10",
+      "PMC13565422:19",
+      "PMC12588826:11",
+      "PMC12588826:12",
+      "PMC13513217:14",
+      "PMC13565422:3",
+      "PMC13565422:26",
+      "PMC13565422:37"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H06",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13117978",
+      "PMC13501409",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "benefits",
+      "benefit",
+      "differences",
+      "difference",
+      "different",
+      "missing",
+      "data",
+      "excluded",
+      "completeness"
+    ],
+    "base": [],
+    "related": [
+      "PMC13117978:11",
+      "PMC13117978:10",
+      "PMC13117978:10",
+      "PMC12588826:11",
+      "PMC12588826:12",
+      "PMC13117978:137",
+      "PMC12588826:21",
+      "PMC13117978:25",
+      "PMC13117978:31",
+      "PMC13117978:146"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H06",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "excluded",
+      "completeness",
+      "qualitative",
+      "interview",
+      "interviews"
+    ],
+    "base": [
+      "PMC12588826:19",
+      "PMC13688890:20",
+      "PMC12945909:23",
+      "PMC13303022:6",
+      "PMC13107805:47",
+      "PMC13501409:8",
+      "PMC12945909:23",
+      "PMC13107805:37",
+      "PMC13501409:14",
+      "PMC13279659:13"
+    ],
+    "related": [
+      "PMC13501409:8",
+      "PMC13139992:9",
+      "PMC13117978:11",
+      "PMC13117978:10",
+      "PMC13501409:20",
+      "PMC12588826:19",
+      "PMC13398076:8",
+      "PMC13501409:20",
+      "PMC13107805:8",
+      "PMC13279659:13"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H06",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13117978",
+      "PMC13501409",
+      "PMC12588826",
+      "PMC12942578"
+    ],
+    "missing": [],
+    "hints": [
+      "excluded",
+      "completeness",
+      "qualitative",
+      "interview",
+      "interviews"
+    ],
+    "base": [
+      "PMC12588826:19",
+      "PMC13117978:146",
+      "PMC13501409:8",
+      "PMC13117978:10",
+      "PMC13501409:14",
+      "PMC12942578:49",
+      "PMC13117978:143",
+      "PMC12588826:12",
+      "PMC12588826:13",
+      "PMC13117978:116"
+    ],
+    "related": [
+      "PMC13501409:8",
+      "PMC13117978:11",
+      "PMC12588826:19",
+      "PMC13117978:10",
+      "PMC13501409:20",
+      "PMC13501409:20",
+      "PMC13501409:6",
+      "PMC13117978:10",
+      "PMC13117978:146",
+      "PMC13117978:143"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H07",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "physical",
+      "cognitive",
+      "cognition",
+      "function",
+      "functioning",
+      "functional",
+      "diet",
+      "dietary",
+      "nutrition",
+      "advice",
+      "guidance",
+      "counseling",
+      "activity",
+      "activities"
+    ],
+    "base": [
+      "PMC13435863:36",
+      "PMC13144702:3",
+      "PMC13144702:6",
+      "PMC13333999:10",
+      "PMC13333999:19",
+      "PMC13333999:21",
+      "PMC13333999:23",
+      "PMC13333999:25",
+      "PMC13333999:34",
+      "PMC13117978:77"
+    ],
+    "related": [
+      "PMC13362903:4",
+      "PMC13362903:39",
+      "PMC13362903:45",
+      "PMC13333999:34",
+      "PMC13362903:58",
+      "PMC13362903:9",
+      "PMC12945909:2",
+      "PMC12945909:1",
+      "PMC12976965:35",
+      "PMC13117978:71"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H07",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13362903",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "physical",
+      "cognitive",
+      "cognition",
+      "function",
+      "functioning",
+      "functional",
+      "diet",
+      "dietary",
+      "nutrition",
+      "advice",
+      "guidance",
+      "counseling",
+      "activity",
+      "activities"
+    ],
+    "base": [
+      "PMC13362903:4",
+      "PMC13362903:16",
+      "PMC13362903:17",
+      "PMC13362903:19",
+      "PMC13362903:22",
+      "PMC13362903:30",
+      "PMC13362903:31",
+      "PMC13362903:39",
+      "PMC13362903:45",
+      "PMC13362903:45"
+    ],
+    "related": [
+      "PMC13362903:4",
+      "PMC13362903:39",
+      "PMC12945909:1",
+      "PMC13362903:58",
+      "PMC13362903:22",
+      "PMC13362903:57",
+      "PMC13362903:45",
+      "PMC12945909:2",
+      "PMC13362903:9",
+      "PMC13362903:51"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H07",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "statistically",
+      "significant",
+      "function",
+      "functioning",
+      "functional",
+      "diet",
+      "dietary",
+      "nutrition",
+      "guidance",
+      "counseling"
+    ],
+    "base": [
+      "PMC13362903:57",
+      "PMC13362903:4",
+      "PMC13362903:22",
+      "PMC13688890:5",
+      "PMC13333999:23",
+      "PMC13043552:60",
+      "PMC13362903:49",
+      "PMC13117978:79",
+      "PMC13279659:3",
+      "PMC13337392:43"
+    ],
+    "related": [
+      "PMC13362903:4",
+      "PMC13362903:57",
+      "PMC13362903:58",
+      "PMC13362903:39",
+      "PMC13362903:49",
+      "PMC13362903:22",
+      "PMC13362903:45",
+      "PMC13117978:71",
+      "PMC13333999:23",
+      "PMC12945909:2"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H07",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13362903",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "associated",
+      "association",
+      "associations",
+      "correlations",
+      "correlated",
+      "statistically",
+      "significant",
+      "function",
+      "functioning",
+      "functional",
+      "diet",
+      "dietary",
+      "nutrition",
+      "guidance",
+      "counseling"
+    ],
+    "base": [
+      "PMC13362903:57",
+      "PMC13362903:4",
+      "PMC13362903:22",
+      "PMC13362903:49",
+      "PMC13362903:19",
+      "PMC13362903:39",
+      "PMC12945909:1",
+      "PMC13362903:51",
+      "PMC12945909:2",
+      "PMC12945909:23"
+    ],
+    "related": [
+      "PMC13362903:57",
+      "PMC13362903:4",
+      "PMC13362903:58",
+      "PMC13362903:39",
+      "PMC13362903:22",
+      "PMC13362903:49",
+      "PMC13362903:42",
+      "PMC13362903:51",
+      "PMC13362903:58",
+      "PMC12945909:2"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H08",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "completed",
+      "completion",
+      "completers",
+      "participants",
+      "differences",
+      "difference",
+      "different",
+      "statistically",
+      "significant",
+      "online",
+      "digital",
+      "eHealth",
+      "web-based",
+      "internet",
+      "health"
+    ],
+    "base": [],
+    "related": [
+      "PMC12945909:3",
+      "PMC12945909:27",
+      "PMC13151383:17",
+      "PMC13801753:9",
+      "PMC12945909:24",
+      "PMC13801753:10",
+      "PMC12945909:32",
+      "PMC13335198:13",
+      "PMC13333999:26",
+      "PMC12588826:21"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H08",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC12945909",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12976965"
+    ],
+    "missing": [],
+    "hints": [
+      "completed",
+      "completion",
+      "completers",
+      "participants",
+      "differences",
+      "difference",
+      "different",
+      "statistically",
+      "significant",
+      "online",
+      "digital",
+      "eHealth",
+      "web-based",
+      "internet",
+      "health"
+    ],
+    "base": [],
+    "related": [
+      "PMC12945909:3",
+      "PMC12945909:27",
+      "PMC12588826:21",
+      "PMC12945909:32",
+      "PMC12945909:24",
+      "PMC12976965:39",
+      "PMC12945909:23",
+      "PMC12945909:32",
+      "PMC12942578:36",
+      "PMC12976965:27"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H08",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "completed",
+      "completion",
+      "completers",
+      "participants",
+      "differences",
+      "difference",
+      "different",
+      "statistically",
+      "significant",
+      "online",
+      "eHealth",
+      "web-based",
+      "internet"
+    ],
+    "base": [
+      "PMC12942578:46",
+      "PMC13801753:8",
+      "PMC13139992:24",
+      "PMC13501409:13",
+      "PMC13117978:22",
+      "PMC13337392:49",
+      "PMC12945909:30",
+      "PMC13398076:85",
+      "PMC13414340:18",
+      "PMC12945909:3"
+    ],
+    "related": [
+      "PMC12945909:3",
+      "PMC13513217:14",
+      "PMC12945909:32",
+      "PMC12945909:27",
+      "PMC12945909:30",
+      "PMC12945909:23",
+      "PMC13151383:17",
+      "PMC12945909:32",
+      "PMC13801753:8",
+      "PMC13501409:18"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H08",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC12945909",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12976965"
+    ],
+    "missing": [],
+    "hints": [
+      "completed",
+      "completion",
+      "completers",
+      "participants",
+      "differences",
+      "difference",
+      "different",
+      "statistically",
+      "significant",
+      "online",
+      "eHealth",
+      "web-based",
+      "internet"
+    ],
+    "base": [
+      "PMC12942578:46",
+      "PMC12945909:3",
+      "PMC12945909:30",
+      "PMC12976965:27",
+      "PMC12945909:13",
+      "PMC12945909:32",
+      "PMC12588826:45",
+      "PMC12942578:43",
+      "PMC12942578:9",
+      "PMC12942578:18"
+    ],
+    "related": [
+      "PMC12945909:3",
+      "PMC12945909:32",
+      "PMC12945909:27",
+      "PMC12945909:13",
+      "PMC12945909:32",
+      "PMC12945909:23",
+      "PMC12945909:30",
+      "PMC12976965:27",
+      "PMC12588826:21",
+      "PMC12942578:46"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H09",
+    "language": "zh",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "effects",
+      "effect",
+      "impact",
+      "change",
+      "exercise",
+      "activity",
+      "training",
+      "lactate",
+      "lactic"
+    ],
+    "base": [],
+    "related": [
+      "PMC13398076:2",
+      "PMC13398076:46",
+      "PMC13398076:80",
+      "PMC12942578:42",
+      "PMC12945909:32",
+      "PMC13398076:22",
+      "PMC13398076:44",
+      "PMC13398076:46",
+      "PMC13398076:55",
+      "PMC13398076:56"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H09",
+    "language": "zh",
+    "scope": "selected",
+    "selected": [
+      "PMC13398076",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "effects",
+      "effect",
+      "impact",
+      "change",
+      "exercise",
+      "activity",
+      "training",
+      "lactate",
+      "lactic"
+    ],
+    "base": [],
+    "related": [
+      "PMC12942578:42",
+      "PMC12945909:32",
+      "PMC13398076:2",
+      "PMC13398076:46",
+      "PMC12942578:5",
+      "PMC13398076:80",
+      "PMC12942578:8",
+      "PMC12942578:8",
+      "PMC12942578:50",
+      "PMC13398076:95"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H09",
+    "language": "en",
+    "scope": "all",
+    "missing": [],
+    "hints": [
+      "effects",
+      "effect",
+      "impact",
+      "change",
+      "statistically",
+      "significant",
+      "pooled",
+      "overall",
+      "meta-analysis",
+      "exercise",
+      "activity",
+      "circulating",
+      "serum",
+      "plasma"
+    ],
+    "base": [
+      "PMC13398076:80",
+      "PMC13269363:25",
+      "PMC13398076:3",
+      "PMC13398076:5",
+      "PMC13398076:34",
+      "PMC13398076:2",
+      "PMC13398076:39",
+      "PMC13398076:53",
+      "PMC13398076:78",
+      "PMC12945909:32"
+    ],
+    "related": [
+      "PMC13398076:34",
+      "PMC13398076:101",
+      "PMC13398076:26",
+      "PMC13398076:36",
+      "PMC13398076:70",
+      "PMC13398076:56",
+      "PMC13398076:37",
+      "PMC13398076:80",
+      "PMC13337392:51",
+      "PMC13379479:32"
+    ]
+  },
+  {
+    "group": "rephrased",
+    "id": "H09",
+    "language": "en",
+    "scope": "selected",
+    "selected": [
+      "PMC13398076",
+      "PMC12588826",
+      "PMC12942578",
+      "PMC12945909"
+    ],
+    "missing": [],
+    "hints": [
+      "effects",
+      "effect",
+      "impact",
+      "change",
+      "statistically",
+      "significant",
+      "pooled",
+      "overall",
+      "meta-analysis",
+      "exercise",
+      "activity",
+      "circulating",
+      "serum",
+      "plasma"
+    ],
+    "base": [
+      "PMC13398076:3",
+      "PMC13398076:5",
+      "PMC13398076:34",
+      "PMC13398076:80",
+      "PMC13398076:2",
+      "PMC13398076:78",
+      "PMC13398076:39",
+      "PMC13398076:53",
+      "PMC13398076:102",
+      "PMC12945909:32"
+    ],
+    "related": [
+      "PMC13398076:34",
+      "PMC13398076:101",
+      "PMC13398076:36",
+      "PMC13398076:70",
+      "PMC13398076:37",
+      "PMC13398076:26",
+      "PMC13398076:33",
+      "PMC13398076:80",
+      "PMC13398076:78",
+      "PMC12945909:32"
+    ]
+  }
+]
