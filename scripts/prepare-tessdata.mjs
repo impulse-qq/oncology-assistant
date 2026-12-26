@@ -1,4 +1,4 @@
-/** Stage the two OCR language files at build time. Reader workers never fetch them. */
+/** Stage OCR data at build time, including chi_sim's vertical companion. */
 import { createHash } from "node:crypto";
 import {
 	existsSync,
