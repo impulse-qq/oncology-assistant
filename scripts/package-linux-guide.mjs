@@ -100,10 +100,24 @@ const sections = guide.map((part, index) => {
 					shot(
 						"practice-preview",
 						"示例只选了 E2。发送前展开预览，核对编号和原文。图中的模型和地址仅供本机测试，请勿照填。",
-					) +
+					)
+				);
+			}
+			if (part.startsWith("### 引文能找到")) {
+				return (
+					rendered +
 					shot(
 						"practice-findings",
 						"模拟答复的第二条误读了人数。引文里每组六人只有五人找到原文，核对后仅勾选第一条。",
+					)
+				);
+			}
+			if (part.startsWith("### 用虚构材料试问一次")) {
+				return (
+					rendered +
+					shot(
+						"practice-replayed",
+						"本机模型返回的示例，分步回放。展开上下文，核对高亮句中的人数及下一句的比较。",
 					)
 				);
 			}
