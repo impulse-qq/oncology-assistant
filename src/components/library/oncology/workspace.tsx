@@ -5,6 +5,7 @@ import {
 	CalendarClock,
 	ChartNoAxesCombined,
 	ChevronRight,
+	CircleHelp,
 	FileText,
 	Library,
 	Microscope,
@@ -51,8 +52,9 @@ import { getVaultPath } from "@/lib/vault/store";
 import { openPaper } from "@/lib/workspace/actions";
 import { openOncologyExcerpt } from "@/lib/workspace/actions/citation-actions";
 import { type Entry, EvidencePanel, type ReviewSession } from "./analysis";
-import { Comparison } from "./comparison";
+import { Comparison, type TrialSession } from "./comparison";
 import { feedback } from "./feedback";
+import { LocalDictionary } from "./local-dictionary";
 import { type Draft, PaperCard } from "./papers";
 import { Settings } from "./settings";
 import { useReadingWorkspace } from "./use-workspace";
@@ -68,8 +70,43 @@ const sections = {
 	analysis: ChartNoAxesCombined,
 	digest: FileText,
 	settings: Settings2,
+	guide: CircleHelp,
 };
 type Tab = keyof typeof sections;
+const walkthrough = [
+	["library", "guideLibrary"],
+	["evidence", "guideEvidence"],
+	["review", "guideReview"],
+	["discover", "guideDiscover"],
+	["comparison", "guideCompare"],
+	["analysis", "guideModel"],
+	["settings", "guideBackup"],
+] as const;
+
+function QuickGuide({ go }: { go: (to: Tab) => void }) {
+	const { t } = useTranslation("oncology");
+	return (
+		<div className="oa-stack">
+			<h3>{t("guideStart")}</h3>
+			{walkthrough.map(([target, text], i) => {
+				const Icon = sections[target];
+				return (
+					<section key={target} className="oa-card">
+						<div className="oa-line">
+							<span className="oa-badge">{i + 1}</span>
+							<Button variant="outline" size="sm" onClick={() => go(target)}>
+								<Icon size={15} />
+								{t(target)}
+								<ChevronRight size={14} />
+							</Button>
+						</div>
+						<p>{t(text)}</p>
+					</section>
+				);
+			})}
+		</div>
+	);
+}
 const examples = [
 	'"non-small cell lung cancer" AND immunotherapy',
 	'"breast cancer" AND randomized controlled trial[pt]',
@@ -112,9 +149,11 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 	const [selected, setSelected] = useState<string[]>([]);
 	const [searchSession, setSearchSession] = useState<ReviewSession>();
 	const [readingSession, setReadingSession] = useState<ReviewSession>();
+	const [trialSession, setTrialSession] = useState<TrialSession>();
 	function select(ids: string[]) {
 		setSearchSession(undefined);
 		setReadingSession(undefined);
+		setTrialSession(undefined);
 		setSelected(ids);
 	}
 	const [message, setMessage] = useState("");
@@ -168,7 +207,13 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 		tab,
 		...chosen.map((p) => {
 			const row = linked(p, library);
-			return [p.id, row?.id, row?.has_pdf];
+			return [
+				p.id,
+				row?.id,
+				row?.has_pdf,
+				row?.path,
+				tab === "comparison" ? p.summary || row?.abstract : undefined,
+			];
 		}),
 	]);
 	const session = tab === "evidence" ? searchSession : readingSession;
@@ -242,14 +287,20 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 			});
 		}
 	}
-	async function practice() {
+	async function practice(scanned = false) {
 		try {
 			setError("");
-			const filePath = await resolveResource("practice/reading-practice.pdf");
+			const filePath = await resolveResource(
+				scanned
+					? "practice/scanned-reading.pdf"
+					: "practice/reading-practice.pdf",
+			);
 			if (!matchesVault(vault, getVaultPath())) return;
 			setFilter("");
 			await importLocalPdf({
-				entries: [{ filePath, title: t("practiceTitle") }],
+				entries: [
+					{ filePath, title: t(scanned ? "scanTitle" : "practiceTitle") },
+				],
 				parentDir: "papers",
 				vaultPath: vault,
 			});
@@ -317,6 +368,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 				if (ok && p.libraryId !== changed.libraryId) {
 					setReadingSession(undefined);
 					setSearchSession(undefined);
+					setTrialSession(undefined);
 				}
 				return ok;
 			}}
@@ -452,6 +504,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 													<blockquote className="select-text border-l-2 pl-3 leading-relaxed">
 														{text}
 													</blockquote>
+													<LocalDictionary key={text} text={text} />
 													<div className="oa-line">
 														<Button
 															size="sm"
@@ -803,6 +856,13 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 													{t("practice")}
 												</Button>
 												<Button
+													variant="outline"
+													disabled={libraryBusy}
+													onClick={() => void practice(true)}
+												>
+													{t("scanPractice")}
+												</Button>
+												<Button
 													disabled={libraryBusy}
 													onClick={() => {
 														setOpen(false);
@@ -883,6 +943,14 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 									{tab === "comparison" && (
 										<Comparison
 											key={contextKey}
+											contextKey={contextKey}
+											checks={
+												trialSession?.contextKey === contextKey
+													? trialSession.checks
+													: undefined
+											}
+											cache={setTrialSession}
+											vault={vault}
 											papers={chosen}
 											library={library}
 											open={openSource}
@@ -981,6 +1049,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 											)}
 										</>
 									)}
+									{tab === "guide" && <QuickGuide go={go} />}
 									{tab === "settings" && (
 										<Settings
 											profile={profile}

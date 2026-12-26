@@ -4,6 +4,7 @@ import { commands } from "@/generated/bindings";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { callCommand } from "@/lib/platform/ipc";
 import { type Segment, segment } from "./evidence";
+import { trialNumbers } from "./trials";
 import {
 	collect,
 	dateKey,
@@ -94,6 +95,24 @@ export function complete(profile: Profile, input: string) {
 		),
 	);
 }
+function readPages(vault: string, path: string, includeOcr: boolean) {
+	return callCommand(() => commands.oncologyPages(vault, path, includeOcr));
+}
+
+export async function checkTrials(
+	vault: string,
+	p: Paper,
+	library: PaperLibraryRow[],
+) {
+	const row = linked(p, library);
+	const summary = p.summary || row?.abstract || "";
+	if (!row?.has_pdf) return trialNumbers([], summary, false);
+	// Keep available abstracts useful even when one PDF is encrypted or too
+	// large. The result identifies that unreadable PDF in the table and export.
+	const pages = await readPages(vault, row.path, false).catch(() => []);
+	return trialNumbers(pages, summary, true);
+}
+
 export async function material(
 	vault: string,
 	p: Paper,
@@ -103,9 +122,7 @@ export async function material(
 ): Promise<Segment[]> {
 	const row = linked(p, library);
 	if (pdf && row?.has_pdf) {
-		const pages = await callCommand(() =>
-			commands.oncologyPages(vault, row.path, includeOcr),
-		);
+		const pages = await readPages(vault, row.path, includeOcr);
 		if (pages.length)
 			return pages.flatMap((page) =>
 				segment(p.id, page.page, page.text, page.ocr),

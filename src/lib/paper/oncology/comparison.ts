@@ -46,9 +46,14 @@ export function csvCell(value: string) {
 	const clean = /^[\s\uFEFF]*[=+@-]/u.test(value) ? `'${value}` : value;
 	return `"${clean.replaceAll('"', '""')}"`;
 }
-export function csv(papers: Paper[], labels: string[], zh = false) {
+export function csv(
+	papers: Paper[],
+	labels: string[],
+	zh = false,
+	trials?: { label: string; values: ReadonlyMap<string, string> },
+) {
 	const rows = [
-		labels,
+		trials ? [...labels, trials.label] : labels,
 		...papers.map((p) => {
 			const column = abstractColumn(p);
 			return [
@@ -56,6 +61,7 @@ export function csv(papers: Paper[], labels: string[], zh = false) {
 				...abstractKeys.map((k) => column[k]),
 				p.memo,
 				formatEvidence(p, zh),
+				...(trials ? [trials.values.get(p.id) ?? ""] : []),
 			];
 		}),
 	];

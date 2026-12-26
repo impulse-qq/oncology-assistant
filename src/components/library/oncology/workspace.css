@@ -186,6 +186,10 @@
 	color: var(--oa-accent);
 	font-weight: 600;
 }
+.oa-grid button[aria-pressed="true"] {
+	background: var(--oa-fill);
+	border-color: var(--oa-accent);
+}
 .oa-pre {
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { PaperLibraryRow } from "@/lib/paper/types";
+import { inlineText, noteText } from "./markdown";
 
 const day = z.iso.date();
 const id = z.string().min(1).max(512);
@@ -211,7 +212,8 @@ export function addEvidence(paper: Paper, entries: Evidence[]) {
 	return entries.length ? { ...paper, evidence } : paper;
 }
 
-export function formatEvidence(paper: Paper, zh: boolean) {
+export function formatEvidence(paper: Paper, zh: boolean, markdown = false) {
+	const text = markdown ? inlineText : (value: string) => value;
 	return (paper.evidence || [])
 		.map((e) => {
 			const location = e.page ? `PDF p.${e.page}` : zh ? "摘要" : "Abstract";
@@ -224,8 +226,8 @@ export function formatEvidence(paper: Paper, zh: boolean) {
 					: "Needs review";
 			return [
 				`- ${location}${e.ocr ? " · OCR" : ""} · ${status} · ${e.saved}`,
-				e.claim ? `  AI · ${e.claim}` : "",
-				`  > ${e.quote}`,
+				e.claim ? `  AI · ${text(e.claim)}` : "",
+				`  > ${text(e.quote)}`,
 			]
 				.filter(Boolean)
 				.join("\n");
@@ -341,7 +343,7 @@ export function digest(s: Workspace, today: string, zh: boolean) {
 	)) {
 		lines.push(
 			"- " +
-				r.query +
+				inlineText(r.query) +
 				" · EDAT " +
 				r.start +
 				" – " +
@@ -357,15 +359,25 @@ export function digest(s: Workspace, today: string, zh: boolean) {
 		const url = sourceLink(p);
 		lines.push(
 			"",
-			`## ${p.title}`,
-			[p.journal, p.date, p.pmid ? `PMID ${p.pmid}` : "", url]
+			`## ${inlineText(p.title)}`,
+			[
+				inlineText(p.journal ?? ""),
+				inlineText(p.date ?? ""),
+				p.pmid ? `PMID ${p.pmid}` : "",
+				url,
+			]
 				.filter(Boolean)
 				.join(" · "),
 			"",
-			p.summary || (zh ? "未取得摘要" : "No abstract available"),
+			p.summary
+				? inlineText(p.summary)
+				: zh
+					? "未取得摘要"
+					: "No abstract available",
 			"",
-			p.memo,
-			formatEvidence(p, zh),
+			noteText(p.memo),
+			"",
+			formatEvidence(p, zh, true),
 		);
 	}
 	return lines.join("\n");

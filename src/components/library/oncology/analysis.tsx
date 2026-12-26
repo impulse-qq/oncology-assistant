@@ -10,6 +10,7 @@ import {
 } from "@/lib/paper/oncology/api";
 import {
 	type Analysis,
+	compactOmissions,
 	focusedExcerpt,
 	missingNamedTerms,
 	notes,
@@ -21,6 +22,8 @@ import {
 	type Segment,
 	verify,
 } from "@/lib/paper/oncology/evidence";
+import { inlineText } from "@/lib/paper/oncology/markdown";
+import { relatedTerms } from "@/lib/paper/oncology/related";
 import { linked, type Paper, sourceLink } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { openExternalUrl } from "@/lib/platform/open-external";
@@ -38,7 +41,8 @@ export type ReviewSession = {
 	hop: boolean;
 	mode: ReadingMode;
 	passages: Passage[];
-	preview: string;
+	related?: { active: boolean; hits: Passage[] };
+	omitted: string[];
 	result: Analysis | null;
 	saved: boolean;
 };
@@ -84,7 +88,21 @@ export function EvidencePanel({
 			: (session?.mode ?? (papers.length > 1 ? "compare" : "clinical")),
 	);
 	const [passages, setPassages] = useState<Passage[]>(session?.passages ?? []);
-	const [preview, setPreview] = useState(session?.preview ?? "");
+	const [related, setRelated] = useState(session?.related);
+	const hints = offline && !excerpt ? relatedTerms(question) : [];
+	const withHints = [question, ...hints].join(" ");
+	const visible = offline && related?.active ? related.hits : passages;
+	const focusQuery = offline && related?.active ? withHints : question;
+	const [omitted, setOmitted] = useState(session?.omitted ?? []);
+	const chosen = offline ? [] : passages.filter((s) => !omitted.includes(s.id));
+	const compact = offline ? [] : compactOmissions(passages);
+	const preview = chosen.length
+		? prompt(papers, chosen, mode, question, zh)
+		: "";
+	const enoughPapers =
+		mode !== "compare" || new Set(chosen.map((s) => s.paper)).size >= 2;
+	const absent =
+		!excerpt && chosen.length ? missingNamedTerms(chosen, question) : [];
 	const [result, setResult] = useState<Analysis | null>(
 		session?.result ?? null,
 	);
@@ -100,7 +118,8 @@ export function EvidencePanel({
 			hop,
 			mode,
 			passages,
-			preview,
+			related,
+			omitted,
 			result,
 			saved,
 		});
@@ -113,7 +132,8 @@ export function EvidencePanel({
 		hop,
 		mode,
 		passages,
-		preview,
+		related,
+		omitted,
 		result,
 		saved,
 	]);
@@ -128,15 +148,29 @@ export function EvidencePanel({
 		setWorking(false);
 		setResult(null);
 		setPassages([]);
-		setPreview("");
+		setRelated(undefined);
+		setOmitted([]);
 		setSaved(false);
 	}
-	async function prepare() {
+	function omit(ids: string[]) {
+		if (working) return;
+		setOmitted(ids);
+		setResult(null);
+		setSaved(false);
+		report("");
+	}
+	function toggle(id: string) {
+		omit(
+			omitted.includes(id)
+				? omitted.filter((other) => other !== id)
+				: [...omitted, id],
+		);
+	}
+	async function prepare(alsoRelated = false) {
 		clear();
 		report("");
 		if (excerpt) {
 			setPassages([excerpt]);
-			setPreview(prompt(papers, [excerpt], "question", question, zh));
 			return;
 		}
 		if (!offline && mode === "compare" && papers.length < 2) {
@@ -164,12 +198,17 @@ export function EvidencePanel({
 			const hits = offline
 				? rank(all, question, hop)
 				: readingPassages(all, papers, mode, question);
-			if (!hits.length) {
+			// Keep both lists so a broader query cannot hide the original matches.
+			// Expanded words never enter the identifier check or the model prompt.
+			const extra =
+				alsoRelated && hints.length ? rank(all, withHints, hop) : [];
+			if (!hits.length && !extra.length) {
 				report(t("noHits"));
 				return;
 			}
 			setPassages(hits);
-			if (!offline) setPreview(prompt(papers, hits, mode, question, zh));
+			if (alsoRelated && hints.length)
+				setRelated({ active: extra.length > 0, hits: extra });
 		} catch (e) {
 			if (token.current === id) report(errorText(e));
 		} finally {
@@ -177,6 +216,7 @@ export function EvidencePanel({
 		}
 	}
 	async function analyze() {
+		if (!preview || !enoughPapers || working) return;
 		if (!profile.base || !profile.model) {
 			report(t("needModel"));
 			return;
@@ -190,7 +230,7 @@ export function EvidencePanel({
 			const answer = await complete(profile, preview);
 			if (id !== token.current) return;
 			try {
-				setResult(verify(answer, passages));
+				setResult(verify(answer, chosen));
 			} catch {
 				report(t("badFormat"));
 			}
@@ -320,6 +360,44 @@ export function EvidencePanel({
 							{t(offline ? "retrieve" : "preview")}
 						</Button>
 					</div>
+					{hints.length > 0 && (
+						<div className="grid gap-2 border-t pt-2">
+							<div className="oa-line">
+								{related ? (
+									<>
+										<Button
+											size="sm"
+											variant={related.active ? "outline" : "default"}
+											aria-pressed={!related.active}
+											onClick={() => setRelated({ ...related, active: false })}
+										>
+											{t("originalSearch")} · {passages.length}
+										</Button>
+										<Button
+											size="sm"
+											variant={related.active ? "default" : "outline"}
+											aria-pressed={related.active}
+											onClick={() => setRelated({ ...related, active: true })}
+										>
+											{t("relatedSearch")} · {related.hits.length}
+										</Button>
+									</>
+								) : (
+									<Button
+										size="sm"
+										variant="outline"
+										onClick={() => void prepare(true)}
+									>
+										{t("tryRelated")}
+									</Button>
+								)}
+								<p>{t("relatedHint")}</p>
+							</div>
+							<div className="select-text text-xs leading-relaxed">
+								{hints.join(" · ")}
+							</div>
+						</div>
+					)}
 				</fieldset>
 				{working && (
 					<div role="status" className="oa-line">
@@ -337,30 +415,96 @@ export function EvidencePanel({
 					</div>
 				)}
 			</section>
+			{related && !visible.length && (
+				<p className="oa-status">{t("emptySearch")}</p>
+			)}
 			{includeOcr && <p className="oa-status">{t("ocrHint")}</p>}
 			{pdf &&
 				papers.map(
 					(p) =>
 						linked(p, library)?.has_pdf &&
-						passages.some((s) => s.paper === p.id && s.page === null) && (
+						visible.some((s) => s.paper === p.id && s.page === null) && (
 							<p key={p.id} className="oa-status">
 								{p.title} · {t("abstractFallback")}
 							</p>
 						),
 				)}
-			{preview && (
+			{!offline && passages.length > 0 && (
 				<section className="oa-card">
 					<h3>
 						{profile.model || t("needModel")} · {profile.base}
 					</h3>
-					<p>{t("privacy")}</p>
-					<details>
-						<summary>
-							{t("preview")} ({preview.length})
-						</summary>
-						<pre className="oa-pre">{preview}</pre>
-					</details>
-					<Button disabled={working} onClick={() => void analyze()}>
+					{passages.length > 1 && (
+						<fieldset disabled={working} className="grid gap-2">
+							<legend className="mb-2 font-semibold">
+								{t("selectedPassages", {
+									chosen: chosen.length,
+									total: passages.length,
+								})}
+							</legend>
+							<div className="oa-line">
+								{compact.length > 0 && (
+									<Button
+										size="sm"
+										variant="outline"
+										onClick={() => omit(compact)}
+									>
+										{t("firstThree")}
+									</Button>
+								)}
+								<Button
+									size="sm"
+									variant="outline"
+									disabled={omitted.length === 0}
+									onClick={() => omit([])}
+								>
+									{t("allPassages")}
+								</Button>
+								<Button
+									size="sm"
+									variant="outline"
+									disabled={!chosen.length}
+									onClick={() => omit(passages.map((s) => s.id))}
+								>
+									{t("noPassages")}
+								</Button>
+							</div>
+							<div className="oa-line">
+								{passages.map((s) => (
+									<Button
+										key={s.id}
+										variant={omitted.includes(s.id) ? "outline" : "default"}
+										size="sm"
+										aria-pressed={!omitted.includes(s.id)}
+										title={s.text.slice(0, 180)}
+										onClick={() => toggle(s.id)}
+									>
+										{s.id}
+									</Button>
+								))}
+							</div>
+							<small>{t("passageHint")}</small>
+						</fieldset>
+					)}
+					{!enoughPapers && <p className="oa-status">{t("compareMinimum")}</p>}
+					{absent.length > 0 && (
+						<p className="oa-status">
+							{t("absentInPreview", { terms: absent.join(", ") })}
+						</p>
+					)}
+					{preview && <p>{t("privacy")}</p>}
+					{preview && (
+						<details>
+							<summary>
+								{t("preview")} ({preview.length})
+							</summary>
+							<pre className="oa-pre">{preview}</pre>
+						</details>
+					)}
+					<Button
+						disabled={working || !preview || !enoughPapers}
+						onClick={() => void analyze()}
+					>
 						{t("send")}
 					</Button>
 				</section>
@@ -421,17 +565,19 @@ export function EvidencePanel({
 										"md",
 										[
 											t("warning"),
-											...papers.map(
-												(p) =>
-													"## " +
-													p.title +
-													"\n" +
-													sourceLink(p) +
-													"\n" +
-													notes(result, p, zh),
-											),
+											...papers
+												.filter((p) => chosen.some((s) => s.paper === p.id))
+												.map(
+													(p) =>
+														"## " +
+														inlineText(p.title) +
+														"\n" +
+														sourceLink(p) +
+														"\n" +
+														notes(result, p, zh),
+												),
 											t("gaps"),
-											...result.gaps,
+											...result.gaps.map(inlineText),
 										].join("\n\n"),
 									).catch((e) => report(errorText(e)))
 								}
@@ -443,8 +589,8 @@ export function EvidencePanel({
 				</section>
 			)}
 			{!excerpt &&
-				passages.map((s) => {
-					const quote = offline ? focusedExcerpt(s, question) : s.text;
+				visible.map((s) => {
+					const quote = offline ? focusedExcerpt(s, focusQuery) : s.text;
 					const start = s.text.indexOf(quote);
 					const paper = papers.find((p) => p.id === s.paper);
 					const libraryId =
@@ -460,6 +606,17 @@ export function EvidencePanel({
 						<article key={s.id} className="oa-card">
 							{reference(s, quote)}
 							<div className="oa-line">
+								{!offline && passages.length > 1 && (
+									<label className="oa-line">
+										<input
+											type="checkbox"
+											checked={!omitted.includes(s.id)}
+											disabled={working}
+											onChange={() => toggle(s.id)}
+										/>
+										{t("includePassage", { id: s.id })}
+									</label>
+								)}
 								{s.counter && <span className="oa-badge">{t("counter")}</span>}
 								{s.expanded && (
 									<span className="oa-badge">{t("expanded")}</span>

@@ -1,19 +1,24 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/core/error";
-import { exportText } from "@/lib/paper/oncology/api";
+import { checkTrials, exportText } from "@/lib/paper/oncology/api";
 import {
 	abstractColumn,
 	abstractKeys,
 	csv,
 } from "@/lib/paper/oncology/comparison";
+import { sharedTrials, type TrialCheck } from "@/lib/paper/oncology/trials";
 import { linked, type Paper } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { EvidenceLocation } from "./evidence-location";
 
 type OpenExcerpt = (p: Paper, page: number, quote: string) => void;
+export type TrialSession = {
+	contextKey: string;
+	checks: ReadonlyMap<string, TrialCheck>;
+};
 
 function SavedExcerpts({
 	paper,
@@ -52,11 +57,19 @@ function SavedExcerpts({
 }
 
 export function Comparison({
+	vault,
+	contextKey,
+	checks,
+	cache,
 	papers,
 	library,
 	open,
 	report,
 }: {
+	vault: string;
+	contextKey: string;
+	checks?: TrialSession["checks"];
+	cache: (session?: TrialSession) => void;
 	papers: Paper[];
 	library: PaperLibraryRow[];
 	open: OpenExcerpt;
@@ -65,6 +78,31 @@ export function Comparison({
 	const { t, i18n } = useTranslation("oncology");
 	const zh = i18n.language.startsWith("zh");
 	const [preferNotes, setPreferNotes] = useState(true);
+	const [checking, setChecking] = useState(false);
+	const generation = useRef(0);
+	useEffect(
+		() => () => {
+			generation.current++;
+		},
+		[],
+	);
+	async function check() {
+		const version = ++generation.current;
+		setChecking(true);
+		try {
+			const found = new Map<string, TrialCheck>();
+			for (const paper of papers) {
+				const result = await checkTrials(vault, paper, library);
+				if (version !== generation.current) return;
+				found.set(paper.id, result);
+			}
+			cache({ contextKey, checks: found });
+		} catch (error) {
+			if (version === generation.current) report(errorText(error));
+		} finally {
+			if (version === generation.current) setChecking(false);
+		}
+	}
 	const hasNotes = papers.some((p) => p.memo || p.evidence?.length);
 	const notes = hasNotes && preferNotes;
 	if (papers.length < 2)
@@ -77,6 +115,66 @@ export function Comparison({
 		key === "PMID" || key === "DOI" ? key : t(key);
 	const labels = [t("paperTitle"), ...abstractKeys.map(labelFor)];
 	const columns = papers.map(abstractColumn);
+	const shared = checks && sharedTrials(checks);
+	const trialLabel = t("trialClues");
+	const values = new Map<string, string>();
+	const trialCells =
+		checks &&
+		papers.map((paper) => {
+			const result = checks.get(paper.id);
+			if (!result) return null;
+			const scope = [
+				result.pdf && "PDF",
+				result.abstract && t("abstract"),
+				result.unreadable && t("trialPdfUnavailable"),
+				!result.pdf && !result.abstract && t("trialNoText"),
+				(result.pdf || result.abstract) &&
+					!result.mentions.length &&
+					t("trialNoHit"),
+				result.truncated && t("trialLimit"),
+			]
+				.filter(Boolean)
+				.join(" · ");
+			const lines = [scope];
+			const items = result.mentions.map(({ id, page, quote, context }) => {
+				const common = shared?.has(id);
+				const source = page === null ? t("abstract") : `PDF · ${page}`;
+				lines.push(
+					[id, source, common && t("trialShared")].filter(Boolean).join("  "),
+				);
+				return (
+					<div key={id}>
+						<div className="oa-line">
+							<strong>{id}</strong>
+							{common && <span className="oa-badge">{t("trialShared")}</span>}
+							{page === null ? (
+								<small>{source}</small>
+							) : (
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => open(paper, page, quote)}
+								>
+									{source}
+								</Button>
+							)}
+						</div>
+						{context && (
+							<blockquote className="border-l-2 pl-2">{context}</blockquote>
+						)}
+					</div>
+				);
+			});
+			values.set(paper.id, lines.join("\n"));
+			return (
+				<td key={paper.id}>
+					<div className="oa-stack">
+						<small className="text-muted-foreground">{scope}</small>
+						{items}
+					</div>
+				</td>
+			);
+		});
 	const rows = notes
 		? [
 				{ label: t("myNotes"), cells: papers.map((p) => p.memo) },
@@ -132,17 +230,39 @@ export function Comparison({
 				</p>
 				<Button
 					variant="outline"
+					disabled={checking}
+					aria-pressed={!!checks}
+					onClick={() => (checks ? cache(undefined) : void check())}
+				>
+					{t(
+						checking ? "checkingTrials" : checks ? "hideTrials" : "checkTrials",
+					)}
+				</Button>
+				<Button
+					variant="outline"
+					disabled={checking}
 					onClick={() =>
 						void exportText(
 							"oncology-comparison",
 							"csv",
-							csv(papers, [...labels, t("myNotes"), t("savedRefs")], zh),
+							csv(
+								papers,
+								[...labels, t("myNotes"), t("savedRefs")],
+								zh,
+								checks ? { label: trialLabel, values } : undefined,
+							),
 						).catch((e) => report(errorText(e)))
 					}
 				>
 					{hasNotes ? t("exportWithNotes") : t("exportTable")}
 				</Button>
 			</div>
+			{shared && (
+				<p role="status">
+					<strong>{t("trialMatches", { total: shared.size })}</strong>{" "}
+					{t("trialHint")}
+				</p>
+			)}
 			<div
 				className="oa-table agentero-scroll"
 				key={notes ? "notes" : "abstracts"}
@@ -159,6 +279,12 @@ export function Comparison({
 								</th>
 							))}
 						</tr>
+						{trialCells && (
+							<tr>
+								<th scope="row">{trialLabel}</th>
+								{trialCells}
+							</tr>
+						)}
 						{rows.map(({ label, cells }) => (
 							<tr key={label}>
 								<th scope="row">{label}</th>

@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/core/error";
 import { exportText } from "@/lib/paper/oncology/api";
+import { inlineText, noteText } from "@/lib/paper/oncology/markdown";
 import {
 	canAttach,
 	dateKey,
@@ -30,6 +31,46 @@ export type Draft = {
 	original: string;
 	originalDue: string;
 };
+
+function NoteOutline({
+	draft,
+	setDraft,
+	disabled,
+}: {
+	draft: Draft;
+	setDraft: (draft: Draft) => void;
+	disabled: boolean;
+}) {
+	const { t } = useTranslation("oncology");
+	const existing = new Set(draft.memo.split("\n"));
+	const outlines = [
+		[t("clinical"), t("clinicalOutline")],
+		[t("basic"), t("basicOutline")],
+		[t("reviewMode"), t("reviewOutline")],
+	];
+	return (
+		<div className="oa-line">
+			<small>{t("appendOutline")}</small>
+			{outlines.map(([label, fields]) => {
+				const heading = `### ${label}`;
+				const next = [draft.memo, `${heading}\n${fields}`]
+					.filter(Boolean)
+					.join("\n\n");
+				return (
+					<Button
+						key={label}
+						size="sm"
+						variant="outline"
+						disabled={disabled || next.length > 100000 || existing.has(heading)}
+						onClick={() => setDraft({ ...draft, memo: next })}
+					>
+						{label}
+					</Button>
+				);
+			})}
+		</div>
+	);
+}
 
 type LinkProps = {
 	paper: Paper;
@@ -375,11 +416,17 @@ export function PaperCard({
 										"reading-note",
 										"md",
 										[
-											`# ${p.title}`,
-											[p.journal, p.date, url].filter(Boolean).join(" · "),
+											`# ${inlineText(p.title)}`,
+											[
+												inlineText(p.journal ?? ""),
+												inlineText(p.date ?? ""),
+												url,
+											]
+												.filter(Boolean)
+												.join(" · "),
 											t("warning"),
-											p.memo,
-											formatEvidence(p, i18n.language.startsWith("zh")),
+											noteText(p.memo),
+											formatEvidence(p, i18n.language.startsWith("zh"), true),
 										]
 											.filter(Boolean)
 											.join("\n\n"),
@@ -412,10 +459,15 @@ export function PaperCard({
 					{draft && (
 						<div className="mt-3 grid gap-2">
 							<small>{t(conflict ? "draftChanged" : "draft")}</small>
+							<NoteOutline
+								draft={draft}
+								setDraft={setDraft}
+								disabled={!!(busy || conflict)}
+							/>
 							<textarea
 								aria-label={t("myNotes")}
 								placeholder={t("memo")}
-								rows={5}
+								rows={Math.max(5, Math.min(12, draft.memo.split("\n").length))}
 								disabled={busy}
 								value={draft.memo}
 								maxLength={100000}
