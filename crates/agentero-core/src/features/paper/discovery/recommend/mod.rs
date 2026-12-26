@@ -293,7 +293,7 @@ async fn fetch_feed(
 ) -> Result<Vec<parse::ParsedItem>, AppError> {
     let resp = client
         .get(url)
-        .header("User-Agent", "Agentero/1.0 (+https://github.com/Phil-Fan)")
+        .header("User-Agent", crate::http::USER_AGENT)
         .send()
         .await
         .map_err(|e| AppError::message(format!("recommend feed fetch: {e}")))?;

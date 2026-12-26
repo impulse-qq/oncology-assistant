@@ -30,11 +30,7 @@ use crate::features::paper::import::paper_import::{
 };
 
 const API_BASE: &str = "https://paperswithcode.co/api/v1";
-const USER_AGENT: &str = concat!(
-    "Agentero/",
-    env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/poco-ai/agentero; mailto:agentero@users.noreply.github.com)"
-);
+const USER_AGENT: &str = crate::http::USER_AGENT;
 const TIMEOUT: Duration = Duration::from_secs(12);
 
 /// One catalog GET every 600 ms (≈100/min). The public catalog tier sustains

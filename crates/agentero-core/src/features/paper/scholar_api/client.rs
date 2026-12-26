@@ -162,6 +162,10 @@ async fn pace_if_needed(bucket: Option<SourceBucket>) {
         Some(SourceBucket::Arxiv) => (arxiv_pacer(), ARXIV_MIN_SPACING),
         _ => return,
     };
+    wait_for_spacing(pacer, spacing).await;
+}
+
+async fn wait_for_spacing(pacer: &Mutex<Option<Instant>>, spacing: Duration) {
     let mut last = pacer.lock().await;
     if let Some(prev) = *last {
         let elapsed = prev.elapsed();
@@ -172,6 +176,18 @@ async fn pace_if_needed(bucket: Option<SourceBucket>) {
     *last = Some(Instant::now());
 }
 
+// PubMed discovery, library lookups and PMC identifier conversions share
+// one conservative limit, even if the environment provides an API key.
+fn is_ncbi_request(url: &str) -> bool {
+    url.starts_with("https://eutils.ncbi.nlm.nih.gov/")
+        || url.starts_with("https://pmc.ncbi.nlm.nih.gov/tools/idconv/")
+}
+
+async fn pace_ncbi() {
+    static LAST: Mutex<Option<Instant>> = Mutex::const_new(None);
+    wait_for_spacing(&LAST, Duration::from_millis(350)).await;
+}
+
 /// Default timeout for one metadata HTTP request.
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(20);
 
@@ -179,11 +195,7 @@ pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(20);
 pub const LONG_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// Product User-Agent sent by all `scholar_api` clients.
-pub const USER_AGENT: &str = concat!(
-    "Agentero/",
-    env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/poco-ai/agentero; mailto:agentero@users.noreply.github.com)"
-);
+pub const USER_AGENT: &str = crate::http::USER_AGENT;
 
 /// Global concurrency limit across all `scholar_api` HTTP calls. Keeps polite
 /// pools happy (Semantic Scholar free tier, arXiv Atom, Crossref).
@@ -261,10 +273,15 @@ pub async fn get_text_with_timeout(url: &str, timeout: Duration) -> Result<Strin
     for (name, value) in auth_headers(url) {
         request = request.header(name, value);
     }
+    // Pace immediately before dispatch, after acquiring a global permit.
+    let ncbi = is_ncbi_request(url);
+    if ncbi {
+        pace_ncbi().await;
+    }
     let res = request
         .send()
         .await
-        .map_err(|e| ApiError::Network(e.to_string()))?;
+        .map_err(|e| ApiError::Network(if ncbi { e.without_url() } else { e }.to_string()))?;
     handle_response(res, bucket).await
 }
 
@@ -547,6 +564,13 @@ mod tests {
             Some(SourceBucket::SemanticScholar)
         );
         assert_eq!(bucket_for_url("https://example.org/"), None);
+        assert!(is_ncbi_request(
+            "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+        ));
+        assert!(is_ncbi_request(
+            "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/"
+        ));
+        assert!(!is_ncbi_request("https://example.org/?ncbi.nlm.nih.gov/"));
     }
 
     #[test]

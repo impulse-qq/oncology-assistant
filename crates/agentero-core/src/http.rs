@@ -6,14 +6,15 @@ use crate::error::AppError;
 use std::sync::{OnceLock, RwLock};
 use std::time::{Duration, Instant};
 
-/// Product User-Agent sent by Host HTTP clients by default.
-///
-/// The repo + mailto contacts keep Crossref / Semantic Scholar requests in
-/// their polite pools.
+/// Public project identifier for the local preview. Release maintainers must
+/// arrange a monitored contact before wider distribution.
+pub const PROJECT_CONTACT: &str = "impulse-qq@users.noreply.github.com";
+
+/// Avoid attributing requests from this fork to the upstream operators.
 pub const USER_AGENT: &str = concat!(
-    "Agentero/",
+    "OncologyAssistant (Agentero core ",
     env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/poco-ai/agentero; mailto:agentero@users.noreply.github.com)"
+    "; +https://github.com/impulse-qq/oncology-assistant)"
 );
 
 /// Browser-like UA for endpoints that reject non-browser agents with HTTP 403

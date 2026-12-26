@@ -74,7 +74,7 @@ impl AcademicApi for CrossrefApi {
     }
 }
 
-const CROSSREF_MAILTO: &str = "agentero@users.noreply.github.com";
+const CROSSREF_MAILTO: &str = crate::http::PROJECT_CONTACT;
 
 fn strip_doi_url(raw: &str) -> &str {
     let s = raw.trim();
@@ -469,12 +469,12 @@ mod tests {
     #[test]
     fn title_search_includes_mailto_and_optional_author() {
         let bare = title_search_url("Deep Residual Learning", None, 5);
-        assert!(bare.contains("mailto=agentero@users.noreply.github.com"));
+        assert!(bare.contains(&format!("mailto={CROSSREF_MAILTO}")));
         assert!(!bare.contains("query.author="));
 
         let with_author = title_search_url("Deep Residual Learning", Some("He"), 5);
         assert!(with_author.contains("query.author=He"));
-        assert!(with_author.contains("mailto=agentero@users.noreply.github.com"));
+        assert!(with_author.contains(&format!("mailto={CROSSREF_MAILTO}")));
     }
 
     #[test]

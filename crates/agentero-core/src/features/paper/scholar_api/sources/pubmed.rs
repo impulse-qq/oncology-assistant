@@ -14,8 +14,17 @@ use crate::features::scholar_api::{
 
 const SOURCE: &str = "pubmed";
 pub(crate) const EUTILS_BASE: &str = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
-pub(crate) const EMAIL: &str = "impulse-qq@users.noreply.github.com";
 pub(crate) const TOOL: &str = "oncology_assistant";
+
+/// Contact supplied by the maintainer at build time, never the reader's
+/// personal email. This value is shared with the PMC ID converter.
+pub(crate) fn ncbi_contact() -> std::borrow::Cow<'static, str> {
+    let address = option_env!("ONCOLOGY_NCBI_CONTACT")
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(crate::http::PROJECT_CONTACT);
+    urlencoding::encode(address)
+}
 
 /// Optional `api_key` query suffix for NCBI E-utilities. A free key from
 /// NCBI raises the per-IP rate limit from 3 to 10 requests/second.
@@ -62,8 +71,9 @@ impl AcademicApi for PubMedApi {
 
 async fn search_by_title(title: &str, limit: usize) -> Result<Vec<ApiPaper>, ApiError> {
     let search_url = format!(
-        "{EUTILS_BASE}/esearch.fcgi?db=pubmed&term={}&retmax={limit}&retmode=json&email={EMAIL}&tool={TOOL}{}",
+        "{EUTILS_BASE}/esearch.fcgi?db=pubmed&term={}&retmax={limit}&retmode=json&email={}&tool={TOOL}{}",
         urlencoding::encode(title),
+        ncbi_contact(),
         env_api_key_suffix()
     );
     let search_value = client::get_json(&search_url).await?;
@@ -97,7 +107,8 @@ pub(crate) async fn fetch_by_pmids(pmids: &[String]) -> Result<Vec<ApiPaper>, Ap
     }
     let ids = pmids.join(",");
     let fetch_url = format!(
-        "{EUTILS_BASE}/efetch.fcgi?db=pubmed&id={ids}&rettype=xml&retmode=xml&email={EMAIL}&tool={TOOL}{}",
+        "{EUTILS_BASE}/efetch.fcgi?db=pubmed&id={ids}&rettype=xml&retmode=xml&email={}&tool={TOOL}{}",
+        ncbi_contact(),
         env_api_key_suffix()
     );
     let xml = client::get_text(&fetch_url).await?;

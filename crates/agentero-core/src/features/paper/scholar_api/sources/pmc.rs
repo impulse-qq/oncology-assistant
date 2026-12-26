@@ -11,13 +11,12 @@
 use async_trait::async_trait;
 
 use crate::features::scholar_api::client;
+use crate::features::scholar_api::sources::pubmed::{ncbi_contact, TOOL};
 use crate::features::scholar_api::traits::PdfUrlSource;
 use crate::features::scholar_api::{ApiError, ApiQuery};
 
 const IDCONV: &str = "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/";
 const BUCKET: &str = "https://pmc-oa-opendata.s3.amazonaws.com";
-const EMAIL: &str = "agentero@users.noreply.github.com";
-const TOOL: &str = "agentero";
 
 /// PMC open-access PDF resolver.
 #[derive(Debug, Clone, Default)]
@@ -48,7 +47,7 @@ async fn lookup_pmcid(id: &str) -> Result<Option<String>, ApiError> {
     let url = format!(
         "{IDCONV}?ids={}&format=json&tool={TOOL}&email={}",
         urlencoding::encode(id.trim()),
-        urlencoding::encode(EMAIL)
+        ncbi_contact()
     );
     let value = client::get_json(&url).await?;
     Ok(value

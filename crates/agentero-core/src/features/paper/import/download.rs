@@ -1115,7 +1115,7 @@ async fn unpaywall_pdf_url(doi: &str) -> Option<String> {
     use crate::features::scholar_api::traits::PdfUrlSource;
     use crate::features::scholar_api::ApiQuery;
 
-    let source = UnpaywallApi::new("agentero@users.noreply.github.com");
+    let source = UnpaywallApi::new(crate::http::PROJECT_CONTACT);
     source
         .pdf_url(&ApiQuery::Doi(doi.trim().to_string()))
         .await

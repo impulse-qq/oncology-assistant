@@ -4,7 +4,6 @@ use crate::features::scholar_api::{client, sources::pubmed::*};
 use chrono::NaiveDate;
 use serde::Serialize;
 use specta::Type;
-use std::time::Duration;
 
 const LIMIT: usize = 100;
 #[derive(Debug, Serialize, Type)]
@@ -41,8 +40,8 @@ fn search_url(query: &str, start: &str, end: &str) -> Result<String, AppError> {
             "Invalid PubMed date range (maximum 366 days)",
         ));
     }
-    Ok(format!("{EUTILS_BASE}/esearch.fcgi?db=pubmed&term={}&datetype=edat&mindate={}&maxdate={}&sort=relevance&retmax={LIMIT}&retmode=json&email={EMAIL}&tool={TOOL}{}",
-        urlencoding::encode(query), from.format("%Y/%m/%d"), to.format("%Y/%m/%d"), env_api_key_suffix()))
+    Ok(format!("{EUTILS_BASE}/esearch.fcgi?db=pubmed&term={}&datetype=edat&mindate={}&maxdate={}&sort=relevance&retmax={LIMIT}&retmode=json&email={}&tool={TOOL}{}",
+        urlencoding::encode(query), from.format("%Y/%m/%d"), to.format("%Y/%m/%d"), ncbi_contact(), env_api_key_suffix()))
 }
 
 fn parse_hits(v: &serde_json::Value) -> Result<(u32, Vec<String>), AppError> {
@@ -106,7 +105,6 @@ pub async fn search(query: &str, start: &str, end: &str) -> Result<Discovery, Ap
     let _permit = GATE.lock().await;
     // Avoid leaking NCBI_API_KEY from transport error URLs.
     let failed = |_| AppError::message("PubMed request failed. Check network or retry later.");
-    tokio::time::sleep(Duration::from_millis(350)).await;
     let response = client::get_json(&url).await.map_err(failed)?;
     let (total, ids) = parse_hits(&response)?;
     let r = &response["esearchresult"];
@@ -120,7 +118,6 @@ pub async fn search(query: &str, start: &str, end: &str) -> Result<Discovery, Ap
         .collect();
     let mut articles = Vec::new();
     if !ids.is_empty() {
-        tokio::time::sleep(Duration::from_millis(350)).await;
         let records = fetch_by_pmids(&ids).await.map_err(failed)?;
         for p in records {
             if let Some(pmid) = p.identifiers.pmid.filter(|s| ids.contains(s)) {

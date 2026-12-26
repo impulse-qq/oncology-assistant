@@ -12,7 +12,7 @@ use crate::features::scholar_api::{
 
 const SOURCE: &str = "openalex";
 const API_BASE: &str = "https://api.openalex.org/works";
-const MAILTO: &str = "agentero@users.noreply.github.com";
+const MAILTO: &str = crate::http::PROJECT_CONTACT;
 
 /// Polite-pool contact for OpenAlex requests. `OPENALEX_MAILTO` (a real
 /// contact address) overrides the project default so users join the polite
@@ -581,8 +581,8 @@ mod tests {
 
     #[test]
     fn mailto_falls_back_to_project_default() {
-        assert_eq!(mailto(None), "agentero@users.noreply.github.com");
-        assert_eq!(mailto(Some("  ")), "agentero@users.noreply.github.com");
+        assert_eq!(mailto(None), crate::http::PROJECT_CONTACT);
+        assert_eq!(mailto(Some("  ")), crate::http::PROJECT_CONTACT);
     }
 
     #[test]
