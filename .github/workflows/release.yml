@@ -2,18 +2,23 @@ name: Desktop release
 run-name: Desktop packages · ${{ github.ref_name }}
 
 on:
-  # The integration branch and manual runs only produce Actions artifacts.
   push:
     branches: [build/desktop]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 发布到 GitHub Releases（仅限 main，默认只构建）
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
   group: desktop-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/build/desktop' }}
 
 env:
   CARGO_BUILD_JOBS: 3
@@ -39,9 +44,13 @@ jobs:
       - id: check
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
           version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
           node scripts/validate-release-changelog.mjs "v$version"
+          if [[ "$PUBLISH" == true && "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Choose main to publish a release"; exit 1
+          fi
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             [[ "$GITHUB_REF_NAME" == "v$version" ]] || { echo "::error::Expected v$version"; exit 1; }
             git merge-base --is-ancestor HEAD "origin/$DEFAULT_BRANCH" || {
@@ -58,6 +67,7 @@ jobs:
     env:
       RUSTFLAGS: -Ctarget-feature=+crt-static
       VERSION: ${{ needs.version.outputs.version }}
+      ONCOLOGY_NCBI_CONTACT: ${{ vars.ONCOLOGY_NCBI_CONTACT }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -92,6 +102,8 @@ jobs:
     timeout-minutes: 120
     # Keep the same glibc 2.36 baseline as the 0.1.4 Debian 12 build.
     container: node:26.14.0-bookworm@sha256:9f86aa4ebc43c4d83c6c53ed61ec5b969a5204c6c59af9ff36a1d566b9b6218f
+    env:
+      ONCOLOGY_NCBI_CONTACT: ${{ vars.ONCOLOGY_NCBI_CONTACT }}
     defaults:
       run:
         shell: bash
@@ -171,8 +183,14 @@ jobs:
 
   publish:
     name: Publish the verified Windows and Linux packages together
-    needs: verify
-    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'impulse-qq/oncology-assistant'
+    needs: [version, verify]
+    if: >-
+      github.repository == 'impulse-qq/oncology-assistant' &&
+      ((github.event_name == 'push' && github.ref_type == 'tag') ||
+       (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'))
+    concurrency:
+      group: publish-${{ needs.version.outputs.version }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -188,4 +206,5 @@ jobs:
       - name: Check tag and asset digests before making the draft public
         env:
           GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
         run: scripts/release/publish.sh installers

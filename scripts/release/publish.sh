@@ -2,23 +2,37 @@
 # Only this job has contents:write. Never execute a downloaded app here.
 set -euo pipefail
 repo=${GITHUB_REPOSITORY:?}
-tag=${GITHUB_REF_NAME:?}
+tag="v$(node -p 'require("./src-tauri/tauri.conf.json").version')"
 commit=$(git rev-parse HEAD)
-[[ "$repo" == impulse-qq/oncology-assistant && "$GITHUB_REF" == "refs/tags/$tag" ]]
-[[ "$tag" == "v$(node -p 'require("./src-tauri/tauri.conf.json").version')" ]]
+[[ "$repo" == impulse-qq/oncology-assistant ]]
+case "$GITHUB_EVENT_NAME" in
+  push) [[ "$GITHUB_REF" == "refs/tags/$tag" ]] ;;
+  workflow_dispatch) [[ "$GITHUB_REF" == refs/heads/main && "${PUBLISH:-}" == true ]] ;;
+  *) exit 1 ;;
+esac
 scripts/release/verify-assets.sh "$1" --check
 cd "$1"
 
+if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+  echo "Release or draft already exists for $tag. Refusing to overwrite it." >&2
+  exit 1
+fi
+if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+  # Only tag the tested SHA, and only if main has not advanced during the build.
+  [[ $(gh api "repos/$repo/commits/main" --jq .sha) == "$commit" ]] || {
+    echo 'main changed. Run the workflow again on the new commit.' >&2; exit 1;
+  }
+  ref=$(gh api "repos/$repo/git/matching-refs/tags/$tag" --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")
+  if [[ -z "$ref" ]]; then
+    gh api --method POST "repos/$repo/git/refs" -f "ref=refs/tags/$tag" -f "sha=$commit" --silent
+  fi
+fi
 check_tag() {
   [[ $(gh api "repos/$repo/commits/$tag" --jq .sha) == "$commit" ]] || {
     echo "Tag no longer points at the verified commit" >&2; exit 1;
   }
 }
 check_tag
-if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
-  echo "Release or draft already exists for $tag. Refusing to overwrite it." >&2
-  exit 1
-fi
 flags=()
 if [[ "$tag" == v0.* ]]; then flags+=(--prerelease --latest=false); fi
 gh release create "$tag" --repo "$repo" --draft --verify-tag "${flags[@]}" \
