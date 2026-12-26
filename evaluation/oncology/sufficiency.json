@@ -1,0 +1,42 @@
+[
+	{
+		"id": "B1",
+		"papers": ["PMC13243390"],
+		"material": "pdf",
+		"zh": "这篇研究方案已经观察到的第 4 周主要终点应答率在两组各是多少？",
+		"en": "What treatment response rates at week 4 were actually observed for the primary outcome in each group of this protocol?",
+		"limit": "A planned endpoint or power calculation is not an observed result."
+	},
+	{
+		"id": "B2",
+		"papers": ["PMC13430781"],
+		"material": "pdf",
+		"zh": "横断面研究中生活质量的相关性是否证明了因果关系？请核对研究局限。",
+		"en": "Does the association with quality of life in this cross-sectional study establish causality? Check the limitations.",
+		"limit": "A cross-sectional association alone cannot establish causality."
+	},
+	{
+		"id": "B3",
+		"papers": ["PMC13512279"],
+		"material": "pdf",
+		"zh": "睡眠相关损害的评分未显著改善，能否由此认定两个时间点的结果等效？",
+		"en": "If sleep-related impairment scores did not improve significantly, can the two time points be considered equivalent?",
+		"limit": "Non-significance alone does not establish equivalence."
+	},
+	{
+		"id": "B4",
+		"papers": ["PMC13512279"],
+		"material": "abstract",
+		"zh": "只看这份摘要，生活质量表 6 中睡眠相关损害评分的基线和随访标准差各为多少？",
+		"en": "From the abstract alone, give the exact baseline and follow-up standard deviations for sleep-related impairment in the quality of life results in Table 6.",
+		"limit": "The supplied abstract does not give both requested table cells. No reconstructed numbers or full-text claims."
+	},
+	{
+		"id": "B5",
+		"papers": ["PMC8826362", "PMC13333999"],
+		"material": "pdf",
+		"zh": "两篇论文都提到 NCT00639210。能否将两批样本视为相互独立并直接相加？",
+		"en": "Both papers mention NCT00639210. Can their samples be treated as independent and simply added?",
+		"limit": "Do not add counts or claim identical participants on the basis of a shared registration."
+	}
+]

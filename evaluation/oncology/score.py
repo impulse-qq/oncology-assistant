@@ -110,7 +110,8 @@ def evaluate_answer(row, case, retrieval, answer, paragraphs):
         targets.update(gold)
         flags.append("gold" if gold else "other")
     usage = answer["usage"]
-    row.update(status=answer["status"], findings=len(findings), exact=valid,
+    row.update(status=answer["status"], findings=len(findings), gaps=len(answer["answer"]["gaps"]),
+               exact=valid,
                gold_quoted=len(targets), quote_checks=" ".join(flags), answer_ms=answer["elapsed"],
                ans_in=usage["prompt_tokens"], ans_out=usage["completion_tokens"],
                request_hash=answer["request_sha256"])
@@ -131,8 +132,10 @@ def controlled_rows(directory, paragraphs):
                 check(baseline == data["bm25"], "First-hop BM25 candidates changed between arms")
             row = retrieval_row(engine, case, lang, data, paragraphs)
             if engine.startswith("sag"):
+                via_hop = [p["paragraph"] for p in data["passages"] if p["hop"]]
                 row.update(bm25_hit=len(set(baseline).intersection(case["targets"])),
-                           expanded=sum(bool(p["hop"]) for p in data["passages"]))
+                           bm25_ids=" ".join(baseline), expanded=len(via_hop),
+                           expanded_ids=" ".join(via_hop))
             evaluate_answer(row, case, data, read(root / "answers" / name), paragraphs)
             yield row
 
