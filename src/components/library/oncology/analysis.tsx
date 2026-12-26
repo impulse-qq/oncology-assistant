@@ -8,6 +8,7 @@ import {
 	compactOmissions,
 	type EvidenceEntry,
 	focusedExcerpt,
+	isQuoteLengthError,
 	missingNamedTerms,
 	type Passage,
 	prompt,
@@ -22,6 +23,7 @@ import { linked, type Paper, sourceLink } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { Findings } from "./findings";
+import { PassagePicker } from "./passage-picker";
 
 const modes = ["clinical", "basic", "review", "compare", "question"] as const;
 export type ReviewSession = {
@@ -90,8 +92,9 @@ export function EvidencePanel({
 	const preview = chosen.length
 		? prompt(papers, chosen, mode, question, zh)
 		: "";
-	const enoughPapers =
-		mode !== "compare" || new Set(chosen.map((s) => s.paper)).size >= 2;
+	const included = new Set(chosen.map((s) => s.paper)).size;
+	const partial = included > 0 && included < papers.length;
+	const enoughPapers = mode !== "compare" || included >= 2;
 	const absent =
 		!excerpt && chosen.length ? missingNamedTerms(chosen, question) : [];
 	const [result, setResult] = useState<Analysis | null>(
@@ -222,8 +225,8 @@ export function EvidencePanel({
 			if (id !== token.current) return;
 			try {
 				setResult(verify(answer, chosen));
-			} catch {
-				report(t("badFormat"));
+			} catch (error) {
+				report(t(isQuoteLengthError(error) ? "badQuoteLength" : "badFormat"));
 			}
 		} catch (e) {
 			if (id === token.current) report(errorText(e));
@@ -425,7 +428,7 @@ export function EvidencePanel({
 					<h3>
 						{profile.model || t("needModel")} · {profile.base}
 					</h3>
-					{passages.length > 1 && (
+					{(passages.length > 1 || papers.length > 1) && (
 						<fieldset disabled={working} className="grid gap-2">
 							<legend className="mb-2 font-semibold">
 								{t("selectedPassages", {
@@ -460,22 +463,22 @@ export function EvidencePanel({
 									{t("noPassages")}
 								</Button>
 							</div>
-							<div className="oa-line">
-								{passages.map((s) => (
-									<Button
-										key={s.id}
-										variant={omitted.includes(s.id) ? "outline" : "default"}
-										size="sm"
-										aria-pressed={!omitted.includes(s.id)}
-										title={s.text.slice(0, 180)}
-										onClick={() => toggle(s.id)}
-									>
-										{s.id}
-									</Button>
-								))}
-							</div>
+							<PassagePicker
+								papers={papers}
+								passages={passages}
+								omitted={omitted}
+								toggle={toggle}
+							/>
 							<small>{t("passageHint")}</small>
 						</fieldset>
+					)}
+					{papers.length > 1 && (
+						<div className="oa-coverage" data-partial={partial} role="status">
+							<strong>
+								{t("papersIncluded", { included, total: papers.length })}
+							</strong>
+							{partial && <p>{t("partialPapers")}</p>}
+						</div>
 					)}
 					{!enoughPapers && <p className="oa-status">{t("compareMinimum")}</p>}
 					{absent.length > 0 && (
@@ -493,10 +496,13 @@ export function EvidencePanel({
 						</details>
 					)}
 					<Button
+						className="h-auto min-h-8 whitespace-normal"
 						disabled={working || !preview || !enoughPapers}
 						onClick={() => void analyze()}
 					>
-						{t("send")}
+						{partial && enoughPapers
+							? t("sendPartial", { included, total: papers.length })
+							: t("send")}
 					</Button>
 				</section>
 			)}
@@ -531,7 +537,7 @@ export function EvidencePanel({
 						<article key={s.id} className="oa-card">
 							{reference(s, quote)}
 							<div className="oa-line">
-								{!offline && passages.length > 1 && (
+								{!offline && (passages.length > 1 || papers.length > 1) && (
 									<label className="oa-line">
 										<input
 											type="checkbox"

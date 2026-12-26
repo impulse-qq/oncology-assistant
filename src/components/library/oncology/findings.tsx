@@ -76,6 +76,13 @@ export function Findings({
 	const picked = entries
 		.filter(([key]) => selected.includes(key))
 		.map(([, f]) => f);
+	const cited = new Set(entries.map(([, f]) => f.passage.paper));
+	const uncited = papers.filter((paper) => !cited.has(paper.id));
+	const pickedPapers = new Set(picked.map((f) => f.passage.paper)).size;
+	const pickedSummary =
+		papers.length > 1 && picked.length > 0
+			? t("pickedPapers", { picked: pickedPapers, total: papers.length })
+			: "";
 	function alreadySaved(f: Finding) {
 		const p = papers.find((p) => p.id === f.passage.paper);
 		if (!p) return false;
@@ -106,6 +113,7 @@ export function Findings({
 		// The gaps field has no source. Keep it out of saved notes and exports.
 		const chosen = { accepted: picked, rejected: 0, gaps: [] };
 		const body = [t("findings"), t("warning")];
+		if (pickedSummary) body.push(pickedSummary);
 		for (const p of papers) {
 			const text = notes(chosen, p, zh);
 			if (text)
@@ -123,6 +131,23 @@ export function Findings({
 		<section className="oa-card">
 			<h3>{t("findings")}</h3>
 			<p>{t("warning")}</p>
+			{papers.length > 1 && (
+				<div className="oa-coverage" data-partial={uncited.length > 0}>
+					<strong>
+						{t("citedPapers", { cited: cited.size, total: papers.length })}
+					</strong>
+					{uncited.length > 0 && entries.length > 0 && (
+						<>
+							<p>{t("uncitedPapers")}</p>
+							<ul className="list-disc ps-5">
+								{uncited.map((paper) => (
+									<li key={paper.id}>{paper.title}</li>
+								))}
+							</ul>
+						</>
+					)}
+				</div>
+			)}
 			{entries.length ? <p>{t("reviewChoice")}</p> : <p>{t("noFinding")}</p>}
 			{result.rejected > 0 && (
 				<strong role="alert">
@@ -159,6 +184,7 @@ export function Findings({
 				<div className="oa-line border-t pt-3">
 					<span role="status">
 						{t("keptCount", { kept: picked.length, total: entries.length })}
+						{pickedSummary && ` · ${pickedSummary}`}
 					</span>
 					<Button disabled={busy || !pending.length} onClick={save}>
 						{t(picked.length && !pending.length ? "saved" : "append")}

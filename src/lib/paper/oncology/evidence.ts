@@ -455,6 +455,21 @@ const response = z.object({
 		.max(12),
 	gaps: z.array(z.string().max(1000)).max(12),
 });
+// Give a precise recovery tip only when quote lengths explain all issues.
+// Do not echo validation details or accept a fragment of a malformed reply.
+export function isQuoteLengthError(error: unknown) {
+	return (
+		error instanceof z.ZodError &&
+		error.issues.length > 0 &&
+		error.issues.every(
+			(issue) =>
+				(issue.code === "too_big" || issue.code === "too_small") &&
+				issue.path[0] === "findings" &&
+				issue.path[2] === "quote",
+		)
+	);
+}
+
 export function verify(raw: string, passages: Passage[]) {
 	const json = JSON.parse(
 		raw
