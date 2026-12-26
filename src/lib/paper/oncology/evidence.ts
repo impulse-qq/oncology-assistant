@@ -1,7 +1,12 @@
 import { z } from "zod";
 import type { Paper } from "./workspace";
 
-export type Segment = { paper: string; page: number | null; text: string };
+export type Segment = {
+	paper: string;
+	page: number | null;
+	text: string;
+	ocr?: true;
+};
 export type Passage = Segment & {
 	id: string;
 	counter: boolean;
@@ -124,6 +129,7 @@ export function segment(
 	paper: string,
 	page: number | null,
 	raw: string,
+	ocr = false,
 ): Segment[] {
 	const text = normalize(raw);
 	const result: Segment[] = [];
@@ -138,7 +144,8 @@ export function segment(
 			if (split > start + 420) end = split + 1;
 		}
 		const part = text.slice(start, end).trim();
-		if (part) result.push({ paper, page, text: part });
+		if (part)
+			result.push({ paper, page, text: part, ...(ocr ? { ocr: true } : {}) });
 		start = end === text.length ? end : Math.max(start + 1, end - 80);
 	}
 	return result;
@@ -389,6 +396,11 @@ export function prompt(
 		id: p.id,
 		title: papers.find((r) => r.id === p.paper)?.title.slice(0, 350),
 		location: p.page === null ? "abstract" : `PDF page ${p.page}`,
+		...(p.ocr
+			? {
+					transcription: "OCR. Verify wording and numbers on the scanned page.",
+				}
+			: {}),
 		text: p.text,
 	}));
 	return [
@@ -446,7 +458,7 @@ export function notes(analysis: Analysis, paper: Paper, zh: boolean) {
 					? zh
 						? "摘要"
 						: "Abstract"
-					: `PDF p.${f.passage.page}`;
+					: `PDF p.${f.passage.page}${f.passage.ocr ? " · OCR" : ""}`;
 			return `- ${f.claim} [${ref}]\n  > ${f.quote}`;
 		})
 		.join("\n");

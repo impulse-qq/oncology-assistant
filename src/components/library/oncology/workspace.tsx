@@ -147,6 +147,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 				page: selection.page,
 				libraryId: selectedRow.id,
 				quote: e.quote,
+				ocr: selection.ocr ? (true as const) : undefined,
 				claim: e.claim,
 				saved: today,
 				reviewed: false,
@@ -444,6 +445,9 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 													<div className="oa-eyebrow">
 														{t("selectionAction")} · PDF · {selection.page}
 													</div>
+													{selection.ocr && (
+														<p className="oa-status">{t("ocrHint")}</p>
+													)}
 													<h3>{source.title}</h3>
 													<blockquote className="select-text border-l-2 pl-3 leading-relaxed">
 														{text}
@@ -481,6 +485,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 														excerpt={{
 															paper: source.id,
 															page: selection.page,
+															ocr: selection.ocr || undefined,
 															text,
 															id: "E1",
 															expanded: false,
@@ -912,8 +917,9 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 															p,
 															entries
 																.filter((entry) => entry.paper === p.id)
-																.map(({ page, quote, claim }) => ({
+																.map(({ page, quote, claim, ocr }) => ({
 																	page,
+																	ocr,
 																	libraryId:
 																		page === null
 																			? undefined

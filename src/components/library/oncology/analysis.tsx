@@ -26,7 +26,7 @@ import type { PaperLibraryRow } from "@/lib/paper/types";
 import { openExternalUrl } from "@/lib/platform/open-external";
 
 const modes = ["clinical", "basic", "review", "compare", "question"] as const;
-export type Entry = Pick<Passage, "paper" | "page"> & {
+export type Entry = Pick<Passage, "paper" | "page" | "ocr"> & {
 	quote: string;
 	claim?: string;
 };
@@ -34,6 +34,7 @@ export type ReviewSession = {
 	contextKey: string;
 	question: string;
 	pdf: boolean;
+	includeOcr: boolean;
 	hop: boolean;
 	mode: ReadingMode;
 	passages: Passage[];
@@ -75,6 +76,7 @@ export function EvidencePanel({
 	const zh = i18n.language.startsWith("zh");
 	const [question, setQuestion] = useState(session?.question ?? "");
 	const [pdf, setPdf] = useState(session?.pdf ?? true);
+	const [includeOcr, setIncludeOcr] = useState(session?.includeOcr ?? false);
 	const [hop, setHop] = useState(session?.hop ?? false);
 	const [mode, setMode] = useState<ReadingMode>(
 		excerpt
@@ -94,6 +96,7 @@ export function EvidencePanel({
 			contextKey,
 			question,
 			pdf,
+			includeOcr,
 			hop,
 			mode,
 			passages,
@@ -106,6 +109,7 @@ export function EvidencePanel({
 		contextKey,
 		question,
 		pdf,
+		includeOcr,
 		hop,
 		mode,
 		passages,
@@ -144,7 +148,7 @@ export function EvidencePanel({
 		try {
 			const all: Segment[] = [];
 			for (const p of papers) {
-				const parts = await material(vault, p, library, pdf);
+				const parts = await material(vault, p, library, pdf, includeOcr);
 				if (token.current !== id) return;
 				if (!parts.length) {
 					report(`${p.title} · ${t("missing")}`);
@@ -204,6 +208,11 @@ export function EvidencePanel({
 		return (
 			<div className="oa-line">
 				<span className="oa-badge">{s.id}</span>
+				{s.ocr && (
+					<span className="oa-badge" title={t("ocrHint")}>
+						OCR
+					</span>
+				)}
 				<span className="min-w-0 flex-1 text-xs">{paper.title}</span>
 				{page !== null ? (
 					<Button
@@ -271,9 +280,23 @@ export function EvidencePanel({
 									onChange={(e) => {
 										clear();
 										setPdf(e.target.checked);
+										if (!e.target.checked) setIncludeOcr(false);
 									}}
 								/>
 								{t("pdf")}
+							</label>
+						)}
+						{!excerpt && pdf && (
+							<label className="oa-line" title={t("ocrHint")}>
+								<input
+									type="checkbox"
+									checked={includeOcr}
+									onChange={(e) => {
+										clear();
+										setIncludeOcr(e.target.checked);
+									}}
+								/>
+								{t("includeOcr")}
 							</label>
 						)}
 						{offline && (
@@ -314,6 +337,7 @@ export function EvidencePanel({
 					</div>
 				)}
 			</section>
+			{includeOcr && <p className="oa-status">{t("ocrHint")}</p>}
 			{pdf &&
 				papers.map(
 					(p) =>
@@ -378,6 +402,7 @@ export function EvidencePanel({
 											result.accepted.map((f) => ({
 												paper: f.passage.paper,
 												page: f.passage.page,
+												ocr: f.passage.ocr,
 												claim: f.claim,
 												quote: f.quote,
 											})),
@@ -445,7 +470,9 @@ export function EvidencePanel({
 										variant="outline"
 										size="sm"
 										onClick={() =>
-											void append([{ paper: s.paper, page: s.page, quote }])
+											void append([
+												{ paper: s.paper, page: s.page, quote, ocr: s.ocr },
+											])
 										}
 									>
 										{t(

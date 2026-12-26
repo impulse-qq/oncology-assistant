@@ -43,6 +43,7 @@ pub async fn oncology_pubmed(
 pub async fn oncology_pages(
     vault_path: String,
     path: String,
+    include_ocr: bool,
 ) -> Result<Vec<oncology::PageText>, CommandError> {
     let permit = PDF
         .acquire()
@@ -50,7 +51,11 @@ pub async fn oncology_pages(
         .map_err(|_| AppError::message("PDF reader closed"))?;
     run_blocking(move || {
         let _permit = permit;
-        Ok(oncology::pages(&resolve_vault(&vault_path)?, &path)?)
+        Ok(oncology::pages(
+            &resolve_vault(&vault_path)?,
+            &path,
+            include_ocr,
+        )?)
     })
     .await
 }

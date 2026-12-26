@@ -26,6 +26,7 @@ export type OncologySelection = {
 	vault: string;
 	path: string;
 	page: number;
+	ocr?: boolean;
 	text: string;
 };
 

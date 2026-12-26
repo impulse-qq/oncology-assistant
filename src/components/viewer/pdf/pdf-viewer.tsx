@@ -190,7 +190,7 @@ import {
 	clearTranslatedLinkSource,
 	publishTranslatedLinkSource,
 } from "@/lib/pdf/layout/translated-link-source";
-import { withOcrIndex } from "@/lib/pdf/ocr-engine";
+import { usesOcrPage, withOcrIndex } from "@/lib/pdf/ocr-engine";
 import type { PdfReloadPosition } from "@/lib/pdf/reload-position";
 import { pickPdfSearchDocumentId } from "@/lib/pdf/search-target";
 import type { ActiveSelectionCard } from "@/lib/pdf/selection";
@@ -2424,6 +2424,10 @@ function PdfViewerInner({
 															vault: vaultPath,
 															path: paperRelPath,
 															page: selectionMenu.anchor.page,
+															ocr: usesOcrPage(
+																engine,
+																selectionMenu.anchor.page - 1,
+															),
 															text: selectionMenu.anchor.quote ?? "",
 														});
 														closeSelectionMenu();

@@ -17,6 +17,7 @@ const evidenceSchema = z
 		page: z.number().int().positive().nullable(),
 		libraryId: id.optional(),
 		quote: z.string().min(1).max(850),
+		ocr: z.literal(true).optional(),
 		claim: z.string().min(1).max(2000).optional(),
 		saved: day,
 		reviewed: z.boolean(),
@@ -222,7 +223,7 @@ export function formatEvidence(paper: Paper, zh: boolean) {
 					? "待核查"
 					: "Needs review";
 			return [
-				`- ${location} · ${status} · ${e.saved}`,
+				`- ${location}${e.ocr ? " · OCR" : ""} · ${status} · ${e.saved}`,
 				e.claim ? `  AI · ${e.claim}` : "",
 				`  > ${e.quote}`,
 			]

@@ -99,14 +99,17 @@ export async function material(
 	p: Paper,
 	library: PaperLibraryRow[],
 	pdf: boolean,
+	includeOcr = false,
 ): Promise<Segment[]> {
 	const row = linked(p, library);
 	if (pdf && row?.has_pdf) {
 		const pages = await callCommand(() =>
-			commands.oncologyPages(vault, row.path),
+			commands.oncologyPages(vault, row.path, includeOcr),
 		);
 		if (pages.length)
-			return pages.flatMap((page) => segment(p.id, page.page, page.text));
+			return pages.flatMap((page) =>
+				segment(p.id, page.page, page.text, page.ocr),
+			);
 	}
 	return segment(p.id, null, p.summary || row?.abstract || "");
 }

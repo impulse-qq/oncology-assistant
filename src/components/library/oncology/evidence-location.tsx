@@ -27,6 +27,7 @@ export function EvidenceLocation({
 			>
 				PDF · {page}
 			</Button>
+			{entry.ocr && <small title={t("ocrHint")}>OCR</small>}
 			{!available && <small>{t("missingPdf")}</small>}
 		</>
 	);

@@ -12,6 +12,14 @@ import { commands, type OcrSlice } from "@/generated/bindings";
 import { callCommand } from "@/lib/platform/ipc";
 import { isTauri } from "@/lib/platform/tauri";
 
+// Track only pages whose rendered selection actually used the scan layer.
+// A new viewer proxy starts empty and releases these indices when it closes.
+const scanPages = new WeakMap<PdfEngine, Set<number>>();
+
+export function usesOcrPage(engine: PdfEngine, pageIndex: number) {
+	return scanPages.get(engine)?.has(pageIndex) === true;
+}
+
 function box([l, t, r, b]: number[], size: Size) {
 	return {
 		x: (l * size.width) / 65535,
@@ -241,7 +249,7 @@ export function withOcrIndex(
 			return task;
 		},
 	};
-	return new Proxy(engine, {
+	const reader = new Proxy(engine, {
 		get(target, key) {
 			if (Object.hasOwn(overrides, key))
 				return overrides[key as keyof typeof overrides];
@@ -249,4 +257,6 @@ export function withOcrIndex(
 			return typeof value === "function" ? value.bind(target) : value;
 		},
 	});
+	scanPages.set(reader, indexed);
+	return reader;
 }

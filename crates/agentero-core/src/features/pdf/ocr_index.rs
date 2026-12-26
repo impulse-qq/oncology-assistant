@@ -117,6 +117,23 @@ pub fn read(
     case_sensitive: bool,
     whole_word: bool,
 ) -> Result<OcrRead, AppError> {
+    read_index(path, page, query, case_sensitive, whole_word, None)
+}
+
+/// Read cached UTF-8 only. Avoid copying all glyph bounds into the workbench.
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+pub(crate) fn text_pages(path: &Path, budget: usize) -> Result<Vec<OcrSlice>, AppError> {
+    Ok(read_index(path, None, None, false, false, Some(budget))?.slices)
+}
+
+fn read_index(
+    path: &Path,
+    page: Option<u32>,
+    query: Option<&str>,
+    case_sensitive: bool,
+    whole_word: bool,
+    mut text_budget: Option<usize>,
+) -> Result<OcrRead, AppError> {
     let mut result = OcrRead::default();
     let out = &mut result.slices;
     let Ok(mut file) = File::open(cache_path(path)?) else {
@@ -136,7 +153,7 @@ pub fn read(
     file.seek(SeekFrom::Start((8 + first * 12) as u64))?;
     let mut dir = vec![0; if page.is_some() { 12 } else { count * 12 }];
     file.read_exact(&mut dir)?;
-    let pattern = if page.is_none() {
+    let pattern = if page.is_none() && text_budget.is_none() {
         let Some(q) = query.filter(|q| !q.is_empty()) else {
             return Ok(result);
         };
@@ -185,6 +202,19 @@ pub fn read(
             continue;
         }
         if text.chars().count() != n {
+            continue;
+        }
+        if let Some(left) = &mut text_budget {
+            if len > *left || out.len() >= 32768 {
+                return Err(AppError::message("PDF text exceeds the reading limit"));
+            }
+            *left -= len;
+            out.push(OcrSlice {
+                page_index: index as u32,
+                text: text.to_owned(),
+                start: 0,
+                boxes: Vec::new(),
+            });
             continue;
         }
         let mut raw = vec![0; n * 8];

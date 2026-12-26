@@ -214,6 +214,40 @@ fn find_all(haystack: &[char], needle: &[char]) -> Vec<usize> {
     hits
 }
 
+/// Work only on a complete cached page. One box per Unicode scalar, including
+/// zero-width separators. Ambiguous matches should navigate to the page only.
+pub(crate) fn unique_scan_rect(scan: &super::ocr_index::OcrSlice, quote: &str) -> Option<NormRect> {
+    let hay = fold(&scan.text, false);
+    let needle = fold(quote, false);
+    let hits = find_all(&hay.chars, &needle.chars);
+    let [start] = hits.as_slice() else {
+        return None;
+    };
+    let first = hay.origin[*start] as usize;
+    let last = hay.origin[*start + needle.chars.len() - 1] as usize;
+    let [l, t, r, b] = scan
+        .boxes
+        .get(first..=last)?
+        .iter()
+        .copied()
+        .filter(|[l, t, r, b]| l < r && t < b)
+        .reduce(|a, b| {
+            [
+                a[0].min(b[0]),
+                a[1].min(b[1]),
+                a[2].max(b[2]),
+                a[3].max(b[3]),
+            ]
+        })?;
+    let scale = f32::from(u16::MAX);
+    Some(NormRect {
+        x: f32::from(l) / scale,
+        y: f32::from(t) / scale,
+        w: f32::from(r - l) / scale,
+        h: f32::from(b - t) / scale,
+    })
+}
+
 /// Fold and additionally drop hyphens, spaces, and characters PDFium could not
 /// decode.
 ///

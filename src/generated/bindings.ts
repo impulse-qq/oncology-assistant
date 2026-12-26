@@ -80,7 +80,7 @@ export const commands = {
 	oncologyLoad: (vaultPath: string, options?: InvokeOptions) => typedError<Snapshot_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_load", { vaultPath }, options)),
 	oncologySave: (vaultPath: string, revision: number, content: string, options?: InvokeOptions) => typedError<number, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_save", { vaultPath, revision, content }, options)),
 	oncologyPubmed: (query: string, start: string, end: string, options?: InvokeOptions) => typedError<Discovery_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pubmed", { query, start, end }, options)),
-	oncologyPages: (vaultPath: string, path: string, options?: InvokeOptions) => typedError<PageText[], ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pages", { vaultPath, path }, options)),
+	oncologyPages: (vaultPath: string, path: string, includeOcr: boolean, options?: InvokeOptions) => typedError<PageText[], ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pages", { vaultPath, path, includeOcr }, options)),
 	oncologyLocate: (vaultPath: string, path: string, page: number, quote: string, options?: InvokeOptions) => typedError<NormRect | null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_locate", { vaultPath, path, page, quote }, options)),
 	oncologyKey: (base: string, secret: string | null, options?: InvokeOptions) => typedError<null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_key", { base, secret }, options)),
 	oncologyComplete: (base: string, modelName: string, sessionKey: string, useKeyring: boolean, input: string, options?: InvokeOptions) => typedError<string, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_complete", { base, modelName, sessionKey, useKeyring, input }, options)),
@@ -6445,6 +6445,7 @@ export type OverwritePreview = {
 export type PageText = {
 	page: number,
 	text: string,
+	ocr: boolean,
 };
 
 export type PairingRequest = {

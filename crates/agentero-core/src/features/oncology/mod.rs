@@ -88,11 +88,12 @@ pub mod model;
 pub struct PageText {
     pub page: u32,
     pub text: String,
+    pub ocr: bool,
 }
 
 /// Only read a PDF in the selected catalog paper. Never walk unrelated files.
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
-fn paper_bytes(vault: &Path, path: &str) -> Result<Option<Vec<u8>>, AppError> {
+fn paper_pdf(vault: &Path, path: &str) -> Result<Option<std::path::PathBuf>, AppError> {
     use crate::features::paper::{capabilities::find_local_pdf, catalog::papers};
     let vault = vault.canonicalize()?;
     let (dir, rel) = crate::fs::resolve_paper_dir(&vault, path)?;
@@ -107,7 +108,7 @@ fn paper_bytes(vault: &Path, path: &str) -> Result<Option<Vec<u8>>, AppError> {
     if !pdf.starts_with(&dir) || !pdf.is_file() || pdf.metadata()?.len() > 100 * 1024 * 1024 {
         return Err(AppError::message("Select an in-library PDF up to 100 MiB"));
     }
-    Ok(Some(std::fs::read(pdf)?))
+    Ok(Some(pdf))
 }
 
 /// A stale, missing or ambiguous quote must never flash an unrelated region.
@@ -118,20 +119,28 @@ pub fn locate(
     page: u32,
     quote: &str,
 ) -> Result<Option<crate::features::pdf::locate::NormRect>, AppError> {
-    use crate::features::pdf::locate::{locate_in_pdf, LocateRequest, NormRect};
+    use crate::features::pdf::{
+        locate::{locate_in_pdf, unique_scan_rect, LocateRequest, NormRect},
+        ocr_index,
+    };
     if page == 0
         || quote.chars().count() > 850
         || quote.chars().filter(|c| !c.is_whitespace()).count() < 4
     {
         return Ok(None);
     }
-    let Some(bytes) = paper_bytes(vault, path)? else {
+    let Some(pdf) = paper_pdf(vault, path)? else {
         return Ok(None);
     };
     let mut req = LocateRequest::new(quote);
     req.page = Some(page);
     req.max_matches = 2;
-    let hits = locate_in_pdf(&bytes, &req)?;
+    req.measure_pages.push(page);
+    let hits = locate_in_pdf(&std::fs::read(&pdf)?, &req)?;
+    if hits.matches.is_empty() && !hits.pages.is_empty() {
+        let scan = ocr_index::read(&pdf, Some(page - 1), None, false, false)?;
+        return Ok(scan.slices.first().and_then(|s| unique_scan_rect(s, quote)));
+    }
     let [hit] = hits.matches.as_slice() else {
         return Ok(None);
     };
@@ -152,31 +161,48 @@ pub fn locate(
 }
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
-pub fn pages(vault: &Path, path: &str) -> Result<Vec<PageText>, AppError> {
-    use crate::features::pdf::locate::extract_text_in_pdf;
-    let Some(bytes) = paper_bytes(vault, path)? else {
+pub fn pages(vault: &Path, path: &str, include_ocr: bool) -> Result<Vec<PageText>, AppError> {
+    use crate::features::pdf::{locate::extract_text_in_pdf, ocr_index};
+    const LIMIT: usize = 4 * 1024 * 1024;
+    let Some(pdf) = paper_pdf(vault, path)? else {
         return Ok(Vec::new());
     };
     let mut result: Vec<PageText> = Vec::new();
     let mut size = 0;
-    for sentence in extract_text_in_pdf(&bytes)? {
+    for sentence in extract_text_in_pdf(&std::fs::read(&pdf)?)? {
         let text = sentence.text.trim();
         if text.is_empty() {
             continue;
         }
-        size += text.len();
-        if size > 4 * 1024 * 1024 {
+        let last = result.last_mut().filter(|p| p.page == sentence.page);
+        size += text.len() + usize::from(last.is_some());
+        if size > LIMIT {
             return Err(AppError::message("PDF text exceeds 4 MiB"));
         }
-        if let Some(last) = result.last_mut().filter(|p| p.page == sentence.page) {
+        if let Some(last) = last {
             last.text.push(' ');
             last.text.push_str(text);
         } else {
             result.push(PageText {
                 page: sentence.page,
                 text: text.to_owned(),
+                ocr: false,
             });
         }
+    }
+    if include_ocr {
+        let native: std::collections::HashSet<_> = result.iter().map(|p| p.page).collect();
+        for scan in ocr_index::text_pages(&pdf, LIMIT - size)? {
+            let page = scan.page_index + 1;
+            if !native.contains(&page) && !scan.text.trim().is_empty() {
+                result.push(PageText {
+                    page,
+                    text: scan.text,
+                    ocr: true,
+                });
+            }
+        }
+        result.sort_by_key(|p| p.page);
     }
     Ok(result)
 }
