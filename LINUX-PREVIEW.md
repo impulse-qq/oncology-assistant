@@ -8,6 +8,7 @@
 | --- | --- |
 | 追踪、去重、快照、检索、引文验证、CSV | [前端无界面模块](src/lib/paper/oncology) |
 | 阅读、复习、检索、服务设置与恢复界面 | [工作台](src/components/library/oncology) |
+| 从论文卡片回查批注 | [仅展开时读取](src/components/library/oncology/reader-marks.tsx)、[按主文件筛选](src/lib/pdf/annotation-ref.ts)、[返回原页或图表区域](src/lib/workspace/actions/citation-actions.ts) |
 | PDF 选区交接 | [阅读器](src/components/viewer/pdf/pdf-viewer.tsx)、[会话 UI 状态](src/lib/shell/ui-store.ts) |
 | 扫描页与语言文件 | [阅读器本地识别](crates/agentero-core/src/features/paper/analyze/parse/scan.rs)、[扫描页索引](crates/agentero-core/src/features/pdf/ocr_index.rs)、[资源校验与暂存](scripts/prepare-tessdata.mjs) |
 | PubMed 取回、PDF 文本与定位、模型请求及工作台数据库 | [Rust 核心](crates/agentero-core/src/features/oncology)、[桌面命令](src-tauri/src/features/oncology.rs) |
@@ -67,4 +68,4 @@ pnpm tauri bundle --bundles deb,pacman --ci
 1. 运行前端生产构建、`pnpm deps:check` 和 `pnpm exec vitest run --maxWorkers=1`。按 [AGENTS.md](AGENTS.md) 执行原生库、命令绑定、事件合约、监听器和变更相关的检查。测试使用独立 HOME 和 XDG 数据目录。
 2. 对本地刚完成的构建用 [安装树核对脚本](scripts/verify-linux-preview.sh) 依次传入 deb、pkg.tar.zst 和 AppImage 的路径。脚本使用 ar、bsdtar、Python 3 及便携版自带的解包命令，只可检查可信文件。核对桌面入口、主程序和内部助手的可执行位、包类型、词典、PDFium、许可及演练材料。除包类型和便携版许可外，共享内容应逐文件一致。另在目标系统检查动态依赖。隔离运行桌面程序，避免误用开发机的 PDFIUM_LIB_PATH、模型配置或用户知识库。
 3. 在隔离测试账户下检查首次启动、离线中文路径、同机原版、升级与卸载重装。用三份不同文档回查已保存的页码。升级前后分别校验原始 PDF 和批注。测试服务只使用虚构密钥与演练材料。
-4. 用 `node scripts/package-linux-guide.mjs <screens> <guide.html> [<report.html>]` 创建本地指南。可选的 HTML 评测报告应与评测记录的 observations 目录、标注文件和语料清单放在同一层。脚本将[一页扫描练习](src-tauri/practice/scanned-reading.pdf)放在报告旁，省略报告时放在指南旁。屏幕记录目录应提供实测的 `practice-search.png`、`practice-page.png`、`practice-select.png`、`practice-excerpt.png`、`practice-related.png` 和 `practice-preview.png`。正式发行前重新复核全部授权和签名，保管正式签名密钥，独立验证更新源及回滚。不得将本次测试签名用作正式更新凭据。
+4. 用 `node scripts/package-linux-guide.mjs <screens> <guide.html> [<report.html>]` 创建本地指南。可选的 HTML 评测报告应与评测记录的 observations 目录、标注文件和语料清单放在同一层。脚本将[一页扫描练习](src-tauri/practice/scanned-reading.pdf)放在报告旁，省略报告时放在指南旁。屏幕记录目录应提供实测的 `practice-search.png`、`practice-page.png`、`practice-select.png`、`practice-excerpt.png`、`practice-marks.png`、`practice-related.png`、`practice-ocr.png`、`practice-preview.png` 和 `practice-findings.png`。正式发行前重新复核全部授权和签名，保管正式签名密钥，独立验证更新源及回滚。不得将本次测试签名用作正式更新凭据。

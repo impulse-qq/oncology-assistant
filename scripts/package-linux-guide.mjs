@@ -32,7 +32,10 @@ const conf = JSON.parse(read("src-tauri/tauri.conf.json"));
 const version = conf.version;
 const icon = png(join(repo, "src-tauri/icons/128x128.png"));
 const shot = (filename, label) =>
-	`<figure><a href="#${filename}"><img src="${png(join(screens, `${filename}.png`))}" alt="${label}" id="${filename}"></a><figcaption>${label}</figcaption></figure>`;
+	`<figure id="${filename}"><figcaption id="caption-${filename}">${label}
+<a class="zoom" href="#${filename}">放大截图</a>
+<a class="shrink" href="#caption-${filename}">适合页面宽度</a></figcaption>
+<div class="shot" role="region" aria-label="${label}" tabindex="0"><img src="${png(join(screens, `${filename}.png`))}" alt="${label}"></div></figure>`;
 const guide = read("ONCOLOGY.md").split("\n## ").slice(1);
 const sections = guide.map((part, index) => {
 	const [heading, ...lines] = part.split("\n");
@@ -60,7 +63,16 @@ const sections = guide.map((part, index) => {
 					shot("practice-select", "选择一句话，点工具栏中的书本对勾图标。") +
 					shot(
 						"practice-excerpt",
-						"点「保存原文片段」并返回阅读器，或输入问题后先检查材料。",
+						"点「本机查词」可切换单词。直接保存原句，或输入问题后先检查材料。",
+					)
+				);
+			}
+			if (part.startsWith("### 回看高亮与图表批注")) {
+				return (
+					rendered +
+					shot(
+						"practice-marks",
+						"在这份演练副本中，第 1 页的文字高亮属于 PDF 批注，第 2 页的摘录属于工作台证据。两处都能点页码回查。",
 					)
 				);
 			}
@@ -73,12 +85,25 @@ const sections = guide.map((part, index) => {
 					)
 				);
 			}
+			if (part.startsWith("### 扫描页怎么读")) {
+				return (
+					rendered +
+					shot(
+						"practice-ocr",
+						"在一页的扫描演练中勾选「包括已识别的扫描页」，检索 READ-204。点 PDF 页码回到原图核对。",
+					)
+				);
+			}
 			if (part.startsWith("### 模型设置与发送范围")) {
 				return (
 					rendered +
 					shot(
 						"practice-preview",
-						"逐段选择待发送的材料。展开预览，核对编号和原文。",
+						"示例只选了 E2。发送前展开预览，核对编号和原文。图中的模型和地址仅供本机测试，请勿照填。",
+					) +
+					shot(
+						"practice-findings",
+						"模拟答复的第二条误读了人数。引文里每组六人只有五人找到原文，核对后仅勾选第一条。",
 					)
 				);
 			}
@@ -94,6 +119,18 @@ const notice = marked.parse(
 		.replaceAll("](evaluation/oncology/README.md)", `](${reportLink})`),
 );
 function page({ title, heading, intro, items, other }) {
+	const contents = [];
+	const sections = items.map((item) => {
+		contents.push(`<a href="#${item.id}">${item.heading}</a>`);
+		let index = 0;
+		const html = item.html.replace(/<h3>([^<]+)<\/h3>/g, (tag, label) => {
+			if (item.id === "preview") return tag;
+			const id = `${item.id}-step-${++index}`;
+			contents.push(`<a class="step" href="#${id}">${label}</a>`);
+			return `<h3 id="${id}">${label}</h3>`;
+		});
+		return `<section id="${item.id}"><h2>${item.heading}</h2>${html}</section>`;
+	});
 	return `<!DOCTYPE html>
 <html lang="zh-Hans"><head>
 <meta charset="utf-8">
@@ -111,6 +148,10 @@ h1{font-size:clamp(26px,4vw,40px);line-height:1.3;margin:28px 0 10px;font-weight
 header p{margin:6px 0;max-width:49em;color:#e0eeef}
 main{display:grid;grid-template-columns:210px minmax(0,1fr);gap:50px;padding:38px 0 50px}
 aside{min-width:0}nav{position:sticky;top:30px}
+@media(min-width:791px){nav{max-height:calc(100vh - 60px);overflow-y:auto;padding-right:8px}}
+nav a.step{font-size:14px;padding:3px 4px 3px 14px;border:0;color:#416462}
+nav a:focus-visible,.shot:focus-visible{outline:2px solid #017569;outline-offset:-2px}
+h3:target{color:#006859;text-decoration:underline;text-underline-offset:5px}
 nav a{display:block;text-decoration:none;padding:7px 4px;border-bottom:1px solid #dde6e3}nav a:hover,nav a:focus-visible{text-decoration:underline}
 nav h2{font-size:15px;color:#456164;margin-top:0}article{min-width:0;overflow-wrap:anywhere}
 section{margin-bottom:38px}h2,h3{line-height:1.5;font-weight:630}h2{font-size:24px}article>section:first-child h2{margin-top:0}
@@ -120,8 +161,14 @@ pre{overflow:auto;max-width:100%;padding:1em;background:#e3efec;border-radius:8p
 pre code{padding:0}nav a.related{font-weight:650;margin-top:10px}
 table{border-collapse:collapse;display:block;max-width:100%;overflow:auto;font-size:15px;line-height:1.65}th,td{padding:13px 14px;border:1px solid #dce4e1;text-align:left;vertical-align:top;background:white}
 th{background:#e5efeb}th:first-child,td:first-child{min-width:7em}
-figure{margin:22px auto}figure img{display:block;width:100%;height:auto;border:1px solid #c6d4d3;border-radius:8px}
-figcaption{color:#4e6466;font-size:14px;margin-top:8px}#preview{border-top:1px solid #ccc;margin-top:60px;font-size:15px}
+figure{margin:22px auto}figure img{display:block;width:100%;height:auto}
+.shot{max-width:100%;overflow:auto;border:1px solid #c6d4d3;border-radius:8px}
+figcaption{color:#4e6466;font-size:14px;margin-bottom:8px}figcaption a{margin-left:.8em}
+figure .shrink,figure:target .zoom{display:none}
+figure:target .shrink{display:inline}
+@media screen{figure:target img{width:auto;min-width:100%}}
+@media print{figcaption a{display:none!important}}
+#preview{border-top:1px solid #ccc;margin-top:60px;font-size:15px}
 details{padding:12px 16px;background:white;border:1px solid #d4e1df;border-radius:8px}summary{cursor:pointer;font-weight:600;color:#087065}
 @media(max-width:790px){.wrap{width:90%}main{display:block;padding-top:18px}.id small{display:block;font-size:12px}nav{position:static;margin-bottom:30px}nav a{display:inline-block;margin-right:8px}nav h2{display:none}body{font-size:15px}}
 @media print{body{background:white}main{display:block}aside{display:none}header{padding:10px;background:white;color:#173243}header p,.id small{color:inherit}figure,tr{break-inside:avoid}h2,h3{break-after:avoid}}
@@ -134,13 +181,11 @@ details{padding:12px 16px;background:white;border:1px solid #d4e1df;border-radiu
 <p>仅供文献学习与科研。请核对原始论文，勿用于个体诊疗决策。</p>
 </div></header>
 <main class="wrap"><aside><nav aria-label="本页目录"><h2>本页目录</h2>
-${items.map((s) => `<a href="#${s.id}">${s.heading}</a>`).join("")}
+${contents.join("")}
 <a class="related" href="${other.href}">${other.label} →</a>
 <a href="#start">回到顶部 ↑</a>
 </nav></aside><article>
-${items
-	.map((s) => `<section id="${s.id}"><h2>${s.heading}</h2>${s.html}</section>`)
-	.join("")}
+${sections.join("")}
 </article></main></body></html>`;
 }
 
