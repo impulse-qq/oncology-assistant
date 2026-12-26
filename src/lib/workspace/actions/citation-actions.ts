@@ -33,6 +33,7 @@ import {
 	cancelPdfNavigation,
 	completePdfNavigation,
 	type PdfNavigationIntent,
+	type PdfNavigationRegion,
 } from "@/lib/pdf/pending-pdf-page";
 import { callCommand, callCommandResult } from "@/lib/platform/ipc";
 import { notifyError } from "@/lib/platform/notify";
@@ -55,12 +56,12 @@ function canonicalTabId(path: string): string | null {
 	return findCanonicalTab(getTabs(), path)?.id ?? null;
 }
 
-/** The local extractor already supplies a one-based page, even without a layout sidecar. */
+/** A saved crop already has coordinates. Text excerpts need local quote matching. */
 export async function openOncologyExcerpt(
 	vault: string,
 	path: string,
 	page: number,
-	quote: string,
+	location: string | PdfNavigationRegion["bbox"] | null,
 ) {
 	if (!matchesVault(getVaultPath(), vault)) return;
 	const full = joinVaultPath(vault, path);
@@ -71,9 +72,12 @@ export async function openOncologyExcerpt(
 	);
 	let bbox = null;
 	try {
-		bbox = await callCommand(() =>
-			commands.oncologyLocate(vault, path, page, quote),
-		);
+		bbox =
+			typeof location === "string"
+				? await callCommand(() =>
+						commands.oncologyLocate(vault, path, page, location),
+					)
+				: location;
 	} finally {
 		if (
 			generation !== vaultLoadGeneration() ||

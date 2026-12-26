@@ -22,6 +22,7 @@ import type {
 	PdfVisualTraceImage,
 	PdfVisualTraceMessage,
 } from "@/lib/pdf/agent-trace/types";
+import { annotationSourcePdfKey } from "@/lib/pdf/highlight/annotation-items";
 import {
 	highlightColorOf,
 	highlightQuoteOf,
@@ -33,7 +34,9 @@ import {
 import type { HighlightColor } from "@/lib/pdf/highlight/palette";
 import type { PdfTextMarkupKind } from "@/lib/pdf/highlight/types";
 import { normalizeSentenceKey } from "@/lib/pdf/layout/layout-sentences";
+import { unionNormalizedRegions } from "@/lib/pdf/region";
 import { readMarkRaw } from "@/lib/pdf/selection/marks-io";
+import { markBelongsToPdf } from "@/lib/pdf/source-pdf";
 import type { PdfVisualNormalizedRect } from "@/lib/pdf-visual/types";
 
 export type AnnotationRefKind = "highlight" | "visual" | "agent-trace";
@@ -96,6 +99,8 @@ export type PaperAnnotationSummary = {
 	color?: HighlightColor;
 	/** Short text for alias / candidate label (already truncated). */
 	preview: string;
+	/** Coordinates are only meaningful to callers targeting a particular PDF. */
+	region?: AnnotationRefRect;
 };
 
 /** Default max length for wikilink alias / completion labels. */
@@ -268,11 +273,13 @@ export async function lookupAnnotationRef(
  */
 export async function listPaperAnnotationSummaries(
 	paperAbsPath: string,
+	sourcePdfKey?: string,
 ): Promise<PaperAnnotationSummary[]> {
 	if (!paperAbsPath) return [];
 	const out: PaperAnnotationSummary[] = [];
 	const items = await readAnnotationItems(paperAbsPath);
 	for (const item of items) {
+		if (sourcePdfKey && annotationSourcePdfKey(item) !== sourcePdfKey) continue;
 		const annotation = (item as { annotation?: unknown }).annotation;
 		if (!annotation || typeof annotation !== "object") continue;
 		if (!isTextMarkupObject(annotation as never)) continue;
@@ -296,7 +303,9 @@ export async function listPaperAnnotationSummaries(
 	}
 	const traces = await readPdfVisualTraces(paperAbsPath);
 	for (const trace of traces) {
+		if (sourcePdfKey && !markBelongsToPdf(trace, sourcePdfKey)) continue;
 		const snippet = annotationSnippet({ comment: trace.comment });
+		const region = sourcePdfKey ? unionNormalizedRegions(trace.rects) : null;
 		out.push({
 			kind: "visual",
 			id: trace.id,
@@ -304,6 +313,7 @@ export async function listPaperAnnotationSummaries(
 			quote: "",
 			comment: trace.comment,
 			preview: truncateAnnotationPreview(snippet) || trace.id,
+			...(region && region.w > 0 && region.h > 0 ? { region } : {}),
 		});
 	}
 	out.sort((a, b) => a.page - b.page || a.id.localeCompare(b.id));

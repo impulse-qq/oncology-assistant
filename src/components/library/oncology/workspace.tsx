@@ -56,6 +56,7 @@ import { Comparison, type TrialSession } from "./comparison";
 import { feedback } from "./feedback";
 import { LocalDictionary } from "./local-dictionary";
 import { type Draft, PaperCard } from "./papers";
+import type { MarkLocation } from "./reader-marks";
 import { Settings } from "./settings";
 import { useReadingWorkspace } from "./use-workspace";
 import "./workspace.css";
@@ -231,12 +232,12 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 		setLimit(chunk);
 		setMessage("");
 	}
-	function openSource(p: Paper, page?: number, quote?: string) {
+	function openSource(p: Paper, page?: number, location?: MarkLocation) {
 		const row = linked(p, library);
 		if (!row) return;
 		setOpen(false);
-		if (page && quote)
-			void openOncologyExcerpt(vault, row.path, page, quote)
+		if (page && location !== undefined)
+			void openOncologyExcerpt(vault, row.path, page, location)
 				.then((exact) => {
 					if (exact === false) notifyWarning(t("pageOnly"));
 				})
@@ -346,6 +347,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 	const paperCard = (p: Paper) => (
 		<PaperCard
 			key={p.id}
+			vault={vault}
 			paper={p}
 			selected={selected.includes(p.id)}
 			library={library}
@@ -359,7 +361,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 					return next;
 				})
 			}
-			onOpen={(page, quote) => openSource(p, page, quote)}
+			onOpen={(page, location) => openSource(p, page, location)}
 			onImport={() => void importPaper(p)}
 			onSelect={() => toggle(p.id)}
 			busy={busy || imports.has(p.id)}

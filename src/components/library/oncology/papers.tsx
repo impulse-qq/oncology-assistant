@@ -23,7 +23,9 @@ import {
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { notifyError } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
+import { joinVaultPath } from "@/lib/vault";
 import { EvidenceLocation } from "./evidence-location";
+import { type MarkLocation, ReaderMarks } from "./reader-marks";
 
 export type Draft = {
 	memo: string;
@@ -201,6 +203,7 @@ function PdfLink({ paper, library, papers, busy, onPatch }: LinkProps) {
 
 export function PaperCard({
 	paper: p,
+	vault,
 	library,
 	papers,
 	selected,
@@ -212,9 +215,10 @@ export function PaperCard({
 	draft,
 	setDraft,
 }: LinkProps & {
+	vault: string;
 	selected: boolean;
 	onSelect: () => void;
-	onOpen: (page?: number, quote?: string) => void;
+	onOpen: (page?: number, location?: MarkLocation) => void;
 	onImport: () => void;
 	draft: Draft | undefined;
 	setDraft: (draft?: Draft) => void;
@@ -336,6 +340,13 @@ export function PaperCard({
 							))}
 						</details>
 					) : null}
+					{row?.has_pdf && (
+						<ReaderMarks
+							key={JSON.stringify([vault, row.id, row.path])}
+							paperPath={joinVaultPath(vault, row.path)}
+							open={onOpen}
+						/>
+					)}
 					<div className="oa-line mt-3">
 						{local ? (
 							<Button size="sm" variant="outline" onClick={() => onOpen()}>
