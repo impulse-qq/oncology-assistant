@@ -254,6 +254,7 @@ nav a{display:block;text-decoration:none;padding:7px 4px;border-bottom:1px solid
 nav h2{font-size:15px;color:#456164;margin-top:0}article{min-width:0;overflow-wrap:anywhere}
 section{margin-bottom:38px}h2,h3{line-height:1.5;font-weight:630}h2{font-size:24px}article>section:first-child h2{margin-top:0}
 .packages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+@media screen and (min-width:450px) and (max-width:1150px){.packages:has(a:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .packages a,.evidence{padding:16px 20px;border:1px solid #cadeda;border-radius:10px;background:white}
 .packages a{display:flex;flex-direction:column;text-decoration:none}.packages a:hover,.packages a:focus-visible{border-color:#007b6e;background:#eef9f6}
 .packages a strong{text-decoration:underline;text-underline-offset:.25em}
