@@ -319,7 +319,7 @@ try {
 		const notices = ["LICENSE", ...files]
 			.map(
 				(name) =>
-					name + "\n\n" + fs.readFileSync(path.join(archive, name), "utf8"),
+					`${name}\n\n${fs.readFileSync(path.join(archive, name), "utf8")}`,
 			)
 			.join("\n\n");
 		if (!fs.existsSync(notice) || fs.readFileSync(notice, "utf8") !== notices)
