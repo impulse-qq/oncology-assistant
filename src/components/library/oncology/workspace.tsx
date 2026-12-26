@@ -36,6 +36,7 @@ import {
 	matches,
 	type Paper,
 	patchPaper,
+	replayBatch,
 	type Topic,
 	type Workspace,
 	weekly,
@@ -97,6 +98,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 	const [query, setQuery] = useState("");
 	const [days, setDays] = useState(7);
 	const [topic, setTopic] = useState("");
+	const [batch, setBatch] = useState<Workspace["runs"][number]>();
 	const [filter, setFilter] = useState("");
 	const [stage, setStage] = useState<(typeof filters)[number]>("all");
 	const [limit, setLimit] = useState(chunk);
@@ -116,6 +118,16 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 	const issue = state?.topics.some((item) => failures.has(item.id));
 	const papers = state?.papers || [];
 	const chosen = selected.flatMap((id) => papers.filter((p) => p.id === id));
+	// A cached result must never open a page from a replacement document or
+	// carry an AI submission preview into the local-only retrieval panel.
+	const contextKey = JSON.stringify([
+		tab,
+		...chosen.map((p) => {
+			const row = linked(p, library);
+			return [p.id, row?.id, row?.has_pdf];
+		}),
+	]);
+	const session = tab === "evidence" ? searchSession : readingSession;
 	const queue = papers.filter((p) => p.stage === "queue");
 	const due = papers.filter((p) => p.due && p.due <= today);
 	const counts: Partial<Record<Tab, number>> = {
@@ -160,6 +172,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 				return;
 		}
 		setTopic(next.id);
+		setBatch(undefined);
 		setFilter("");
 		setStage("all");
 		setLimit(chunk);
@@ -200,25 +213,27 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 		}
 	}
 	const list =
-		tab === "queue"
-			? queue
-			: tab === "review"
-				? due
-				: tab === "digest" && state
-					? weekly(state, today)
-					: papers;
+		tab === "discover" && batch
+			? replayBatch(papers, batch.ids)
+			: tab === "queue"
+				? queue
+				: tab === "review"
+					? due
+					: tab === "digest" && state
+						? weekly(state, today)
+						: papers;
 	const search = filter.trim().toLowerCase();
 	const results = list.filter(
 		(p) =>
 			(tab !== "discover" ||
-				((!topic || p.topics.includes(topic)) &&
+				((batch || !topic || p.topics.includes(topic)) &&
 					(stage === "all" ||
 						p.stage === (stage === "unread" ? "new" : stage)))) &&
 			[p.title, p.journal, p.doi, p.pmid].some((v) =>
 				v?.toLowerCase().includes(search),
 			),
 	);
-	const latest = state?.runs.find((r) => !topic || r.topic === topic);
+	const latest = batch ?? state?.runs.find((r) => !topic || r.topic === topic);
 	const local =
 		tab === "library"
 			? library.filter((row) =>
@@ -237,7 +252,8 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 			key={p.id}
 			paper={p}
 			selected={selected.includes(p.id)}
-			local={!!linked(p, library)}
+			library={library}
+			papers={papers}
 			draft={drafts.get(p.id)}
 			setDraft={(value) =>
 				setDrafts((current) => {
@@ -247,12 +263,18 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 					return next;
 				})
 			}
-			hasPdf={!!linked(p, library)?.has_pdf}
 			onOpen={(page, quote) => openSource(p, page, quote)}
 			onImport={() => void importPaper(p)}
 			onSelect={() => toggle(p.id)}
 			busy={busy || imports.has(p.id)}
-			onPatch={(changed) => run((s) => patchPaper(s, changed))}
+			onPatch={async (changed) => {
+				const ok = await run((s) => patchPaper(s, changed));
+				if (ok && p.libraryId !== changed.libraryId) {
+					setReadingSession(undefined);
+					setSearchSession(undefined);
+				}
+				return ok;
+			}}
 		/>
 	);
 	async function restore(next: Workspace) {
@@ -261,6 +283,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 			setDrafts(new Map());
 			select([]);
 			setTopic("");
+			setBatch(undefined);
 			setStage("all");
 			setMessage(t("saved"));
 		}
@@ -435,6 +458,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 															aria-pressed={topic === item.id}
 															onClick={() => {
 																setTopic(topic === item.id ? "" : item.id);
+																setBatch(undefined);
 																setQuery(item.query);
 																setDays(item.days);
 																setLimit(chunk);
@@ -465,6 +489,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 															disabled={busy || !!searching}
 															onClick={() => {
 																setTopic(item.id);
+																setBatch(undefined);
 																void refresh(item);
 															}}
 														>
@@ -510,6 +535,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 																		) {
 																			setConfirmRemove("");
 																			setTopic("");
+																			setBatch(undefined);
 																		}
 																	}}
 																>
@@ -554,21 +580,55 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 												{state.runs.length > 0 && (
 													<details>
 														<summary>{t("history")}</summary>
-														{state.runs.slice(0, 12).map((r, index) => (
-															<p key={r.topic + r.end + String(index)}>
-																{r.start} – {r.end} · {r.returned}/{r.total} ·{" "}
-																{r.translated || r.query}
-															</p>
-														))}
+														<div className="mt-2 grid max-h-52 gap-1 overflow-y-auto">
+															{state.runs.map((r, index) => (
+																<div
+																	key={r.topic + r.end + String(index)}
+																	className="oa-line border-t py-2"
+																>
+																	<div className="min-w-0 flex-1 break-words">
+																		<p>
+																			{r.start} – {r.end} · {r.returned}/
+																			{r.total} · {r.query}
+																		</p>
+																		<small>{r.translated}</small>
+																	</div>
+																	<Button
+																		variant="outline"
+																		size="sm"
+																		onClick={(e) => {
+																			setBatch(r);
+																			setTopic("");
+																			setFilter("");
+																			setStage("all");
+																			setLimit(chunk);
+																			e.currentTarget
+																				.closest("details")
+																				?.removeAttribute("open");
+																		}}
+																	>
+																		{t("replayBatch")}
+																	</Button>
+																</div>
+															))}
+														</div>
 													</details>
 												)}
 											</section>
 											<div className="oa-line">
-												{topic && (
+												{batch && (
+													<div className="w-full break-words text-sm">
+														{t("batchHint")} · {batch.query}
+													</div>
+												)}
+												{(topic || batch) && (
 													<Button
 														size="sm"
 														variant="outline"
-														onClick={() => setTopic("")}
+														onClick={() => {
+															setTopic("");
+															setBatch(undefined);
+														}}
 													>
 														{t("all")} · PubMed
 													</Button>
@@ -626,10 +686,11 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 												</Button>
 											</div>
 											{local.slice(0, limit).map((row) => {
-												const tracked = papers.find(
-													(p) => p.libraryId === row.id || matches(p, row),
-												);
-												if (tracked) return paperCard(tracked);
+												const tracked =
+													papers.find((p) => p.libraryId === row.id) ??
+													papers.find((p) => !p.libraryId && matches(p, row));
+												if (tracked && linked(tracked, library)?.id === row.id)
+													return paperCard(tracked);
 												const p = fromLibrary(row, today);
 												return (
 													<article key={row.id} className="oa-paper">
@@ -653,7 +714,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 															</Button>
 															<Button
 																size="sm"
-																disabled={busy}
+																disabled={busy || !!tracked}
 																onClick={async () => {
 																	if (
 																		(await run((s) => patchPaper(s, p))) &&
@@ -697,9 +758,10 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 									)}
 									{(tab === "analysis" || tab === "evidence") && (
 										<EvidencePanel
-											key={JSON.stringify(selected)}
+											key={contextKey}
+											contextKey={contextKey}
 											session={
-												tab === "evidence" ? searchSession : readingSession
+												session?.contextKey === contextKey ? session : undefined
 											}
 											cache={
 												tab === "evidence"
@@ -724,6 +786,10 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 																.filter((entry) => entry.paper === p.id)
 																.map(({ page, quote, claim }) => ({
 																	page,
+																	libraryId:
+																		page === null
+																			? undefined
+																			: linked(p, library)?.id,
 																	quote,
 																	claim,
 																	saved: today,

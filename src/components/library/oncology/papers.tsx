@@ -1,16 +1,25 @@
-import { BookOpen, ExternalLink, LibraryBig, NotebookPen } from "lucide-react";
+import {
+	BookOpen,
+	ExternalLink,
+	LibraryBig,
+	NotebookPen,
+	Paperclip,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/core/error";
 import { exportText } from "@/lib/paper/oncology/api";
 import {
+	canAttach,
 	dateKey,
 	formatEvidence,
+	linked,
 	type Paper,
 	shift,
 	sourceLink,
 } from "@/lib/paper/oncology/workspace";
+import type { PaperLibraryRow } from "@/lib/paper/types";
 import { notifyError } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
 
@@ -21,10 +30,137 @@ export type Draft = {
 	originalDue: string;
 };
 
+type LinkProps = {
+	paper: Paper;
+	library: PaperLibraryRow[];
+	papers: Paper[];
+	busy: boolean;
+	onPatch: (p: Paper) => Promise<boolean>;
+};
+
+function PdfLink({ paper, library, papers, busy, onPatch }: LinkProps) {
+	const { t } = useTranslation("oncology");
+	const [open, setOpen] = useState(false);
+	const [search, setSearch] = useState("");
+	const [selected, setSelected] = useState("");
+	if (paper.libraryId) {
+		const row = linked(paper, library);
+		return (
+			<div className="oa-line mt-2 text-xs text-muted-foreground">
+				<Paperclip size={14} />
+				<span className="min-w-0 break-words">
+					{row?.has_pdf ? row.title || row.path : t("missingPdf")}
+				</span>
+				<Button
+					size="sm"
+					variant="ghost"
+					disabled={busy}
+					onClick={() => void onPatch({ ...paper, libraryId: undefined })}
+				>
+					{t("detachPdf")}
+				</Button>
+			</div>
+		);
+	}
+	const term = search.trim().toLowerCase();
+	const candidates = [];
+	if (open)
+		for (const row of library) {
+			if (
+				row.has_pdf &&
+				(!term ||
+					[row.title, row.path, row.pmid, row.doi].some((v) =>
+						v?.toLowerCase().includes(term),
+					)) &&
+				canAttach(paper, row, papers)
+			)
+				candidates.push(row);
+			if (candidates.length > 40) break;
+		}
+	const choice = candidates.slice(0, 40).find((row) => row.id === selected);
+	return (
+		<div className="mt-1">
+			<Button
+				size="sm"
+				variant="ghost"
+				aria-expanded={open}
+				disabled={busy}
+				onClick={() => setOpen(!open)}
+			>
+				<Paperclip />
+				{t(open ? "cancel" : "attachPdf")}
+			</Button>
+			{open && (
+				<div className="mt-1 grid gap-2 rounded-md border p-3 text-sm">
+					<small className="text-muted-foreground">{t("attachHint")}</small>
+					<input
+						type="search"
+						aria-label={t("filterPdf")}
+						placeholder={t("filterPdf")}
+						value={search}
+						onChange={(e) => {
+							setSearch(e.currentTarget.value);
+							setSelected("");
+						}}
+					/>
+					{candidates.length ? (
+						<>
+							<div className="grid max-h-44 gap-1 overflow-y-auto">
+								{candidates.slice(0, 40).map((row) => (
+									<label
+										key={row.id}
+										className="flex cursor-pointer items-start gap-2 p-1"
+									>
+										<input
+											type="radio"
+											name={paper.id}
+											checked={selected === row.id}
+											onChange={() => setSelected(row.id)}
+											className="mt-1 shrink-0"
+										/>
+										<span className="min-w-0 break-words">
+											{row.title || row.path}
+											<small className="block text-muted-foreground">
+												{[row.path, row.pmid && `PMID ${row.pmid}`, row.doi]
+													.filter(Boolean)
+													.join(" · ")}
+											</small>
+										</span>
+									</label>
+								))}
+							</div>
+							{candidates.length > 40 && <small>{t("limitPdf")}</small>}
+							<Button
+								className="justify-self-start"
+								size="sm"
+								disabled={!choice || busy}
+								onClick={async () => {
+									if (
+										choice &&
+										(await onPatch({ ...paper, libraryId: choice.id }))
+									) {
+										setOpen(false);
+										setSelected("");
+										setSearch("");
+									}
+								}}
+							>
+								{t("confirmPdf")}
+							</Button>
+						</>
+					) : (
+						<small>{t("noMatch")}</small>
+					)}
+				</div>
+			)}
+		</div>
+	);
+}
+
 export function PaperCard({
 	paper: p,
-	local,
-	hasPdf,
+	library,
+	papers,
 	selected,
 	busy,
 	onSelect,
@@ -33,14 +169,9 @@ export function PaperCard({
 	onImport,
 	draft,
 	setDraft,
-}: {
-	paper: Paper;
-	local: boolean;
-	hasPdf: boolean;
+}: LinkProps & {
 	selected: boolean;
-	busy: boolean;
 	onSelect: () => void;
-	onPatch: (p: Paper) => Promise<boolean>;
 	onOpen: (page?: number, quote?: string) => void;
 	onImport: () => void;
 	draft: Draft | undefined;
@@ -48,6 +179,9 @@ export function PaperCard({
 }) {
 	const { t, i18n } = useTranslation("oncology");
 	const [removing, remove] = useState<number | null>(null);
+	const row = linked(p, library);
+	const local = !!row,
+		hasPdf = !!row?.has_pdf;
 	const conflict =
 		draft && (draft.original !== p.memo || draft.originalDue !== (p.due || ""));
 	const url = sourceLink(p);
@@ -102,7 +236,7 @@ export function PaperCard({
 							</summary>
 							{p.evidence.map((e, i) => (
 								<div
-									key={[e.page, e.quote, e.claim].join("|")}
+									key={[e.libraryId, e.page, e.quote, e.claim].join("|")}
 									className="mt-3 grid gap-2 border-l-2 pl-3"
 								>
 									{e.claim && (
@@ -114,7 +248,9 @@ export function PaperCard({
 											<Button
 												size="sm"
 												variant="outline"
-												disabled={!hasPdf}
+												disabled={
+													!hasPdf || !!(e.libraryId && e.libraryId !== row?.id)
+												}
 												onClick={() => onOpen(e.page ?? undefined, e.quote)}
 											>
 												PDF · {e.page}
@@ -122,6 +258,10 @@ export function PaperCard({
 										) : (
 											<span className="oa-badge">{t("abstract")}</span>
 										)}
+										{e.page &&
+											(!hasPdf || (e.libraryId && e.libraryId !== row?.id)) && (
+												<small>{t("missingPdf")}</small>
+											)}
 										<small>{e.saved}</small>
 										<label className="oa-line">
 											<input
@@ -276,6 +416,15 @@ export function PaperCard({
 							</Button>
 						)}
 					</div>
+					{p.id.startsWith("pmid:") && (!hasPdf || p.libraryId) && (
+						<PdfLink
+							paper={p}
+							library={library}
+							papers={papers}
+							busy={busy}
+							onPatch={onPatch}
+						/>
+					)}
 					{draft && (
 						<div className="mt-3 grid gap-2">
 							<small>{t(conflict ? "draftChanged" : "draft")}</small>

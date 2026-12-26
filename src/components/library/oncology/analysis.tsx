@@ -10,6 +10,7 @@ import {
 } from "@/lib/paper/oncology/api";
 import {
 	type Analysis,
+	focusedExcerpt,
 	missingNamedTerms,
 	notes,
 	type Passage,
@@ -30,6 +31,7 @@ type Entry = Pick<Passage, "paper" | "page"> & {
 	claim?: string;
 };
 export type ReviewSession = {
+	contextKey: string;
 	question: string;
 	pdf: boolean;
 	hop: boolean;
@@ -42,6 +44,7 @@ export type ReviewSession = {
 
 export function EvidencePanel({
 	vault,
+	contextKey,
 	session,
 	cache,
 	offline,
@@ -54,6 +57,7 @@ export function EvidencePanel({
 	report,
 }: {
 	vault: string;
+	contextKey: string;
 	session?: ReviewSession;
 	cache: (state: ReviewSession) => void;
 	offline: boolean;
@@ -82,8 +86,29 @@ export function EvidencePanel({
 	const [saved, setSaved] = useState(session?.saved ?? false);
 	const token = useRef(0);
 	useEffect(() => {
-		cache({ question, pdf, hop, mode, passages, preview, result, saved });
-	}, [cache, question, pdf, hop, mode, passages, preview, result, saved]);
+		cache({
+			contextKey,
+			question,
+			pdf,
+			hop,
+			mode,
+			passages,
+			preview,
+			result,
+			saved,
+		});
+	}, [
+		cache,
+		contextKey,
+		question,
+		pdf,
+		hop,
+		mode,
+		passages,
+		preview,
+		result,
+		saved,
+	]);
 	useEffect(
 		() => () => {
 			token.current++;
@@ -381,38 +406,56 @@ export function EvidencePanel({
 					)}
 				</section>
 			)}
-			{passages.map((s) => (
-				<article key={s.id} className="oa-card">
-					{reference(s)}
-					<div className="oa-line">
-						{s.counter && <span className="oa-badge">{t("counter")}</span>}
-						{s.expanded && <span className="oa-badge">{t("expanded")}</span>}
-						{offline &&
-							(() => {
-								const pinned = papers
-									.find((p) => p.id === s.paper)
-									?.evidence?.some(
-										(e) => !e.claim && e.quote === s.text && e.page === s.page,
-									);
-								return (
-									<Button
-										disabled={busy || pinned}
-										variant="outline"
-										size="sm"
-										onClick={() =>
-											void append([
-												{ paper: s.paper, page: s.page, quote: s.text },
-											])
-										}
-									>
-										{t(pinned ? "saved" : "pin")}
-									</Button>
-								);
-							})()}
-					</div>
-					<div className="select-text leading-relaxed">{s.text}</div>
-				</article>
-			))}
+			{passages.map((s) => {
+				const quote = offline ? focusedExcerpt(s, question) : s.text;
+				const start = s.text.indexOf(quote);
+				const paper = papers.find((p) => p.id === s.paper);
+				const libraryId =
+					paper && s.page !== null ? linked(paper, library)?.id : undefined;
+				const pinned = paper?.evidence?.some(
+					(e) =>
+						!e.claim &&
+						e.quote === quote &&
+						e.page === s.page &&
+						e.libraryId === libraryId,
+				);
+				return (
+					<article key={s.id} className="oa-card">
+						{reference(s, quote)}
+						<div className="oa-line">
+							{s.counter && <span className="oa-badge">{t("counter")}</span>}
+							{s.expanded && <span className="oa-badge">{t("expanded")}</span>}
+							{offline && (
+								<Button
+									disabled={busy || pinned}
+									variant="outline"
+									size="sm"
+									onClick={() =>
+										void append([{ paper: s.paper, page: s.page, quote }])
+									}
+								>
+									{t(
+										pinned ? "saved" : quote === s.text ? "pin" : "pinSentence",
+									)}
+								</Button>
+							)}
+						</div>
+						<div className="select-text leading-relaxed">
+							{quote === s.text ? (
+								s.text
+							) : (
+								<>
+									{s.text.slice(0, start)}
+									<mark className="rounded-sm bg-amber-200 text-stone-950">
+										{quote}
+									</mark>
+									{s.text.slice(start + quote.length)}
+								</>
+							)}
+						</div>
+					</article>
+				);
+			})}
 		</div>
 	);
 }

@@ -41,7 +41,7 @@ fn search_url(query: &str, start: &str, end: &str) -> Result<String, AppError> {
             "Invalid PubMed date range (maximum 366 days)",
         ));
     }
-    Ok(format!("{EUTILS_BASE}/esearch.fcgi?db=pubmed&term={}&datetype=edat&mindate={}&maxdate={}&retmax={LIMIT}&retmode=json&email={EMAIL}&tool={TOOL}{}",
+    Ok(format!("{EUTILS_BASE}/esearch.fcgi?db=pubmed&term={}&datetype=edat&mindate={}&maxdate={}&sort=relevance&retmax={LIMIT}&retmode=json&email={EMAIL}&tool={TOOL}{}",
         urlencoding::encode(query), from.format("%Y/%m/%d"), to.format("%Y/%m/%d"), env_api_key_suffix()))
 }
 
@@ -74,6 +74,32 @@ fn parse_hits(v: &serde_json::Value) -> Result<(u32, Vec<String>), AppError> {
     Ok((total, ids))
 }
 
+/// PubMed may return inline JATS presentation and numeric XML entities.
+/// Keep inequalities and make superscripts explicit in the plain-text exports.
+fn plain_text(mut text: String) -> String {
+    for tag in [
+        "<i>",
+        "</i>",
+        "<b>",
+        "</b>",
+        "<u>",
+        "</u>",
+        "<em>",
+        "</em>",
+        "<strong>",
+        "</strong>",
+    ] {
+        text = text.replace(tag, "");
+    }
+    let text = text
+        .replace("<sup>", "^(")
+        .replace("</sup>", ")")
+        .replace("<sub>", "_(")
+        .replace("</sub>", ")")
+        .replace("<br/>", "\n");
+    crate::features::paper::discovery::coolpapers::decode_entities(&text)
+}
+
 pub async fn search(query: &str, start: &str, end: &str) -> Result<Discovery, AppError> {
     static GATE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     let url = search_url(query, start, end)?;
@@ -101,13 +127,15 @@ pub async fn search(query: &str, start: &str, end: &str) -> Result<Discovery, Ap
                 articles.push(Article {
                     pmid,
                     doi: p.identifiers.doi,
-                    title: p.title,
-                    journal: p.venue,
+                    title: plain_text(p.title),
+                    journal: p.venue.map(plain_text),
                     date: p.date.or_else(|| p.year.map(|n| n.to_string())),
-                    summary: p.abstract_text,
+                    summary: p.abstract_text.map(plain_text),
                 });
             }
         }
+        // Keep ESearch's order even when EFetch returns records in a different order.
+        articles.sort_by_key(|a| ids.iter().position(|id| id == &a.pmid));
         if articles.is_empty() {
             return Err(AppError::message(
                 "PubMed metadata is unavailable. Retry later.",

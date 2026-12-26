@@ -3,8 +3,8 @@
 ## Your first reading session
 
 1. Open **Oncology** in the sidebar. In **Discovery**, try `"breast cancer" AND "quality of life" AND fatigue`. Select a date window and search. Subscribe to check automatically when the vault is open. Compare the number retrieved with the total and narrow your query if needed.
-2. Import an existing PDF in **Library** or queue a paper from Discovery. Click a paper to read and annotate it. Some records have only an abstract or title.
-3. Select a paper and search in **Evidence**. Save an excerpt, use the page button under **Saved evidence** to check the source, then mark it manually reviewed.
+2. Import a PDF in **Library** or choose **Add practice PDF**. If a PubMed record does not match a file automatically, choose **Link a local PDF** and check the source before confirming. Some records have only an abstract or title.
+3. Queue a paper and select it. In **Evidence**, search for a keyword. For the practice document, enter `READ-204` and choose **Save highlighted sentence**. From the queue, check the page under **Saved evidence** before marking it manually reviewed.
 4. Add a reading note, schedule a review in one week and save. The digest covers papers first added in the last seven days.
 5. Select two or more studies to compare populations, interventions and endpoints before exporting a table.
 

@@ -15,6 +15,7 @@ const topicSchema = z
 const evidenceSchema = z
 	.object({
 		page: z.number().int().positive().nullable(),
+		libraryId: id.optional(),
 		quote: z.string().min(1).max(850),
 		claim: z.string().min(1).max(2000).optional(),
 		saved: day,
@@ -54,7 +55,8 @@ const runSchema = z
 		added: z.number().int().nonnegative(),
 		translated: z.string().nullable(),
 		warnings: z.array(z.string()),
-		ids: z.array(id),
+		ids: z.array(id).max(100),
+		sort: z.literal("relevance").optional(),
 	})
 	.strict();
 export const workspaceSchema = z
@@ -113,17 +115,38 @@ export function normalizeDoi(doi?: string | null) {
 	);
 }
 type Identity = { pmid?: string | null; doi?: string | null };
-export function matches(a: Identity, b: Identity) {
-	if (a.pmid && b.pmid && a.pmid !== b.pmid) return false;
+function compareIds(a: Identity, b: Identity) {
+	if (a.pmid && b.pmid && a.pmid !== b.pmid) return "conflict";
 	const left = normalizeDoi(a.doi),
 		right = normalizeDoi(b.doi);
-	if (left && right && left !== right) return false;
-	return Boolean((a.pmid && a.pmid === b.pmid) || (left && left === right));
+	if (left && right && left !== right) return "conflict";
+	return (a.pmid && a.pmid === b.pmid) || (left && left === right)
+		? "match"
+		: "unknown";
+}
+export function matches(a: Identity, b: Identity) {
+	return compareIds(a, b) === "match";
 }
 export function linked(paper: Paper, rows: PaperLibraryRow[]) {
+	if (paper.libraryId) {
+		const exact = rows.find((row) => row.id === paper.libraryId);
+		return exact && compareIds(paper, exact) !== "conflict" ? exact : undefined;
+	}
 	return (
-		rows.find((row) => row.id === paper.libraryId) ||
+		rows.find((row) => row.has_pdf && matches(paper, row)) ??
 		rows.find((row) => matches(paper, row))
+	);
+}
+export function canAttach(paper: Paper, row: PaperLibraryRow, papers: Paper[]) {
+	return (
+		paper.id.startsWith("pmid:") &&
+		!!row.has_pdf &&
+		compareIds(paper, row) !== "conflict" &&
+		!papers.some(
+			(other) =>
+				other.id !== paper.id &&
+				(other.libraryId === row.id || matches(other, row)),
+		)
 	);
 }
 export function fromLibrary(row: PaperLibraryRow, now: string): Paper {
@@ -160,6 +183,7 @@ export function addEvidence(paper: Paper, entries: Evidence[]) {
 			!evidence.some(
 				(e) =>
 					e.page === entry.page &&
+					e.libraryId === entry.libraryId &&
 					e.quote === entry.quote &&
 					e.claim === entry.claim,
 			)
@@ -230,8 +254,9 @@ export function collect(
 			added.push(paper);
 		}
 	}
-	const run = {
+	const run: Workspace["runs"][number] = {
 		topic: topic.id,
+		sort: "relevance",
 		query: topic.query,
 		start,
 		end,
@@ -252,6 +277,16 @@ export function collect(
 			.concat(papers.slice(0, s.papers.length)),
 		runs: [run, ...s.runs].slice(0, 120),
 	};
+}
+
+// Replay the IDs and order that were actually returned. Reading state and
+// metadata come from the current records so later annotations stay editable.
+export function replayBatch(papers: Paper[], ids: string[]) {
+	const index = new Map(papers.map((p) => [p.id, p]));
+	return [...new Set(ids)].flatMap((id) => {
+		const paper = index.get(id);
+		return paper ? [paper] : [];
+	});
 }
 
 export function windowStart(topic: Topic, today: string) {
