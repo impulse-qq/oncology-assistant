@@ -13,7 +13,7 @@ use std::{
 };
 use tauri::{Manager, WebviewWindow};
 
-const SERVICE: &str = "app.agentero.preview-cookies";
+const SERVICE: &str = "io.github.impulse-qq.oncology-assistant.preview-cookies";
 const ACCOUNT: &str = "snapshot-key-v1";
 const HEADER: &[u8] = b"AGCOOKIE\x01";
 const CORRUPT: &str =

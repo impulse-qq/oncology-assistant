@@ -156,13 +156,13 @@ fn probe_cli_version(path: &Path) -> Option<String> {
 /// Directory for the downloaded/managed CLI binary (outside the App bundle).
 pub(crate) fn managed_cli_dir() -> PathBuf {
     if let Some(base) = dirs::data_local_dir() {
-        return base.join("Agentero").join("cli");
+        return base.join("Oncology Assistant").join("cli");
     }
     dirs::home_dir()
         .unwrap_or_else(|| PathBuf::from("."))
         .join(".local")
         .join("share")
-        .join("Agentero")
+        .join("Oncology Assistant")
         .join("cli")
 }
 
@@ -396,7 +396,7 @@ fn preferred_bin_dir() -> PathBuf {
     #[cfg(windows)]
     {
         if let Some(base) = dirs::data_local_dir() {
-            return base.join("Agentero").join("bin");
+            return base.join("Oncology Assistant").join("bin");
         }
     }
     dirs::home_dir()
@@ -515,8 +515,8 @@ fn known_install_target(path: &Path) -> bool {
         // Legacy macOS sidecar name (<= 0.18.x); keep old shims uninstallable.
         || path.ends_with("Contents/MacOS/agentero-turn")
         || path.ends_with(Path::new("Contents/MacOS").join(BUNDLED_CLI_NAME))
-        || path.ends_with(Path::new("Agentero/cli").join(BUNDLED_CLI_NAME))
-        || path.ends_with(Path::new("agentero/cli").join(BUNDLED_CLI_NAME))
+        || path.ends_with(Path::new("Oncology Assistant/cli").join(BUNDLED_CLI_NAME))
+        || path.ends_with(Path::new("oncology-assistant/cli").join(BUNDLED_CLI_NAME))
         || (cfg!(debug_assertions)
             && ["target/debug", "target/release"]
                 .iter()

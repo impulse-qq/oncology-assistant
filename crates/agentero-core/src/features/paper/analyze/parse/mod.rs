@@ -711,8 +711,8 @@ pub fn bundled_pdfium_dir_for(exe: &Path) -> Option<PathBuf> {
     }
     candidates.push(exe_dir.join("pdfium"));
     // deb / AppImage put bundle resources under /usr/lib/<product>/.
-    candidates.push(exe_dir.join("../lib/agentero/pdfium"));
-    candidates.push(exe_dir.join("../lib/Agentero/pdfium"));
+    candidates.push(exe_dir.join("../lib/oncology-assistant/pdfium"));
+    candidates.push(exe_dir.join("../lib/Oncology Assistant/pdfium"));
 
     let name = pdfium_library_file_name();
     candidates.into_iter().find(|dir| dir.join(name).is_file())
@@ -759,7 +759,7 @@ fn load_pdfium_file(path: &Path) -> Result<(), String> {
     let path = strip_verbatim_prefix(path);
     liteparse_pdfium::pdfium_sys::dynamic::load(&path).map_err(|error| {
         format!(
-            "{error}. Agentero needs the run-llama/pdfium-binaries build matched to liteparse ({})",
+            "{error}. Oncology Assistant needs the run-llama/pdfium-binaries build matched to liteparse ({})",
             pdfium_library_file_name()
         )
     })
@@ -1713,9 +1713,13 @@ mod tests {
         expect(&app.join("gui"), &app.join("pdfium"));
         expect(&app.join("cli/agentero-cli"), &app.join("pdfium"));
         let linux = root.join("usr");
+        // A co-installed upstream copy must never be selected by this application.
+        let other = linux.join("lib/Agentero/pdfium");
+        fs::create_dir_all(&other).unwrap();
+        fs::write(other.join(name), b"upstream").unwrap();
         expect(
-            &linux.join("bin/agentero"),
-            &linux.join("lib/Agentero/pdfium"),
+            &linux.join("bin/oncology-assistant"),
+            &linux.join("lib/Oncology Assistant/pdfium"),
         );
         let standalone = root.join("standalone");
         expect(&standalone.join("agentero"), &standalone);

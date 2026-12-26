@@ -32,7 +32,7 @@ fn legacy_config_dir() -> Option<PathBuf> {
     dirs::home_dir()
         .map(|h| h.join(".config"))
         .or_else(dirs::config_dir)
-        .map(|base| base.join("agentero"))
+        .map(|base| base.join("oncology-assistant"))
 }
 
 /// Read legacy `vaults.md` entries, if present.

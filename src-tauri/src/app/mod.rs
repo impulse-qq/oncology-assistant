@@ -123,8 +123,12 @@ pub fn run() {
 
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
+        // The desktop fork has no hosted login. Do not inspect upstream
+        // credentials on launch. Keep local fixtures available to developers.
+        if cfg!(debug_assertions) && option_env!("AGENTERO_LOCAL_AUTH") == Some("1") {
+            builder = builder.plugin(account::plugin());
+        }
         builder = builder
-            .plugin(account::plugin())
             .plugin(tauri_plugin_process::init())
             .plugin(tauri_plugin_notification::init())
             // Main window and singleton settings/feature windows remember size
@@ -490,7 +494,7 @@ pub fn run() {
                 let list: Vec<String> = urls.into_iter().map(|u| u.to_string()).collect();
                 crate::app::open_request::handle_deep_link_urls(app.handle(), &list);
             }
-            // Dev / direct spawn: CLI may pass agentero://… as argv when the
+            // Dev / direct spawn: CLI may pass oncology-assistant://… as argv when the
             // OS scheme is not registered (common with `tauri dev`).
             let argv: Vec<String> = std::env::args().collect();
             crate::app::open_request::handle_argv_urls(app.handle(), &argv);

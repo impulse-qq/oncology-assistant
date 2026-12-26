@@ -174,6 +174,9 @@ pub fn account_api_origin() -> String {
 pub async fn session_bearer(app: &AppHandle) -> Option<String> {
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
+        if !cfg!(debug_assertions) || option_env!("AGENTERO_LOCAL_AUTH") != Some("1") {
+            return None;
+        }
         use tauri_plugin_better_auth::BetterAuthExt;
         return app
             .better_auth()

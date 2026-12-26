@@ -6,7 +6,7 @@
 //!
 //! 1. Write `cli-open-request.json` (Host polls every ~400ms)
 //! 2. Notify single-instance socket if a desktop process is listening
-//! 3. OS deep-link `agentero://open?path=…`
+//! 3. OS deep-link `oncology-assistant://open?path=…`
 //! 4. Spawn / activate the GUI binary with the URL on argv
 
 use crate::error::CliError;
@@ -18,7 +18,7 @@ use std::process::Command;
 /// Build the desktop deep-link URL for `agentero open <path>`.
 pub fn open_deep_link_url(absolute_path: &Path) -> String {
     let encoded = urlencoding_encode(&absolute_path.to_string_lossy());
-    format!("agentero://open?path={encoded}")
+    format!("oncology-assistant://open?path={encoded}")
 }
 
 fn urlencoding_encode(s: &str) -> String {
@@ -179,8 +179,8 @@ fn notify_single_instance(url: &str) -> bool {
         use std::os::unix::net::UnixStream;
 
         // Must match tauri-plugin-single-instance socket_path():
-        // identifier "com.poco-ai.agentero" → /tmp/com_poco_ai_agentero_si.sock
-        let socket = PathBuf::from("/tmp/com_poco_ai_agentero_si.sock");
+        // identifier "io.github.impulse-qq.oncology-assistant" → /tmp/io_github_impulse_qq_oncology_assistant_si.sock
+        let socket = PathBuf::from("/tmp/io_github_impulse_qq_oncology_assistant_si.sock");
         let Ok(stream) = UnixStream::connect(&socket) else {
             return false;
         };
@@ -188,7 +188,7 @@ fn notify_single_instance(url: &str) -> bool {
             .unwrap_or_default()
             .to_string_lossy()
             .into_owned();
-        // Args: fake argv0 + deep-link URL (Host scans argv for agentero://).
+        // Args: fake argv0 + deep-link URL (Host scans argv for oncology-assistant://).
         let args = ["agentero-cli-notify", url].join("\0");
         let mut payload = Vec::new();
         payload.extend_from_slice(cwd.as_bytes());
@@ -214,7 +214,7 @@ fn activate_agentero_frontmost() {
         let _ = Command::new("osascript")
             .args([
                 "-e",
-                r#"tell application "System Events" to set frontmost of first process whose name is "agentero" to true"#,
+                r#"tell application "System Events" to set frontmost of first process whose name is "oncology-assistant" to true"#,
             ])
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
@@ -248,7 +248,7 @@ fn open_system_url(url: &str) -> Result<(), CliError> {
             .map_err(|e| CliError::message(format!("failed to invoke {program}: {e}")))?;
         if !status.success() {
             return Err(CliError::message(format!(
-                "{program} failed ({status}); scheme agentero:// not registered"
+                "{program} failed ({status}); scheme oncology-assistant:// not registered"
             )));
         }
         Ok(())
@@ -258,7 +258,7 @@ fn open_system_url(url: &str) -> Result<(), CliError> {
 fn launch_gui_with_url(url: &str) -> Result<PathBuf, CliError> {
     let gui = find_gui_binary().ok_or_else(|| {
         CliError::message(
-            "desktop binary not found (looked for Agentero.app and target/{debug,release}/agentero)",
+            "desktop binary not found (looked for Oncology Assistant.app and target/{debug,release}/agentero)",
         )
     })?;
 
@@ -319,30 +319,36 @@ fn find_gui_binary() -> Option<PathBuf> {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             // Prefer workspace GUI next to this CLI (dev).
-            candidates.push(dir.join("agentero"));
+            candidates.push(dir.join("oncology-assistant"));
             #[cfg(windows)]
-            candidates.push(dir.join("agentero.exe"));
-            candidates.push(dir.join("Agentero"));
+            candidates.push(dir.join("oncology-assistant.exe"));
+            candidates.push(dir.join("Oncology Assistant"));
             for ancestor in dir.ancestors().take(6) {
                 candidates.push(ancestor.join("target/debug/agentero"));
                 candidates.push(ancestor.join("target/release/agentero"));
                 #[cfg(target_os = "macos")]
                 {
+                    candidates.push(
+                        ancestor
+                            .join("src-tauri/target/release/bundle/macos/Oncology Assistant.app"),
+                    );
                     candidates
-                        .push(ancestor.join("src-tauri/target/release/bundle/macos/Agentero.app"));
-                    candidates.push(ancestor.join("target/release/bundle/macos/Agentero.app"));
+                        .push(ancestor.join("target/release/bundle/macos/Oncology Assistant.app"));
                 }
             }
         }
     }
 
+    #[cfg(target_os = "linux")]
+    candidates.push(PathBuf::from("/usr/bin/oncology-assistant"));
+
     // Prefer Applications last so dev CLI does not wake an *old* DMG that
     // lacks open handlers while a new binary is available.
     #[cfg(target_os = "macos")]
     {
-        candidates.push(PathBuf::from("/Applications/Agentero.app"));
+        candidates.push(PathBuf::from("/Applications/Oncology Assistant.app"));
         if let Some(home) = dirs::home_dir() {
-            candidates.push(home.join("Applications/Agentero.app"));
+            candidates.push(home.join("Applications/Oncology Assistant.app"));
         }
     }
 
@@ -356,7 +362,7 @@ mod tests {
     #[test]
     fn deep_link_encodes_path() {
         let url = open_deep_link_url(Path::new("/tmp/my vault"));
-        assert!(url.starts_with("agentero://open?path="));
+        assert!(url.starts_with("oncology-assistant://open?path="));
         assert!(url.contains("%20") || url.contains("my%20vault") || url.contains("%2F"));
         assert!(!url.contains(" "));
     }
