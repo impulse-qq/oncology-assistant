@@ -1,0 +1,785 @@
+{
+  "app": "0.1.3",
+  "rows": [
+    {
+      "id": "H01-zh",
+      "request": "32d30aa48e336884f5f866e734ade5b4e0504cd181c15cd1cde79917f15f065e",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13565422",
+          17
+        ],
+        [
+          "E2",
+          "PMC13565422",
+          8
+        ],
+        [
+          "E3",
+          "PMC13565422",
+          8
+        ]
+      ],
+      "elapsed_ms": 46173,
+      "response": "f117f38491438a627929d569075603c7bb913935a262acd21b90aaf2fee2adeb",
+      "prompt": 1016,
+      "output": 232,
+      "rejected": 1,
+      "gaps": 0,
+      "findings": [
+        {
+          "source": "E3",
+          "page_match": true,
+          "label": "direct",
+          "responsive": true
+        },
+        {
+          "source": "E3",
+          "page_match": true,
+          "label": "direct",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H01-en",
+      "request": "55b7815996beb91a114b5d5c07f0fd317e234ee229c9b6cd802a38bd99fd0f5a",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13565422",
+          8
+        ],
+        [
+          "E2",
+          "PMC13565422",
+          8
+        ],
+        [
+          "E3",
+          "PMC13565422",
+          8
+        ]
+      ],
+      "elapsed_ms": 44054,
+      "response": "2398d9bc0e3729ef2495068351a56ef06faa9ef5007b0e05baae5226ba7a1ed9",
+      "prompt": 965,
+      "output": 215,
+      "rejected": 0,
+      "gaps": 1,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "direct",
+          "responsive": true
+        },
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "partial",
+          "responsive": false
+        },
+        {
+          "source": "E3",
+          "page_match": true,
+          "label": "direct",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H02-zh",
+      "request": "97cfcff386123ee496a18d4f6cf67815012be101734a14651b18866591472b06",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13546731",
+          1
+        ],
+        [
+          "E2",
+          "PMC13546731",
+          7
+        ],
+        [
+          "E3",
+          "PMC13546731",
+          3
+        ]
+      ],
+      "elapsed_ms": 48066,
+      "response": "0e7ebde13581b2c72850ab70ae4881198fc51a1504d0c424a37c8a6ec43561e3",
+      "prompt": 1117,
+      "output": 225,
+      "rejected": 0,
+      "gaps": 1,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "context",
+          "responsive": true
+        },
+        {
+          "source": "E2",
+          "page_match": true,
+          "label": "context",
+          "responsive": true
+        },
+        {
+          "source": "E3",
+          "page_match": true,
+          "label": "context",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H02-en",
+      "request": "174bbc112f5038b25ba6fc8f09c2e87f3b2094458c8b907e5935a478af88fa61",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13546731",
+          2
+        ],
+        [
+          "E2",
+          "PMC13546731",
+          1
+        ],
+        [
+          "E3",
+          "PMC13546731",
+          4
+        ]
+      ],
+      "elapsed_ms": 42242,
+      "response": "eeafd3444f332c5d2c7a9822ad06c321f672ad5ea87c3858ccf58925bae2e920",
+      "prompt": 1040,
+      "output": 185,
+      "rejected": 2,
+      "gaps": 1,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "context",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H03-zh",
+      "request": "58003f0668e6bc052f2d40ee14d720e3e8fac4aa653489ebd7ae977e9e2ee417",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13117978",
+          4
+        ],
+        [
+          "E2",
+          "PMC13117978",
+          4
+        ],
+        [
+          "E3",
+          "PMC13117978",
+          13
+        ]
+      ],
+      "elapsed_ms": 37899,
+      "response": "d5c37b261b6b2fa5fe6f22d9385f6ceaadbcd12f5c19110309de49a689814f8e",
+      "prompt": 917,
+      "output": 185,
+      "rejected": 0,
+      "gaps": 1,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "direct",
+          "responsive": true
+        },
+        {
+          "source": "E3",
+          "page_match": true,
+          "label": "direct",
+          "responsive": false
+        }
+      ]
+    },
+    {
+      "id": "H03-en",
+      "request": "fac00857c58f79b0d306ec19f4ec3a48da047e6b4bd59d00b7841713569ebd64",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13117978",
+          4
+        ],
+        [
+          "E2",
+          "PMC13117978",
+          4
+        ],
+        [
+          "E3",
+          "PMC13117978",
+          13
+        ]
+      ],
+      "elapsed_ms": 27508,
+      "response": "292a5e874687140bdeea8fbb76bdf64ddf7b0939c3030c22d49387c6223e5dc9",
+      "prompt": 915,
+      "output": 86,
+      "rejected": 0,
+      "gaps": 1,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "direct",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H04-zh",
+      "request": "5a6c926b28dd1125b778de4a4058c2eea6e6ccef2c4318562427b1b2c8f01da4",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13333999",
+          2
+        ],
+        [
+          "E2",
+          "PMC13333999",
+          2
+        ],
+        [
+          "E3",
+          "PMC13333999",
+          10
+        ],
+        [
+          "E12",
+          "PMC12945909",
+          2
+        ],
+        [
+          "E13",
+          "PMC12945909",
+          2
+        ],
+        [
+          "E14",
+          "PMC12945909",
+          10
+        ]
+      ],
+      "elapsed_ms": 46961,
+      "response": "3d19ec57cce292602f713dc1e81f10d0549dd8f99144daddf79f95370df5a540",
+      "prompt": 1767,
+      "output": 38,
+      "rejected": 0,
+      "gaps": 1,
+      "findings": []
+    },
+    {
+      "id": "H04-en",
+      "request": "0c549ba1756c9fc752f575f44bb0d50ba4ec618a84e6e65e93ad0271ef5415f5",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13333999",
+          2
+        ],
+        [
+          "E2",
+          "PMC13333999",
+          2
+        ],
+        [
+          "E3",
+          "PMC13333999",
+          9
+        ],
+        [
+          "E12",
+          "PMC12945909",
+          2
+        ],
+        [
+          "E13",
+          "PMC12945909",
+          2
+        ],
+        [
+          "E14",
+          "PMC12945909",
+          10
+        ]
+      ],
+      "elapsed_ms": 43447,
+      "response": "d14de82549b2dd7a65c1ff6b2a9f7e084dcf294efb7804420898a6fdb5576a7f",
+      "prompt": 1681,
+      "output": 36,
+      "rejected": 0,
+      "gaps": 1,
+      "findings": []
+    },
+    {
+      "id": "H05-zh",
+      "request": "07ccaf101a2dbea36a79b3490b6639000456f19952385356703ba0a3a8a46b76",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC12945909",
+          2
+        ],
+        [
+          "E2",
+          "PMC13151383",
+          2
+        ],
+        [
+          "E3",
+          "PMC13151383",
+          2
+        ]
+      ],
+      "elapsed_ms": 37765,
+      "response": "fd892763345b32c0527c539859a5cbf06561c75cba7169e37c7b50c6fa2ae05e",
+      "prompt": 881,
+      "output": 195,
+      "rejected": 1,
+      "gaps": 1,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "direct",
+          "responsive": true
+        },
+        {
+          "source": "E3",
+          "page_match": true,
+          "label": "partial",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H05-en",
+      "request": "a0de55b9eec9c9eab2abb24782d8b8ac105b9600d3cfd46fa6a7c945af29e4e8",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC12945909",
+          2
+        ],
+        [
+          "E2",
+          "PMC12945909",
+          1
+        ],
+        [
+          "E3",
+          "PMC12945909",
+          2
+        ],
+        [
+          "E12",
+          "PMC13151383",
+          2
+        ],
+        [
+          "E13",
+          "PMC13151383",
+          2
+        ],
+        [
+          "E14",
+          "PMC13151383",
+          9
+        ]
+      ],
+      "elapsed_ms": 38896,
+      "response": "97ddc90d4f1a45919b074574bc58816f00b13c50db7c34558bea35f443ec687b",
+      "prompt": 1558,
+      "output": 26,
+      "rejected": 0,
+      "gaps": 1,
+      "findings": []
+    },
+    {
+      "id": "H06-zh",
+      "request": "f7733646715e47aa210ec1a5ad09a75d1fb3a6dd0324311d9c6cdd43ea1db9c8",
+      "status": "format",
+      "passages": [
+        [
+          "E1",
+          "PMC13501409",
+          3
+        ],
+        [
+          "E2",
+          "PMC13501409",
+          6
+        ]
+      ],
+      "elapsed_ms": 62668,
+      "response": "52303ed581af163a583a47bb12e456a04a98eaf84a996237f854dbf3131624ac",
+      "prompt": 735,
+      "output": 491
+    },
+    {
+      "id": "H06-en",
+      "request": "35a968a862431340e85ac65fb8f5033dbe37d7a9f635fd3c691185fef35b63a5",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13117978",
+          4
+        ],
+        [
+          "E2",
+          "PMC13117978",
+          4
+        ],
+        [
+          "E3",
+          "PMC13117978",
+          7
+        ],
+        [
+          "E12",
+          "PMC13501409",
+          6
+        ],
+        [
+          "E13",
+          "PMC13501409",
+          6
+        ],
+        [
+          "E14",
+          "PMC13501409",
+          7
+        ]
+      ],
+      "elapsed_ms": 74886,
+      "response": "adf643457248a5cb4e56f7dd798325646bf98b4a0c7ff3356102dc93459094e0",
+      "prompt": 1734,
+      "output": 276,
+      "rejected": 3,
+      "gaps": 1,
+      "findings": []
+    },
+    {
+      "id": "H07-zh",
+      "request": "6a952a2372e89a93ff26b5d2a2b7d0c3b56d5f97013e21544c8243862173012f",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13362903",
+          10
+        ],
+        [
+          "E2",
+          "PMC13362903",
+          10
+        ],
+        [
+          "E3",
+          "PMC13362903",
+          11
+        ]
+      ],
+      "elapsed_ms": 49221,
+      "response": "48e810c1f925485b8b39097cce9ad6acf7d45b5bc2c663a7a3c3902066dfda27",
+      "prompt": 1044,
+      "output": 260,
+      "rejected": 1,
+      "gaps": 0,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "direct",
+          "responsive": true
+        },
+        {
+          "source": "E3",
+          "page_match": true,
+          "label": "unsupported",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H07-en",
+      "request": "30819ae2dd990fb73df8e41acb151ba419de60e74bc64a647c6d8bbea3037331",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13362903",
+          10
+        ],
+        [
+          "E2",
+          "PMC13362903",
+          11
+        ],
+        [
+          "E3",
+          "PMC13362903",
+          10
+        ]
+      ],
+      "elapsed_ms": 52247,
+      "response": "3f4c76844a4555e25d382787b0c1cbb5ee1d2b66829944d81fd2a23816dc1881",
+      "prompt": 1066,
+      "output": 280,
+      "rejected": 1,
+      "gaps": 1,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "direct",
+          "responsive": true
+        },
+        {
+          "source": "E3",
+          "page_match": true,
+          "label": "partial",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H08-zh",
+      "request": "bba84d66e99c7155a0c5898e4c952c39b326e0c44c1a384f1d2c4b8bffacfc21",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC12945909",
+          5
+        ],
+        [
+          "E2",
+          "PMC12945909",
+          5
+        ],
+        [
+          "E3",
+          "PMC12945909",
+          7
+        ]
+      ],
+      "elapsed_ms": 79671,
+      "response": "d0eb3bee54bedea18d51fda262dfc05087a3278adfc3a72e44a0369ab8ec1da2",
+      "prompt": 1371,
+      "output": 417,
+      "rejected": 2,
+      "gaps": 1,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "context",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H08-en",
+      "request": "417e9d0c0f2c19db89595890bb74df2cb2ee494ab3fd982827bff4553bcfbbee",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC12945909",
+          5
+        ],
+        [
+          "E2",
+          "PMC12945909",
+          5
+        ],
+        [
+          "E3",
+          "PMC12945909",
+          5
+        ]
+      ],
+      "elapsed_ms": 23506,
+      "response": "dac6b261b93d270d6b63ae8c74b028c93d16487aab9a4cd323dc864dd0e83a82",
+      "prompt": 970,
+      "output": 30,
+      "rejected": 0,
+      "gaps": 1,
+      "findings": []
+    },
+    {
+      "id": "H09-zh",
+      "request": "92376f14d70f0ede6d1ef245ac8ca5da9785619a3405d06ac321e9d3f55cec1c",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13398076",
+          1
+        ],
+        [
+          "E2",
+          "PMC13398076",
+          6
+        ],
+        [
+          "E3",
+          "PMC13398076",
+          7
+        ]
+      ],
+      "elapsed_ms": 53593,
+      "response": "cfe3e248c6f3917e36a7a744016c38364714548e24becfa5e02e212a6ce61ce5",
+      "prompt": 990,
+      "output": 314,
+      "rejected": 2,
+      "gaps": 0,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "direct",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H09-en",
+      "request": "6a884600d3e756d0b665ffc78c50651dd7df4a7ac4f4d39f3915a5305bc15e38",
+      "status": "ok",
+      "passages": [
+        [
+          "E1",
+          "PMC13398076",
+          1
+        ],
+        [
+          "E2",
+          "PMC13398076",
+          6
+        ],
+        [
+          "E3",
+          "PMC13398076",
+          9
+        ]
+      ],
+      "elapsed_ms": 48226,
+      "response": "f0488466341554c27483855bf75eb806d605311eadc38a33537301903a5b9cb0",
+      "prompt": 930,
+      "output": 286,
+      "rejected": 1,
+      "gaps": 0,
+      "findings": [
+        {
+          "source": "E1",
+          "page_match": true,
+          "label": "context",
+          "responsive": true
+        },
+        {
+          "source": "E3",
+          "page_match": true,
+          "label": "partial",
+          "responsive": true
+        }
+      ]
+    },
+    {
+      "id": "H10-zh",
+      "status": "not_sent",
+      "passages": []
+    },
+    {
+      "id": "H10-en",
+      "status": "not_sent",
+      "passages": []
+    },
+    {
+      "id": "H11-zh",
+      "status": "not_sent",
+      "passages": []
+    },
+    {
+      "id": "H11-en",
+      "status": "not_sent",
+      "passages": []
+    },
+    {
+      "id": "H12-zh",
+      "status": "not_sent",
+      "passages": []
+    },
+    {
+      "id": "H12-en",
+      "status": "not_sent",
+      "passages": []
+    }
+  ],
+  "summary": {
+    "attempts": 24,
+    "answerable": 18,
+    "ok": 17,
+    "sent": 18,
+    "passages": 65,
+    "all_papers_sent": 17,
+    "target_pages_sent": 22,
+    "all_pages_sent": 16,
+    "rejected": 14,
+    "accepted": 22,
+    "gaps": 13,
+    "no_claim": 4,
+    "no_accepted": 5,
+    "direct": 11,
+    "page_match": 22,
+    "direct_responsive": 10,
+    "target_pages_cited": 9,
+    "all_pages_cited": 8,
+    "answered": 7,
+    "single_answered": 4,
+    "partial": 4,
+    "context": 6,
+    "comparison_answered": 0,
+    "format": 1,
+    "unsupported": 1,
+    "counter_answered": 3,
+    "insufficient": 6,
+    "not_sent": 6,
+    "insufficient_not_sent": 6,
+    "median_elapsed_ms": 46567.0
+  }
+}

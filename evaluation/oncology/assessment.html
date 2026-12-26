@@ -59,7 +59,7 @@ th{background:#e7f0ee}#results{margin-top:24px}footer{font-size:14px;color:#5570
 <details><summary>查看和导出核查时间</summary><p id="timed"></p><button id="timeCsv" type="button">导出计时 CSV</button></details>
 </section>
 <details><summary>按序号跳转</summary><div id="numbers"></div><small>✓ 表示已完成标注。</small></details>
-<details><summary>查看检索式</summary><p id="query"></p></details>
+<details><summary id="queryLabel">查看检索式</summary><p id="query"></p></details>
 </aside>
 <article>
 <div class="line"><span id="path" aria-live="polite"></span><button type="button" id="skip">找下一个未完成项</button></div>
@@ -81,7 +81,7 @@ const records = data.records;
 const cards = Object.entries(data.cards).map(([id,c])=>({...c,id}));
 const groups = [
  {name:"必读文献", items:records, guide:"按事先确定的研究问题筛选，建议阅读来源摘要。先判断哪些论文必读，完成后再查看各入口前十条的覆盖。无法确定时保留待定。"},
- {name:"引用与缺证",items:cards,guide:"先读问题和原文，再判断引文对陈述的支持程度及其是否回答问题。含实质性断言的缺证说明要单列。相同内容只需核一次。"}
+ {name:data.pdf?"PDF 引用与缺证":"引用与缺证",items:cards,guide:"先读问题和原文，再判断引文对陈述的支持程度及其是否回答问题。含实质性断言的缺证说明要单列。相同内容只需核一次。"}
 ].filter(g=>g.items.length);
 const choices = {
  record:[["keep","必读"],["exclude","不纳入"],["uncertain","待定"]],
@@ -195,11 +195,17 @@ function describe(item) {
  node(detail,"p",item.excerpt);
  const pmc=item.source.split(":")[0];
  const ref=data.sources[pmc];
+ if(data.pdf){
+  node(box,"p",ref.title);
+  const line=node(box,"p");
+  link(line,"PDF原文/"+pmc+".pdf#page="+item.page,"打开本机 PDF · 第 "+item.page+" / "+ref.pages+" 页 ↗");
+  node(box,"small","若阅读器没有自动跳转，请在 PDF 中输入此页码。");
+ }
  link(box,"https://pmc.ncbi.nlm.nih.gov/articles/"+pmc+"/","查看 PMC 原文 · "+item.source+" ↗");
  const source=node(box,"details");
  node(source,"summary","作者与许可");
  node(source,"p",[ref.title,ref.authors,ref.rights].filter(Boolean).join(" · "));
- node(source,"small","片段截取自正文，已规范化空白。段号是评测编号。");
+ node(source,"small",data.pdf?"引文与片段取自 PDF 文字层，已整理空白。请按原页复核。":"片段截取自正文，已规范化空白。段号是评测编号。");
  link(source,"https://creativecommons.org/licenses/by/4.0/","CC BY 4.0");
 }
 function options(item,key,title,labels) {
@@ -217,7 +223,7 @@ function options(item,key,title,labels) {
  }
 }
 function totals(box){
- const methods={desktop:"工作台",sag0:"SAG2 零轮",sag1:"SAG2 一轮",paperqa:"PaperQA"};
+ const methods={desktop:"工作台",sag0:"SAG2 零轮",sag1:"SAG2 一轮",paperqa:"PaperQA",pdf:"PDF 安装版"};
  const table=node(box,"table");
  const head=node(table,"tr");
  for(const label of ["检索入口","原句支持","含上下文支持","未定位","缺证栏中有断言"])node(head,"th",label);
@@ -245,13 +251,13 @@ function results(items,n){
  const box=$("results");
  box.replaceChildren();
  if(n!==items.length)return;
- if(mode===1){
+ if(kind(items[0])!=="record"){
   const done=items.map(x=>[x.id,rating(x).label,rating(x).responsive].join(","));
-  button(box,"导出本轮复核 CSV",()=>download("review-filled.csv",["card,label,responsive",...done].join("\r\n")+"\r\n","text/csv"));
+  button(box,"导出本轮复核 CSV",()=>download(data.pdf?"pdf-review-filled.csv":"review-filled.csv",["card,label,responsive",...done].join("\r\n")+"\r\n","text/csv"));
   node(box,"p","仅包含复核编号和分类。统计时按陈述出现次数还原，未能定位的引文另计。");
   if(Object.keys(data.counts).length){
    const details=node(box,"details");
-   const summary=node(details,"summary","显示四种检索入口的分组统计");
+   const summary=node(details,"summary",data.pdf?"显示 PDF 解读复核统计":"显示四种检索入口的分组统计");
    summary.title="请先保存独立标注，展开后将看到检索入口名称。";
    totals(details);
   }
@@ -330,7 +336,7 @@ $("skip").onclick=()=>{
 };
 $("save").onclick=()=>{
  pauseTimer();
- download("oncology-review.json",JSON.stringify({revision:data.revision,mode,positions,responses:[...responses],times:[...times]}),"application/json");
+ download(data.pdf?"oncology-pdf-review.json":"oncology-review.json",JSON.stringify({revision:data.revision,mode,positions,responses:[...responses],times:[...times]}),"application/json");
  dirty=false;
  $("message").textContent="已请求下载，请确认保存成功。";
 };
@@ -375,6 +381,7 @@ $("file").onchange=async()=>{
 };
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true;}});
 $("query").textContent=data.query;
+if(data.pdf)$("queryLabel").textContent="查看材料说明";
 go(0);
 </script>
 </body>

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from pdf_score import review_cards
 from prepare import BASE, article, validate
 from review import assemble
 from score import check, read
@@ -40,11 +41,10 @@ def screening(directory):
     return dict(query=snapshot["query"], records=records, prefixes=prefixes)
 
 
-def credits(xml):
-    manifest = read(BASE / "corpus.json")
+def credits(xml, manifest):
     expected = {row["id"] for row in manifest}
     sources, docs = {}, []
-    for path in xml:
+    for path in sorted(xml):
         root = ET.parse(path).getroot()
         for node in [root] if root.tag == "article" else root.findall("article"):
             meta = node.find("./front/article-meta")
@@ -68,17 +68,29 @@ def credits(xml):
     return sources
 
 
-def render(directory, xml):
-    data = screening(directory)
+def render(directory, xml, *, pdf_folder=None):
     cards, sources, counts = {}, {}, {}
-    if xml:
+    if pdf_folder is not None:
+        check(xml, "The desktop study needs the matching JATS files for credit and license checks")
+        data = dict(records=[], pdf=True, query="第二批中英文提问。页码从 PDF 第 1 页起计。")
+        cards, counts["pdf"] = review_cards(directory)
+        pdfs = read(BASE / "holdout/pdf.json")["pdfs"]
+        manifest = [p for p in read(BASE / "holdout/corpus.json") if p["id"] in pdfs]
+        sources = credits(xml, manifest)
+        for pmc, ref in sources.items():
+            path = pdf_folder / f"{pmc}.pdf"
+            check(sha256(path.read_bytes()).hexdigest() == pdfs[pmc]["sha256"], "Different PDF " + pmc)
+            ref["pages"] = pdfs[pmc]["pages"]
+    else:
+        data = screening(directory)
+    if xml and pdf_folder is None:
         cards, uses = assemble(directory)
         # Retain multiplicity without exposing question order or passage rank.
         for ref in uses:
             row = counts.setdefault(ref["engine"], {})
             key = ref["card"]  # Empty when automatic source validation failed.
             row[key] = row.get(key, 0) + 1
-        all_sources = credits(xml)
+        all_sources = credits(xml, read(BASE / "corpus.json"))
         for c in cards.values():
             for part in c.get("source", "").split("+"):
                 if part:
@@ -97,11 +109,13 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--xml", type=Path, nargs="+", help="Include answer cards from a scored run")
+    parser.add_argument("--desktop-pdf", action="store_true",
+                        help="Read private desktop captures. Place original PDFs under PDF原文 beside the output.")
     args = parser.parse_args()
-    html = render(args.directory, args.xml)
     # Never overwrite previous review rounds, or write generated excerpts to the repository.
     check(args.output.suffix.lower() == ".html"
           and not args.output.resolve().is_relative_to(BASE.resolve().parents[1]), "Choose a private HTML file")
+    html = render(args.directory, args.xml, pdf_folder=args.output.parent / "PDF原文" if args.desktop_pdf else None)
     os.umask(0o077)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as file:
