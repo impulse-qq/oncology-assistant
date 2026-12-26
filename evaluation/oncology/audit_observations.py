@@ -3,6 +3,7 @@
 import argparse
 import csv
 import io
+import re
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -17,9 +18,8 @@ from variant_summary import collect as recount_variants
 from window_control import verify as verify_windows
 
 
-def startup(data):
+def startup(data, order, packages):
     runs, summary = data["runs"], data["summary"]
-    order = ["original", "0.1.2", "0.1.3"]
     check(set(summary) == set(order), "Unexpected package")
     check([(r["product"], r["round"]) for r in runs] ==
           [(v, i + 1) for i in range(3) for v in order[i:] + order[:i]], "Startup order")
@@ -31,6 +31,14 @@ def startup(data):
         check(data["pss_complete"] and r["pss_kib"] > 0 and not r["unreadable"],
               "Incomplete process sample")
     for version in order:
+        item = summary[version]
+        expected = ("Agentero_0.21.0_amd64.deb" if version == "original" else
+                    f"Oncology Assistant_{version}_amd64.deb")
+        package = (item["name"], item["bytes"], item["sha256"])
+        check(item["name"] == expected and item["bytes"] > 0 and
+              re.fullmatch("[0-9a-f]{64}", item["sha256"]), "Invalid startup package")
+        check(packages.setdefault(version, package) == package,
+              "Different packages across startup series for " + version)
         subset = [r for r in runs if r["product"] == version]
         for metric in ("ms", "pss_kib", "anon_shmem_mib"):
             check(summary[version][metric] == median(r[metric] for r in subset),
@@ -41,6 +49,8 @@ def startup(data):
 def reader(previous, current):
     check(current["upgrade_from"] == previous["version"] and
           current["workspace_matched_before_recall"], "Unexpected upgrade")
+    if current["version"] == "0.1.4":
+        check(current["workspace_matched_after_recall"], "Workspace changed after recall")
     check(previous["review_date"] == current["review_date"], "Review dates")
     expected = {r["article"]: r for r in previous["articles"]}
     check(len(expected) == len(previous["articles"]) == len(current["articles"]) == 3,
@@ -65,9 +75,14 @@ def reader(previous, current):
         mark = entry["visual_mark"]
         check(mark["comment_present"] and mark["page"] > 0 and
               mark["unchanged_after_restart"], "Visual annotation record")
+        if current["version"] == "0.1.4":
+            check(mark["unchanged_after_upgrade"] and
+                  all(mark[k] == old["visual_mark"][k] for k in ("area", "page")),
+                  "Changed region after upgrade")
         timing(mark)
     check(not expected, "Omitted review article")
-    print("6 scheduled excerpt checks and 3 separate region checks verified")
+    print(previous["version"], "to", current["version"],
+          "checked 3 excerpts and 3 separate regions after upgrade")
 
 
 def discovery(data):
@@ -294,10 +309,18 @@ def main():
     if args.write_questions and args.desktop_only:
         parser.error("--write-questions requires complete results")
     base = args.observations
-    if not args.desktop_only or (base / "startup.json").exists():
-        startup(read(base / "startup.json"))
-    if not args.desktop_only or (base / "reader-013.json").exists():
-        reader(read(base / "reader.json"), read(base / "reader-013.json"))
+    packages = {}
+    for path, versions in (("startup.json", ["original", "0.1.2", "0.1.3"]),
+                           ("startup-013-repeat.json", ["original", "0.1.2", "0.1.3"]),
+                           ("startup-014.json", ["original", "0.1.3", "0.1.4"])):
+        if not args.desktop_only or (base / path).exists():
+            startup(read(base / path), versions, packages)
+    for src, dest, version in (("reader.json", "reader-013.json", "0.1.3"),
+                               ("reader-013.json", "reader-014.json", "0.1.4")):
+        if not args.desktop_only or (base / dest).exists():
+            current = read(base / dest)
+            check(current["version"] == version, "Unexpected review series")
+            reader(read(base / src), current)
     snapshot = read(base / "discovery.json")
     discovery(snapshot)
     for mode in ("report", "report-sources"):
