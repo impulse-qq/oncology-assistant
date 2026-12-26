@@ -39,7 +39,7 @@ tbody th{font-weight:500;background:transparent}[hidden]{display:none!important}
 <body>
 <header><div class="wrap">
 <strong>Oncology Assistant　<small>阅读体验复测</small></strong>
-<button id="load">载入进度</button><button id="save" hidden>保存进度</button>
+<button id="load" type="button">载入进度</button><button id="save" type="button" hidden>保存进度</button>
 <input type="file" id="file" hidden accept=".json,application/json">
 </div></header>
 <main class="wrap">
@@ -56,13 +56,13 @@ tbody th{font-weight:500;background:transparent}[hidden]{display:none!important}
 </form>
 </section>
 <section id="test" hidden>
-<div class="row"><h2 id="task" class="push"></h2><span class="pill" id="kind"></span></div>
+<div class="row"><h2 id="task" class="push">阅读回查</h2><span class="pill" id="kind"></span></div>
 <p id="schedule"></p>
 <p class="callout" id="notice"></p>
 <p id="clue"></p>
 <p>打开工作台复习列表，关闭目标论文标签。点开始，切回应用，从笔记或批注查找。确认是否找到原处后，马上回来结束计时。</p>
 <div class="row"><span role="timer" aria-label="已用秒数" id="clock">0.0 秒</span>
-<button id="toggle" class="strong">开始回查</button></div>
+<button id="toggle" type="button" class="strong">开始回查</button></div>
 <form id="outcome" hidden>
 <fieldset><legend>记录这一次尝试</legend>
 <label>实际落点<select id="result" required>
@@ -87,7 +87,7 @@ tbody th{font-weight:500;background:transparent}[hidden]{display:none!important}
 <tbody id="rows"></tbody>
 </table></div>
 <p class="sub">页码一致仍需本人核实确实找对了同一段或图表。成功数只计本人确认且页码一致的任务。</p>
-<button id="download" class="strong">导出三条记录 CSV</button>
+<button id="download" type="button" class="strong">导出三条记录 CSV</button>
 </section>
 <details>
 <summary>怎样保留一次可比较的复测</summary>

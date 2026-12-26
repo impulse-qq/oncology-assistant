@@ -100,8 +100,9 @@ def render(directory, xml, *, pdf_folder=None):
     data["revision"] = sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
     payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     template = (BASE / "assessment.html").read_text()
-    check(template.count("__PRIVATE_DATA__") == 1, "Unexpected review template")
-    return template.replace("__PRIVATE_DATA__", payload)
+    placeholder = '"__PRIVATE_DATA__"'
+    check(template.count(placeholder) == 1, "Unexpected review template")
+    return template.replace(placeholder, payload)
 
 
 if __name__ == "__main__":

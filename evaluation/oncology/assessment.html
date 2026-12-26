@@ -72,7 +72,7 @@ th{background:#e7f0ee}#results{margin-top:24px}footer{font-size:14px;color:#5570
 </div>
 <footer>仅供文献学习与评测。模型生成的陈述可能错误，核实研究对象、时间点、对象之间的独立性与数值关系后再标注。此处隐藏检索器名称和候选排序，便于独立判断。请勿据此做诊疗决策。</footer>
 </main>
-<script type="application/json" id="packet">__PRIVATE_DATA__</script>
+<script type="application/json" id="packet">"__PRIVATE_DATA__"</script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -218,7 +218,7 @@ function options(item,key,title,labels) {
    if(complete(item))pauseTimer();
    dirty=true;
    update();
-   line.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.textContent===label)));
+   line.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.textContent===label));});
   },rating(item)[key]===value);
  }
 }
@@ -312,7 +312,7 @@ function go(i) {
  drawTimer();
  const item=current();
  $("modes").replaceChildren();
- groups.forEach(({name},k)=>button($("modes"),name,()=>{mode=k;go(positions[k]);},k===mode));
+ groups.forEach(({name},k)=>{button($("modes"),name,()=>{mode=k;go(positions[k]);},k===mode);});
  $("guide").textContent=group.guide;
  $("path").textContent=group.name+"　"+(i+1)+" / "+group.items.length;
  $("back").disabled=i===0;

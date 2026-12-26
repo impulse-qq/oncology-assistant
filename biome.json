@@ -82,6 +82,12 @@
 			}
 		},
 		{
+			"includes": ["evaluation/oncology/observations/*.json"],
+			"formatter": {
+				"enabled": false
+			}
+		},
+		{
 			"includes": ["test/**"],
 			"linter": {
 				"rules": {
