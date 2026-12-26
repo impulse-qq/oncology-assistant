@@ -99,9 +99,9 @@
 		"restoreCloudDesc": "Sign in and download an existing Vault to this computer.",
 		"zotero": "Import from Zotero",
 		"readyTitle": "Your Vault is ready",
-		"readyDesc": "Import your first paper to get started. The reading tour will continue when you open it. Or explore the workspace first.",
-		"importPaper": "Import a paper",
-		"explore": "Explore the workspace"
+		"readyDesc": "Import a PDF, or open Oncology and add the practice PDF from Local papers. Search for READ-204 to try jumping back to the page.",
+		"importPaper": "Import PDF",
+		"explore": "Open Oncology workspace"
 	},
 	"actions": {
 		"start": "Start setup",

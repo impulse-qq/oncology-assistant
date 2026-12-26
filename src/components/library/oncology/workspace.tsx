@@ -21,7 +21,7 @@ import {
 	DialogDescription,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { useLibraryStore } from "@/hooks/use-app-stores";
+import { useLibraryStore, useUiStore } from "@/hooks/use-app-stores";
 import { errorText } from "@/lib/core/error";
 import { matchesVault } from "@/lib/core/path";
 import { enqueueLookup, importLocalPdf } from "@/lib/paper/import-actions";
@@ -41,12 +41,14 @@ import {
 	weekly,
 } from "@/lib/paper/oncology/workspace";
 import { notifyWarning } from "@/lib/platform/notify";
+import { setOncologyOpen as setOpen } from "@/lib/shell/ui-store";
 import { joinVaultPath } from "@/lib/vault";
 import { getVaultPath } from "@/lib/vault/store";
 import { openPaper } from "@/lib/workspace/actions";
 import { openOncologyExcerpt } from "@/lib/workspace/actions/citation-actions";
 import { EvidencePanel, type ReviewSession } from "./analysis";
 import { Comparison } from "./comparison";
+import { feedback } from "./feedback";
 import { type Draft, PaperCard } from "./papers";
 import { Settings } from "./settings";
 import { useReadingWorkspace } from "./use-workspace";
@@ -90,7 +92,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 	} = useReadingWorkspace(vault);
 	const library = useLibraryStore((s) => s.papers);
 	const libraryBusy = useLibraryStore((s) => Boolean(s.ioBusy));
-	const [open, setOpen] = useState(false);
+	const open = useUiStore((s) => s.oncologyOpen);
 	const [tab, setTab] = useState<Tab>("discover");
 	const [query, setQuery] = useState("");
 	const [days, setDays] = useState(7);
@@ -333,7 +335,9 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 											? t("loading")
 											: searching
 												? `${t("loading")} PubMed · ${searching.query}`
-												: error || message}
+												: error
+													? feedback(error, t)
+													: message}
 									</span>
 									{searching ? (
 										<Button variant="ghost" size="sm" onClick={cancel}>
@@ -450,7 +454,8 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 																	role="alert"
 																	className="block text-xs text-destructive"
 																>
-																	{failures.get(item.id)} · {t("retryPubmed")}
+																	{feedback(failures.get(item.id) || "", t)} ·{" "}
+																	{t("retryPubmed")}
 																</span>
 															)}
 														</button>

@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.1.2",
+			"releaseDate": "2026-12-26",
+			"summary": {
+				"zh-CN": "### 试用阅读与证据回查\n\n- 在本地文献添加三页虚构演练 PDF，检索 READ-204 并回到第 2 页。\n- 检索前检查问题中指定的量表、缩写和试验号，提示缺失的名称。针对性提问只选入与问题相关的片段。\n- 恢复备份时先检查文件大小。Linux 预览版随包提供 PDFium 许可文件。升级前请另行备份工作台和知识库。",
+				"en": "### Practice reading and source checks\n\n- Add a fictional three-page practice PDF from Local papers. Search for READ-204 to return to page 2.\n- Check named measures, acronyms and study identifiers before retrieval. Focused questions use direct matches.\n- Check backup size before import. Include PDFium notices with the Linux preview. Back up the workspace and vault separately before upgrading."
+			}
+		},
+		{
 			"tag": "v0.1.1",
 			"releaseDate": "2026-12-26",
 			"summary": {

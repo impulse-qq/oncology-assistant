@@ -146,5 +146,17 @@
 	"study": "Paper",
 	"noFinding": "No traceable findings. Add source material or try a different question.",
 	"pageOnly": "Could not uniquely match this excerpt. Check the saved page and PDF version.",
-	"retryPubmed": "Use Refresh to retry"
+	"retryPubmed": "Use Refresh to retry",
+	"pubmedUnavailable": "PubMed request incomplete. Check your connection and retry.",
+	"pubmedInvalid": "Check your query, spelling, fields and date range.",
+	"identifierConflict": "Conflicting PMID and DOI. Check the original source before retrying.",
+	"workspaceConflict": "Workspace changed in another window. Reload before saving.",
+	"workspaceFull": "Workspace exceeds 48 MiB. Back up and organize existing records.",
+	"documentTooLarge": "Choose a PDF in this library up to 100 MiB with up to 4 MiB of extracted text.",
+	"keyringUnavailable": "Unlock the system keyring or turn off the stored key and enter a session key.",
+	"modelUnavailable": "Connection interrupted or timed out. Check the model address and network. You can continue reading offline.",
+	"modelTooLong": "Response truncated or too long. Select fewer papers or narrow the question.",
+	"modelAuth": "Access denied (HTTP {{code}}). Check your key and permission to use the model.",
+	"modelRate": "Model rate or quota limit (HTTP 429). Check your quota or retry later.",
+	"modelFailed": "Model request failed (HTTP {{code}}). Check the address, model name and service status."
 }

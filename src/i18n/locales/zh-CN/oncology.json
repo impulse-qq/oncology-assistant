@@ -146,5 +146,17 @@
 	"study": "文献",
 	"noFinding": "没有可定位的结论。请补充原文或换一个问题。",
 	"pageOnly": "未能在原页唯一定位摘录，已按保存的页码打开。请核对 PDF 版本。",
-	"retryPubmed": "点“刷新”重试"
+	"retryPubmed": "点“刷新”重试",
+	"pubmedUnavailable": "PubMed 请求未完成，检查网络后重试。",
+	"pubmedInvalid": "请检查检索式、字段拼写和日期范围。",
+	"identifierConflict": "PMID 与 DOI 存在冲突，请查看来源后再处理。",
+	"workspaceConflict": "其他窗口已修改工作台，请重新加载后再保存。",
+	"workspaceFull": "工作台超过 48 MiB。请先备份并整理已有记录。",
+	"documentTooLarge": "请在当前知识库中选择 100 MiB 以内的 PDF，提取文本不能超过 4 MiB。",
+	"keyringUnavailable": "无法访问系统钥匙串，请先解锁，或取消勾选已存密钥并输入临时密钥。",
+	"modelUnavailable": "模型连接中断或超时，请检查地址和网络，手工阅读仍可使用。",
+	"modelTooLong": "回复过长或被截断，请减少所选论文或缩小问题范围。",
+	"modelAuth": "模型服务拒绝访问（HTTP {{code}}），请核对密钥和模型权限。",
+	"modelRate": "模型服务限流或额度不足（HTTP 429），请检查额度或稍后再试。",
+	"modelFailed": "模型请求失败（HTTP {{code}}），请核对地址、模型名称和服务状态。"
 }

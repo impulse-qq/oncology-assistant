@@ -51,6 +51,7 @@ type UiStore = {
 	featurePoppedOut: Partial<Record<FeatureViewType, boolean>>;
 	/** Increment to open magic-wand popover (⇧⌘I). */
 	lookupOpenSignal: number;
+	oncologyOpen: boolean;
 	/** Zotero one-click migration dialog. */
 	zoteroOpen: boolean;
 	/**
@@ -104,6 +105,7 @@ export const uiStore = createStore<UiStore>(() => ({
 	agentPanelMounted: false,
 	featurePoppedOut: {},
 	lookupOpenSignal: 0,
+	oncologyOpen: false,
 	zoteroOpen: false,
 	zoteroParentDir: null,
 	alphaxivOpen: false,
@@ -201,6 +203,10 @@ export function setAgentWindowOpen(open: boolean): void {
 
 export function setAgentPanelMounted(mounted: boolean): void {
 	uiStore.setState({ agentPanelMounted: mounted });
+}
+
+export function setOncologyOpen(open: boolean) {
+	uiStore.setState({ oncologyOpen: open });
 }
 
 export function bumpLookupOpenSignal(): void {
@@ -317,6 +323,7 @@ export function clearUiVaultState(opts?: { keepAgentWindow?: boolean }): void {
 	if (!opts?.keepAgentWindow) setAgentWindowOpen(false);
 	uiStore.setState({
 		hoveredPaperPath: null,
+		oncologyOpen: false,
 		zoteroOpen: false,
 		zoteroParentDir: null,
 		alphaxivOpen: false,

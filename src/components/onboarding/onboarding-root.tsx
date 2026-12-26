@@ -19,10 +19,11 @@ import {
 import { useSettings, useVaultStore } from "@/hooks/use-app-stores";
 import { cn } from "@/lib/core/utils";
 import { listenOnboardingRequest } from "@/lib/onboarding/api";
+import { importLocalPdf } from "@/lib/paper/import-actions";
 import { perfActive } from "@/lib/platform/perf";
 import { isMobileApp, isTauri } from "@/lib/platform/tauri";
 import { patchSettings } from "@/lib/settings/store";
-import { bumpLookupOpenSignal, setZoteroOpen } from "@/lib/shell/ui-store";
+import { setOncologyOpen, setZoteroOpen } from "@/lib/shell/ui-store";
 import { vaultStore } from "@/lib/vault/store";
 import {
 	createNewVault,
@@ -133,12 +134,14 @@ export function OnboardingRoot() {
 					nextAction.current = null;
 					onboardingStore.setState({ vaultSetupPending: false });
 				}}
-				onImportPaper={() => finishVaultSetup(bumpLookupOpenSignal)}
+				onImportPaper={() =>
+					finishVaultSetup(() => void importLocalPdf({ parentDir: "papers" }))
+				}
 				onImport={() => {
 					closeOnboarding();
 					finishVaultSetup(() => setZoteroOpen(true));
 				}}
-				onLater={() => finishVaultSetup()}
+				onOpenWorkspace={() => finishVaultSetup(() => setOncologyOpen(true))}
 			/>
 		</>
 	);
@@ -305,14 +308,14 @@ function VaultReadyDialog({
 	onOpenChange,
 	onImportPaper,
 	onImport,
-	onLater,
+	onOpenWorkspace,
 }: {
 	onClosed: () => void;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onImportPaper: () => void;
 	onImport: () => void;
-	onLater: () => void;
+	onOpenWorkspace: () => void;
 }) {
 	const { t } = useTranslation("onboarding");
 	return (
@@ -348,7 +351,7 @@ function VaultReadyDialog({
 					</Button>
 				</div>
 				<DialogFooter>
-					<Button type="button" variant="ghost" onClick={onLater}>
+					<Button type="button" onClick={onOpenWorkspace}>
 						{t("vault.explore")}
 						<ArrowRight data-icon="inline-end" />
 					</Button>
