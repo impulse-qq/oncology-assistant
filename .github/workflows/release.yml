@@ -181,13 +181,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
-    name: Publish the verified Windows and Linux packages together
-    needs: [version, verify]
+  attest:
+    name: Attest the four installer digests with GitHub Actions
+    needs: verify
     if: >-
       github.repository == 'impulse-qq/oncology-assistant' &&
       ((github.event_name == 'push' && github.ref_type == 'tag') ||
        (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-metadata
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-checksums: SHA256SUMS
+          create-storage-record: false
+
+  publish:
+    name: Publish the verified Windows and Linux packages together
+    needs: [version, attest]
+    if: github.repository == 'impulse-qq/oncology-assistant' && needs.attest.result == 'success'
     concurrency:
       group: publish-${{ needs.version.outputs.version }}
       cancel-in-progress: false
