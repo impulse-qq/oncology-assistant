@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   sync:
+    if: github.repository == 'poco-ai/Agentero'
     runs-on: ubuntu-latest
     # Every asset crosses the AtomGit link twice: once up, then back down to
     # verify its SHA-256. Pinning the overseas edge keeps that quick, but a

@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build-upload:
+    if: github.repository == 'poco-ai/Agentero'
     name: Build and upload to TestFlight
     runs-on: macos-latest
     steps:

@@ -9,7 +9,7 @@ permissions: {}
 jobs:
   dispatch:
     name: Trigger agentero-landing rebuild
-    if: ${{ !github.event.release.prerelease }}
+    if: ${{ github.repository == 'poco-ai/Agentero' && !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     steps:
       - name: Send repository dispatch
