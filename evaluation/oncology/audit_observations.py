@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import io
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -97,7 +98,7 @@ def rows(path):
 
 
 NUMERIC = set("matched expected candidates retrieval_ms retr_in retr_out bm25_hit expanded "
-              "recognized_keys unknown_keys bibliography "
+              "recognized_keys unknown_keys bibliography starts_cannot_answer "
               "findings gaps exact gold_quoted answer_ms ans_in ans_out index".split())
 
 
@@ -148,6 +149,9 @@ def rerank(entries):
 def ratings(base, answers):
     counts = defaultdict(Counter)
     totals = defaultdict(Counter)
+    quoted = defaultdict(set)
+    direct = defaultdict(set)
+    questions = {c["id"]: c for c in CASES}
     unique = {}
     reviewed = set()
     entries = {(r["engine"], r["id"], r["lang"]): r for r in answers}
@@ -168,6 +172,7 @@ def ratings(base, answers):
             check((response is None) if label == "unlocated" else response in {"yes", "no"},
                   "Missing response label")
             counts[key]["raw"] += 1
+            counts[key][label] += 1
             counts[key]["located"] += int(label != "unlocated")
             counts[key]["direct_response"] += int(label == "direct" and response == "yes")
             check(ref["index"] <= entries[key]["findings"], str(instance))
@@ -175,6 +180,13 @@ def ratings(base, answers):
             check((flag == "unlocated") == (label == "unlocated"), "Location status")
             if flag != "unlocated":
                 check(ref["source"] in entries[key]["ranked_ids"].split(), "Unlisted source")
+            if flag == "gold":
+                # Each comparison has one target per paper, even for multi-paragraph chunks.
+                hit = set(questions[key[1]]["targets"]).intersection(ref["source"].split("+"))
+                check(len(hit) == 1, "Ambiguous target attribution " + str(instance))
+                quoted[key].update(hit)
+                if label == "direct" and response == "yes":
+                    direct[key].update(hit)
         else:
             check(ref["kind"] == "gap" and label in {"gap", "assertion"}, "Unknown gap")
             check(response is None, "Unexpected response label")
@@ -194,6 +206,7 @@ def ratings(base, answers):
         actual = counts[key]
         check((actual["raw"], actual["located"]) == (row["findings"], row["exact"]), str(key))
         check(actual["gaps"] == row["gaps"], "Unreviewed gap " + str(key))
+        check(len(quoted[key]) == row["gold_quoted"], "Wrong distinct target count " + str(key))
         summary = coverage[row["engine"] + "/" + row["lang"]]
         if row["kind"] == "insufficient":
             summary["missing"] += 1
@@ -201,15 +214,47 @@ def ratings(base, answers):
                                                    and not (actual["located"] or actual["assertion"]))
         else:
             summary["answerable"] += 1
+            summary["all_targets_supported"] += int(len(direct[key]) == row["expected"])
             summary["any_direct_response"] += int(actual["direct_response"] > 0)
             summary["all_direct_responses"] += int(actual["raw"] > 0 and
                                                    actual["raw"] == actual["direct_response"]
                                                    and not actual["assertion"])
     check(read(base / "review.json") == dict(totals), "Review totals disagree")
     print(len(unique), "distinct blinded reviews")
-    for group, counts in sorted(coverage.items()):
-        check(counts["answerable"] == 9 and counts["missing"] == 3, group)
-        print(group, dict(counts))
+    for group, stats in sorted(coverage.items()):
+        check(stats["answerable"] == 9 and stats["missing"] == 3, group)
+        print(group, dict(stats))
+    return question_table(entries, questions, counts, direct)
+
+
+def question_table(entries, questions, counts, direct):
+    """Localize the public measures for spreadsheet review. Exclude all generated prose."""
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(["题号", "语言", "题型", "问题", "检索", "回答状态", "目标段数", "前十找回目标段",
+                     "引用目标段", "有直接支持且回应问题的目标段", "返回陈述", "定位引文", "原句支持",
+                     "需上下文支持", "部分支持", "不支持", "未定位", "原句支持且回应", "缺口条目",
+                     "缺口内实质断言", "检索毫秒", "回答毫秒", "总毫秒", "总词元"])
+    kinds = {"single": "单篇", "comparison": "跨篇", "counter": "反例", "insufficient": "证据不足"}
+    engines = {"desktop": "工作台", "sag0": "SAG2 零轮", "sag1": "SAG2 一轮", "paperqa": "PaperQA"}
+    labels = {"no-candidates": "无候选", "abstained": "未返回陈述", "truncated": "截断",
+              "answered": "有可定位引文"}
+    for key, record in entries.items():
+        engine, code, lang = key
+        tally = counts[key]
+        status = labels[record["status"]]
+        if record["status"] == "answered" and not record["exact"]:
+            status = "引文均未定位"
+        question = questions[code][lang]
+        check(question.lstrip()[:1] not in "=+-@", "Unsafe spreadsheet prefix")
+        writer.writerow([code, {"zh": "中文", "en": "英文"}[lang], kinds[record["kind"]], question,
+                         engines[engine], status, record["expected"], record["matched"],
+                         record["gold_quoted"], len(direct[key]), record["findings"], record["exact"],
+                         tally["direct"], tally["context"], tally["partial"], tally["unsupported"],
+                         tally["unlocated"], tally["direct_response"], tally["gaps"], tally["assertion"],
+                         record["retrieval_ms"], record["answer_ms"], record["retrieval_ms"] + record["answer_ms"],
+                         sum(record[k] for k in ("retr_in", "retr_out", "ans_in", "ans_out"))])
+    return out.getvalue()
 
 
 def native(base, answers):
@@ -228,6 +273,10 @@ def native(base, answers):
         check(hits == item.get("target_ids", "").split() and len(hits) == item["matched"], str(key))
         check(item["kind"] == case["kind"] and item["expected"] == len(case["targets"]), str(key))
         check(item["status"] in {"native", "truncated"}, str(key))
+        check(item["starts_cannot_answer"] in (0, 1), "Invalid native answer prefix")
+        check(item["status"] != "truncated" or not item["starts_cannot_answer"], str(key))
+        check(0 <= item["bibliography"] <= item["recognized_keys"], "Invalid reference count")
+        check(item["retrieval_ms"] == expected[key]["retrieval_ms"], "Changed native retrieval timing")
         check(item["status"] != "truncated" or not displayed, "Truncated references")
         check(bool(item["bibliography"]) == bool(displayed), "No bibliography entries")
     check(len(expected) == 24 and not remaining, "Missing native comparison")
@@ -238,7 +287,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observations", nargs="?", type=Path, default=ROOT / "observations")
     parser.add_argument("--desktop-only", action="store_true")
+    parser.add_argument("--write-questions", action="store_true", help="Rebuild questions.csv after validation")
     args = parser.parse_args()
+    if args.write_questions and args.desktop_only:
+        parser.error("--write-questions requires complete results")
     base = args.observations
     if not args.desktop_only or (base / "startup.json").exists():
         startup(read(base / "startup.json"))
@@ -270,13 +322,19 @@ def main():
         answers = list(rows(base / "answers.csv"))
         check(len(answers) == 96, "Missing controlled comparisons")
         entries.extend(answers)
-        ratings(base, answers)
+        table = ratings(base, answers)
         native(base, answers)
     rerank(entries)
     summary = summarize(entries)
     stored = read(base / "metrics.json")
     check(all(stored.get(k) == v for k, v in summary.items()), "Metric disagreement")
     check(args.desktop_only or stored.keys() == summary.keys(), "Unexpected metric")
+    if not args.desktop_only:
+        path = base / "questions.csv"
+        if args.write_questions:
+            path.write_text(table, encoding="utf-8-sig")
+        else:
+            check(path.read_text(encoding="utf-8-sig") == table, "Question table differs from reviewed results")
     print(len(entries), "retrieval records and", len(summary), "summaries reproduced")
 
 

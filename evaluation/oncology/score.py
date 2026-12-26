@@ -166,6 +166,7 @@ def native_rows(directory, paragraphs):
                 ids.update(match_chunk(passages[k], paragraphs))
         matched = [k for k in case["targets"] if k in ids]
         yield dict(id=case["id"], lang=lang, kind=case["kind"], status=result["status"],
+                   starts_cannot_answer=int((result["answer"] or "").lstrip().startswith("I cannot answer.")),
                    recognized_keys=len(keys), unknown_keys=unknown, bibliography=len(bib),
                    rendered_ids=" ".join(sorted(ids)), matched=len(matched),
                    expected=len(case["targets"]), target_ids=" ".join(matched),
