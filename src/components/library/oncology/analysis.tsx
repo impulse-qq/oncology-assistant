@@ -95,12 +95,14 @@ export function EvidencePanel({
 	const included = new Set(chosen.map((s) => s.paper)).size;
 	const partial = included > 0 && included < papers.length;
 	const enoughPapers = mode !== "compare" || included >= 2;
+	const hasModel = Boolean(profile.base.trim() && profile.model.trim());
 	const absent =
 		!excerpt && chosen.length ? missingNamedTerms(chosen, question) : [];
 	const [result, setResult] = useState<Analysis | null>(
 		session?.result ?? null,
 	);
 	const [working, setWorking] = useState(false);
+	const canSend = Boolean(preview && enoughPapers && hasModel && !working);
 	const [kept, setKept] = useState(session?.kept ?? []);
 	const token = useRef(0);
 	useEffect(() => {
@@ -210,11 +212,7 @@ export function EvidencePanel({
 		}
 	}
 	async function analyze() {
-		if (!preview || !enoughPapers || working) return;
-		if (!profile.base || !profile.model) {
-			report(t("needModel"));
-			return;
-		}
+		if (!canSend) return;
 		const id = ++token.current;
 		report("");
 		setWorking(true);
@@ -426,7 +424,7 @@ export function EvidencePanel({
 			{!offline && passages.length > 0 && (
 				<section className="oa-card">
 					<h3>
-						{profile.model || t("needModel")} · {profile.base}
+						{hasModel ? `${profile.model} · ${profile.base}` : t("needModel")}
 					</h3>
 					{(passages.length > 1 || papers.length > 1) && (
 						<fieldset disabled={working} className="grid gap-2">
@@ -497,7 +495,7 @@ export function EvidencePanel({
 					)}
 					<Button
 						className="h-auto min-h-8 whitespace-normal"
-						disabled={working || !preview || !enoughPapers}
+						disabled={!canSend}
 						onClick={() => void analyze()}
 					>
 						{partial && enoughPapers
