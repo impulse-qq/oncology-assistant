@@ -28,7 +28,7 @@ import { matchesVault } from "@/lib/core/path";
 import { enqueueLookup, importLocalPdf } from "@/lib/paper/import-actions";
 import { refreshLibrary } from "@/lib/paper/library-store";
 import { exportText } from "@/lib/paper/oncology/api";
-import { normalize } from "@/lib/paper/oncology/evidence";
+import { type EvidenceEntry, normalize } from "@/lib/paper/oncology/evidence";
 import { loadProfile } from "@/lib/paper/oncology/profile";
 import {
 	addEvidence,
@@ -51,7 +51,7 @@ import { joinVaultPath } from "@/lib/vault";
 import { getVaultPath } from "@/lib/vault/store";
 import { openPaper } from "@/lib/workspace/actions";
 import { openOncologyExcerpt } from "@/lib/workspace/actions/citation-actions";
-import { type Entry, EvidencePanel, type ReviewSession } from "./analysis";
+import { EvidencePanel, type ReviewSession } from "./analysis";
 import { Comparison, type TrialSession } from "./comparison";
 import { feedback } from "./feedback";
 import { LocalDictionary } from "./local-dictionary";
@@ -175,7 +175,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 			!e.claim &&
 			e.libraryId === selectedRow?.id,
 	);
-	function saveSelection(entries: Entry[]) {
+	function saveSelection(entries: EvidenceEntry[]) {
 		if (!source || !selectedRow?.has_pdf || !selection)
 			return Promise.resolve(false);
 		return run((s) => {

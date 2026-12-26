@@ -2,18 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/core/error";
-import {
-	complete,
-	exportText,
-	material,
-	type Profile,
-} from "@/lib/paper/oncology/api";
+import { complete, material, type Profile } from "@/lib/paper/oncology/api";
 import {
 	type Analysis,
 	compactOmissions,
+	type EvidenceEntry,
 	focusedExcerpt,
 	missingNamedTerms,
-	notes,
 	type Passage,
 	prompt,
 	type ReadingMode,
@@ -22,17 +17,13 @@ import {
 	type Segment,
 	verify,
 } from "@/lib/paper/oncology/evidence";
-import { inlineText } from "@/lib/paper/oncology/markdown";
 import { relatedTerms } from "@/lib/paper/oncology/related";
 import { linked, type Paper, sourceLink } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { openExternalUrl } from "@/lib/platform/open-external";
+import { Findings } from "./findings";
 
 const modes = ["clinical", "basic", "review", "compare", "question"] as const;
-export type Entry = Pick<Passage, "paper" | "page" | "ocr"> & {
-	quote: string;
-	claim?: string;
-};
 export type ReviewSession = {
 	contextKey: string;
 	question: string;
@@ -44,7 +35,7 @@ export type ReviewSession = {
 	related?: { active: boolean; hits: Passage[] };
 	omitted: string[];
 	result: Analysis | null;
-	saved: boolean;
+	kept: string[];
 };
 
 export function EvidencePanel({
@@ -71,7 +62,7 @@ export function EvidencePanel({
 	papers: Paper[];
 	library: PaperLibraryRow[];
 	profile: Profile;
-	append: (entries: Entry[]) => Promise<boolean>;
+	append: (entries: EvidenceEntry[]) => Promise<boolean>;
 	open: (p: Paper, page: number, quote: string) => void;
 	busy: boolean;
 	report: (msg: string) => void;
@@ -107,7 +98,7 @@ export function EvidencePanel({
 		session?.result ?? null,
 	);
 	const [working, setWorking] = useState(false);
-	const [saved, setSaved] = useState(session?.saved ?? false);
+	const [kept, setKept] = useState(session?.kept ?? []);
 	const token = useRef(0);
 	useEffect(() => {
 		cache?.({
@@ -121,7 +112,7 @@ export function EvidencePanel({
 			related,
 			omitted,
 			result,
-			saved,
+			kept,
 		});
 	}, [
 		cache,
@@ -135,7 +126,7 @@ export function EvidencePanel({
 		related,
 		omitted,
 		result,
-		saved,
+		kept,
 	]);
 	useEffect(
 		() => () => {
@@ -150,13 +141,13 @@ export function EvidencePanel({
 		setPassages([]);
 		setRelated(undefined);
 		setOmitted([]);
-		setSaved(false);
+		setKept([]);
 	}
 	function omit(ids: string[]) {
 		if (working) return;
 		setOmitted(ids);
 		setResult(null);
-		setSaved(false);
+		setKept([]);
 		report("");
 	}
 	function toggle(id: string) {
@@ -224,7 +215,7 @@ export function EvidencePanel({
 		const id = ++token.current;
 		report("");
 		setWorking(true);
-		setSaved(false);
+		setKept([]);
 		setResult(null);
 		try {
 			const answer = await complete(profile, preview);
@@ -510,83 +501,17 @@ export function EvidencePanel({
 				</section>
 			)}
 			{result && (
-				<section className="oa-card">
-					<h3>{t("findings")}</h3>
-					<p>{t("warning")}</p>
-					{!result.accepted.length && <p>{t("noFinding")}</p>}
-					{result.rejected > 0 && (
-						<strong role="alert">
-							{t("rejected")} · {result.rejected}
-						</strong>
-					)}
-					{result.accepted.map((f) => (
-						<div className="border-t pt-3" key={f.source + f.claim}>
-							<strong>{f.claim}</strong>
-							<blockquote className="my-2 select-text border-l-2 pl-3">
-								{f.quote}
-							</blockquote>
-							{reference(f.passage, f.quote)}
-						</div>
-					))}
-					{result.gaps.length > 0 && (
-						<div>
-							<strong>{t("gaps")}</strong>
-							{result.gaps.map((g) => (
-								<p key={g}>{g}</p>
-							))}
-						</div>
-					)}
-					{result.accepted.length > 0 && (
-						<div className="oa-line">
-							<Button
-								disabled={saved || busy}
-								onClick={async () => {
-									if (
-										await append(
-											result.accepted.map((f) => ({
-												paper: f.passage.paper,
-												page: f.passage.page,
-												ocr: f.passage.ocr,
-												claim: f.claim,
-												quote: f.quote,
-											})),
-										)
-									)
-										setSaved(true);
-								}}
-							>
-								{t(saved ? "saved" : "append")}
-							</Button>
-							<Button
-								variant="outline"
-								onClick={() =>
-									void exportText(
-										"oncology-review",
-										"md",
-										[
-											t("warning"),
-											...papers
-												.filter((p) => chosen.some((s) => s.paper === p.id))
-												.map(
-													(p) =>
-														"## " +
-														inlineText(p.title) +
-														"\n" +
-														sourceLink(p) +
-														"\n" +
-														notes(result, p, zh),
-												),
-											t("gaps"),
-											...result.gaps.map(inlineText),
-										].join("\n\n"),
-									).catch((e) => report(errorText(e)))
-								}
-							>
-								{t("export")}
-							</Button>
-						</div>
-					)}
-				</section>
+				<Findings
+					result={result}
+					papers={papers}
+					library={library}
+					selected={kept}
+					onSelect={setKept}
+					reference={reference}
+					busy={busy}
+					append={append}
+					report={report}
+				/>
 			)}
 			{!excerpt &&
 				visible.map((s) => {
