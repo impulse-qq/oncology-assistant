@@ -3,13 +3,68 @@
 import argparse
 import csv
 from collections import Counter, defaultdict
+from datetime import date, timedelta
 from pathlib import Path
+from statistics import median
 
 from controls import CASES, ROOT
 from score import check, read, summarize
 from sufficiency_review import summarize as boundary_totals
 from variant_summary import collect as recount_variants
 from window_control import verify as verify_windows
+
+
+def startup(data):
+    runs, summary = data["runs"], data["summary"]
+    order = ["original", "0.1.2", "0.1.3"]
+    check(set(summary) == set(order), "Unexpected package")
+    check([(r["product"], r["round"]) for r in runs] ==
+          [(v, i + 1) for i in range(3) for v in order[i:] + order[:i]], "Startup order")
+    for r in runs:
+        check(0 <= r["previous_ms"] < r["ms"] < r["confirmed_ms"], "Startup timing")
+        check(r["ink"] > 2300 and r["background"] > 100000, "Welcome screen")
+        check(r["anon_shmem_mib"] == round((r["anon_delta"] + r["shmem_delta"]) / 2**20, 1),
+              "Anonymous and shared memory")
+        check(data["pss_complete"] and r["pss_kib"] > 0 and not r["unreadable"],
+              "Incomplete process sample")
+    for version in order:
+        subset = [r for r in runs if r["product"] == version]
+        for metric in ("ms", "pss_kib", "anon_shmem_mib"):
+            check(summary[version][metric] == median(r[metric] for r in subset),
+                  "Startup median " + metric)
+    print(len(runs), "onboarding times and memory samples checked")
+
+
+def reader(previous, current):
+    check(current["upgrade_from"] == previous["version"] and
+          current["workspace_matched_before_recall"], "Unexpected upgrade")
+    check(previous["review_date"] == current["review_date"], "Review dates")
+    expected = {r["article"]: r for r in previous["articles"]}
+    check(len(expected) == len(previous["articles"]) == len(current["articles"]) == 3,
+          "Expected three review articles")
+
+    def timing(event):
+        check(0 <= event["last_miss_ms"] < event["first_hit_ms"] < event["confirmed_ms"],
+              "Invalid timing window")
+
+    for entry in current["articles"]:
+        old = expected.pop(entry["article"])
+        for key in ("sha256", "page", "quote_characters", "pmid", "saved", "review_due"):
+            check(old[key] == entry[key], "Changed source " + key)
+        for row in (old, entry):
+            check(row["review_due"] == current["review_date"] and
+                  date.fromisoformat(row["review_due"]) - date.fromisoformat(row["saved"]) ==
+                  timedelta(days=7), "Review interval")
+            check(row["note_present"] and row["pulse_in_expected_passage"] and
+                  row["clipboard_copies"] == 0 and row["clicks_after_opening_card"] == 1,
+                  "Review steps")
+            timing(row)
+        mark = entry["visual_mark"]
+        check(mark["comment_present"] and mark["page"] > 0 and
+              mark["unchanged_after_restart"], "Visual annotation record")
+        timing(mark)
+    check(not expected, "Omitted review article")
+    print("6 scheduled excerpt checks and 3 separate region checks verified")
 
 
 def discovery(data):
@@ -185,6 +240,10 @@ def main():
     parser.add_argument("--desktop-only", action="store_true")
     args = parser.parse_args()
     base = args.observations
+    if not args.desktop_only or (base / "startup.json").exists():
+        startup(read(base / "startup.json"))
+    if not args.desktop_only or (base / "reader-013.json").exists():
+        reader(read(base / "reader.json"), read(base / "reader-013.json"))
     snapshot = read(base / "discovery.json")
     discovery(snapshot)
     verify_windows(snapshot, read(base / "windows.json"))

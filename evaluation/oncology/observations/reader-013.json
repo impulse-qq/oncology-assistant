@@ -1,0 +1,108 @@
+{
+  "platform": "Arch Linux x86_64 / isolated desktop",
+  "version": "0.1.3",
+  "review_date": "2027-01-02",
+  "simulated_days": 7,
+  "clock": "Process wall time only via LD_PRELOAD in a private network namespace. The system clock was unchanged.",
+  "measurement": "From one PDF page click on the expanded card until a visible pulse with content, sampled twice at ~50 ms intervals. Target tabs were closed before clicks. Screen position inspected separately.",
+  "articles": [
+    {
+      "article": "PMC13243390",
+      "pmid": "42267158",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "d8d2f7a92fb5fbf85804b1dd216164e9ca7fc7fca3378abeedb5b63994f71949",
+      "page": 5,
+      "quote_characters": 217,
+      "pdftotext_match": [
+        "default",
+        "-raw"
+      ],
+      "doi_match": true,
+      "saved": "2026-12-26",
+      "review_due": "2027-01-02",
+      "note_present": true,
+      "annotation_file_present": true,
+      "last_miss_ms": 826,
+      "first_hit_ms": 883,
+      "confirmed_ms": 941,
+      "clicks_after_opening_card": 1,
+      "clipboard_copies": 0,
+      "pulse_in_expected_passage": true,
+      "visual_mark": {
+        "area": "Figure 2",
+        "page": 5,
+        "comment_present": true,
+        "unchanged_after_restart": true,
+        "first_hit_ms": 1302,
+        "confirmed_ms": 1362,
+        "last_miss_ms": 1245
+      }
+    },
+    {
+      "article": "PMC13512279",
+      "pmid": "42652318",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "9166b6e5852b596c0c31754dc81294f7b11869bd81b0bf75632d2a6924acfab0",
+      "page": 11,
+      "quote_characters": 198,
+      "pdftotext_match": [
+        "default"
+      ],
+      "doi_match": true,
+      "saved": "2026-12-26",
+      "review_due": "2027-01-02",
+      "note_present": true,
+      "annotation_file_present": true,
+      "last_miss_ms": 714,
+      "first_hit_ms": 771,
+      "confirmed_ms": 828,
+      "clicks_after_opening_card": 1,
+      "clipboard_copies": 0,
+      "pulse_in_expected_passage": true,
+      "visual_mark": {
+        "area": "Table 6",
+        "page": 11,
+        "comment_present": true,
+        "unchanged_after_restart": true,
+        "first_hit_ms": 1146,
+        "confirmed_ms": 1209,
+        "last_miss_ms": 1086
+      }
+    },
+    {
+      "article": "PMC13845919",
+      "pmid": "43152387",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "aeeb2de6acecee263139fb22f1aa37017a9c384dc32a4b3b4bb8050094bac2ae",
+      "page": 2,
+      "quote_characters": 198,
+      "pdftotext_match": [
+        "default",
+        "-raw"
+      ],
+      "doi_match": true,
+      "saved": "2026-12-26",
+      "review_due": "2027-01-02",
+      "note_present": true,
+      "annotation_file_present": true,
+      "last_miss_ms": 669,
+      "first_hit_ms": 728,
+      "confirmed_ms": 789,
+      "clicks_after_opening_card": 1,
+      "clipboard_copies": 0,
+      "pulse_in_expected_passage": true,
+      "visual_mark": {
+        "area": "Figure 1",
+        "page": 3,
+        "comment_present": true,
+        "unchanged_after_restart": true,
+        "first_hit_ms": 1096,
+        "confirmed_ms": 1156,
+        "last_miss_ms": 1034
+      }
+    }
+  ],
+  "upgrade_from": "0.1.2",
+  "workspace_matched_before_recall": true,
+  "note": "Excerpt links were saved before the simulated 7-day review. Region notes were created on the simulated review date and checked after a restart, not aged for 7 days."
+}

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>七天阅读回查 · Oncology Assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183844;background:#f3f7f5;font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(94%,960px);margin:auto}header{background:#123c46;color:white;border-bottom:4px solid #339784}
+.row,header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .wrap{padding:18px 0}header strong,.push{margin-right:auto}
+header small{color:#c8e5e3}h1{font-size:28px;margin:24px 0 8px}
+h2{font-size:21px;line-height:1.5;margin:0 0 10px}p{margin:6px 0 16px}
+section,details{background:white;padding:22px;border:1px solid #cfdfdb;border-radius:12px;margin:20px 0}
+summary{font-weight:650;cursor:pointer}li{margin-top:8px}
+button,input,select{font:inherit;border:1px solid #90a9a5;background:white;color:#144946;border-radius:6px;padding:7px 10px;max-width:100%}
+input,select{width:100%;display:block;margin-top:4px;color:#163642}button{cursor:pointer}
+button.strong{background:#08675e;color:white;border-color:#08675e}
+button:disabled{opacity:.62;cursor:default}button:enabled:hover{box-shadow:0 0 0 2px #65b2a6}
+:focus-visible{outline:3px solid #eea536;outline-offset:4px}
+fieldset{display:grid;grid-template-columns:minmax(0,1fr) 155px 130px;gap:14px;border:0;border-top:1px solid #cee2df;padding:8px 0 17px;margin:0;min-width:0}
+legend{font-weight:bold;color:#08675e;padding-right:12px}
+label,small,.sub{font-size:14px}small,.sub{color:#415e67}
+strong,legend,h1,h2{font-weight:650}
+.callout{padding:14px;background:#e6f4ef;border-left:4px solid #268574}
+.warning,#message{color:#944018}#message:empty{display:none}
+footer{margin:15px auto 35px}
+#clock{font:600 32px/1.4 ui-monospace,monospace;min-width:135px}
+#clue{font-size:21px;padding:18px 0;margin:0}
+.pill{background:#e6f3f0;color:#185a53;border-radius:6px;padding:3px 10px}
+#outcome{padding-top:18px}#outcome fieldset{grid-template-columns:minmax(0,1fr) 140px 140px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;white-space:nowrap}
+td,th{border-bottom:1px solid #d4e3e1;padding:10px 12px;text-align:left}th{background:#edf7f4}
+tbody th{font-weight:500;background:transparent}[hidden]{display:none!important}
+@media(max-width:700px){fieldset,#outcome fieldset{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}label:first-of-type{grid-column:1/-1}section,details{padding:16px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<strong>Oncology Assistant　<small>阅读体验复测</small></strong>
+<button id="load">载入进度</button><button id="save" hidden>保存进度</button>
+<input type="file" id="file" hidden accept=".json,application/json">
+</div></header>
+<main class="wrap">
+<h1>七天后，还能找到原文吗？</h1>
+<p class="sub">这是一份独立的离线记录表。不会读取论文、剪贴板或工作台数据。下载的进度文件由你保存。</p>
+<p id="message" role="status"></p>
+<section id="setup">
+<h2>首日 · 留下三条查找任务</h2>
+<p>选三篇获准使用的论文，在工作台分别写笔记，并保存摘录或 PDF 批注。确认能从卡片回查后，关闭三个论文标签。这里填能辨认论文和目标的简短线索，把页码单独填在右侧。</p>
+<form id="enroll">
+<div id="entries"></div>
+<p class="sub">用论文代号代替私人信息。页码按阅读器从 1 开始的 PDF 页序填写。请勿把答案写在线索里。</p>
+<button class="strong" type="submit">三处都已保存，下载首日记录</button>
+</form>
+</section>
+<section id="test" hidden>
+<div class="row"><h2 id="task" class="push"></h2><span class="pill" id="kind"></span></div>
+<p id="schedule"></p>
+<p class="callout" id="notice"></p>
+<p id="clue"></p>
+<p>打开工作台复习列表，关闭目标论文标签。点开始，切回应用，从笔记或批注查找。确认是否找到原处后，马上回来结束计时。</p>
+<div class="row"><span role="timer" aria-label="已用秒数" id="clock">0.0 秒</span>
+<button id="toggle" class="strong">开始回查</button></div>
+<form id="outcome" hidden>
+<fieldset><legend>记录这一次尝试</legend>
+<label>实际落点<select id="result" required>
+<option value="">请选择</option>
+<option value="target">找到原段或图表区域</option>
+<option value="page">只到页，或定位位置不对</option>
+<option value="miss">没能打开原文</option>
+<option value="interrupted">中断，未完成</option>
+</select></label>
+<label>实际 PDF 页码<input type="number" id="actual" min="1" max="99999" required></label>
+<label>手工复制次数<input type="number" id="copies" min="0" max="9999" required></label>
+</fieldset>
+<button class="strong" type="submit">记录并继续</button>
+</form>
+</section>
+<section id="report" hidden>
+<h2>三篇回查记录</h2>
+<p id="totals" class="callout"></p>
+<p id="summary"></p>
+<div class="scroll"><table>
+<thead><tr><th>论文</th><th>目标</th><th>相隔天数</th><th>原页</th><th>回查页</th><th>核对结果</th><th>秒</th><th>复制次数</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<p class="sub">页码一致仍需本人核实确实找对了同一段或图表。成功数只计本人确认且页码一致的任务。</p>
+<button id="download" class="strong">导出三条记录 CSV</button>
+</section>
+<details>
+<summary>怎样保留一次可比较的复测</summary>
+<ol>
+<li>首日下载 JSON 文件，妥善保存原文件。七天后打开本页，点「载入进度」选择它。页面按本地日历判断天数，不设提醒。想先熟悉界面可以提前演练，正式回查请使用首日记录。</li>
+<li>同一台机器、同一个知识库，每篇只记录第一次尝试。不要事先打开原文。开始到结束的时间包含切换窗口、阅读和手工核对。请自行数清复制次数。意外打断请选择「中断」。</li>
+<li>换一篇时可以先保存进度。保存会下载一份新的 JSON，含线索、页码和已完成记录。计时中或还没有记录当前结果时请勿关页。CSV 不含自填线索。</li>
+<li>七天按开始回查的日期与首日日期之差计算。提前、逾期和中断的记录都单列。本表用于个人试用，无法独立验证时钟、活动或原文。</li>
+</ol>
+</details>
+<footer><small>记录表 v1 · 仅供研究试用　｜　无需联网或登录</small></footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const names = ["A","B","C"];
+const kinds = {excerpt:"工作台摘录",text:"文字批注",area:"图表区域"};
+const labels = {target:"找对原处",page:"位置未核准",miss:"未打开",interrupted:"中断"};
+const version = "reading-check-v1";
+const today = () => {
+  const d = new Date();
+  return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,"0")).join("-");
+};
+const day = date => Date.parse(date+"T00:00:00Z")/86400000;
+const dateOf = days => new Date(days*86400000).toISOString().slice(0,10);
+const age = record => day(record.date)-day(state.saved);
+const correct = (task,record) => record.result==="target" && record.page===task.page;
+const seconds = t => (t/1000).toFixed(1);
+const show = (id,visible) => {$(id).hidden=!visible;};
+const message = text => { $("message").textContent=text; };
+let state=null, start=null, activeDay=null, elapsed=null, interval=null, dirty=false;
+function element(parent,tag,text) {
+  const el=document.createElement(tag);
+  if(text!==undefined) el.textContent=text;
+  parent.append(el);
+  return el;
+}
+for(const code of names) {
+  const row=element($("entries"),"fieldset");
+  element(row,"legend","论文 "+code);
+  const clue=element(element(row,"label","论文与查找线索"),"input");
+  clue.placeholder={A:"例如，A 研究的主要终点",B:"例如，B 报告的分组表",C:"例如，C 论文的入组流程图"}[code];
+  clue.maxLength=90; clue.required=true; clue.id="hint"+code;
+  const choice=element(element(row,"label","回查入口"),"select");
+  choice.id="kind"+code;
+  for(const [key,name] of Object.entries(kinds)) element(choice,"option",name).value=key;
+  choice.value={A:"excerpt",B:"text",C:"area"}[code];
+  const page=element(element(row,"label","原 PDF 页码"),"input");
+  Object.assign(page,{type:"number",min:"1",max:"99999",required:true,id:"page"+code});
+}
+function download(filename,data,type) {
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const link=element(document.body,"a");
+  link.href=url; link.download=filename; link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+function save() {
+  const count=state.records.length;
+  download("reading-"+state.saved+"-"+(count?"progress-"+count:"start")+".json",JSON.stringify(state,null,2),"application/json");
+  dirty=false;
+  message(count?"已请求下载进度文件，离开前请确认下载成功。":"请确认首日文件已下载。保留该文件，七天后再载入。");
+}
+function verify(data) {
+  function requireValue(ok) { if(!ok) throw new Error("Invalid record"); }
+  function date(d) {
+    requireValue(typeof d==="string" && /^\d{4}-\d\d-\d\d$/.test(d) &&
+      Number.isFinite(day(d)) && dateOf(day(d))===d && d<=today());
+    return d;
+  }
+  function number(n,min,max) {
+    requireValue(Number.isInteger(n) && n>=min && n<=max);
+    return n;
+  }
+  requireValue(data.version===version && Array.isArray(data.tasks) && data.tasks.length===3 &&
+    Array.isArray(data.records) && data.records.length<=3);
+  const saved=date(data.saved);
+  const tasks=data.tasks.map(({kind,clue,page})=>{
+    requireValue(typeof clue==="string" && clue.trim() && clue.length<=90 &&
+      typeof kind==="string" && Object.hasOwn(kinds,kind));
+    return {kind,clue:clue.trim(),page:number(page,1,99999)};
+  });
+  let previous=saved;
+  const records=data.records.map(r=>{
+    const stamp=date(r.date);
+    requireValue(stamp>=previous && typeof r.result==="string" && Object.hasOwn(labels,r.result));
+    previous=stamp;
+    const needsPage=r.result==="target" || r.result==="page";
+    requireValue(needsPage || r.page===null);
+    return {date:stamp,result:r.result,page:needsPage?number(r.page,1,99999):null,
+      copies:number(r.copies,0,9999),ms:number(r.ms,1,Number.MAX_SAFE_INTEGER)};
+  });
+  return {version,saved,tasks,records};
+}
+function reflectDay() {
+  const due=dateOf(day(state.saved)+7);
+  $("schedule").textContent="首日 "+state.saved+"　目标复测日 "+due;
+  const gap=day(activeDay || today())-day(due);
+  $("notice").classList.toggle("warning",gap!==0);
+  $("notice").textContent=gap<0?"距离目标日期还有 "+(-gap)+" 天。现在开始只作为提前演练。":
+    gap>0?"已晚 "+gap+" 天。本次将单独标记为逾期回查。":"今天是预定回查日。请记录第一次尝试。";
+}
+function render() {
+  const i=state.records.length;
+  show("setup",false);show("save",true);show("test",i<3);show("report",i===3);
+  show("outcome",false);
+  $("save").disabled=false; $("load").disabled=false;
+  $("toggle").disabled=false;
+  $("toggle").textContent="开始回查";
+  $("outcome").reset(); $("actual").disabled=false; $("actual").required=true;
+  if(i===3){report();return;}
+  reflectDay();
+  $("task").textContent="回查 "+(i+1)+" / 3　论文 "+names[i];
+  $("kind").textContent=kinds[state.tasks[i].kind];
+  $("clue").textContent=state.tasks[i].clue;
+  $("clock").textContent="0.0 秒";
+}
+$("enroll").onsubmit=e=>{
+  e.preventDefault();
+  const tasks=names.map(code=>({clue:$("hint"+code).value,kind:$("kind"+code).value,page:Number($("page"+code).value)}));
+  try { state=verify({version,saved:today(),tasks,records:[]}); }
+  catch { message("请为三篇论文各填一条非空线索，并核对页码。");return; }
+  render();save();
+};
+$("save").onclick=save;
+$("load").onclick=()=>{
+  if(!dirty || confirm("载入将替换当前未保存的记录。确认继续？")) $("file").click();
+};
+$("file").onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  e.target.value="";
+  try {
+    if(file.size>32768)throw new Error("Too large");
+    const loaded=verify(JSON.parse(await file.text()));
+    if(start!==null || elapsed!==null)return;
+    state=loaded;dirty=false;
+    render();message("已载入进度，已记录 "+state.records.length+" 篇。");
+  } catch { message("未载入。请选用本页保存的有效 JSON 文件，并检查本机日期。"); }
+};
+document.addEventListener("visibilitychange",()=>{
+  if(state && start===null && elapsed===null && state.records.length<3)reflectDay();
+});
+$("toggle").onclick=()=>{
+  if(start===null) {
+    activeDay=today();
+    if(activeDay<(state.records.at(-1)?.date || state.saved)){message("本机日期早于已有记录，请先核对。");return;}
+    reflectDay();message("");
+    $("toggle").textContent="结束计时";
+    $("save").disabled=true; $("load").disabled=true;
+    start=performance.now();
+    interval=setInterval(()=>{$("clock").textContent=seconds(performance.now()-start)+" 秒";},100);
+  } else {
+    elapsed=Math.max(1,Math.round(performance.now()-start));
+    clearInterval(interval); start=null;
+    $("clock").textContent=seconds(elapsed)+" 秒";
+    $("toggle").textContent="已停止";$("toggle").disabled=true;
+    show("outcome",true);$("result").focus();
+  }
+};
+$("result").onchange=()=>{
+  const need=["target","page"].includes($("result").value);
+  $("actual").required=need; $("actual").disabled=!need;
+  if(!need)$("actual").value="";
+};
+$("outcome").onsubmit=e=>{
+  e.preventDefault();
+  if(elapsed===null)return;
+  const record={date:activeDay,ms:elapsed,result:$("result").value,
+    page:$("actual").disabled?null:Number($("actual").value),copies:Number($("copies").value)};
+  try { state=verify({...state,records:[...state.records,record]}); }
+  catch { message("记录前请核对本机日期、页码和复制次数。");return; }
+  elapsed=null;activeDay=null;dirty=true;
+  render();message("已记录 "+state.records.length+" 篇。关闭前请保存进度。");
+  (state.records.length===3?$("download"):$("toggle")).focus();
+};
+function report() {
+  const {records,tasks}=state;
+  $("rows").replaceChildren();
+  let onTime=0,hits=0,copies=0,total=0,interrupted=0;
+  records.forEach((r,i)=>{
+    const days=age(r), task=tasks[i],hit=correct(task,r);
+    if(days===7) {
+      onTime++; if(hit) hits++;
+      if(r.result==="interrupted") interrupted++;
+      copies+=r.copies;total+=r.ms;
+    }
+    const row=element($("rows"),"tr");
+    element(row,"th",names[i]).scope="row";
+    const outcome=r.result==="target"&&!hit?"页码不符":labels[r.result];
+    for(const value of [kinds[task.kind],days,task.page,r.page??"—",outcome,seconds(r.ms),r.copies])element(row,"td",value);
+  });
+  $("totals").textContent=(onTime===3?"第七天核对成功 "+hits+" / 3 篇。":"尚无三篇完整的第七天记录。")+
+    "按期尝试 "+onTime+" 篇，成功 "+hits+" 篇，中断 "+interrupted+" 篇。";
+  $("summary").textContent=(onTime?"按期尝试合计 "+seconds(total)+" 秒，手工复制 "+copies+" 次，含中断尝试。":"没有按期尝试。")+
+    "提前演练 "+records.filter(r=>age(r)<7).length+" 篇，逾期回查 "+records.filter(r=>age(r)>7).length+" 篇。";
+}
+$("download").onclick=()=>{
+  const rows=["paper,kind,saved,checked,days,expected_page,actual_page,reported_result,confirmed,ms,copies"];
+  state.records.forEach((r,i)=>{
+    const t=state.tasks[i];
+    rows.push([names[i],t.kind,state.saved,r.date,age(r),t.page,r.page,r.result,Number(correct(t,r)),r.ms,r.copies].join(","));
+  });
+  download("reading-"+state.saved+".csv",rows.join("\r\n")+"\r\n","text/csv");
+  message("已请求下载三条回查记录。要再次载入，请另存 JSON 进度。");
+};
+window.addEventListener("beforeunload",e=>{
+  if(dirty || start!==null || elapsed!==null){e.preventDefault();e.returnValue="";}
+});
+</script>
+</body>
+</html>
