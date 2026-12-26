@@ -236,6 +236,7 @@ pub async fn paper_commit(
     crate::features::lifecycle::emit_paper_imported(opts.app, vault, &meta.id, &path_rel);
 
     let arxiv_request = crate::features::paper::source::arxiv_request(&meta);
+    let local_copy = matches!(&opts.assets, AssetsPolicy::CopyPdf { .. });
     let (assets, assets_pending) = match opts.assets {
         AssetsPolicy::SyncDownload { cookies, progress } => {
             let pdf_url = meta
@@ -305,7 +306,9 @@ pub async fn paper_commit(
     drop(target.begin(None)?);
     // Best-effort catalog fill by arXiv id; detached so the import never waits
     // on the network. No arXiv id makes it a no-op.
-    crate::features::paper::discovery::pwc::spawn_enrich(vault, &path_rel);
+    if !local_copy {
+        crate::features::paper::discovery::pwc::spawn_enrich(vault, &path_rel);
+    }
 
     Ok(PaperCommitResult {
         status: CommitStatus::Created,

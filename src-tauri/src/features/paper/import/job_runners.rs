@@ -169,8 +169,8 @@ fn download_assets_runner(
 }
 
 /// Runner for [`JobKind::RecognizeMetadata`]: recognize a just-committed
-/// local PDF import in the background (liteparse probe → Zotero recognizer →
-/// identifier resolution or title search), land the result via `recognize::apply` (metadata
+/// local PDF import in the background using the local first-page probe,
+/// land the result via `recognize::apply` (metadata
 /// upsert / canonical-id rename / merge into an existing entry), then
 /// orchestrate the PAPER.md + refs + layout follow-ups against the paper's
 /// final path.
@@ -204,24 +204,13 @@ fn recognize_metadata_runner(
             return RunOutcome::Succeeded; // nothing to recognize without a PDF
         }
 
-        let translator_base =
-            crate::features::paper::import::DEFAULT_TRANSLATOR_BASE_URL.to_string();
-
-        let known_title = match crate::features::paper::catalog::papers::get_by_path(&vault, &path)
-        {
-            Ok(paper) => paper
-                .filter(|paper| paper.meta_source.as_deref() != Some("manual"))
-                .map(|paper| paper.title),
-            Err(e) => return RunOutcome::Failed(Some(e.to_string())),
-        };
-        let probe =
-            crate::features::paper::import::recognize::pdf_recognize::recognize_and_resolve(
-                &pdf,
-                &translator_base,
-                Some(&task_id),
-                known_title.as_deref(),
-            )
-            .await;
+        // Background recognition has no user-approved network submission.
+        // The apply step still protects metadata edited during the probe.
+        let probe = crate::features::paper::import::recognize::pdf_recognize::identify_local_pdf(
+            &pdf,
+            Some(&task_id),
+        )
+        .await;
 
         // Cancelled mid-probe: land nothing; the paper keeps its placeholder.
         if crate::features::paper::import::is_task_cancelled(&task_id)
@@ -274,9 +263,6 @@ fn recognize_metadata_runner(
         };
         cache.invalidate(&vault, &path);
         cache.invalidate(&vault, &final_path);
-        // A recognized PDF just gained an arXiv id (and maybe a venue): let the
-        // catalog fill follow-ups run against the final path.
-        crate::features::paper::discovery::pwc::spawn_enrich(&vault, &final_path);
 
         // Only report an unresolved result if it was applied; a removed paper
         // or a manual edit made during the probe must not trigger a warning.

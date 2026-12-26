@@ -372,7 +372,7 @@ async fn parse_paper_refs_prepared(
 }
 
 /// Fire-and-forget refs parse after an import/download finished.
-/// Online reference lookup is always on; all failures are logged, never surfaced.
+/// Parse local sources only. Online reference lookup is a reader action.
 ///
 /// With host scheduling hooks (desktop: JobCenter enqueue + job events) the
 /// host takes over; otherwise the parse runs directly on the local tokio
@@ -394,7 +394,7 @@ pub fn spawn_parse_after_import(
         }
     }
     tokio::spawn(async move {
-        match parse_paper_refs(&vault, &path_rel, true, false).await {
+        match parse_paper_refs(&vault, &path_rel, false, false).await {
             Ok(s) => log::info!(
                 "op=paper_refs_parse status=ok path={path_rel} mode={} count={}",
                 s.source.mode,

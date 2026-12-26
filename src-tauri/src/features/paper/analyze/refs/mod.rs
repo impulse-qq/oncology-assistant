@@ -26,7 +26,7 @@ pub fn register_job_runners(center: &crate::features::jobs::JobCenter) {
 }
 
 /// Runner for [`crate::features::jobs::JobKind::ParseRefs`]: parse the cite
-/// sidecar; online reference lookup is always enabled.
+/// sidecar locally. The references panel has an explicit online action.
 fn parse_refs_runner(
     center: crate::features::jobs::JobCenter,
     app: tauri::AppHandle,
@@ -51,7 +51,7 @@ fn parse_refs_runner(
         let parsed = tokio::select! {
             biased;
             _ = cancel_token.cancelled() => return RunOutcome::Cancelled,
-            parsed = parse_paper_refs(&vault, &path, true, force) => parsed,
+            parsed = parse_paper_refs(&vault, &path, false, force) => parsed,
         };
         match parsed {
             Ok(_) => RunOutcome::Succeeded,

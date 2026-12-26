@@ -433,7 +433,7 @@ fn local_title(page: &ProbePage) -> Option<String> {
 
 /// DOI printed on page 1. Words are re-joined around `.` and `/` first: the
 /// PDF's text runs can split a bare DOI into `10 .31497/zrzyxb .20200102`.
-fn local_doi(page: &ProbePage) -> Option<String> {
+fn first_page_text(page: &ProbePage) -> String {
     let mut text = String::new();
     for line in page.lines.iter().take(80) {
         let line = line_text(line);
@@ -443,6 +443,11 @@ fn local_doi(page: &ProbePage) -> Option<String> {
         text.push_str(&SPACED_PUNCT.replace_all(&line, "$1"));
         text.push('\n');
     }
+    text
+}
+
+fn local_doi(page: &ProbePage) -> Option<String> {
+    let text = first_page_text(page);
     for pattern in [&*LABELLED_DOI, &*BARE_DOI] {
         for captures in pattern.captures_iter(&text) {
             if let Some(doi) = clean_local_doi(&captures[1]) {
@@ -464,10 +469,12 @@ fn clean_local_doi(raw: &str) -> Option<String> {
         .then_some(doi)
 }
 
+// A gap after a full stop may end the DOI and introduce another sentence.
+// Strip gaps before split punctuation, but never glue two tokens across it.
 static SPACED_PUNCT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\s*([./])\s*").expect("valid dotted token regex"));
+    LazyLock::new(|| Regex::new(r"\s*([./])").expect("valid dotted token regex"));
 static LABELLED_DOI: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)doi\s*[:：]?\s*(10\.\d{4,9}/[A-Za-z0-9][A-Za-z0-9._;()/:\-]*)")
+    Regex::new(r"(?i)\bdoi(?:\s*[:：]?|\.org/)\s*(10\.\d{4,9}/[A-Za-z0-9][A-Za-z0-9._;()/:\-]*)")
         .expect("valid labelled DOI regex")
 });
 static BARE_DOI: LazyLock<Regex> = LazyLock::new(|| {
@@ -605,11 +612,7 @@ async fn recognize_probed_pages(
 
     let client = crate::http::client_builder()
         .timeout(RECOGNIZE_TIMEOUT)
-        .user_agent(concat!(
-            "Agentero/",
-            env!("CARGO_PKG_VERSION"),
-            " (paper metadata recognition; +https://github.com/poco-ai/agentero)"
-        ))
+        .user_agent(crate::http::USER_AGENT)
         .build()
         .map_err(|e| AppError::message(format!("recognizer http client: {e}")))?;
 
@@ -797,6 +800,53 @@ pub fn apply_probe_fields(record: &mut PaperRecord, probe: &PdfIdentProbe, meta_
     take(&mut record.publisher, &probe.publisher);
     record.meta_source = Some(meta_source.to_string());
     record.updated_at = crate::time::now_rfc3339_millis();
+}
+
+// Local imports run unattended. Never send a filename, title, page geometry
+// or words to a hosted recognizer or an external fallback search here.
+fn local_import_probe(file_path: &str, pages: &[ProbePage]) -> PdfIdentProbe {
+    let mut probe = PdfIdentProbe::no_match(file_path);
+    let Some(page) = pages.first() else {
+        return probe;
+    };
+    probe.title = local_title(page);
+    // Folder renames and deduplication depend on this value. A bare DOI or a
+    // page listing different DOIs is ambiguous without further verification.
+    let text = first_page_text(page);
+    let candidate = LABELLED_DOI
+        .captures(&text)
+        .and_then(|c| clean_local_doi(&c[1]));
+    probe.doi = candidate.filter(|doi| {
+        static PREFIX: LazyLock<Regex> =
+            LazyLock::new(|| Regex::new(r"10\.\d{4,9}/").expect("valid DOI prefix regex"));
+        // Two identifiers may touch in the extracted text.
+        PREFIX.find_iter(doi).count() == 1
+            && BARE_DOI
+                .captures_iter(&text)
+                .filter_map(|c| clean_local_doi(&c[1]))
+                .all(|value| value.eq_ignore_ascii_case(doi))
+    });
+    if probe.doi.is_some() || probe.title.is_some() {
+        probe.status = if probe.doi.is_some() { "ok" } else { "title" }.into();
+        probe.source = "local-pdf".into();
+    }
+    probe
+}
+
+/// Read local metadata without a remote recognition or bibliographic request.
+pub async fn identify_local_pdf(pdf_path: &Path, task_id: Option<&str>) -> PdfIdentProbe {
+    let file_path = pdf_path.to_string_lossy();
+    if check_task_not_cancelled(task_id).is_err() {
+        return PdfIdentProbe::error(&file_path, CANCELLED_MESSAGE.into());
+    }
+    let pages = run_liteparse_probe(pdf_path, task_id).await;
+    if check_task_not_cancelled(task_id).is_err() {
+        return PdfIdentProbe::error(&file_path, CANCELLED_MESSAGE.into());
+    }
+    match pages {
+        Ok(pages) => local_import_probe(&file_path, &pages),
+        Err(e) => PdfIdentProbe::error(&file_path, e.to_string()),
+    }
 }
 
 /// Probe → recognizer → identifier resolution or a conservative title lookup.
@@ -1438,6 +1488,9 @@ mod tests {
         ])];
 
         let local = LocalEvidence::from_pages(&pages);
+        let probe = local_import_probe("paper2019.pdf", &pages);
+        assert_eq!(probe.doi, local.doi);
+        assert_eq!(probe.title, local.title);
         assert_eq!(
             local.title.as_deref(),
             Some("过程耦合与空间集成：国土空间生态修复的景观生态学认知")

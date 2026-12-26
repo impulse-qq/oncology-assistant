@@ -853,13 +853,9 @@ async fn import_one_local_pdf(
         || entry.extra.is_some();
 
     let sync_probe = if ctx.recognize_sync && !dialog_meta {
-        let probe = recognize::recognize_and_resolve(
-            &src,
-            ctx.translator_base_url,
-            ctx.task_id,
-            Some(&title),
-        )
-        .await;
+        // The bundled helper follows the same local-only rule as the desktop
+        // picker. Online identifier lookups have their own explicit entry.
+        let probe = recognize::pdf_recognize::identify_local_pdf(&src, ctx.task_id).await;
         check_task_not_cancelled(ctx.task_id)?;
         if let Some(canon) = recognize::canonical_base_id(&probe) {
             base_id = canon;
@@ -970,7 +966,7 @@ async fn import_one_local_pdf(
                 src: &src,
                 progress,
             },
-            translate_abstract: true,
+            translate_abstract: false,
             note_mode: ctx.note_mode,
             fresh_timestamps: false,
             cache: ctx.cache,
