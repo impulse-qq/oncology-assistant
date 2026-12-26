@@ -22,7 +22,7 @@
 
 | 产物 | 构建及验证 |
 | --- | --- |
-| `Oncology-Assistant_X.Y.Z_x64-setup.exe` | Windows Server 2025 x64、MSVC、NSIS。当前用户安装，含 [WebView2 离线安装程序](https://v2.tauri.app/distribute/windows-installer/)。在含中文和空格的目录安装，检查版本、运行库、阅读功能、可响应窗口、欢迎页语言选择及卸载。 |
+| `Oncology-Assistant_X.Y.Z_x64-setup.exe` | Windows Server 2025 x64、MSVC、NSIS。当前用户安装，含 [WebView2 离线安装程序](https://v2.tauri.app/distribute/windows-installer/)。在含中文和空格的目录安装，检查版本、运行库、开始菜单、阅读功能、可响应窗口和欢迎页语言选择。卸载后检查应用链接与快捷方式已移除、用户目录测试文件仍在、原版 Agentero 的链接和文件夹菜单注册未变。 |
 | `Oncology-Assistant_X.Y.Z_amd64.deb` | 在 Debian 12 中编译，在新的 Ubuntu 24.04 运行器安装，检查桌面入口、PDF 及 Xvfb 中的窗口。 |
 | `Oncology-Assistant-X.Y.Z-x86_64.AppImage` | 复用 Debian 安装树，固定 appimagetool 1.9.1 和 type2-runtime 20251108，先核对工具散列。便携包依赖系统的 GTK 和 WebKitGTK 等组件。 |
 | `oncology-assistant-bin-X.Y.Z-1-x86_64.pkg.tar.zst` | 用 Tauri 的 PKGBUILD 和同次编译结果构建。非 root 账号运行 makepkg，保留 Arch 运行时依赖。 |

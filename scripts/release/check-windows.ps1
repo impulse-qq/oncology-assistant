@@ -6,12 +6,34 @@ $app = Join-Path $root 'oncology-assistant.exe'
 $uninstall = Join-Path $root 'uninstall.exe'
 if (Test-Path -LiteralPath $root) { throw "Expected a clean install directory" }
 
+# A side-by-side installation must leave the upstream URL and Explorer entries alone.
+$scheme = 'HKCU:\Software\Classes\oncology-assistant'
+$upstream = @{}
+foreach ($key in @(
+    'agentero\shell\open\command'
+    'Directory\shell\OpenWithAgentero\command'
+    'Directory\Background\shell\OpenWithAgentero\command'
+)) {
+    $path = "HKEY_CURRENT_USER\Software\Classes\$key"
+    $upstream[$path] = [Microsoft.Win32.Registry]::GetValue($path, '', $null)
+}
+function Assert-UpstreamUnchanged {
+    foreach ($path in $upstream.Keys) {
+        $current = [Microsoft.Win32.Registry]::GetValue($path, '', $null)
+        if ($current -cne $upstream[$path]) { throw "Unexpected change to $path" }
+    }
+}
+if (Test-Path -LiteralPath $scheme) { throw "Expected a fresh user profile" }
+
 # /D must be the last argument and must not be quoted, even when it contains spaces.
 $setup = Start-Process -FilePath $Installer -ArgumentList '/S', "/D=$root" -PassThru
 if (!$setup.WaitForExit(300000) -or $setup.ExitCode -ne 0) {
     throw "NSIS did not complete successfully ($($setup.ExitCode))"
 }
 if (!(Test-Path $app) -or !(Test-Path $uninstall)) { throw "Incomplete NSIS installation" }
+Assert-UpstreamUnchanged
+$command = (Get-Item -LiteralPath "$scheme\shell\open\command").GetValue('')
+if ($command -ne ('"{0}" "%1"' -f $app)) { throw "Unexpected application URL handler: $command" }
 $metadata = (Get-Item -LiteralPath $app).VersionInfo
 Write-Host "Installed $($metadata.ProductName) $($metadata.ProductVersion) in $root"
 if ($metadata.ProductName -ne 'Oncology Assistant' -or $metadata.ProductVersion -notin @($Version, "$Version.0")) {
@@ -73,8 +95,16 @@ try {
         if (!$desktop.WaitForExit(15000)) { $desktop.Kill($true); $desktop.WaitForExit() }
     }
 }
+$profileDir = Join-Path $env:APPDATA 'oncology-assistant'
+New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
+$marker = Join-Path $profileDir "保留资料 $([guid]::NewGuid()).txt"
+Set-Content -LiteralPath $marker -Value 'keep' -NoNewline
 $remove = Start-Process -FilePath $uninstall -ArgumentList '/S' -Wait -PassThru
 if ($remove.ExitCode -ne 0 -or (Test-Path $app) -or (Test-Path $entry[0].FullName)) {
     throw 'Uninstall failed to remove the desktop or its shortcut'
 }
-Write-Host 'NSIS installation, desktop launch and uninstall passed.'
+if (Test-Path -LiteralPath $scheme) { throw 'Uninstall left the application URL handler behind' }
+if ((Get-Content -LiteralPath $marker -Raw) -cne 'keep') { throw 'Uninstall modified user data' }
+Remove-Item -LiteralPath $marker
+Assert-UpstreamUnchanged
+Write-Host 'NSIS installation, desktop launch, URL handling, profile retention and uninstall passed.'
