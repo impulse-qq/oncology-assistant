@@ -8,6 +8,8 @@ A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology l
 
 The desktop preview uses its own application identifier, preferences and local workspace database. For a first run, choose a new vault. Go to **Library → Add practice PDF**, queue and select the example, search for `READ-204` under **Evidence**, then save the matching sentence and open page 2 from the saved entry. Reading, local search, notes and reviews work offline. No terminal or separately installed Agent is required.
 
+![Local search in the Chinese interface, with the matching passage highlighted and a link to page 2 of the practice PDF.](.github/readme/oncology-practice.png)
+
 Back up both the workspace JSON and the entire vault directory before switching computers or upgrading. Keep your API key separate. Download links in the archived section below refer to the original application.
 
 [Chinese guide](ONCOLOGY.md) · [Release checks](PREVIEW.md) · [Evaluation](evaluation/oncology/README.md) · [Release workflow](RELEASING.md) · [Linux build notes](LINUX-PREVIEW.md)

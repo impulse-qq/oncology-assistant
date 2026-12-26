@@ -8,6 +8,8 @@ Windows 64 位用户请在最新预览版中选择 **`x64-setup.exe`** 结尾的
 
 第一次可在 **本地文献** 添加随包的三页演练 PDF，加入待读并选中，在 **证据检索** 中搜索 `READ-204`，保存高亮句，再从摘录回到第 2 页。这个流程不需要联网或密钥。
 
+![演练 PDF 的本地检索结果。命中句以黄色标出，右上角可打开第 2 页。](.github/readme/oncology-practice.png)
+
 **[安装与首次使用](ONCOLOGY.md)** · [测试记录与发布范围](PREVIEW.md) · [检索评测](evaluation/oncology/README.md) · [双平台发布](RELEASING.md) · [开发与本地打包](LINUX-PREVIEW.md) · [上游许可](LICENSE)
 
 升级前请导出工作台数据，关闭应用，备份整个知识库。下方折叠区域内的下载链接、账号和更新说明属于原版 Agentero。
