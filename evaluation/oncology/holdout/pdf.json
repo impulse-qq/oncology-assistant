@@ -1,0 +1,138 @@
+{
+  "pdfs": {
+    "PMC12945909": {
+      "sha256": "2ec50565649c4ef7beb798eb9f9a7759a02855452182ba226066c6cc2db59541",
+      "pages": 10
+    },
+    "PMC13117978": {
+      "sha256": "21e72a26bec0134d049bfae7cd3cd96fd1ae6cc1aff83bda3503bb1080e70242",
+      "pages": 52
+    },
+    "PMC13151383": {
+      "sha256": "7697c4795976699adcdc7d51eae55c0ab44960c4612806ae4ccae3bf19ed67b9",
+      "pages": 10
+    },
+    "PMC13333999": {
+      "sha256": "8bb0caf69dac1dd83f1ccd0747393963b65ba746c46089bc942883bfc5c832f8",
+      "pages": 11
+    },
+    "PMC13362903": {
+      "sha256": "6b11f6b967edaa96412a24f44ff20e0f648f613ca540f073fff1afe56ea7eb6d",
+      "pages": 16
+    },
+    "PMC13398076": {
+      "sha256": "143b1bb471aacfd6c3d8554ecb3ff20765f25672679d96e19da6a5431e4285e5",
+      "pages": 20
+    },
+    "PMC13501409": {
+      "sha256": "8e983235de9e9565abe54c1788f1629982fb1aab8ce2a70bbcc8856bd304a20e",
+      "pages": 8
+    },
+    "PMC13546731": {
+      "sha256": "002e0553c7c15f8a6be02cfadd1e5882b5b8486f5bfbedd838a6f82bd1ca203b",
+      "pages": 15
+    },
+    "PMC13565422": {
+      "sha256": "19f380a1814c635a2de69222d8cec649003ccdf6780ebf8ab517ae75a916adca",
+      "pages": 19
+    }
+  },
+  "plan": {
+    "H01": {
+      "papers": [
+        "PMC13565422"
+      ],
+      "target_pages": {
+        "PMC13565422:18": 8
+      }
+    },
+    "H02": {
+      "papers": [
+        "PMC13546731"
+      ],
+      "target_pages": {
+        "PMC13546731:17": 4
+      }
+    },
+    "H03": {
+      "papers": [
+        "PMC13117978"
+      ],
+      "target_pages": {
+        "PMC13117978:10": 4
+      }
+    },
+    "H04": {
+      "papers": [
+        "PMC13333999",
+        "PMC12945909"
+      ],
+      "target_pages": {
+        "PMC13333999:6": 2,
+        "PMC12945909:5": 2
+      }
+    },
+    "H05": {
+      "papers": [
+        "PMC12945909",
+        "PMC13151383"
+      ],
+      "target_pages": {
+        "PMC12945909:6": 2,
+        "PMC13151383:5": 2
+      }
+    },
+    "H06": {
+      "papers": [
+        "PMC13117978",
+        "PMC13501409"
+      ],
+      "target_pages": {
+        "PMC13117978:11": 4,
+        "PMC13501409:20": 6
+      }
+    },
+    "H07": {
+      "papers": [
+        "PMC13362903"
+      ],
+      "target_pages": {
+        "PMC13362903:39": 10
+      }
+    },
+    "H08": {
+      "papers": [
+        "PMC12945909"
+      ],
+      "target_pages": {
+        "PMC12945909:24": 5
+      }
+    },
+    "H09": {
+      "papers": [
+        "PMC13398076"
+      ],
+      "target_pages": {
+        "PMC13398076:26": 6
+      }
+    },
+    "H10": {
+      "papers": [
+        "PMC13565422"
+      ],
+      "target_pages": {}
+    },
+    "H11": {
+      "papers": [
+        "PMC13546731"
+      ],
+      "target_pages": {}
+    },
+    "H12": {
+      "papers": [
+        "PMC13117978"
+      ],
+      "target_pages": {}
+    }
+  }
+}
