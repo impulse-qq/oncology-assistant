@@ -1,0 +1,162 @@
+[
+  {
+    "from": "2026-11-26",
+    "to": "2026-11-27",
+    "query": "(\"breast cancer\" AND \"quality of life\" AND fatigue) AND (\"2026/11/26\"[EDAT] : \"2026/11/27\"[EDAT])",
+    "translated": "\"breast cancer\"[All Fields] AND \"quality of life\"[All Fields] AND (\"fatiguability\"[All Fields] OR \"fatiguable\"[All Fields] OR \"fatigue\"[MeSH Terms] OR \"fatigue\"[All Fields] OR \"fatigued\"[All Fields] OR \"fatigues\"[All Fields] OR \"fatiguing\"[All Fields] OR \"fatigueability\"[All Fields]) AND 2026/11/26:2026/11/27[Date - Entry]",
+    "timestamp": "2026-12-26T06:48:43.158050+00:00",
+    "ids": [
+      "43099217",
+      "43097988",
+      "43097960",
+      "43097238",
+      "43097171"
+    ],
+    "retried": [],
+    "candidates": [
+      "43097960"
+    ],
+    "snapshot_overlap": {
+      "reference": 5,
+      "reference.top10": 0,
+      "ldr.engine.10": 3,
+      "ldr.mcp.10": 3,
+      "ldr.engine.100": 5,
+      "ldr.mcp.100": 5,
+      "product-raw": 5,
+      "product-raw.top10": 0,
+      "product": 5,
+      "product.top10": 3,
+      "product-repeat": 5,
+      "product-repeat.top10": 3
+    }
+  },
+  {
+    "from": "2026-11-28",
+    "to": "2026-12-04",
+    "query": "(\"breast cancer\" AND \"quality of life\" AND fatigue) AND (\"2026/11/28\"[EDAT] : \"2026/12/04\"[EDAT])",
+    "translated": "\"breast cancer\"[All Fields] AND \"quality of life\"[All Fields] AND (\"fatiguability\"[All Fields] OR \"fatiguable\"[All Fields] OR \"fatigue\"[MeSH Terms] OR \"fatigue\"[All Fields] OR \"fatigued\"[All Fields] OR \"fatigues\"[All Fields] OR \"fatiguing\"[All Fields] OR \"fatigueability\"[All Fields]) AND 2026/11/28:2026/12/04[Date - Entry]",
+    "timestamp": "2026-12-26T06:48:44.635417+00:00",
+    "ids": [
+      "43138470",
+      "43133583",
+      "43113798",
+      "43112732",
+      "43112039",
+      "43110737"
+    ],
+    "retried": [],
+    "candidates": [
+      "43113798"
+    ],
+    "snapshot_overlap": {
+      "reference": 6,
+      "reference.top10": 0,
+      "ldr.engine.10": 2,
+      "ldr.mcp.10": 1,
+      "ldr.engine.100": 6,
+      "ldr.mcp.100": 6,
+      "product-raw": 6,
+      "product-raw.top10": 0,
+      "product": 6,
+      "product.top10": 2,
+      "product-repeat": 6,
+      "product-repeat.top10": 1
+    }
+  },
+  {
+    "from": "2026-12-05",
+    "to": "2026-12-11",
+    "query": "(\"breast cancer\" AND \"quality of life\" AND fatigue) AND (\"2026/12/05\"[EDAT] : \"2026/12/11\"[EDAT])",
+    "translated": "\"breast cancer\"[All Fields] AND \"quality of life\"[All Fields] AND (\"fatiguability\"[All Fields] OR \"fatiguable\"[All Fields] OR \"fatigue\"[MeSH Terms] OR \"fatigue\"[All Fields] OR \"fatigued\"[All Fields] OR \"fatigues\"[All Fields] OR \"fatiguing\"[All Fields] OR \"fatigueability\"[All Fields]) AND 2026/12/05:2026/12/11[Date - Entry]",
+    "timestamp": "2026-12-26T06:48:46.348953+00:00",
+    "ids": [
+      "43171726",
+      "43168564",
+      "43165009",
+      "43163675",
+      "43161912",
+      "43157591",
+      "43157346",
+      "43153227",
+      "43152387"
+    ],
+    "retried": [],
+    "candidates": [
+      "43152387",
+      "43153227"
+    ],
+    "snapshot_overlap": {
+      "reference": 9,
+      "reference.top10": 4,
+      "ldr.engine.10": 3,
+      "ldr.mcp.10": 3,
+      "ldr.engine.100": 9,
+      "ldr.mcp.100": 9,
+      "product-raw": 9,
+      "product-raw.top10": 4,
+      "product": 9,
+      "product.top10": 3,
+      "product-repeat": 9,
+      "product-repeat.top10": 4
+    }
+  },
+  {
+    "from": "2026-12-12",
+    "to": "2026-12-18",
+    "query": "(\"breast cancer\" AND \"quality of life\" AND fatigue) AND (\"2026/12/12\"[EDAT] : \"2026/12/18\"[EDAT])",
+    "translated": "\"breast cancer\"[All Fields] AND \"quality of life\"[All Fields] AND (\"fatiguability\"[All Fields] OR \"fatiguable\"[All Fields] OR \"fatigue\"[MeSH Terms] OR \"fatigue\"[All Fields] OR \"fatigued\"[All Fields] OR \"fatigues\"[All Fields] OR \"fatiguing\"[All Fields] OR \"fatigueability\"[All Fields]) AND 2026/12/12:2026/12/18[Date - Entry]",
+    "timestamp": "2026-12-26T06:48:47.823972+00:00",
+    "ids": [
+      "43190804",
+      "43178228",
+      "43175432",
+      "43173961"
+    ],
+    "retried": [],
+    "candidates": [
+      "43190804"
+    ],
+    "snapshot_overlap": {
+      "reference": 4,
+      "reference.top10": 4,
+      "ldr.engine.10": 2,
+      "ldr.mcp.10": 2,
+      "ldr.engine.100": 4,
+      "ldr.mcp.100": 4,
+      "product-raw": 4,
+      "product-raw.top10": 4,
+      "product": 4,
+      "product.top10": 2,
+      "product-repeat": 4,
+      "product-repeat.top10": 1
+    }
+  },
+  {
+    "from": "2026-12-19",
+    "to": "2026-12-25",
+    "query": "(\"breast cancer\" AND \"quality of life\" AND fatigue) AND (\"2026/12/19\"[EDAT] : \"2026/12/25\"[EDAT])",
+    "translated": "\"breast cancer\"[All Fields] AND \"quality of life\"[All Fields] AND (\"fatiguability\"[All Fields] OR \"fatiguable\"[All Fields] OR \"fatigue\"[MeSH Terms] OR \"fatigue\"[All Fields] OR \"fatigued\"[All Fields] OR \"fatigues\"[All Fields] OR \"fatiguing\"[All Fields] OR \"fatigueability\"[All Fields]) AND 2026/12/19:2026/12/25[Date - Entry]",
+    "timestamp": "2026-12-26T06:48:49.271890+00:00",
+    "ids": [
+      "43236198",
+      "43233148"
+    ],
+    "retried": [],
+    "candidates": [],
+    "snapshot_overlap": {
+      "reference": 2,
+      "reference.top10": 2,
+      "ldr.engine.10": 0,
+      "ldr.mcp.10": 1,
+      "ldr.engine.100": 2,
+      "ldr.mcp.100": 2,
+      "product-raw": 2,
+      "product-raw.top10": 2,
+      "product": 2,
+      "product.top10": 0,
+      "product-repeat": 2,
+      "product-repeat.top10": 1
+    }
+  }
+]

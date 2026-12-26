@@ -7,6 +7,7 @@ from pathlib import Path
 
 from controls import CASES, ROOT
 from score import check, read, summarize
+from window_control import verify as verify_windows
 
 
 def discovery(data):
@@ -109,7 +110,13 @@ def main():
     parser.add_argument("--desktop-only", action="store_true")
     args = parser.parse_args()
     base = args.observations
-    discovery(read(base / "discovery.json"))
+    snapshot = read(base / "discovery.json")
+    discovery(snapshot)
+    verify_windows(snapshot, read(base / "windows.json"))
+    upstream = read(base / "upstream.json")
+    check(upstream["query"] == snapshot["query"], "Agentero reference query")
+    check(upstream["exact_title_control"]["pmid"] in snapshot["runs"]["reference"]["ids"],
+          "Unknown title control")
     entries = list(rows(base / "retrieval.csv"))
     if not args.desktop_only:
         answers = list(rows(base / "answers.csv"))

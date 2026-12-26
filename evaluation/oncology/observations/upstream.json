@@ -1,0 +1,42 @@
+{
+  "version": "0.21.0",
+  "package_sha256": "cb17d68bfd6993eb3d3fc5a93c9c47083e7e3151b54989e2678fcb62f2e01a08",
+  "binary_sha256": "704c6ccdfecccb19faad7096aea72f40fc2827023eea5289713aa953cb9a75b1",
+  "command": "paper search",
+  "scope": "biomedical",
+  "query": "(\"breast cancer\" AND \"quality of life\" AND fatigue) AND (\"2026/11/26\"[EDAT] : \"2026/12/25\"[EDAT])",
+  "source_failures": "not separately reported by the CLI",
+  "runs": [
+    {
+      "limit": 10,
+      "status": "returned",
+      "exit": 0,
+      "count": 0
+    },
+    {
+      "limit": 100,
+      "status": "invalid limit",
+      "exit": 2
+    },
+    {
+      "limit": 50,
+      "status": "returned",
+      "exit": 0,
+      "count": 0
+    },
+    {
+      "limit": 10,
+      "status": "returned",
+      "exit": 0,
+      "count": 0
+    }
+  ],
+  "exact_title_control": {
+    "query_from": "PubMed title",
+    "pmid": "43152387",
+    "source": "pubmed",
+    "doi": "10.1155/tbj/9650289",
+    "limit": 10,
+    "returned": 1
+  }
+}

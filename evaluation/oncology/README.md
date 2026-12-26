@@ -28,6 +28,24 @@
 
 [检索快照](observations/discovery.json) 包含检索式、检索转换、PMID、抽样清单、MCP 引擎数及请求轨迹。使用题录、摘要和全文时应分别核对 [NCBI 数据使用声明](https://www.ncbi.nlm.nih.gov/home/about/policies/) 与各文献的授权。
 
+### 近期论文与题名查找
+
+用 ESearch 重新请求 4 个完整周和前面剩余 2 天的记录，按同一入库日期字段分段。五段并集与 30 天快照的 PMID 一致，段内和段间重复数均为 0。初次运行遇到一次 TLS 连接中断，完成重试后才统计。表中最后两列是将整月排名与各时间段求交，不能解释为连续订阅四周的表现。[分段记录](observations/windows.json)保留检索式、日期、翻译、标识与各入口重合数。
+
+| 日期，首尾均含 | 论文数 | 其中的候选核查篇数 | 首次桌面前十所含篇数 | 再次桌面前十所含篇数 |
+| --- | --- | --- | --- | --- |
+| 11 月 26 日至 27 日 | 5 | 1 | 3 | 3 |
+| 11 月 28 日至 12 月 4 日 | 6 | 1 | 2 | 1 |
+| 12 月 5 日至 11 日 | 9 | 2 | 3 | 4 |
+| 12 月 12 日至 18 日 | 4 | 1 | 2 | 1 |
+| 12 月 19 日至 25 日 | 2 | 0 | 0 | 1 |
+
+最后一周没有候选核查条目，无法单独计算该周的候选召回率。追踪最近文献时应同时查看完整批次。用 `python evaluation/oncology/window_control.py` 可离线复算分组。在线重测时先将对应的 discovery.json 放入新的私有目录，把目录路径和 `--fetch` 传给脚本。
+
+独立运行原版 Agentero 0.21.0 随包的题名搜索，采用 `paper search` 的 `biomedical` 范围。原样传入上面的完整检索式，上限 10 的两次运行和上限 50 的一次运行都返回空列表。上限 100 被参数校验拒绝。改用 PMID 43152387 的完整题名，能找回来自 PubMed 的同一 DOI。见[原版对照记录](observations/upstream.json)。
+
+这条路径会[聚合 PubMed、Semantic Scholar 与 Crossref](https://github.com/poco-ai/Agentero/blob/bbd017fb74911d36c0332e57856c1c6944460c1b/crates/agentero-core/src/features/paper/scholar_api/search.rs#L85)，[PubMed 题名请求上限为 5](https://github.com/poco-ai/Agentero/blob/bbd017fb74911d36c0332e57856c1c6944460c1b/crates/agentero-core/src/features/paper/scholar_api/sources/pubmed.rs#L56)，合并后[按题名相似度过滤](https://github.com/poco-ai/Agentero/blob/bbd017fb74911d36c0332e57856c1c6944460c1b/crates/agentero-core/src/features/paper/scholar_api/search.rs#L361)。原版输出没有逐源失败信息。不能由候选列表为空推断 PubMed 返回零条或所有来源请求都成功。工作台保留按题名找文献的入口，主题追踪单独走 PubMed。
+
 生成式报告和 RSS 对照另行统计。当前检索表仅反映固定请求的返回值。
 <!-- REPORT -->
 
