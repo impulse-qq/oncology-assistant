@@ -17,6 +17,15 @@ Write-Host "Installed $($metadata.ProductName) $($metadata.ProductVersion) in $r
 if ($metadata.ProductName -ne 'Oncology Assistant' -or $metadata.ProductVersion -notin @($Version, "$Version.0")) {
     throw "Unexpected Windows product information"
 }
+$programs = [Environment]::GetFolderPath('Programs')
+$entry = @(Get-ChildItem -LiteralPath $programs -Recurse -File -Filter 'Oncology Assistant.lnk')
+if ($entry.Count -ne 1) { throw 'Expected one Start menu shortcut for the current user' }
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($entry[0].FullName)
+if ($shortcut.TargetPath -ne $app) { throw 'Start menu does not point to the installed desktop' }
+$headers = dumpbin /nologo /headers $app
+if ($LASTEXITCODE -ne 0 -or !($headers -match 'subsystem \(Windows GUI\)')) {
+    throw 'The Start menu entry must open a graphical Windows application'
+}
 
 # Reject a missing C++ runtime even if the build VM happens to have it installed.
 foreach ($binary in @($app, "$root\cli\agentero-cli.exe", "$root\pdfium\pdfium.dll")) {
@@ -43,7 +52,7 @@ $listener.Stop()
 $webviewTest = @{
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$port"
 }
-$desktop = Start-Process -FilePath $app -WorkingDirectory $env:RUNNER_TEMP -Environment $webviewTest -PassThru
+$desktop = Start-Process -FilePath $shortcut.TargetPath -WorkingDirectory $env:RUNNER_TEMP -Environment $webviewTest -PassThru
 try {
     $until = [DateTime]::UtcNow.AddSeconds(90)
     do {
@@ -65,5 +74,7 @@ try {
     }
 }
 $remove = Start-Process -FilePath $uninstall -ArgumentList '/S' -Wait -PassThru
-if ($remove.ExitCode -ne 0 -or (Test-Path $app)) { throw 'Uninstall failed' }
+if ($remove.ExitCode -ne 0 -or (Test-Path $app) -or (Test-Path $entry[0].FullName)) {
+    throw 'Uninstall failed to remove the desktop or its shortcut'
+}
 Write-Host 'NSIS installation, desktop launch and uninstall passed.'
