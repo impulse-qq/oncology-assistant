@@ -59,41 +59,44 @@ try {
 } finally {
 	db.close();
 }
-const scratch = mkdtempSync(join(tmpdir(), "oncology-reader-"));
-const env = {
-	...process.env,
-	LANG: "zh_CN.UTF-8",
-	XDG_CONFIG_HOME: join(scratch, "config"),
-	XDG_DATA_HOME: join(scratch, "data"),
-	XDG_CACHE_HOME: join(scratch, "cache"),
-	PDFIUM_LIB_PATH: scratch,
-};
-delete env.TESSDATA_PREFIX;
-delete env.PDFIUM_INCLUDE_PATH;
-try {
-	for (const name of ["reading-practice", "scanned-reading"]) {
-		const response = join(scratch, `${name}.json`);
-		execFileSync(
-			executable,
-			[
-				"--agentero-internal-pdf-parse-worker",
-				join(resources, "practice", `${name}.pdf`),
-				response,
-			],
-			{ cwd: scratch, env, timeout: 120000, windowsHide: true },
-		);
-		const result = JSON.parse(readFileSync(response, "utf8"));
-		assert.equal(result.status, "ok", result.message);
-		assert.match(result.markdown, /READ-204/);
-		if (name === "scanned-reading") {
-			assert.match(result.markdown.replace(/\s/g, ""), /核对原文/);
-			const index = join(env.XDG_CACHE_HOME, "oncology-assistant", "ocr");
-			assert.ok(readdirSync(index).some((file) => file.endsWith(".bin")));
+
+function checkReader(program, kind) {
+	const scratch = mkdtempSync(join(tmpdir(), "文献 Oncology Reader-"));
+	const env = {
+		...process.env,
+		LANG: "zh_CN.UTF-8",
+		XDG_CONFIG_HOME: join(scratch, "config"),
+		XDG_DATA_HOME: join(scratch, "data"),
+		XDG_CACHE_HOME: join(scratch, "cache"),
+		PDFIUM_LIB_PATH: scratch,
+	};
+	delete env.TESSDATA_PREFIX;
+	delete env.PDFIUM_INCLUDE_PATH;
+	try {
+		for (const name of ["reading-practice", "scanned-reading"]) {
+			const response = join(scratch, `${name}.json`);
+			execFileSync(
+				program,
+				[
+					"--agentero-internal-pdf-parse-worker",
+					join(resources, "practice", `${name}.pdf`),
+					response,
+				],
+				{ cwd: scratch, env, timeout: 120000, windowsHide: true },
+			);
+			const result = JSON.parse(readFileSync(response, "utf8"));
+			assert.equal(result.status, "ok", result.message);
+			assert.match(result.markdown, /READ-204/);
+			if (name === "scanned-reading") {
+				assert.match(result.markdown.replace(/\s/g, ""), /核对原文/);
+				const index = join(env.XDG_CACHE_HOME, "oncology-assistant", "ocr");
+				assert.ok(readdirSync(index).some((file) => file.endsWith(".bin")));
+			}
+			console.log(kind, "PDF extraction verified", name);
 		}
-		console.log("Desktop PDF extraction verified", name);
+	} finally {
+		rmSync(scratch, { recursive: true, force: true });
 	}
-} finally {
-	rmSync(scratch, { recursive: true, force: true });
 }
 
 const helper = join(
@@ -107,6 +110,8 @@ const pdfium = join(
 	windows ? "pdfium.dll" : "libpdfium.so",
 );
 assert.ok(existsSync(pdfium));
+checkReader(executable, "Desktop");
+checkReader(helper, "Helper");
 execFileSync(
 	process.execPath,
 	["scripts/verify-packaged-cli.mjs", helper, pdfium],

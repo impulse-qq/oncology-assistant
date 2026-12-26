@@ -28,7 +28,9 @@
 | `oncology-assistant-bin-X.Y.Z-1-x86_64.pkg.tar.zst` | 用 Tauri 的 PKGBUILD 和同次编译结果构建。非 root 账号运行 makepkg，保留 Arch 运行时依赖。 |
 | `SHA256SUMS` | 仅列以上四个安装包。每个文件的 SHA-256 均用于[构建证明](https://github.com/impulse-qq/oncology-assistant/attestations)。 |
 
-[桌面验收脚本](scripts/release/check-desktop.mjs)在新的缓存目录中让已安装的桌面程序解析两份随包 PDF，检查普通页与扫描页中的 `READ-204`、扫描页中文和识别索引、词典、语言文件散列及第三方声明。安装目录中的内部助手另测导入、回查与抽取。[Linux 包比对](scripts/verify-linux-preview.sh)解出三份包，除类型标记和便携运行时许可外，要求所有共享文件相同。
+[桌面验收脚本](scripts/release/check-desktop.mjs)让已安装的桌面程序和内部助手各自用新的缓存目录解析两份随包 PDF，检查普通页与扫描页中的 `READ-204`、扫描页中文和识别索引、词典、语言文件散列及第三方声明。内部助手另测导入、回查与抽取。[Linux 包比对](scripts/verify-linux-preview.sh)解出三份包，除类型标记和便携运行时许可外，要求所有共享文件相同。
+
+Windows 的安装路径和测试缓存路径都包含中文及空格。OCR 引擎通过 C 运行库读取语言文件。两个可执行程序共用[应用清单](resources/packaging/windows-app.manifest)，让原生库按 UTF-8 处理文件名。[微软说明](https://learn.microsoft.com/zh-cn/windows/apps/design/globalizing/use-utf8-code-page)列出了支持此设置的系统版本。
 
 [构建证明](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)可用于核对来源。Windows Authenticode 证书需单独配置，此预览版会提示用户尚无代码签名。历史 Linux 本地包的 OpenPGP 测试密钥不参与 GitHub 发布。
 
