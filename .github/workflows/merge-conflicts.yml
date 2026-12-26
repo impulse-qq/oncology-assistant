@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   check:
+    if: github.repository == 'poco-ai/Agentero'
     runs-on: ubuntu-latest
     concurrency:
       group: merge-conflicts-${{ github.event.pull_request.number || 'sweep' }}
