@@ -44,6 +44,7 @@ import {
 	weekly,
 } from "@/lib/paper/oncology/workspace";
 import { notifyWarning } from "@/lib/platform/notify";
+import { openExternalUrl } from "@/lib/platform/open-external";
 import { setOncologyOpen as setOpen } from "@/lib/shell/ui-store";
 import { joinVaultPath } from "@/lib/vault";
 import { getVaultPath } from "@/lib/vault/store";
@@ -542,7 +543,20 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 														{t("subscribe")}
 													</Button>
 												</form>
-												<p>{t("subscribeHint")}</p>
+												<p>
+													{t("subscribeHint")}{" "}
+													<button
+														type="button"
+														className="cursor-pointer underline underline-offset-2"
+														onClick={() =>
+															openExternalUrl(
+																"https://www.ncbi.nlm.nih.gov/home/about/policies/",
+															)
+														}
+													>
+														{t("ncbiNotice")}
+													</button>
+												</p>
 												{!state.topics.length && (
 													<>
 														<p>{t("begin")}</p>

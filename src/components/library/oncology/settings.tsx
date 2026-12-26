@@ -31,9 +31,15 @@ export function Settings({
 	const [waiting, setWaiting] = useState(false);
 	const [backup, setBackup] = useState<Workspace | null>(null);
 	const [status, setStatus] = useState("");
+	function editProfile(next: Profile) {
+		setStatus("");
+		report("");
+		setProfile(next);
+	}
 	async function perform(job: () => Promise<void>) {
 		setWaiting(true);
 		setStatus("");
+		report("");
 		try {
 			await job();
 		} catch (e) {
@@ -61,8 +67,7 @@ export function Settings({
 								placeholder="https://…/v1"
 								value={profile.base}
 								onChange={(e) => {
-									setStatus("");
-									setProfile({
+									editProfile({
 										...profile,
 										base: e.target.value,
 										key: "",
@@ -77,10 +82,9 @@ export function Settings({
 								className="mt-1 w-full"
 								type="text"
 								value={profile.model}
-								onChange={(e) => {
-									setStatus("");
-									setProfile({ ...profile, model: e.target.value });
-								}}
+								onChange={(e) =>
+									editProfile({ ...profile, model: e.target.value })
+								}
 							/>
 						</label>
 					</div>
@@ -92,7 +96,7 @@ export function Settings({
 							autoComplete="off"
 							disabled={profile.stored}
 							value={profile.key}
-							onChange={(e) => setProfile({ ...profile, key: e.target.value })}
+							onChange={(e) => editProfile({ ...profile, key: e.target.value })}
 						/>
 					</label>
 					<label className="oa-line">
@@ -100,7 +104,7 @@ export function Settings({
 							type="checkbox"
 							checked={profile.stored}
 							onChange={(e) =>
-								setProfile({ ...profile, stored: e.target.checked, key: "" })
+								editProfile({ ...profile, stored: e.target.checked, key: "" })
 							}
 						/>
 						{t("useStored")}
@@ -121,7 +125,7 @@ export function Settings({
 							variant="ghost"
 							size="sm"
 							onClick={() => {
-								setProfile(clearProfile());
+								editProfile(clearProfile());
 								setStatus(t("cleared"));
 							}}
 						>
