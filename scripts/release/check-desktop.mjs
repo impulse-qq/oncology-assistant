@@ -10,6 +10,7 @@ import {
 	readFileSync,
 	rmSync,
 	statSync,
+	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -62,6 +63,9 @@ try {
 
 function checkReader(program, kind) {
 	const scratch = mkdtempSync(join(tmpdir(), "文献 Oncology Reader-"));
+	// A regular file blocks both system language packs and LiteParse's
+	// create-directory-then-download fallback. Only installed models can work.
+	const blocked = join(scratch, "no-external-ocr");
 	const env = {
 		...process.env,
 		LANG: "zh_CN.UTF-8",
@@ -69,10 +73,12 @@ function checkReader(program, kind) {
 		XDG_DATA_HOME: join(scratch, "data"),
 		XDG_CACHE_HOME: join(scratch, "cache"),
 		PDFIUM_LIB_PATH: scratch,
+		TESSDATA_PREFIX: blocked,
+		TESSERACT_RS_CACHE_DIR: blocked,
 	};
-	delete env.TESSDATA_PREFIX;
 	delete env.PDFIUM_INCLUDE_PATH;
 	try {
+		writeFileSync(blocked, "");
 		for (const name of ["reading-practice", "scanned-reading"]) {
 			const response = join(scratch, `${name}.json`);
 			execFileSync(
