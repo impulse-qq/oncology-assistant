@@ -218,6 +218,7 @@ export function rank(
 	const hits = rows.filter((r) => r.score > 0);
 	hits.sort((a, b) => b.score - a.score || a.index - b.index);
 	const chosen = hits.slice(0, limit);
+	let next = chosen.length - 1;
 	// A comparison can name two instruments or trial arms in disjoint sections.
 	// Reserve a small number of slots for informative terms missing from the top hits.
 	if (chosen.length >= 5) {
@@ -226,7 +227,6 @@ export function rank(
 				(w) => df.has(w) && (df.get(w) || 0) <= Math.max(2, rows.length * 0.02),
 			)
 			.sort((a, b) => idf(b) - idf(a));
-		let next = chosen.length - 1;
 		for (const term of rare) {
 			if (next < chosen.length - 2) break;
 			if (chosen.some((row) => row.words.has(term))) continue;
@@ -243,8 +243,7 @@ export function rank(
 		!chosen.includes(opposing) &&
 		(opposing.expanded || opposing.score >= chosen[0].score * 0.4)
 	) {
-		const slot = chosen.findLastIndex((row) => hits.indexOf(row) < limit);
-		if (slot > 0) chosen[slot] = opposing;
+		chosen[next] = opposing;
 	}
 	return chosen.map(({ s, counter, expanded }, i) => ({
 		...s,
