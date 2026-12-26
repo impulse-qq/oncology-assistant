@@ -1,3 +1,16 @@
+# Oncology Assistant
+
+A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. Use **Oncology** in the sidebar to track PubMed searches, read and annotate local PDFs, pin quotations, compare notes and abstracts, revisit evidence and export your work. The optional model connection has a preview step. Always verify the source. This preview is for research and study.
+
+The Linux x86-64 preview uses its own application identifier, preferences and local workspace database. For a first run, choose a new vault. Go to **Library → Add practice PDF**, queue and select the example, search for `READ-204` under **Evidence**, then save the matching sentence and open page 2 from the saved entry. Reading, local search, notes and reviews work offline. No terminal or separately installed Agent is required.
+
+Back up both the workspace JSON and the entire vault directory before switching computers or upgrading. Keep your API key separate. Use the supplied local preview packages. Download links in the archived section below refer to the original application.
+
+[Chinese guide](ONCOLOGY.md) · [Release checks](PREVIEW.md) · [Evaluation](evaluation/oncology/README.md) · [Build notes](LINUX-PREVIEW.md)
+
+<details>
+<summary>Original Agentero documentation</summary>
+
 <p align="center">
   <img src=".github/readme/hero.webp" alt="Agentero — An all-in-one research workspace for humans and AI agents" width="100%" />
 </p>
@@ -131,3 +144,5 @@ Thanks to all contributors!
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+</details>

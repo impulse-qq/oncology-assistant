@@ -1,3 +1,16 @@
+# Oncology Assistant · 肿瘤学文献工作台
+
+基于 [Agentero](https://github.com/poco-ai/Agentero) 的独立桌面分支，面向文献学习和科研。打开应用，选择知识库，进入侧栏的 **肿瘤学工作台**。可离线阅读、保存带页码的摘录、安排复习、对比原文和笔记，也可联网追踪 PubMed。调用模型前可以预览将要发送的材料。
+
+第一次可在 **本地文献** 添加随包的三页演练 PDF，加入待读并选中，在 **证据检索** 中搜索 `READ-204`，保存高亮句，再从摘录回到第 2 页。这个流程不需要联网或密钥。
+
+**[安装与首次使用](ONCOLOGY.md)** · [测试记录与发布范围](PREVIEW.md) · [检索评测](evaluation/oncology/README.md) · [开发与打包](LINUX-PREVIEW.md) · [上游许可](LICENSE)
+
+本分支的 Linux x86-64 预览包由本地构建产生。下面保留的上游下载地址、账号、更新和其他平台说明均适用于原版 Agentero。不要用上游安装包覆盖本分支。核心工作流无需命令行或另装 Agent。
+
+<details>
+<summary>展开原版 Agentero 说明</summary>
+
 <p align="center">
   <img src=".github/readme/hero.webp" alt="Agentero · 为研究者与 AI Agent 打造的一站式科研工作台" width="100%" />
 </p>
@@ -131,3 +144,5 @@ Exec=env WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 /usr/bin/agentero %U
 ## 开源许可证
 
 本项目基于 [MIT License](LICENSE) 协议开源。
+
+</details>

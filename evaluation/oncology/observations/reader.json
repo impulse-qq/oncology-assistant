@@ -1,0 +1,98 @@
+{
+  "platform": "Arch Linux x86_64 / isolated desktop",
+  "version": "0.1.2",
+  "review_date": "2027-01-02",
+  "simulated_days": 7,
+  "clock": "Process wall time only via LD_PRELOAD in a private network namespace. The system clock was unchanged.",
+  "measurement": "Time from PDF page button to first visible shaded area with printed text, confirmed twice and checked visually. Each target paper tab closed before click. Screen sampled about every 50 milliseconds.",
+  "comparison_export": {
+    "verified_data_rows": 3,
+    "columns": 15,
+    "notes_quotes_and_doi_match": true
+  },
+  "articles": [
+    {
+      "article": "PMC13243390",
+      "pmid": "42267158",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "d8d2f7a92fb5fbf85804b1dd216164e9ca7fc7fca3378abeedb5b63994f71949",
+      "page": 5,
+      "quote_characters": 217,
+      "pdftotext_match": [
+        "default",
+        "-raw"
+      ],
+      "doi_match": true,
+      "saved": "2026-12-26",
+      "review_due": "2027-01-02",
+      "note_present": true,
+      "annotation_file_present": true,
+      "last_miss_ms": 878,
+      "first_hit_ms": 929,
+      "confirmed_ms": 980,
+      "clicks_after_opening_card": 1,
+      "clipboard_copies": 0,
+      "pulse_in_expected_passage": true
+    },
+    {
+      "article": "PMC13512279",
+      "pmid": "42652318",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "9166b6e5852b596c0c31754dc81294f7b11869bd81b0bf75632d2a6924acfab0",
+      "page": 11,
+      "quote_characters": 198,
+      "pdftotext_match": [
+        "default"
+      ],
+      "doi_match": true,
+      "saved": "2026-12-26",
+      "review_due": "2027-01-02",
+      "note_present": true,
+      "annotation_file_present": true,
+      "last_miss_ms": 727,
+      "first_hit_ms": 782,
+      "confirmed_ms": 834,
+      "clicks_after_opening_card": 1,
+      "clipboard_copies": 0,
+      "pulse_in_expected_passage": true
+    },
+    {
+      "article": "PMC13845919",
+      "pmid": "43152387",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "aeeb2de6acecee263139fb22f1aa37017a9c384dc32a4b3b4bb8050094bac2ae",
+      "page": 2,
+      "quote_characters": 198,
+      "pdftotext_match": [
+        "default",
+        "-raw"
+      ],
+      "doi_match": true,
+      "saved": "2026-12-26",
+      "review_due": "2027-01-02",
+      "note_present": true,
+      "annotation_file_present": true,
+      "last_miss_ms": 732,
+      "first_hit_ms": 783,
+      "confirmed_ms": 834,
+      "clicks_after_opening_card": 1,
+      "clipboard_copies": 0,
+      "pulse_in_expected_passage": true
+    }
+  ],
+  "first_attempt": "A separate trial using libfaketime did not show page five within the 12-second measurement window. The page did load later. All three measurements below use the same wall-time-only test.",
+  "migration": {
+    "restored_papers": 24,
+    "runs": 2,
+    "paused_subscriptions": 1,
+    "matched_pdfs_and_annotation_files": 6,
+    "cold_traced_first_hit_ms": 4400
+  },
+  "ocr": {
+    "offline_pdfs": 4,
+    "scanned": 1,
+    "ipv4_or_ipv6_connects": 0,
+    "manual_and_cached_return": true,
+    "markdown_flag": true
+  }
+}
