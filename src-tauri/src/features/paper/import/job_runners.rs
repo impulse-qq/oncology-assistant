@@ -367,6 +367,12 @@ pub fn spawn_layout_after_import(app: Option<&tauri::AppHandle>, vault: &Path, p
         };
         let settings = app.state::<crate::features::system::settings::AppSettingsStore>();
         let backend = settings.layout_backend();
+        // Only an explicit analysis action may download assets or use a remote backend.
+        if backend != "local"
+            || !crate::features::paper::analyze::layout::model_assets::status().ready
+        {
+            return;
+        }
         let remote_concurrency = settings.layout_remote_concurrency();
         let auto_translate = settings.auto_translate_import();
         center

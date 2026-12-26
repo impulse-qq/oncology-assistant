@@ -1,5 +1,17 @@
 # Papers & Import
 
+## Your first reading session
+
+1. Open **Oncology** in the sidebar. In **Discovery**, try `"breast cancer" AND "quality of life" AND fatigue`. Select a date window and search. Subscribe to check automatically when the vault is open. Compare the number retrieved with the total and narrow your query if needed.
+2. Import an existing PDF in **Library** or queue a paper from Discovery. Click a paper to read and annotate it. Some records have only an abstract or title.
+3. Select a paper and search in **Evidence**. Save an excerpt, use the page button under **Saved evidence** to check the source, then mark it manually reviewed.
+4. Add a reading note, schedule a review in one week and save. The digest covers papers first added in the last seven days.
+5. Select two or more studies to compare populations, interventions and endpoints before exporting a table.
+
+Reading, local search and reviews work offline. Model analysis is optional. Configure a compatible service in Settings, then check the destination and preview before sending. A matching quotation does not guarantee a correct interpretation. For research and study only.
+
+Before upgrading, export the workspace backup and close the app. Separately copy the entire vault, including hidden files. Keep both backups.
+
 ## Creating a Paper Library
 
 Use the menu in the top-left corner to create or open a Vault before adding papers.

@@ -4,7 +4,6 @@ import i18n from "@/i18n";
 import { errorText } from "@/lib/core/error";
 import { logger } from "@/lib/platform/logger";
 import { notifyError } from "@/lib/platform/notify";
-import { isTauri } from "@/lib/platform/tauri";
 import { ensureSettingsLoaded } from "@/lib/settings/store";
 import { notifyReleaseDownloadError } from "@/lib/shell/download-error";
 import type { UpdateSnapshot } from "@/lib/update/types";
@@ -19,7 +18,8 @@ let checkPromise: Promise<UpdateSnapshot> | null = null;
 let installPromise: Promise<UpdateSnapshot> | null = null;
 
 function isUpdaterSupported(): boolean {
-	return isTauri() && !import.meta.env.DEV;
+	// Unsigned previews can only be upgraded through the OS package manager.
+	return false;
 }
 
 /**

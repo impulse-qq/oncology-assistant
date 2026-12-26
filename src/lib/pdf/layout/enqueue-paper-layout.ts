@@ -22,6 +22,7 @@ import {
 	layoutSidecarPath,
 	readLayoutSidecar,
 } from "@/lib/pdf/layout/io";
+import { canAnalyzeInBackground } from "@/lib/pdf/layout/model";
 import { callCommand } from "@/lib/platform/ipc";
 import { logger } from "@/lib/platform/logger";
 import {
@@ -135,6 +136,7 @@ export function enqueuePaperLayoutAnalysis(opts: {
 		try {
 			const cached = await readLayoutSidecar(paperAbsPath);
 			if (cached?.regions?.length) return;
+			if (!opts.focus && !(await canAnalyzeInBackground())) return;
 			await callCommand(
 				() =>
 					commands.jobLayoutAnalyzeEnqueue({

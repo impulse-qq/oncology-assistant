@@ -36,6 +36,7 @@ import {
 	layoutSidecarNeedsViewerReload,
 	layoutSidecarPath,
 } from "@/lib/pdf/layout/io";
+import { canAnalyzeInBackground } from "@/lib/pdf/layout/model";
 import { notifyError } from "@/lib/platform/notify";
 import { isTauri } from "@/lib/platform/tauri";
 import { openSettingsWindow } from "@/lib/shell/settings-window";
@@ -482,6 +483,7 @@ export function usePdfLayoutRun({
 				if (getLayoutDocumentResult(docId)) return;
 
 				// No paper folder (loose PDF): only the active tab can run in-viewer.
+				if (!(await canAnalyzeInBackground()) || cancelled) return;
 				if (layoutAutoStartedForDocRef.current === docId) return;
 				layoutAutoStartedForDocRef.current = docId;
 				startLayoutAnalysis({

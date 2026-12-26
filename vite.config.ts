@@ -72,9 +72,10 @@ export default defineConfig(async () => ({
 	server: {
 		port,
 		strictPort: true,
-		// iOS Simulator reaches the Mac dev server through the local network
-		// bridge; binding only to loopback makes localhost:1420 unreachable.
-		host: host || "0.0.0.0",
+		// Keep desktop development local. The iOS simulator uses the Mac bridge.
+		host:
+			host ||
+			(process.env.TAURI_ENV_PLATFORM === "ios" ? "0.0.0.0" : "127.0.0.1"),
 		// WebViews persist the HTTP cache across dev sessions on the same port.
 		// Do not let a cached dependency outlive a rebuilt prebundle.
 		headers: { "Cache-Control": "no-store" },

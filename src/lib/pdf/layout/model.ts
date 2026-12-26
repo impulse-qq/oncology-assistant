@@ -19,6 +19,14 @@ export async function getLayoutModelStatus(): Promise<LayoutModelStatus | null> 
 	return callCommand(() => commands.layoutModelStatus());
 }
 
+/** Background viewing and import cannot initiate a download or remote analysis. */
+export async function canAnalyzeInBackground() {
+	return (
+		loadSettings().layout.backend === "local" &&
+		!!(await getLayoutModelStatus())?.ready
+	);
+}
+
 function modelDownloadSpec() {
 	return { kind: "modelDownload" } as const;
 }
