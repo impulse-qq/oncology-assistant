@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.1.5",
+			"releaseDate": "2026-12-27",
+			"summary": {
+				"zh-CN": "### Windows 与 Linux 桌面预览版\n\n- Windows 64 位用户可双击安装包，选择简体中文或英文。安装包内含 WebView2 离线安装程序。\n- Windows 和 Linux 包都提供本机 PDF 阅读、离线词典和中英文扫描识别。首次打开后，可在文献库添加演练 PDF。\n- 升级前请导出工作台数据并备份知识库。预览版需手动更新。",
+				"en": "### Windows and Linux desktop preview\n\n- The Windows x64 installer offers Simplified Chinese and English and includes the WebView2 offline installer.\n- Both platforms include local PDF reading, a dictionary and English and Simplified Chinese OCR. Add a practice PDF in the library to get started.\n- Export your workspace and back up your vault before upgrading. Updates are manual during the preview."
+			}
+		},
+		{
 			"tag": "v0.1.4",
 			"releaseDate": "2026-12-26",
 			"summary": {
@@ -37,8 +45,8 @@
 			"tag": "v0.1.0",
 			"releaseDate": "2026-12-26",
 			"summary": {
-				"zh-CN": "首个内部桌面原型。",
-				"en": "Initial internal desktop prototype."
+				"zh-CN": "### 桌面原型\n\n- 首个内部桌面原型。",
+				"en": "### Desktop prototype\n\n- Initial internal desktop prototype."
 			}
 		}
 	]
