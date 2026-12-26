@@ -1,13 +1,8 @@
 /** Offline development evaluation against the exact same ranker as the desktop UI. */
-import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import {
-	missingNamedTerms,
-	rank,
-	segment,
-} from "../../src/lib/paper/oncology/evidence.ts";
+import { writeFileSync } from "node:fs";
+import { missingNamedTerms, rank } from "../../src/lib/paper/oncology/evidence.ts";
+import { loadCatalog, read, selectFour } from "./catalog.mjs";
 
-const read = (f) => JSON.parse(readFileSync(f, "utf8"));
 const [input, output, split = "development", mode = "guarded"] =
 	process.argv.slice(2);
 if (!["guarded", "rank-only", "wording"].includes(mode))
@@ -18,43 +13,13 @@ if (!input || !output || !["development", "holdout"].includes(split))
 	throw new Error(
 		"Expected corpus, output and optional split (development or holdout)",
 	);
-const root = new URL(
-	split === "development" ? "./" : "./holdout/",
-	import.meta.url,
-);
-const manifest = read(new URL("corpus.json", root));
-const cases = read(new URL("cases.json", root));
-const data = read(input);
-const catalog = [];
-for (const entry of manifest) {
-	const doc = data.find((d) => d.id === entry.id);
-	if (
-		!doc?.license.includes(entry.license) ||
-		doc.sections.length !== entry.paragraphs
-	)
-		throw new Error(`Missing article or changed license ${entry.id}`);
-	const body = doc.sections.map((p) => p.text).join("\n");
-	if (createHash("sha256").update(body).digest("hex") !== entry.sha256)
-		throw new Error(`Article changed ${entry.id}`);
-	// Each paragraph is a stable source identifier. These XML files contain no PDF page numbers.
-	for (const [i, p] of doc.sections.entries()) {
-		catalog.push(...segment(`${doc.id}:${i + 1}`, null, p.text));
-	}
-}
-const labels = new Set(catalog.map((s) => s.paper));
+const { manifest, cases, root, labels, catalog } = loadCatalog(input, split);
 if (mode === "wording") {
 	// Keep the previously fixed paragraph targets. No new relevance judgments.
 	const variants = read(new URL("rephrased.json", root));
 	const rows = [];
 	for (const c of cases.filter((entry) => entry.targets.length)) {
-		const relevant = new Set(c.targets.map((key) => key.split(":")[0]));
-		// Conditional on the reader already knowing the relevant publication(s).
-		// Add other articles deterministically, without consulting the ranker.
-		const others = manifest
-			.map(({ id }) => id)
-			.filter((id) => !relevant.has(id))
-			.sort();
-		const selected = new Set([...relevant, ...others].slice(0, 4));
+		const selected = selectFour(manifest, c);
 		const short = catalog.filter((s) => selected.has(s.paper.split(":")[0]));
 		for (const language of ["zh", "en"]) {
 			for (const phrasing of ["original", "rephrased"]) {
