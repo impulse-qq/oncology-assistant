@@ -35,7 +35,15 @@ foreach ($binary in @($app, "$root\cli\agentero-cli.exe", "$root\pdfium\pdfium.d
 node scripts/release/check-desktop.mjs $app $root
 if ($LASTEXITCODE -ne 0) { throw 'Packaged reader check failed' }
 
-$desktop = Start-Process -FilePath $app -WorkingDirectory $env:RUNNER_TEMP -PassThru
+# Limit WebView2 automation to this one clean test launch on the hosted runner.
+$listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
+$listener.Start()
+$port = $listener.LocalEndpoint.Port
+$listener.Stop()
+$webviewTest = @{
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$port"
+}
+$desktop = Start-Process -FilePath $app -WorkingDirectory $env:RUNNER_TEMP -Environment $webviewTest -PassThru
 try {
     $until = [DateTime]::UtcNow.AddSeconds(90)
     do {
@@ -48,6 +56,8 @@ try {
         throw 'No responsive WebView2 desktop window appeared'
     }
     Write-Host "Visible WebView2 window: $($desktop.MainWindowTitle)"
+    node scripts/release/check-webview.mjs $port
+    if ($LASTEXITCODE -ne 0) { throw 'Welcome screen did not respond to language selection' }
 } finally {
     if (!$desktop.HasExited) {
         $null = $desktop.CloseMainWindow()

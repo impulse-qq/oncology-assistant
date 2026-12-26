@@ -94,6 +94,14 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+      - name: Save a clean first-run screenshot for the integration branch
+        if: github.ref == 'refs/heads/build/desktop'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-welcome
+          path: ${{ runner.temp }}/windows-welcome.png
+          if-no-files-found: error
+          retention-days: 7
 
   linux:
     name: Linux x86-64 · build and compare Debian, AppImage and Arch
