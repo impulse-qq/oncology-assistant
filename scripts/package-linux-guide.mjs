@@ -1,6 +1,6 @@
 /** Build the offline Chinese launch guide using the tested package screenshots. */
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 
@@ -13,7 +13,8 @@ const screens = resolve(process.argv[2]);
 const output = resolve(process.argv[3]);
 const report = process.argv[4] ? resolve(process.argv[4]) : null;
 if (output === report) throw new Error("Choose distinct output files");
-const link = (from, to) => encodeURI(relative(dirname(from), to));
+const link = (from, to) =>
+	encodeURI(relative(dirname(from), to).split(sep).join("/"));
 const reportLink = report ? link(output, report) : "说明与评测/检索评测.md";
 const exercises = [
 	["reading-practice.pdf", "阅读演练.pdf"],
@@ -39,6 +40,7 @@ const version = conf.version;
 const icon = png(join(repo, "src-tauri/icons/128x128.png"));
 function localPackages() {
 	const options = [
+		["Windows 64 位", ".exe", `Oncology-Assistant_${version}_x64-setup.exe`],
 		["Ubuntu / Debian", ".deb", `Oncology-Assistant_${version}_amd64.deb`],
 		[
 			"Arch / CachyOS",
@@ -287,7 +289,7 @@ nav{margin-bottom:20px}nav a.step{display:none}nav a.related{margin-top:0}
 </style></head>
 <body id="start">
 <header><div class="wrap">
-<div class="id"><img src="${icon}" alt="">Oncology Assistant<small>Linux x86-64 · ${version} 预览版</small></div>
+<div class="id"><img src="${icon}" alt="">Oncology Assistant<small>x86-64 桌面版 · ${version} 预览版</small></div>
 <h1>${heading}</h1>
 <p>${intro}</p>
 <p>仅供文献学习与科研。请核对原始论文，勿用于个体诊疗决策。</p>
