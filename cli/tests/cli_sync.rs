@@ -676,7 +676,7 @@ fn sync_connect_s3_sets_updates_and_clears_min_request_interval_ms_and_surfaces_
         .stdout(predicate::str::contains("min_request_interval_ms").not());
 
     // 4. Verify S3 mirror minRequestIntervalMs surfaces in `sync status`.
-    let sync_json_path = config_home.join("agentero/sync.json");
+    let sync_json_path = config_home.join("oncology-assistant/sync.json");
     let mut stored: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&sync_json_path).unwrap()).unwrap();
     let entry = stored["vaults"]
