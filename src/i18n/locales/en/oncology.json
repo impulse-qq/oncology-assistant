@@ -70,7 +70,7 @@
 	"restore": "Restore backup",
 	"scope": "Includes topics, records, reading status, workspace notes and the last 120 searches for this library. Back up the entire library separately for PDFs and original notes. Plaintext, without keys.",
 	"replace": "Replace this workspace? Imported subscriptions will be paused.",
-	"invalid": "Incompatible or corrupt backup. Your data has not changed.",
+	"invalid": "Unable to read this backup. Check its contents, version and the 64 MiB file limit. Your existing data is unchanged.",
 	"service": "Model service",
 	"base": "API base (including /v1)",
 	"model": "Model",

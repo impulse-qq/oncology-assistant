@@ -1,5 +1,5 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
+import { readTextFile, stat, writeTextFile } from "@tauri-apps/plugin-fs";
 import { commands } from "@/generated/bindings";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { callCommand } from "@/lib/platform/ipc";
@@ -62,6 +62,11 @@ export async function selectBackup() {
 		filters: [{ name: "JSON", extensions: ["json"] }],
 	});
 	if (!file) return null;
+	// Avoid loading an unbounded, user-selected file into the WebView. Allow
+	// extra whitespace in backups written by earlier desktop previews.
+	const info = await stat(file);
+	if (!info.isFile || info.size > 64 * 1024 * 1024)
+		throw new Error("Expected a workspace backup up to 64 MiB");
 	const data = workspaceSchema.parse(JSON.parse(await readTextFile(file)));
 	// An imported file must never initiate network requests on its own.
 	return {
