@@ -36,6 +36,27 @@ do
 done
 cp resources/packaging/AppImage-Runtime-LICENSE.txt "$res/notices/"
 [[ -x "$app/usr/bin/oncology-assistant" && -x "$res/cli/agentero-cli" ]]
+# Tauri stamps its binary with a fixed-width bundle identifier before
+# packaging. This copy comes from an already staged Debian or Pacman tree.
+# Change only the unique marker in the temporary tree, before signing.
+node --input-type=module - "$app/usr/bin/oncology-assistant" <<'NODE'
+import { closeSync, openSync, readFileSync, writeSync } from "node:fs";
+const path = process.argv[2];
+const bytes = readFileSync(path);
+const marker = "__TAURI_BUNDLE_TYPE_VAR_";
+const at = bytes.indexOf(marker);
+if (at < 0 || at !== bytes.lastIndexOf(marker)) throw new Error("Unexpected Tauri bundle marker");
+const start = at + marker.length;
+if (!["DEB", "PAC", "UNK"].includes(bytes.toString("ascii", start, start + 3))) {
+  throw new Error("Expected a staged Linux binary");
+}
+const fd = openSync(path, "r+");
+try {
+  if (writeSync(fd, "APP", start, "ascii") !== 3) throw new Error("Short write");
+} finally {
+  closeSync(fd);
+}
+NODE
 # The symlink leaves the binary in usr/bin, keeping Tauri's resource lookup intact.
 ln -s usr/bin/oncology-assistant "$app/AppRun"
 cp "$app/usr/share/applications/Oncology Assistant.desktop" "$app/oncology-assistant.desktop"
