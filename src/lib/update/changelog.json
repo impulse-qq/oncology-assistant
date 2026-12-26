@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.1.4",
+			"releaseDate": "2026-12-26",
+			"summary": {
+				"zh-CN": "### 逐篇核对精读材料\n\n- 医学精读按论文列出选段。区分没有匹配片段和已排除全部片段。只发送部分论文时，按钮会写明篇数。\n- 收到解读后可看到哪些论文没有可定位的引文。勾选时和导出文件中都会显示实际引用篇数。请逐篇回查，确认引文能支持解读。\n- 模型引文过短或过长时，提示 8–400 字符的限制。整份解读未采用，仍可检查原文。\n- 升级前请分别备份知识库和工作台。",
+				"en": "### Check each paper before comparing\n\n- Reading now groups excerpts by paper. Distinguish missing matches from exclusions and see how many papers will be sent.\n- See which papers have no matching quotes. The selection and exported notes show how many papers they cite. Read each source to verify support.\n- A specific message explains the 8–400 character quote limit when a reply is discarded. Source passages remain available.\n- Back up your vault and workspace separately before upgrading."
+			}
+		},
+		{
 			"tag": "v0.1.3",
 			"releaseDate": "2026-12-26",
 			"summary": {
