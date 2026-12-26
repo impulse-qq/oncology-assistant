@@ -1092,6 +1092,7 @@
 	"about": {
 		"title": "About",
 		"starGithub": "Star us on GitHub",
+		"desktopDownloads": "Download installers",
 		"version": "Version {{version}}",
 		"logs": {
 			"label": "Logs",

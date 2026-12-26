@@ -1089,6 +1089,7 @@
 	"about": {
 		"title": "关于",
 		"starGithub": "在 GitHub 上给我们点星",
+		"desktopDownloads": "下载桌面版",
 		"version": "版本 {{version}}",
 		"logs": {
 			"label": "运行日志",

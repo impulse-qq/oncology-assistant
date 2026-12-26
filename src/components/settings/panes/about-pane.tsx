@@ -2,6 +2,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { appLogDir } from "@tauri-apps/api/path";
 import { openPath } from "@tauri-apps/plugin-opener";
 import {
+	Download,
 	FolderOpen,
 	Languages,
 	LoaderCircle,
@@ -32,6 +33,7 @@ import { clearLogs } from "@/lib/platform/logger";
 import { notifyError, notifySuccess } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { isTauri } from "@/lib/platform/tauri";
+import { getUpdateReleaseUrl } from "@/lib/update/release";
 
 const GITHUB_REPO_URL = "https://github.com/impulse-qq/oncology-assistant";
 
@@ -173,6 +175,14 @@ export function AboutPane() {
 							)}
 						</div>
 					</div>
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => openExternalUrl(getUpdateReleaseUrl())}
+					>
+						<Download data-icon="inline-start" aria-hidden />
+						{t("about.desktopDownloads")}
+					</Button>
 				</div>
 			</SettingsGroup>
 			{isTauri() ? (

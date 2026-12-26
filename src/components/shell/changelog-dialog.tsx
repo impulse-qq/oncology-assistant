@@ -62,6 +62,8 @@ function ReleaseSummary({ markdown }: { markdown: string }) {
 
 function FullReleaseLink({ version }: { version: string }) {
 	const { t } = useTranslation("settings");
+	// These builds were distributed locally without GitHub releases.
+	if (/^0\.1\.[0-4]$/.test(version)) return null;
 	const url = getUpdateReleaseUrl(version);
 	return (
 		<Button variant="ghost" size="sm" asChild className="text-muted-foreground">
