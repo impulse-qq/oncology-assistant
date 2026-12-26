@@ -1,6 +1,6 @@
 # Linux 预览版维护说明
 
-安装与阅读流程见 [ONCOLOGY.md](ONCOLOGY.md)。本文只供构建和维护人员使用。
+安装与阅读流程见 [ONCOLOGY.md](ONCOLOGY.md)。GitHub 上的 Windows 与 Linux 双平台发布见[发布说明](RELEASING.md)。下文记录 0.1.4 本地 Linux 环境、离线指南和测试签名，供维护人员复现。
 
 ## 代码位置
 

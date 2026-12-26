@@ -1,12 +1,16 @@
 # Oncology Assistant · 肿瘤学文献工作台
 
+**[下载 Windows 与 Linux 桌面版](https://github.com/impulse-qq/oncology-assistant/releases)** · [安装说明](ONCOLOGY.md) · [English](README.en.md)
+
+Windows 64 位用户请在最新预览版中选择 **`x64-setup.exe`** 结尾的文件，双击安装，在开始菜单打开 **Oncology Assistant**。支持简体中文和英文。预览版尚无 Windows 代码签名，系统可能提示未知发布者。Linux 用户可选 `.deb`、`.AppImage` 或 Arch 软件包。两端都无需命令行或另装 Agent。
+
 基于 [Agentero](https://github.com/poco-ai/Agentero) 的独立桌面分支，面向文献学习和科研。打开应用，选择知识库，进入侧栏的 **肿瘤学工作台**。可离线阅读、保存带页码的摘录、安排复习、对比原文和笔记，也可联网追踪 PubMed。调用模型前可以预览将要发送的材料。
 
 第一次可在 **本地文献** 添加随包的三页演练 PDF，加入待读并选中，在 **证据检索** 中搜索 `READ-204`，保存高亮句，再从摘录回到第 2 页。这个流程不需要联网或密钥。
 
-**[安装与首次使用](ONCOLOGY.md)** · [测试记录与发布范围](PREVIEW.md) · [检索评测](evaluation/oncology/README.md) · [开发与打包](LINUX-PREVIEW.md) · [上游许可](LICENSE)
+**[安装与首次使用](ONCOLOGY.md)** · [测试记录与发布范围](PREVIEW.md) · [检索评测](evaluation/oncology/README.md) · [双平台发布](RELEASING.md) · [开发与本地打包](LINUX-PREVIEW.md) · [上游许可](LICENSE)
 
-本分支的 Linux x86-64 预览包由本地构建产生。下面保留的上游下载地址、账号、更新和其他平台说明均适用于原版 Agentero。不要用上游安装包覆盖本分支。核心工作流无需命令行或另装 Agent。
+升级前请导出工作台数据，关闭应用，备份整个知识库。下方折叠区域内的下载链接、账号和更新说明属于原版 Agentero。
 
 <details>
 <summary>展开原版 Agentero 说明</summary>

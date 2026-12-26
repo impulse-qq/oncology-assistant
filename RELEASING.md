@@ -1,0 +1,39 @@
+# 发布 Windows 和 Linux 桌面版
+
+用户请从 [GitHub Releases](https://github.com/impulse-qq/oncology-assistant/releases) 下载安装包，按[使用手册](ONCOLOGY.md)操作。以下步骤供本仓库的维护人员使用。
+
+## 从 GitHub 网页打包
+
+1. 在 [Actions → Desktop release](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml) 点 **Run workflow**，选择分支。默认只构建。希望先验证待合并的代码时，选择该分支即可。
+2. 打开运行记录。Windows 和 Linux 分别编译。成功后可在 **Artifacts** 下载 `installers-windows-x64`、`installers-linux-x64` 以及含校验清单和发布文案的 `release-metadata`。这些测试用的 ZIP 保存 7 天。解压后再安装。
+3. 正式向用户提供某个版本时，先核对下文的版本准备步骤，在 **main** 上运行并勾选 **发布到 GitHub Releases**。工作流会重新构建和验收，给通过的提交创建版本标签，并在同一条 Release 中发布全部安装文件。默认分支在构建期间有新提交时，请从新提交重新运行。
+4. 点开 [Releases](https://github.com/impulse-qq/oncology-assistant/releases)，检查下载链接和四份安装包。版本号以 `0.` 开头时标记为 **Pre-release**。提供给用户的链接应指向该版本或 Releases 列表，预览版可能不在 GitHub 的 Latest 链接下显示。
+
+也可向本仓库推送 `vX.Y.Z` 标签来发布。标签必须与桌面版本完全相同，提交必须已进入默认分支。选择一种入口即可。推送到 `build/desktop` 会自动试打包，后来的推送会取消该分支仍在运行的旧构建。普通 `main` 推送只触发日常 CI。
+
+## 版本准备
+
+- 更新 [Tauri 配置](src-tauri/tauri.conf.json) 的 `version`，例如 `0.1.5`。在[更新记录](src/lib/update/changelog.json)最前面写入同版标签、发布日期、中文和英文小标题与项目列表。内部 Rust 和 npm 版本沿用兼容约定，安装包和标签以 Tauri 版本为准。
+- 复查[发布范围](PREVIEW.md)、[安装说明](ONCOLOGY.md)和[下载文案生成脚本](scripts/release/verify-assets.sh)。公开版本不重复使用旧版本号。
+- 在仓库的 **Settings → Secrets and variables → Actions → Variables** 中，可设置用于 PubMed 请求的项目邮箱 `ONCOLOGY_NCBI_CONTACT`。请使用可公开、有人查收的地址。该值会编译进桌面程序，留空时沿用仓库的 noreply 标识，无法接收运维通知。扩大分发前请按 [NCBI 开发者说明](https://www.ncbi.nlm.nih.gov/books/NBK25501/pdf/Bookshelf_NBK25501.pdf#page=23)核对联系信息。
+- 工作流使用 GitHub 自动提供的令牌。构建任务仅读取仓库，证明任务可签发 GitHub 构建证明，只有发布任务可写入标签和 Release。请勿把模型密钥、个人资料库、测试签名私钥或上游发布凭据放进源码或安装包。
+
+## 产物和验收
+
+| 产物 | 构建及验证 |
+| --- | --- |
+| `Oncology-Assistant_X.Y.Z_x64-setup.exe` | Windows Server 2025 x64、MSVC、NSIS。当前用户安装，含 [WebView2 离线安装程序](https://v2.tauri.app/distribute/windows-installer/)。在含中文和空格的目录安装，检查版本、运行库、阅读功能、可响应窗口、欢迎页语言选择及卸载。 |
+| `Oncology-Assistant_X.Y.Z_amd64.deb` | 在 Debian 12 中编译，在新的 Ubuntu 24.04 运行器安装，检查桌面入口、PDF 及 Xvfb 中的窗口。 |
+| `Oncology-Assistant-X.Y.Z-x86_64.AppImage` | 复用 Debian 安装树，固定 appimagetool 1.9.1 和 type2-runtime 20251108，先核对工具散列。便携包依赖系统的 GTK 和 WebKitGTK 等组件。 |
+| `oncology-assistant-bin-X.Y.Z-1-x86_64.pkg.tar.zst` | 用 Tauri 的 PKGBUILD 和同次编译结果构建。非 root 账号运行 makepkg，保留 Arch 运行时依赖。 |
+| `SHA256SUMS` | 仅列以上四个安装包。每个文件的 SHA-256 均用于[构建证明](https://github.com/impulse-qq/oncology-assistant/attestations)。 |
+
+[桌面验收脚本](scripts/release/check-desktop.mjs)在新的缓存目录中让已安装的桌面程序解析两份随包 PDF，检查普通页与扫描页中的 `READ-204`、扫描页中文和识别索引、词典、语言文件散列及第三方声明。安装目录中的内部助手另测导入、回查与抽取。[Linux 包比对](scripts/verify-linux-preview.sh)解出三份包，除类型标记和便携运行时许可外，要求所有共享文件相同。
+
+[构建证明](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)可用于核对来源。Windows Authenticode 证书需单独配置，此预览版会提示用户尚无代码签名。历史 Linux 本地包的 OpenPGP 测试密钥不参与 GitHub 发布。
+
+## 异常处理
+
+- 任一平台构建或验收失败，发布任务跳过。先查第一个出错步骤。外部服务临时故障可在原记录点 **Re-run failed jobs**。改动代码后应从新提交重新构建。
+- [发布脚本](scripts/release/publish.sh)先核对标签和清单，创建草稿并上传，最后比对 GitHub 返回的五个文件名和散列。若上传或比对失败，请查看草稿和日志。确认是本次失败产生的草稿后，在 GitHub 中单独清理该草稿再重试。脚本不覆盖已存在的版本或强制移动标签。
+- 已发布的版本发现问题时，保留原版本记录，使用新版本号发行修复包。预览版手动升级，提醒用户导出工作台并备份整个知识库。

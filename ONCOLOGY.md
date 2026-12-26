@@ -4,12 +4,24 @@
 
 ## 安装与首次打开
 
+打开 [Oncology Assistant 下载页](https://github.com/impulse-qq/oncology-assistant/releases)，选择最新的桌面预览版。展开 **Assets**，按系统只下载一个安装文件。标有 **Source code** 的压缩包供开发使用。
+
+### Windows 64 位（Intel / AMD）
+
+1. 下载文件名以 **`_x64-setup.exe`** 结尾的安装包。它内含 WebView2 离线安装程序、PDF 引擎、离线词典、英文和简体中文 OCR 资源。
+2. 双击安装包，选择简体中文或英文，按向导为当前用户安装。安装后从开始菜单打开 **Oncology Assistant**。日常阅读不需要打开终端、安装开发工具或单独启动后台服务。
+3. 首次打开可在欢迎页切换语言，选外观并新建一个空知识库。第一次试用请使用演练文件或完整副本。升级前先按本页末尾的说明做两份备份。
+
+本预览版尚无 Windows 代码签名，系统可能提示未知发布者。请确认下载页属于 `impulse-qq/oncology-assistant`，用可信校验工具对照同版 `SHA256SUMS`。来源不明、校验值不符或单位有安装限制时，请停止安装并联系管理员。
+
+### Linux 64 位（Intel / AMD）
+
 - **Ubuntu 24.04 或 Debian 12，64 位 Intel / AMD**。在文件管理器中用系统软件安装器打开 `.deb`，按提示安装。若系统没有关联本地包，可在软件中心选择支持本地 Debian 包的图形安装器。系统可能需要联网补齐 WebKitGTK、GTK、中文字体等依赖。
 - **Arch 系，64 位 Intel / AMD**。用支持本地包的图形软件管理器打开 `.pkg.tar.zst`。无需解压，也不必另装原版 Agentero。
 - **Linux 便携预览版，64 位 Intel / AMD**。系统已有 WebKitGTK 4.1、GTK 3、glibc 2.36 或以上版本、libsecret 和可用的 FUSE 时，可直接打开 `.AppImage`。如果文件管理器询问，请在文件属性的权限里允许作为程序执行。若系统缺少依赖，优先选用匹配系统的安装包。便携版的资料和设置仍在个人目录中。
 - 安装包用户从应用菜单选择 **Oncology Assistant**。首次进入可切换简体中文或英文，选择外观，创建个人知识库。为了保留原有资料，建议先用新的空文件夹或原知识库的完整副本。避免两个程序同时编辑同一资料目录。
 
-本版提供本地测试包。核对随附的版本说明和校验信息，只安装来源可信的文件。Windows、macOS 和 ARM 尚未验收。
+本次 GitHub 发布提供 Windows 与 Linux 的 x86-64 安装文件。macOS 和 ARM 设备尚无对应安装包。
 
 ### 先用示例走一遍
 
@@ -140,6 +152,8 @@ PubMed 检索、按标识导入、打开来源、调用模型与在线翻译等�
 3. 在目标知识库打开 **恢复备份**，选择自己导出的 JSON，检查条目数量再确认替换。会覆盖当前工作台，请先保留现有备份。恢复的订阅自动暂停，复查后手动恢复。先打开几条摘录，核对文件和页码。草稿只在当前知识库会话中保留。
 4. 当前为手动升级。先做以上两份备份，再关闭应用并安装同来源的新版本。异常时关闭应用，保留现状副本，用兼容版本和备份重建，不要直接覆盖唯一的资料目录。卸载程序时保留个人资料，若需删除服务密钥请在卸载前单独清除。
 
-Linux 默认配置目录为 `~/.config/oncology-assistant`，工作台数据库为 `~/.local/share/oncology-assistant/oncology.sqlite`，自定义 XDG 目录时跟随其设置。主程序、配置、更新和深链与原版区分。共享同一知识库文件夹会共享其中的原文件和目录元数据。
+Windows 默认配置目录为 `%APPDATA%\oncology-assistant`，工作台数据库为其中的 `oncology.sqlite`。可将目录粘贴到资源管理器地址栏打开。卸载通过 Windows **设置 → 应用** 找到 **Oncology Assistant**。
+
+Linux 默认配置目录为 `~/.config/oncology-assistant`，工作台数据库为 `~/.local/share/oncology-assistant/oncology.sqlite`。两端自定义 XDG 目录时跟随其设置。主程序、配置、更新和深链与原版区分。共享同一知识库文件夹会共享其中的原文件和目录元数据。
 
 更多实测结果与限制见[预览记录](PREVIEW.md)。

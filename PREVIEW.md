@@ -1,18 +1,25 @@
-# Oncology Assistant 0.1.4 · Linux x86-64 本地预览
+# Oncology Assistant 0.1.5 · Windows 与 Linux 桌面预览
 
 本版供小范围研究试用。建议先用虚构演练文件熟悉保存、回查和恢复，再复制一份自己的资料做验证。参见[使用手册](ONCOLOGY.md)和[检索评测](evaluation/oncology/README.md)。
 
-## 选一个文件
+## 在 [GitHub Releases](https://github.com/impulse-qq/oncology-assistant/releases) 选一个文件
 
 | 使用环境 | 打开方式 |
 | --- | --- |
-| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.1.4_amd64.deb` |
-| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.1.4-1-x86_64.pkg.tar.zst` |
-| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.1.4-x86_64.AppImage` 设为允许执行，直接打开 |
+| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.1.5_x64-setup.exe`，按向导安装 |
+| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.1.5_amd64.deb` |
+| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.1.5-1-x86_64.pkg.tar.zst` |
+| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.1.5-x86_64.AppImage` 设为允许执行，直接打开 |
 
-三份文件来自同一次桌面编译。除 Tauri 的包类型标识与便携版附带的运行时许可外，9,778 个共有文件已逐一比对。选择一种即可。如果系统没有可用的本地软件包管理器，可优先试用便携版。系统组件与字体仍由 Linux 提供。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。初次联网检索会向 NCBI 提交主题和日期。兼容模型服务需要单独配置，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
+Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次编译结果。Windows 安装包包含 WebView2 离线安装程序，Linux 依赖系统提供 WebKitGTK、GTK 和字体。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。初次联网检索会向 NCBI 提交主题和日期。兼容模型服务需要单独配置，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
 
 ## 版本变化
+
+### 0.1.5
+
+- Windows 64 位用户可以从安装向导选择简体中文或英文。应用安装到当前用户的目录，使用开始菜单启动。
+- 每个 GitHub 预览版把 Windows 安装包、三种 Linux 格式和同版 `SHA256SUMS` 放在一起。无需另外安装原版 Agentero、命令行工具或模型。
+- 继续支持 0.1.4 的本地阅读演练和医学精读。升级需手动安装，建议先按下文备份。
 
 ### 0.1.4
 
@@ -45,11 +52,17 @@
 
 ## 数据与升级
 
-本地应用标识为 `io.github.impulse-qq.oncology-assistant`，深链为 `oncology-assistant://`。Linux 上使用独立配置目录和按知识库路径区分的工作台数据库。与原版共存时，使用不同的知识库副本。应用不会从原版发布源自动更新。
+本地应用标识为 `io.github.impulse-qq.oncology-assistant`，深链为 `oncology-assistant://`。两端均使用独立配置目录和按知识库路径区分的工作台数据库。与原版共存时，使用不同的知识库副本。应用不会从原版发布源自动更新。
 
 升级前导出工作台 JSON，关闭程序并复制整个知识库，务必包含隐藏文件。保留旧版本备份。遇到失败先保全现状，再用与原备份匹配的版本在新目录中恢复，避免直接让旧程序写入升级过的数据。当前工作台上限为 50 个检索主题、10,000 条题录和 48 MiB 序列化内容。导入文件上限为 64 MiB。接近上限时请导出备份，另建知识库存放新资料。
 
-## 验证范围
+## 0.1.5 发布检查
+
+[GitHub Actions](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml) 在 Windows Server 2025 x64 上测试安装、启动与卸载，在 Debian 12 环境构建三种 Linux 包，并将 Debian 包安装到独立的 Ubuntu 24.04 运行器。两边均调用安装后的桌面程序读取演练 PDF，检查扫描件中英文识别、词典及内置助手的导入和页码回查。
+
+Windows 运行器已带系统组件，不能覆盖每一种个人电脑的系统版本、组策略、显卡驱动或安全软件环境。发布页附对应构建记录。安装后可在「本地文献」中分别添加普通演练与扫描演练，试搜 `READ-204`。
+
+## 0.1.4 及更早版本的本地验证
 
 | 环境 | 实测流程与边界 |
 | --- | --- |
@@ -84,6 +97,8 @@
 
 ## 签名与限制
 
-安装文件和 SHA256SUMS 均带单独的 OpenPGP 测试签名。公钥与签名存放在「校验与签名」文件夹，指纹为 `B6C0 C18D EA03 734B EE09 0236 B596 5E1E 7F28 21C1`。仅用于核对本次本地构建，发布者身份尚未获得独立认证。无需把此公钥加入操作系统的可信密钥。此版本未启用自动升级、远程发布、付费托管服务或常驻追踪。
+GitHub 版本附 SHA-256 校验清单和[构建来源证明](https://github.com/impulse-qq/oncology-assistant/attestations)。预览版未使用 Windows Authenticode 签名，Windows 可能提示未知发布者。没有启用自动升级。
+
+0.1.4 本地包使用独立的 OpenPGP 测试签名，指纹为 `B6C0 C18D EA03 734B EE09 0236 B596 5E1E 7F28 21C1`。该密钥只用于历史本地构建，无需加入操作系统的可信密钥。
 
 桌面工作台面向个人知识库。摘要对比只显示匹配句。PDF 双栏、连字、扫描件、图表和重复文本可能使提取遗漏或只能跳到对应页。生成文字、候选清单和自动标记不构成临床判断。没有经过独立研究者验收。其他平台、长期使用和生产签名仍待验证。
