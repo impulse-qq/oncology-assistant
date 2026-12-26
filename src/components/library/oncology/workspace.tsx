@@ -1,3 +1,4 @@
+import { resolveResource } from "@tauri-apps/api/path";
 import {
 	BookMarked,
 	BookOpenCheck,
@@ -88,6 +89,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 		failures,
 	} = useReadingWorkspace(vault);
 	const library = useLibraryStore((s) => s.papers);
+	const libraryBusy = useLibraryStore((s) => Boolean(s.ioBusy));
 	const [open, setOpen] = useState(false);
 	const [tab, setTab] = useState<Tab>("discover");
 	const [query, setQuery] = useState("");
@@ -178,6 +180,21 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 				next.delete(p.id);
 				return next;
 			});
+		}
+	}
+	async function practice() {
+		try {
+			setError("");
+			const filePath = await resolveResource("practice/reading-practice.pdf");
+			if (!matchesVault(vault, getVaultPath())) return;
+			setFilter("");
+			await importLocalPdf({
+				entries: [{ filePath, title: t("practiceTitle") }],
+				parentDir: "papers",
+				vaultPath: vault,
+			});
+		} catch (e) {
+			setError(errorText(e));
 		}
 	}
 	const list =
@@ -587,6 +604,14 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 													{t("pickLocal")}
 												</p>
 												<Button
+													variant="outline"
+													disabled={libraryBusy}
+													onClick={() => void practice()}
+												>
+													{t("practice")}
+												</Button>
+												<Button
+													disabled={libraryBusy}
 													onClick={() => {
 														setOpen(false);
 														void importLocalPdf({ parentDir: "papers" });

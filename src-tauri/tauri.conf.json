@@ -71,6 +71,7 @@
       "adapters/**/*",
       "rtex/tex/**/*",
       "dictionary/*",
+      "practice/*",
       "notices/*"
     ],
     "icon": [

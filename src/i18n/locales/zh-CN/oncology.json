@@ -40,6 +40,8 @@
 	"begin": "输入英文主题，或从下列示例开始。也可从本地文献选择已导入的论文。",
 	"pickLocal": "将已导入的论文加入待读。PDF 和原有批注保留在本地文献库。",
 	"importPdf": "导入 PDF",
+	"practice": "添加演练 PDF",
+	"practiceTitle": "阅读演练 · 虚构示例（检索 READ-204）",
 	"filter": "按标题、PMID、DOI 或期刊筛选",
 	"enqueue": "加入待读",
 	"open": "打开论文",

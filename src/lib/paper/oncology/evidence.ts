@@ -190,7 +190,11 @@ export function missingNamedTerms(segments: Segment[], question: string) {
 		const text = searchable(s.text);
 		const words = new Set(text.match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) || []);
 		for (const name of names.keys()) {
-			if (words.has(name) || (Object.hasOwn(aliases, name) && aliases[name].test(text))) names.delete(name);
+			if (
+				words.has(name) ||
+				(Object.hasOwn(aliases, name) && aliases[name].test(text))
+			)
+				names.delete(name);
 		}
 		if (!names.size) break;
 	}
