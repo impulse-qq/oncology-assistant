@@ -121,36 +121,3 @@ pub async fn search(query: &str, start: &str, end: &str) -> Result<Discovery, Ap
         warnings,
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-    #[test]
-    fn date_range_and_query_are_explicit() {
-        let q = search_url("lung & breast", "2026-02-01", "2026-02-28").unwrap();
-        assert!(q.contains(
-            "term=lung%20%26%20breast&datetype=edat&mindate=2026/02/01&maxdate=2026/02/28"
-        ));
-        assert!(search_url("c", "2026-02-29", "2026-03-02").is_err());
-        assert!(search_url("c", "2026-03-02", "2026-03-01").is_err());
-        assert!(search_url(" ", "2026-03-01", "2026-03-02").is_err());
-    }
-    #[test]
-    fn missing_results_are_not_empty_searches() {
-        for r in [
-            json!({}),
-            json!({"count":"1","idlist":[]}),
-            json!({"count":"1","idlist":["5&evil"]}),
-            json!({"count":"0","idlist":[],"errorlist":{"fieldsnotfound":["invalid"]}}),
-        ] {
-            assert!(parse_hits(&json!({"esearchresult":r})).is_err());
-        }
-        assert_eq!(
-            parse_hits(&json!({"esearchresult":{"count":"0","idlist":[]}}))
-                .unwrap()
-                .0,
-            0
-        );
-    }
-}

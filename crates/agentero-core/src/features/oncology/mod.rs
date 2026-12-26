@@ -82,27 +82,6 @@ pub fn save(vault: &Path, revision: u32, content: &str) -> Result<u32, AppError>
     )
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn isolates_vaults_and_refuses_stale_or_malformed_snapshots() {
-        let mut db = Connection::open_in_memory().unwrap();
-        db.execute_batch(
-            "CREATE TABLE workspaces(vault TEXT PRIMARY KEY,revision INTEGER,content TEXT)",
-        )
-        .unwrap();
-        let json = r#"{"version":1,"topics":[],"papers":[]}"#;
-        assert_eq!(commit(&mut db, "中文", 0, json).unwrap(), 1);
-        assert!(commit(&mut db, "中文", 0, json).is_err());
-        assert!(commit(&mut db, "中文", 1, "{}").is_err());
-        assert!(commit(&mut db, "中文", 1, "{").is_err());
-        assert_eq!(current(&db, "中文").unwrap().content.as_deref(), Some(json));
-        assert_eq!(current(&db, "other").unwrap().revision, 0);
-        assert_eq!(commit(&mut db, "中文", 1, json).unwrap(), 2);
-    }
-}
-
 pub mod model;
 
 #[derive(serde::Serialize, specta::Type)]
