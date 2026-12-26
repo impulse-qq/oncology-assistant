@@ -256,11 +256,16 @@
 	white-space: pre-wrap;
 	user-select: text;
 }
-.oa-table td {
+.oa-table td,
+.oa-table th[scope="col"] {
 	width: 38%;
 	min-width: 215px;
 }
-.oa-table th {
+.oa-table .oa-title {
+	max-height: 14vh;
+	overflow: auto;
+}
+.oa-table th[scope="row"] {
 	min-width: 112px;
 	position: sticky;
 	left: 0;
@@ -274,6 +279,6 @@
 	background: var(--oa-bar);
 	font-weight: 600;
 }
-.oa-table tr:first-child th {
+.oa-table tr:first-child th[scope="row"] {
 	z-index: 2;
 }

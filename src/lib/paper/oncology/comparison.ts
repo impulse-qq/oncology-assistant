@@ -18,10 +18,28 @@ const rules = {
 		/\b(limitation|limited by|not statistically significant|did not|no significant|failed to|not powered)\b/i,
 };
 export type Field = keyof typeof rules;
-export const fields = Object.keys(rules) as Field[];
-export function cues(paper: Paper) {
-	const sentences = (paper.summary || "").split(/(?<=[.?!])\s+(?=[A-Z0-9])/);
-	return fields.map((key) => sentences.find((s) => rules[key].test(s)) || "");
+const fields = Object.keys(rules) as Field[];
+export const abstractKeys = [
+	"PMID",
+	"DOI",
+	"source",
+	"journal",
+	"date",
+	...fields,
+] as const;
+export function abstractColumn(p: Paper) {
+	const sentences = (p.summary || "").split(/(?<=[.?!])\s+(?=[A-Z0-9])/);
+	const cues = {} as Record<Field, string>;
+	for (const key of fields)
+		cues[key] = sentences.find((s) => rules[key].test(s)) || "";
+	return {
+		PMID: p.pmid || "",
+		DOI: p.doi || "",
+		source: sourceLink(p),
+		journal: p.journal || "",
+		date: p.date || "",
+		...cues,
+	};
 }
 export function csvCell(value: string) {
 	// Prevent source titles, notes or quotations becoming spreadsheet formulas.
@@ -31,17 +49,15 @@ export function csvCell(value: string) {
 export function csv(papers: Paper[], labels: string[], zh = false) {
 	const rows = [
 		labels,
-		...papers.map((p) => [
-			p.title,
-			p.pmid || "",
-			p.doi || "",
-			sourceLink(p),
-			p.journal || "",
-			p.date || "",
-			...cues(p),
-			p.memo,
-			formatEvidence(p, zh),
-		]),
+		...papers.map((p) => {
+			const column = abstractColumn(p);
+			return [
+				p.title,
+				...abstractKeys.map((k) => column[k]),
+				p.memo,
+				formatEvidence(p, zh),
+			];
+		}),
 	];
 	return `\uFEFF${rows.map((r) => r.map(csvCell).join(",")).join("\r\n")}`;
 }

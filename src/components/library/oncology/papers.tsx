@@ -22,6 +22,7 @@ import {
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { notifyError } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
+import { EvidenceLocation } from "./evidence-location";
 
 export type Draft = {
 	memo: string;
@@ -244,24 +245,7 @@ export function PaperCard({
 									)}
 									<blockquote className="select-text">{e.quote}</blockquote>
 									<div className="oa-line">
-										{e.page ? (
-											<Button
-												size="sm"
-												variant="outline"
-												disabled={
-													!hasPdf || !!(e.libraryId && e.libraryId !== row?.id)
-												}
-												onClick={() => onOpen(e.page ?? undefined, e.quote)}
-											>
-												PDF · {e.page}
-											</Button>
-										) : (
-											<span className="oa-badge">{t("abstract")}</span>
-										)}
-										{e.page &&
-											(!hasPdf || (e.libraryId && e.libraryId !== row?.id)) && (
-												<small>{t("missingPdf")}</small>
-											)}
+										<EvidenceLocation entry={e} row={row} open={onOpen} />
 										<small>{e.saved}</small>
 										<label className="oa-line">
 											<input

@@ -876,7 +876,13 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 											</Button>
 										)}
 									{tab === "comparison" && (
-										<Comparison papers={chosen} report={setError} />
+										<Comparison
+											key={contextKey}
+											papers={chosen}
+											library={library}
+											open={openSource}
+											report={setError}
+										/>
 									)}
 									{(tab === "analysis" || tab === "evidence") && (
 										<EvidencePanel
