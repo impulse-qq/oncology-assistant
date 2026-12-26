@@ -205,7 +205,12 @@ async function extractArchive(response) {
 	fs.mkdirSync(tmp, { recursive: true });
 	const archive = path.join(tmp, "pdfium.tgz");
 	fs.writeFileSync(archive, contents);
-	execFileSync("tar", ["-xzf", archive, "-C", tmp], { stdio: "inherit" });
+	// Git Bash's GNU tar reads a Windows drive prefix such as C: as a
+	// remote host. A local filename works with both GNU tar and bsdtar.
+	execFileSync("tar", ["-xzf", path.basename(archive)], {
+		cwd: tmp,
+		stdio: "inherit",
+	});
 	fs.rmSync(archive, { force: true });
 	fs.rmSync(cacheDir, { recursive: true, force: true });
 	fs.mkdirSync(path.dirname(cacheDir), { recursive: true });
