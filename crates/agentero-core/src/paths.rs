@@ -260,7 +260,10 @@ mod tests {
     #[test]
     fn config_dir_ends_with_agentero() {
         let p = agentero_config_dir();
-        assert_eq!(p.file_name().and_then(|s| s.to_str()), Some("oncology-assistant"));
+        assert_eq!(
+            p.file_name().and_then(|s| s.to_str()),
+            Some("oncology-assistant")
+        );
     }
 
     #[test]
@@ -273,7 +276,10 @@ mod tests {
     #[test]
     fn cache_dir_ends_with_agentero() {
         let p = agentero_cache_dir();
-        assert_eq!(p.file_name().and_then(|s| s.to_str()), Some("oncology-assistant"));
+        assert_eq!(
+            p.file_name().and_then(|s| s.to_str()),
+            Some("oncology-assistant")
+        );
     }
 
     #[test]
@@ -293,7 +299,10 @@ mod tests {
     #[test]
     fn data_dir_ends_with_agentero() {
         let p = agentero_data_dir();
-        assert_eq!(p.file_name().and_then(|s| s.to_str()), Some("oncology-assistant"));
+        assert_eq!(
+            p.file_name().and_then(|s| s.to_str()),
+            Some("oncology-assistant")
+        );
     }
 
     #[test]
