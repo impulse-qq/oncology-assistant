@@ -144,6 +144,59 @@ export function segment(
 	return result;
 }
 
+// A generic match on "score" or "follow-up" is unsafe when a specifically
+// named measure is absent. Check the complete selection before ranking.
+export function missingNamedTerms(segments: Segment[], question: string) {
+	const names = new Map<string, string>();
+	for (const match of question
+		.normalize("NFKC")
+		.replace(/[‐‑‒–—−]/g, "-")
+		.matchAll(
+			/\b(?:[A-Z]{3,}[A-Z0-9]*(?:-[A-Za-z0-9]+)*|[A-Za-z]{2,}\d*-\d{3,}[a-zA-Z]?|[A-Z][a-z]{2,}(?=\s*(?:score\b|scale\b|index\b|instrument\b|questionnaire\b|评分|量表|指数|问卷)))\b/g,
+		)) {
+		const name = match[0].toLowerCase();
+		if (
+			!stop.has(name) &&
+			![
+				"pdf",
+				"doi",
+				"pmid",
+				"and",
+				"not",
+				"baseline",
+				"total",
+				"mean",
+				"median",
+				"average",
+				"overall",
+				"change",
+				"clinical",
+				"composite",
+				"high",
+				"low",
+			].includes(name)
+		)
+			names.set(name, match[0]);
+	}
+	if (names.size === 0) return [];
+	const aliases: Record<string, RegExp> = {
+		qol: /\bquality[- ]of[- ]life\b/,
+		hrqol: /\bhealth[- ]related quality[- ]of[- ]life\b/,
+		pfs: /\bprogression[- ]free survival\b/,
+		orr: /\b(?:overall|objective) response rate\b/,
+		rct: /\brandomi[sz]ed (?:controlled|clinical) trial\b/,
+	};
+	for (const s of segments) {
+		const text = searchable(s.text);
+		const words = new Set(text.match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) || []);
+		for (const name of names.keys()) {
+			if (words.has(name) || (Object.hasOwn(aliases, name) && aliases[name].test(text))) names.delete(name);
+		}
+		if (!names.size) break;
+	}
+	return [...names.values()];
+}
+
 export function rank(
 	segments: Segment[],
 	question: string,
@@ -279,11 +332,13 @@ export function readingPassages(
 		if (!own.length) continue;
 		const ranked = rank(
 			own,
-			question +
-				" " +
-				focus[mode] +
-				" methods results conclusion limitations survival endpoint",
-			true,
+			mode === "question"
+				? question
+				: question +
+						" " +
+						focus[mode] +
+						" methods results conclusion limitations survival endpoint",
+			mode !== "question",
 			12,
 		);
 		const ordered =

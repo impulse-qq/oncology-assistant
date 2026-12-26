@@ -10,6 +10,7 @@ import {
 } from "@/lib/paper/oncology/api";
 import {
 	type Analysis,
+	missingNamedTerms,
 	notes,
 	type Passage,
 	prompt,
@@ -116,6 +117,11 @@ export function EvidencePanel({
 					return;
 				}
 				all.push(...parts);
+			}
+			const missing = missingNamedTerms(all, question);
+			if (missing.length) {
+				report(t("missingTerms", { terms: missing.join(", ") }));
+				return;
 			}
 			const hits = offline
 				? rank(all, question, hop)

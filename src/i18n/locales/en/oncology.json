@@ -99,6 +99,7 @@
 	"privacy": "The entire user message is shown below, including your question and excerpts. No PDF file is sent. Check permission before sharing.",
 	"missing": "No text or abstract. Attach a searchable PDF or check OCR for scans.",
 	"noHits": "No matching evidence. Refine your question or try English keywords.",
+	"missingTerms": "Could not find {{terms}} in the selected text. Other matches alone cannot answer this question. Check the full name, spelling or PDF text and retry.",
 	"needModel": "Configure the service and model in Settings first.",
 	"needTwo": "Select two or more papers to compare.",
 	"findings": "Model findings to verify",
