@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/core/error";
@@ -24,8 +24,25 @@ import type { PaperLibraryRow } from "@/lib/paper/types";
 import { openExternalUrl } from "@/lib/platform/open-external";
 
 const modes = ["clinical", "basic", "review", "compare", "question"] as const;
+type Entry = Pick<Passage, "paper" | "page"> & {
+	quote: string;
+	claim?: string;
+};
+export type ReviewSession = {
+	question: string;
+	pdf: boolean;
+	hop: boolean;
+	mode: ReadingMode;
+	passages: Passage[];
+	preview: string;
+	result: Analysis | null;
+	saved: boolean;
+};
+
 export function EvidencePanel({
 	vault,
+	session,
+	cache,
 	offline,
 	papers,
 	library,
@@ -36,29 +53,42 @@ export function EvidencePanel({
 	report,
 }: {
 	vault: string;
+	session?: ReviewSession;
+	cache: (state: ReviewSession) => void;
 	offline: boolean;
 	papers: Paper[];
 	library: PaperLibraryRow[];
 	profile: Profile;
-	append: (result: Analysis) => Promise<boolean>;
-	open: (p: Paper, page: number) => void;
+	append: (entries: Entry[]) => Promise<boolean>;
+	open: (p: Paper, page: number, quote: string) => void;
 	busy: boolean;
 	report: (msg: string) => void;
 }) {
 	const { t, i18n } = useTranslation("oncology");
 	const zh = i18n.language.startsWith("zh");
-	const [question, setQuestion] = useState("");
-	const [pdf, setPdf] = useState(true);
-	const [hop, setHop] = useState(true);
+	const [question, setQuestion] = useState(session?.question ?? "");
+	const [pdf, setPdf] = useState(session?.pdf ?? true);
+	const [hop, setHop] = useState(session?.hop ?? false);
 	const [mode, setMode] = useState<ReadingMode>(
-		papers.length > 1 ? "compare" : "clinical",
+		session?.mode ?? (papers.length > 1 ? "compare" : "clinical"),
 	);
-	const [passages, setPassages] = useState<Passage[]>([]);
-	const [preview, setPreview] = useState("");
-	const [result, setResult] = useState<Analysis | null>(null);
+	const [passages, setPassages] = useState<Passage[]>(session?.passages ?? []);
+	const [preview, setPreview] = useState(session?.preview ?? "");
+	const [result, setResult] = useState<Analysis | null>(
+		session?.result ?? null,
+	);
 	const [working, setWorking] = useState(false);
-	const [saved, setSaved] = useState(false);
+	const [saved, setSaved] = useState(session?.saved ?? false);
 	const token = useRef(0);
+	useEffect(() => {
+		cache({ question, pdf, hop, mode, passages, preview, result, saved });
+	}, [cache, question, pdf, hop, mode, passages, preview, result, saved]);
+	useEffect(
+		() => () => {
+			token.current++;
+		},
+		[],
+	);
 	function clear() {
 		token.current++;
 		setWorking(false);
@@ -126,7 +156,7 @@ export function EvidencePanel({
 			if (id === token.current) setWorking(false);
 		}
 	}
-	function reference(s: Passage) {
+	function reference(s: Passage, quote = s.text) {
 		const paper = papers.find((p) => p.id === s.paper);
 		if (!paper) return null;
 		const href = sourceLink(paper);
@@ -135,8 +165,13 @@ export function EvidencePanel({
 			<div className="oa-line">
 				<span className="oa-badge">{s.id}</span>
 				<span className="min-w-0 flex-1 text-xs">{paper.title}</span>
-				{page !== null && linked(paper, library) ? (
-					<Button variant="outline" size="sm" onClick={() => open(paper, page)}>
+				{page !== null ? (
+					<Button
+						disabled={!linked(paper, library)?.has_pdf}
+						variant="outline"
+						size="sm"
+						onClick={() => open(paper, page, quote)}
+					>
 						PDF · {page}
 					</Button>
 				) : href ? (
@@ -224,12 +259,29 @@ export function EvidencePanel({
 				{working && (
 					<div role="status" className="oa-line">
 						{t("loading")}
-						<Button size="sm" variant="outline" onClick={clear}>
-							{t("cancel")}
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={() => {
+								if (preview) report(t("stopHint"));
+								clear();
+							}}
+						>
+							{t("discardResult")}
 						</Button>
 					</div>
 				)}
 			</section>
+			{pdf &&
+				papers.map(
+					(p) =>
+						linked(p, library)?.has_pdf &&
+						passages.some((s) => s.paper === p.id && s.page === null) && (
+							<p key={p.id} className="oa-status">
+								{p.title} · {t("abstractFallback")}
+							</p>
+						),
+				)}
 			{preview && (
 				<section className="oa-card">
 					<h3>
@@ -251,6 +303,7 @@ export function EvidencePanel({
 				<section className="oa-card">
 					<h3>{t("findings")}</h3>
 					<p>{t("warning")}</p>
+					{!result.accepted.length && <p>{t("noFinding")}</p>}
 					{result.rejected > 0 && (
 						<strong role="alert">
 							{t("rejected")} · {result.rejected}
@@ -262,7 +315,7 @@ export function EvidencePanel({
 							<blockquote className="my-2 select-text border-l-2 pl-3">
 								{f.quote}
 							</blockquote>
-							{reference(f.passage)}
+							{reference(f.passage, f.quote)}
 						</div>
 					))}
 					{result.gaps.length > 0 && (
@@ -278,7 +331,17 @@ export function EvidencePanel({
 							<Button
 								disabled={saved || busy}
 								onClick={async () => {
-									if (await append(result)) setSaved(true);
+									if (
+										await append(
+											result.accepted.map((f) => ({
+												paper: f.passage.paper,
+												page: f.passage.page,
+												claim: f.claim,
+												quote: f.quote,
+											})),
+										)
+									)
+										setSaved(true);
 								}}
 							>
 								{t(saved ? "saved" : "append")}
@@ -318,6 +381,28 @@ export function EvidencePanel({
 					<div className="oa-line">
 						{s.counter && <span className="oa-badge">{t("counter")}</span>}
 						{s.expanded && <span className="oa-badge">{t("expanded")}</span>}
+						{offline &&
+							(() => {
+								const pinned = papers
+									.find((p) => p.id === s.paper)
+									?.evidence?.some(
+										(e) => !e.claim && e.quote === s.text && e.page === s.page,
+									);
+								return (
+									<Button
+										disabled={busy || pinned}
+										variant="outline"
+										size="sm"
+										onClick={() =>
+											void append([
+												{ paper: s.paper, page: s.page, quote: s.text },
+											])
+										}
+									>
+										{t(pinned ? "saved" : "pin")}
+									</Button>
+								);
+							})()}
 					</div>
 					<div className="select-text leading-relaxed">{s.text}</div>
 				</article>

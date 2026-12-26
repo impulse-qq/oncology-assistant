@@ -12,6 +12,16 @@ const topicSchema = z
 		last: day.optional(),
 	})
 	.strict();
+const evidenceSchema = z
+	.object({
+		page: z.number().int().positive().nullable(),
+		quote: z.string().min(1).max(850),
+		claim: z.string().min(1).max(2000).optional(),
+		saved: day,
+		reviewed: z.boolean(),
+	})
+	.strict();
+export type Evidence = z.infer<typeof evidenceSchema>;
 const paperSchema = z
 	.object({
 		id,
@@ -30,6 +40,7 @@ const paperSchema = z
 		stage: z.enum(["new", "queue", "read"]),
 		due: day.optional(),
 		memo: z.string().max(100000),
+		evidence: z.array(evidenceSchema).optional(),
 	})
 	.strict();
 const runSchema = z
@@ -142,6 +153,44 @@ export function patchPaper(s: Workspace, paper: Paper) {
 	};
 }
 
+export function addEvidence(paper: Paper, entries: Evidence[]) {
+	const evidence = [...(paper.evidence || [])];
+	for (const entry of entries) {
+		if (
+			!evidence.some(
+				(e) =>
+					e.page === entry.page &&
+					e.quote === entry.quote &&
+					e.claim === entry.claim,
+			)
+		)
+			evidence.push(entry);
+	}
+	return entries.length ? { ...paper, evidence } : paper;
+}
+
+export function formatEvidence(paper: Paper, zh: boolean) {
+	return (paper.evidence || [])
+		.map((e) => {
+			const location = e.page ? `PDF p.${e.page}` : zh ? "摘要" : "Abstract";
+			const status = e.reviewed
+				? zh
+					? "已人工核查"
+					: "Manually reviewed"
+				: zh
+					? "待核查"
+					: "Needs review";
+			return [
+				`- ${location} · ${status} · ${e.saved}`,
+				e.claim ? `  AI · ${e.claim}` : "",
+				`  > ${e.quote}`,
+			]
+				.filter(Boolean)
+				.join("\n");
+		})
+		.join("\n\n");
+}
+
 export function collect(
 	s: Workspace,
 	topic: Topic,
@@ -172,6 +221,7 @@ export function collect(
 			stage: existing?.stage || "new",
 			due: existing?.due,
 			memo: existing?.memo || "",
+			evidence: existing?.evidence,
 		};
 		ids.add(id);
 		if (existing) papers[index] = paper;
@@ -194,7 +244,9 @@ export function collect(
 	};
 	return {
 		...s,
-		topics: s.topics.map((t) => (t.id === topic.id ? { ...t, last: end } : t)),
+		topics: s.topics.map((t) =>
+			t.id === topic.id && ids.size === result.total ? { ...t, last: end } : t,
+		),
 		papers: papers
 			.slice(s.papers.length)
 			.concat(papers.slice(0, s.papers.length)),
@@ -207,7 +259,7 @@ export function windowStart(topic: Topic, today: string) {
 	const normal = shift(today, 1 - topic.days);
 	if (!topic.last || topic.last >= normal) return normal;
 	const oldest = shift(today, -365);
-	return topic.last < oldest ? oldest : topic.last;
+	return [topic.last, oldest].sort()[1];
 }
 
 export function weekly(s: Workspace, today: string) {
@@ -260,6 +312,7 @@ export function digest(s: Workspace, today: string, zh: boolean) {
 			p.summary || (zh ? "未取得摘要" : "No abstract available"),
 			"",
 			p.memo,
+			formatEvidence(p, zh),
 		);
 	}
 	return lines.join("\n");

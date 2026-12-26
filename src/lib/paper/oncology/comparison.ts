@@ -1,4 +1,4 @@
-import { type Paper, sourceLink } from "./workspace";
+import { formatEvidence, type Paper, sourceLink } from "./workspace";
 
 // Keep the original sentence, including qualifiers. A match is a reading cue,
 // never a normalized effect estimate or a machine judgement about a study.
@@ -25,10 +25,10 @@ export function cues(paper: Paper) {
 }
 export function csvCell(value: string) {
 	// Prevent source titles, notes or quotations becoming spreadsheet formulas.
-	const clean = /^[\s\uFEFF]*[=+@-]/u.test(value) ? "'" + value : value;
-	return '"' + clean.replaceAll('"', '""') + '"';
+	const clean = /^[\s\uFEFF]*[=+@-]/u.test(value) ? `'${value}` : value;
+	return `"${clean.replaceAll('"', '""')}"`;
 }
-export function csv(papers: Paper[], labels: string[]) {
+export function csv(papers: Paper[], labels: string[], zh = false) {
 	const rows = [
 		labels,
 		...papers.map((p) => [
@@ -40,7 +40,8 @@ export function csv(papers: Paper[], labels: string[]) {
 			p.date || "",
 			...cues(p),
 			p.memo,
+			formatEvidence(p, zh),
 		]),
 	];
-	return "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+	return `\uFEFF${rows.map((r) => r.map(csvCell).join(",")).join("\r\n")}`;
 }

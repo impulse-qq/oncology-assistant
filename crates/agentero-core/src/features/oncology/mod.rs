@@ -111,13 +111,10 @@ pub struct PageText {
     pub text: String,
 }
 
-/// Only extract page text from the selected catalog paper. Never walk unrelated files.
+/// Only read a PDF in the selected catalog paper. Never walk unrelated files.
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
-pub fn pages(vault: &Path, path: &str) -> Result<Vec<PageText>, AppError> {
-    use crate::features::{
-        paper::{capabilities::find_local_pdf, catalog::papers},
-        pdf::locate::extract_text_in_pdf,
-    };
+fn paper_bytes(vault: &Path, path: &str) -> Result<Option<Vec<u8>>, AppError> {
+    use crate::features::paper::{capabilities::find_local_pdf, catalog::papers};
     let vault = vault.canonicalize()?;
     let (dir, rel) = crate::fs::resolve_paper_dir(&vault, path)?;
     let dir = dir.canonicalize()?;
@@ -125,15 +122,65 @@ pub fn pages(vault: &Path, path: &str) -> Result<Vec<PageText>, AppError> {
         return Err(AppError::message("Select a paper in this local library"));
     }
     let Some(pdf) = find_local_pdf(&dir) else {
-        return Ok(Vec::new());
+        return Ok(None);
     };
     let pdf = pdf.canonicalize()?;
     if !pdf.starts_with(&dir) || !pdf.is_file() || pdf.metadata()?.len() > 100 * 1024 * 1024 {
         return Err(AppError::message("Select an in-library PDF up to 100 MiB"));
     }
+    Ok(Some(std::fs::read(pdf)?))
+}
+
+/// A stale, missing or ambiguous quote must never flash an unrelated region.
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+pub fn locate(
+    vault: &Path,
+    path: &str,
+    page: u32,
+    quote: &str,
+) -> Result<Option<crate::features::pdf::locate::NormRect>, AppError> {
+    use crate::features::pdf::locate::{locate_in_pdf, LocateRequest, NormRect};
+    if page == 0
+        || quote.chars().count() > 850
+        || quote.chars().filter(|c| !c.is_whitespace()).count() < 4
+    {
+        return Ok(None);
+    }
+    let Some(bytes) = paper_bytes(vault, path)? else {
+        return Ok(None);
+    };
+    let mut req = LocateRequest::new(quote);
+    req.page = Some(page);
+    req.max_matches = 2;
+    let hits = locate_in_pdf(&bytes, &req)?;
+    let [hit] = hits.matches.as_slice() else {
+        return Ok(None);
+    };
+    if hit.page != page {
+        return Ok(None);
+    }
+    let rect = hit.rects.iter().copied().reduce(|a, b| {
+        let x = a.x.min(b.x);
+        let y = a.y.min(b.y);
+        NormRect {
+            x,
+            y,
+            w: (a.x + a.w).max(b.x + b.w) - x,
+            h: (a.y + a.h).max(b.y + b.h) - y,
+        }
+    });
+    Ok(rect)
+}
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+pub fn pages(vault: &Path, path: &str) -> Result<Vec<PageText>, AppError> {
+    use crate::features::pdf::locate::extract_text_in_pdf;
+    let Some(bytes) = paper_bytes(vault, path)? else {
+        return Ok(Vec::new());
+    };
     let mut result: Vec<PageText> = Vec::new();
     let mut size = 0;
-    for sentence in extract_text_in_pdf(&std::fs::read(pdf)?)? {
+    for sentence in extract_text_in_pdf(&bytes)? {
         let text = sentence.text.trim();
         if text.is_empty() {
             continue;

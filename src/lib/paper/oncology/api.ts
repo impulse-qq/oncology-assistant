@@ -34,13 +34,13 @@ export async function persist(
 	const content = JSON.stringify(workspaceSchema.parse(state));
 	return callCommand(() => commands.oncologySave(vault, revision, content));
 }
-export async function discover(state: Workspace, topic: Topic) {
+export async function discover(topic: Topic) {
 	const end = dateKey(),
 		start = windowStart(topic, end);
 	const data = await callCommand(() =>
 		commands.oncologyPubmed(topic.query, start, end),
 	);
-	return collect(state, topic, start, end, data);
+	return (state: Workspace) => collect(state, topic, start, end, data);
 }
 export async function exportText(
 	name: string,

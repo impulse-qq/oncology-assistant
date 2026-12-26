@@ -7,6 +7,8 @@ use crate::core::{
 use agentero_core::features::oncology::{self, discovery, model};
 use sha2::{Digest, Sha256};
 
+static PDF: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
+
 #[tauri::command]
 pub async fn oncology_load(vault_path: String) -> Result<oncology::Snapshot, CommandError> {
     run_blocking(move || Ok(oncology::load(&resolve_vault(&vault_path)?)?)).await
@@ -42,7 +44,6 @@ pub async fn oncology_pages(
     vault_path: String,
     path: String,
 ) -> Result<Vec<oncology::PageText>, CommandError> {
-    static PDF: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
     let permit = PDF
         .acquire()
         .await
@@ -50,6 +51,29 @@ pub async fn oncology_pages(
     run_blocking(move || {
         let _permit = permit;
         Ok(oncology::pages(&resolve_vault(&vault_path)?, &path)?)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn oncology_locate(
+    vault_path: String,
+    path: String,
+    page: u32,
+    quote: String,
+) -> Result<Option<agentero_core::features::pdf::locate::NormRect>, CommandError> {
+    let permit = PDF
+        .acquire()
+        .await
+        .map_err(|_| AppError::message("PDF reader closed"))?;
+    run_blocking(move || {
+        let _permit = permit;
+        Ok(oncology::locate(
+            &resolve_vault(&vault_path)?,
+            &path,
+            page,
+            &quote,
+        )?)
     })
     .await
 }

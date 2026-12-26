@@ -6,6 +6,7 @@
 import type { StorageLike } from "./storage";
 
 export const STORAGE_KEYS = {
+	oncologyService: "oncology-assistant.model.v1",
 	chromeLayout: "agentero.layout.chrome.v2",
 	workspaceLayoutPrefix: "agentero.layout.workspace.v2::",
 	agentRoles: "agentero.agent-roles.v1",

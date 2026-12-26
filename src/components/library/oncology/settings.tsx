@@ -9,6 +9,7 @@ import {
 	selectBackup,
 	setKey,
 } from "@/lib/paper/oncology/api";
+import { clearProfile, saveProfile } from "@/lib/paper/oncology/profile";
 import type { Workspace } from "@/lib/paper/oncology/workspace";
 
 export function Settings({
@@ -106,6 +107,29 @@ export function Settings({
 					</label>
 					<div className="oa-line">
 						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => {
+								setStatus(
+									saveProfile(profile) ? t("saved") : t("profileInvalid"),
+								);
+							}}
+						>
+							{t("profileSave")}
+						</Button>
+						<Button
+							variant="ghost"
+							size="sm"
+							onClick={() => {
+								setProfile(clearProfile());
+								setStatus(t("cleared"));
+							}}
+						>
+							{t("clearProfile")}
+						</Button>
+					</div>
+					<div className="oa-line">
+						<Button
 							size="sm"
 							disabled={!profile.base || !profile.model}
 							onClick={() =>
@@ -176,6 +200,7 @@ export function Settings({
 						onClick={() =>
 							void perform(async () => {
 								try {
+									setBackup(null);
 									setBackup(await selectBackup());
 								} catch {
 									report(t("invalid"));

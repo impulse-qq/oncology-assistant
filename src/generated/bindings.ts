@@ -81,6 +81,7 @@ export const commands = {
 	oncologySave: (vaultPath: string, revision: number, content: string, options?: InvokeOptions) => typedError<number, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_save", { vaultPath, revision, content }, options)),
 	oncologyPubmed: (query: string, start: string, end: string, options?: InvokeOptions) => typedError<Discovery_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pubmed", { query, start, end }, options)),
 	oncologyPages: (vaultPath: string, path: string, options?: InvokeOptions) => typedError<PageText[], ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pages", { vaultPath, path }, options)),
+	oncologyLocate: (vaultPath: string, path: string, page: number, quote: string, options?: InvokeOptions) => typedError<NormRect | null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_locate", { vaultPath, path, page, quote }, options)),
 	oncologyKey: (base: string, secret: string | null, options?: InvokeOptions) => typedError<null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_key", { base, secret }, options)),
 	oncologyComplete: (base: string, modelName: string, sessionKey: string, useKeyring: boolean, input: string, options?: InvokeOptions) => typedError<string, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_complete", { base, modelName, sessionKey, useKeyring, input }, options)),
 	decisionGatewayDecide: (request: DecisionGatewayRequest, options?: InvokeOptions) => typedError<DecisionGatewayResponse_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("decision_gateway_decide", { request }, options)),
@@ -6342,6 +6343,17 @@ export type NodeInstallResult_Serialize = {
 	hint?: NodeInstallHint,
 	/**  Host probe re-run after the install attempt. */
 	report: HostDoctorReport_Serialize,
+};
+
+/**
+ *  Rect normalized to 0–1 against the page box, top-left origin, y down —
+ *  identical to what the viewer persists for ask/translate marks.
+ */
+export type NormRect = {
+	x: number | null,
+	y: number | null,
+	w: number | null,
+	h: number | null,
 };
 
 export type NotesTemplateSeedResult = {

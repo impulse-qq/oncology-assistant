@@ -26,6 +26,7 @@ import {
 	paperDirFromPath,
 } from "@/lib/paper";
 import { layoutKindFromCitationFragment } from "@/lib/pdf/layout";
+import { isRect } from "@/lib/pdf/marks/schema";
 import {
 	adoptPdfNavigationKey,
 	beginPdfNavigation,
@@ -33,7 +34,7 @@ import {
 	completePdfNavigation,
 	type PdfNavigationIntent,
 } from "@/lib/pdf/pending-pdf-page";
-import { callCommandResult } from "@/lib/platform/ipc";
+import { callCommand, callCommandResult } from "@/lib/platform/ipc";
 import { notifyError } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { isTauri } from "@/lib/platform/tauri";
@@ -52,6 +53,43 @@ import { tryOpenWritingSource } from "@/lib/workspace/tex/editor-navigation";
 
 function canonicalTabId(path: string): string | null {
 	return findCanonicalTab(getTabs(), path)?.id ?? null;
+}
+
+/** The local extractor already supplies a one-based page, even without a layout sidecar. */
+export async function openOncologyExcerpt(
+	vault: string,
+	path: string,
+	page: number,
+	quote: string,
+) {
+	if (!matchesVault(getVaultPath(), vault)) return;
+	const full = joinVaultPath(vault, path);
+	const generation = vaultLoadGeneration();
+	openPaper(full);
+	const intent = beginPdfNavigation(
+		canonicalTabId(full) ?? normalizePath(full),
+	);
+	let bbox = null;
+	try {
+		bbox = await callCommand(() =>
+			commands.oncologyLocate(vault, path, page, quote),
+		);
+	} finally {
+		if (
+			generation !== vaultLoadGeneration() ||
+			!matchesVault(getVaultPath(), vault)
+		) {
+			cancelPdfNavigation(intent);
+		} else {
+			completePdfNavigation(intent, {
+				page,
+				region: isRect(bbox)
+					? { id: `oncology-excerpt-${page}`, pageIndex: page - 1, bbox }
+					: undefined,
+			});
+		}
+	}
+	return isRect(bbox);
 }
 
 /**

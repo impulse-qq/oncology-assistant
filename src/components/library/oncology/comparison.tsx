@@ -3,7 +3,11 @@ import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/core/error";
 import { exportText } from "@/lib/paper/oncology/api";
 import { csv, cues, fields } from "@/lib/paper/oncology/comparison";
-import { type Paper, sourceLink } from "@/lib/paper/oncology/workspace";
+import {
+	formatEvidence,
+	type Paper,
+	sourceLink,
+} from "@/lib/paper/oncology/workspace";
 import { openExternalUrl } from "@/lib/platform/open-external";
 
 export function Comparison({
@@ -13,7 +17,8 @@ export function Comparison({
 	papers: Paper[];
 	report: (error: string) => void;
 }) {
-	const { t } = useTranslation("oncology");
+	const { t, i18n } = useTranslation("oncology");
+	const zh = i18n.language.startsWith("zh");
 	if (papers.length < 2)
 		return (
 			<p className="oa-empty">
@@ -29,6 +34,7 @@ export function Comparison({
 		t("date"),
 		...fields.map((f) => t(f)),
 		t("myNotes"),
+		t("savedRefs"),
 	];
 	const columns = papers.map((p) => [
 		p.title,
@@ -39,6 +45,7 @@ export function Comparison({
 		p.date,
 		...cues(p),
 		p.memo,
+		formatEvidence(p, zh),
 	]);
 	return (
 		<div className="oa-stack">
@@ -50,7 +57,7 @@ export function Comparison({
 						void exportText(
 							"oncology-comparison",
 							"csv",
-							csv(papers, labels),
+							csv(papers, labels, zh),
 						).catch((e) => report(errorText(e)))
 					}
 				>
