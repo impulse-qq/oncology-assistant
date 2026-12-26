@@ -1,7 +1,7 @@
 """Run LDR on the same complete 30-day PubMed discovery window used by the app.
 
-The direct run uses no model. Only the separate report command uses the
-loopback inference service. Save local traces outside the repository.
+The direct run uses no model. The two report runs use the loopback model.
+Save local traces outside the repository.
 """
 
 import argparse
@@ -51,6 +51,7 @@ def record(engine, query, *, failures=None):
 
 
 def run(args):
+    trace.clear()
     if args.action == "reference":
         args.out.write_text(json.dumps(reference(), indent=2))
         return
@@ -84,12 +85,22 @@ def run(args):
             "search.engine.web.pubmed.default_params.get_full_text": False,
             "search.engine.web.pubmed.default_params.max_results": 10,
         }
+        # This alternate configuration is a separate run, not a retry to be
+        # pooled with the default report. LDR also has a *global* result cap
+        # and a strategy-specific iteration budget.
+        limited = {
+            "search.search_strategy": "source-based", "search.max_results": 10,
+            "llm.context_window_unrestricted": False, "llm.context_window_size": 8192,
+            "llm.local_context_window_size": 8192,
+        } if args.action == "report-sources" else {}
+        overrides.update(limited)
         settings = create_settings_snapshot(overrides=overrides)
         for key in ["llm.provider", "llm.model", "search.tool", "llm.openai_endpoint.url",
-                    "llm.require_local_endpoint"]:
+                    "llm.require_local_endpoint", *limited]:
             raw = settings[key]
             if (raw.get("value") if isinstance(raw, dict) else raw) != overrides[key]:
                 raise RuntimeError(f"Did not apply {key}")
+        result["mode"] = args.action
         started = time.monotonic()
         try:
             report = generate_report(QUERY, settings_snapshot=settings, searches_per_section=1)
@@ -107,6 +118,6 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["reference", "direct", "report"])
+    parser.add_argument("action", choices=["reference", "direct", "report", "report-sources"])
     parser.add_argument("out", type=Path)
     run(parser.parse_args())

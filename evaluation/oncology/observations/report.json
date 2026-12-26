@@ -1,0 +1,358 @@
+{
+  "mode": "report",
+  "query": "(\"breast cancer\" AND \"quality of life\" AND fatigue) AND (\"2026/11/26\"[EDAT] : \"2026/12/25\"[EDAT])",
+  "mcp_engines": 36,
+  "elapsed_ms": 7929253,
+  "characters": 26471,
+  "sha256": "a98fde00804222386a0bc1801d1f60a31485d81cfacb7e706ecf22e4ff162b6a",
+  "body_pmids": [],
+  "source_pmids": [
+    "41452765",
+    "41330478",
+    "42892304",
+    "41678067",
+    "41655181",
+    "42469823",
+    "42355771",
+    "41746427",
+    "43173961"
+  ],
+  "trace": [
+    {
+      "terms": "(breast cancer quality of life fatigue 2026) AND \"last 5 years\"[pdat]",
+      "ids": [
+        "41791179",
+        "41593692",
+        "42611514",
+        "41125211",
+        "41364603",
+        "41452765",
+        "42508432",
+        "42692839",
+        "42697217",
+        "41330478",
+        "42892304",
+        "41678067",
+        "41655181",
+        "42469823",
+        "41581141",
+        "42321999",
+        "40975726",
+        "42345555",
+        "42787612",
+        "42479004",
+        "42615197",
+        "42355771",
+        "41746427",
+        "42591116",
+        "43173961",
+        "41717404",
+        "42092991",
+        "41618084",
+        "40178706",
+        "41349728",
+        "42315636",
+        "41824088",
+        "42749858",
+        "41678031",
+        "41526763",
+        "41619029",
+        "42337506",
+        "41653560",
+        "43002284",
+        "41949753",
+        "42240936",
+        "41926740",
+        "40665168",
+        "42576023",
+        "42370314",
+        "42607593",
+        "41794784",
+        "41612417",
+        "42388620",
+        "42011463"
+      ],
+      "max": 50,
+      "elapsed": 921,
+      "errors": []
+    },
+    {
+      "terms": "(academic databases exact date range search limitations medical literature) AND \"last 10 years\"[pdat]",
+      "ids": [
+        "39493181"
+      ],
+      "max": 50,
+      "elapsed": 623,
+      "errors": []
+    },
+    {
+      "terms": "(breast cancer quality of life fatigue research publications 2026) AND \"last 10 years\"[pdat]",
+      "ids": [
+        "41824088",
+        "43157591",
+        "40794179",
+        "43175432"
+      ],
+      "max": 50,
+      "elapsed": 865,
+      "errors": []
+    },
+    {
+      "terms": "(publication date of supportive care in cancer journal 2026 issue) AND \"last 10 years\"[pdat]",
+      "ids": [
+        "41586882",
+        "43033272"
+      ],
+      "max": 50,
+      "elapsed": 1327,
+      "errors": []
+    },
+    {
+      "terms": "(supportive care in cancer journal publication dates 2026 issues) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 50,
+      "elapsed": 1283,
+      "errors": []
+    },
+    {
+      "terms": "supportive care in cancer journal publication dates 2026 issues",
+      "ids": [],
+      "max": 50,
+      "elapsed": 985,
+      "errors": []
+    },
+    {
+      "terms": "when was the first issue of supportive care in cancer published",
+      "ids": [
+        "41073854",
+        "38396102",
+        "27718067",
+        "28469700",
+        "40310566",
+        "39979647",
+        "27154014",
+        "27107610",
+        "11680829",
+        "20835836",
+        "40019579",
+        "23229653",
+        "39820655",
+        "23799867",
+        "28831569"
+      ],
+      "max": 50,
+      "elapsed": 978,
+      "errors": []
+    },
+    {
+      "terms": "(supportive care in cancer journal 2026 issue dates and publication timeline) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 50,
+      "elapsed": 1259,
+      "errors": []
+    },
+    {
+      "terms": "supportive care in cancer journal 2026 issue dates and publication timeline",
+      "ids": [],
+      "max": 50,
+      "elapsed": 2992,
+      "errors": []
+    },
+    {
+      "terms": "(is the supportive care in cancer journal published in 2026) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 50,
+      "elapsed": 892,
+      "errors": []
+    },
+    {
+      "terms": "is the supportive care in cancer journal published in 2026",
+      "ids": [],
+      "max": 50,
+      "elapsed": 1078,
+      "errors": []
+    },
+    {
+      "terms": "(publication date of breast cancer fatigue research studies 2025) AND \"last 10 years\"[pdat]",
+      "ids": [
+        "39976199",
+        "40783722",
+        "42566743",
+        "40098149",
+        "40210821",
+        "39799291",
+        "43133583",
+        "41772131"
+      ],
+      "max": 50,
+      "elapsed": 853,
+      "errors": []
+    },
+    {
+      "terms": "(publication date of supportive care in cancer journal article 2026) AND \"last 10 years\"[pdat]",
+      "ids": [
+        "41813939",
+        "41291148",
+        "42982936",
+        "42283863",
+        "42091720",
+        "41824067",
+        "42675323",
+        "43158910",
+        "42616152",
+        "41984132",
+        "41998422",
+        "41680554",
+        "41975170",
+        "42749858",
+        "42337155",
+        "42909630",
+        "42766188",
+        "43055988",
+        "41925779",
+        "41677914",
+        "43020915",
+        "41545762",
+        "43190709",
+        "41586882",
+        "41954780",
+        "42809033",
+        "41772131",
+        "42776270",
+        "42965702",
+        "41701364",
+        "42965695",
+        "42400659",
+        "41872355",
+        "42811248",
+        "43111625",
+        "43033272",
+        "42749939",
+        "41842992",
+        "42955117"
+      ],
+      "max": 50,
+      "elapsed": 891,
+      "errors": []
+    },
+    {
+      "terms": "(light therapy and quality of life in oncology populations) AND \"last 5 years\"[pdat]",
+      "ids": [
+        "38092509",
+        "37504360",
+        "36110957",
+        "36979353",
+        "39219372",
+        "36057397",
+        "38066929",
+        "42900024",
+        "35441278",
+        "38152726",
+        "39042197",
+        "35492872",
+        "35674775",
+        "36199092",
+        "37891568",
+        "37454533",
+        "43163429",
+        "36815128",
+        "38199886",
+        "40735857",
+        "38315025",
+        "42764058",
+        "40613666",
+        "41167691",
+        "41251450",
+        "36174131",
+        "41410110",
+        "37194132",
+        "35112331",
+        "35293006",
+        "35978289",
+        "39383612",
+        "35319719",
+        "43227301",
+        "35939729",
+        "40259532",
+        "35589364",
+        "37899146",
+        "35802618",
+        "39400689",
+        "39786764",
+        "37982868",
+        "39369379",
+        "43034520",
+        "42591116",
+        "41429433",
+        "35961468",
+        "38003918",
+        "41904790",
+        "37170308"
+      ],
+      "max": 50,
+      "elapsed": 979,
+      "errors": []
+    },
+    {
+      "terms": "(psychological and physiological mechanisms linking light therapy to emotional regulation) AND \"last 10 years\"[pdat]",
+      "ids": [
+        "40070797"
+      ],
+      "max": 50,
+      "elapsed": 1362,
+      "errors": []
+    },
+    {
+      "terms": "(light therapy emotional regulation mechanisms psychological and physiological) AND \"last 10 years\"[pdat]",
+      "ids": [
+        "40070797"
+      ],
+      "max": 50,
+      "elapsed": 923,
+      "errors": []
+    }
+  ],
+  "model_http": {
+    "200": 158,
+    "400": 5
+  },
+  "summary": {
+    "lookups": 16,
+    "with_errors": 0,
+    "nonempty": 10,
+    "exact_terms": 0,
+    "from_exact_terms": {
+      "unique": 0,
+      "in_reference": [],
+      "in_shortlist": [],
+      "outside_reference": 0
+    },
+    "edat_marker": 0,
+    "pdat_marker": 12,
+    "limits": [
+      50
+    ],
+    "id_occurrences": 171,
+    "repeated_ids": 7,
+    "retrieved": {
+      "unique": 164,
+      "in_reference": [
+        "43133583",
+        "43157591",
+        "43173961",
+        "43175432"
+      ],
+      "in_shortlist": [],
+      "outside_reference": 160
+    },
+    "sources": {
+      "unique": 9,
+      "in_reference": [
+        "43173961"
+      ],
+      "in_shortlist": [],
+      "outside_reference": 8
+    },
+    "source_ids_not_in_trace": []
+  }
+}

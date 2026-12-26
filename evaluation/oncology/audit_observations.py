@@ -9,6 +9,8 @@ from pathlib import Path
 from statistics import median
 
 from controls import CASES, ROOT
+from pdf_score import counts as pdf_counts
+from report_score import counts as report_counts
 from score import check, read, summarize
 from sufficiency_review import summarize as boundary_totals
 from variant_summary import collect as recount_variants
@@ -298,6 +300,18 @@ def main():
         reader(read(base / "reader.json"), read(base / "reader-013.json"))
     snapshot = read(base / "discovery.json")
     discovery(snapshot)
+    for mode in ("report", "report-sources"):
+        path = base / (mode + ".json")
+        if not args.desktop_only or path.exists():
+            report = read(path)
+            check(report["mode"] == mode and report_counts(snapshot, report) == report["summary"],
+                  "LDR report disagrees with lookup trail")
+            print("LDR", mode, "search and source overlaps reproduced")
+    if not args.desktop_only or (base / "desktop-pdf.json").exists():
+        pdf = read(base / "desktop-pdf.json")
+        check(pdf["app"] == "0.1.3" and set(pdf) == {"app", "rows", "summary"}
+              and pdf_counts(pdf["rows"]) == pdf["summary"], "Desktop PDF counts differ")
+        print(len(pdf["rows"]), "desktop PDF attempts checked")
     verify_windows(snapshot, read(base / "windows.json"))
     feed = read(base / "rss.json")
     standard = snapshot["runs"]["reference"]["ids"]

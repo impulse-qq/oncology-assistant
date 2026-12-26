@@ -1,0 +1,331 @@
+{
+  "mode": "report-sources",
+  "query": "(\"breast cancer\" AND \"quality of life\" AND fatigue) AND (\"2026/11/26\"[EDAT] : \"2026/12/25\"[EDAT])",
+  "mcp_engines": 36,
+  "elapsed_ms": 1291188,
+  "characters": 12669,
+  "sha256": "db71443bcf8b51cc7aa9b05856151b98039b2b68c271c8f71e32908ed5a84643",
+  "body_pmids": [],
+  "source_pmids": [
+    "43152387",
+    "43153227",
+    "43173961",
+    "43178228",
+    "43190804",
+    "43097171"
+  ],
+  "trace": [
+    {
+      "terms": "(\"breast cancer\" AND \"quality of life\" AND fatigue) AND (\"2026/11/26\"[EDAT] : \"2026/12/25\"[EDAT])",
+      "ids": [
+        "43152387",
+        "43153227",
+        "43173961",
+        "43113798",
+        "43178228",
+        "43097988",
+        "43190804",
+        "43097960",
+        "43138470",
+        "43097171"
+      ],
+      "max": 10,
+      "elapsed": 634,
+      "errors": []
+    },
+    {
+      "terms": "(What are the latest clinical studies and patient-reported outcomes on fatigue in breast cancer survivors published between November 26, 2026, and December 25, 2026, that evaluate the impact of treatment modalities and interventions on quality of life?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1299,
+      "errors": []
+    },
+    {
+      "terms": "What are the latest clinical studies and patient-reported outcomes on fatigue in breast cancer survivors published between November 26, 2026, and December 25, 2026, that evaluate the impact of treatment modalities and interventions on quality of life?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1199,
+      "errors": []
+    },
+    {
+      "terms": "(What is the precise neurobiological and immunological mechanism by which breast cancer-related fatigue (BCRF) emerges as a distinct, early-onset symptom during diagnosis and initial treatment, independent of conventional cancer-related morbidity?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1123,
+      "errors": []
+    },
+    {
+      "terms": "What is the precise neurobiological and immunological mechanism by which breast cancer-related fatigue (BCRF) emerges as a distinct, early-onset symptom during diagnosis and initial treatment, independent of conventional cancer-related morbidity?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 2787,
+      "errors": []
+    },
+    {
+      "terms": "(What is the longitudinal prevalence of breast cancer-related fatigue (BCRF) across key treatment phases—diagnosis, chemotherapy, radiation, and endocrine therapy—and how does its persistence into survivorship (defined as ≥5 years post-treatment) compare to baseline levels in terms of severity and functional impact?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1864,
+      "errors": []
+    },
+    {
+      "terms": "What is the longitudinal prevalence of breast cancer-related fatigue (BCRF) across key treatment phases—diagnosis, chemotherapy, radiation, and endocrine therapy—and how does its persistence into survivorship (defined as ≥5 years post-treatment) compare to baseline levels in terms of severity and functional impact?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1336,
+      "errors": []
+    },
+    {
+      "terms": "(What is the evidence for the differential efficacy of Pilates versus circuit-based exercise in reducing fatigue among hormone therapy patients with breast cancer, and how do these interventions compare in terms of adherence, reported functional improvement, and patient-reported outcomes across randomized controlled trials published between 2020 and 2026?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1209,
+      "errors": []
+    },
+    {
+      "terms": "What is the evidence for the differential efficacy of Pilates versus circuit-based exercise in reducing fatigue among hormone therapy patients with breast cancer, and how do these interventions compare in terms of adherence, reported functional improvement, and patient-reported outcomes across randomized controlled trials published between 2020 and 2026?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1567,
+      "errors": []
+    },
+    {
+      "terms": "(What specific patient subgroups—such as those with high baseline fatigue, comorbid conditions (e.g., depression, sleep disorders), or varying levels of physical activity prior to treatment—demonstrate significantly greater heterogeneity in response to exercise interventions, and how does this variability challenge the generalizability of reported fatigue reduction findings in breast cancer populations?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1194,
+      "errors": []
+    },
+    {
+      "terms": "What specific patient subgroups—such as those with high baseline fatigue, comorbid conditions (e.g., depression, sleep disorders), or varying levels of physical activity prior to treatment—demonstrate significantly greater heterogeneity in response to exercise interventions, and how does this variability challenge the generalizability of reported fatigue reduction findings in breast cancer populations?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1115,
+      "errors": []
+    },
+    {
+      "terms": "(What specific clinical trial designs (e.g., randomized controlled trials with short-term follow-up, crossover designs, or blinded protocols) demonstrate the most robust short-term improvements in fatigue and musculoskeletal pain among breast cancer survivors undergoing balneotherapy and aquatic exercises, and how do these designs compare in terms of measurement validity and patient-reported outcomes?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1214,
+      "errors": []
+    },
+    {
+      "terms": "What specific clinical trial designs (e.g., randomized controlled trials with short-term follow-up, crossover designs, or blinded protocols) demonstrate the most robust short-term improvements in fatigue and musculoskeletal pain among breast cancer survivors undergoing balneotherapy and aquatic exercises, and how do these designs compare in terms of measurement validity and patient-reported outcomes?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 2130,
+      "errors": []
+    },
+    {
+      "terms": "(What longitudinal evidence (post-treatment follow-up beyond 6 months) demonstrates the sustained or declining efficacy of spa therapy interventions—such as thermal baths, steam rooms, or hydrotherapy—in maintaining fatigue reduction among breast cancer survivors, and how do these findings align with the transient nature of symptom improvement observed in acute-phase trials?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1449,
+      "errors": []
+    },
+    {
+      "terms": "What longitudinal evidence (post-treatment follow-up beyond 6 months) demonstrates the sustained or declining efficacy of spa therapy interventions—such as thermal baths, steam rooms, or hydrotherapy—in maintaining fatigue reduction among breast cancer survivors, and how do these findings align with the transient nature of symptom improvement observed in acute-phase trials?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1161,
+      "errors": []
+    },
+    {
+      "terms": "(What is the current evidence linking Huangqi Sijunzi Decoction (HSJD) to modulation of the PPARG pathway in breast cancer-related fatigue, and how does this mechanistic action translate into observed improvements in metabolic and immune function—specifically in terms of adipokine regulation, mitochondrial biogenesis, and anti-inflammatory signaling—within preclinical models?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1847,
+      "errors": []
+    },
+    {
+      "terms": "What is the current evidence linking Huangqi Sijunzi Decoction (HSJD) to modulation of the PPARG pathway in breast cancer-related fatigue, and how does this mechanistic action translate into observed improvements in metabolic and immune function—specifically in terms of adipokine regulation, mitochondrial biogenesis, and anti-inflammatory signaling—within preclinical models?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1424,
+      "errors": []
+    },
+    {
+      "terms": "(What specific preclinical studies demonstrate a direct correlation between pharmacological activation of the PPARG pathway by herbal compounds and measurable reductions in breast cancer-related fatigue in animal models, and how do these findings fail to translate into equivalent clinical outcomes in human trials within the specified time frame (2026/11/26 to 2026/12/25)?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1381,
+      "errors": []
+    },
+    {
+      "terms": "What specific preclinical studies demonstrate a direct correlation between pharmacological activation of the PPARG pathway by herbal compounds and measurable reductions in breast cancer-related fatigue in animal models, and how do these findings fail to translate into equivalent clinical outcomes in human trials within the specified time frame (2026/11/26 to 2026/12/25)?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 910,
+      "errors": []
+    },
+    {
+      "terms": "(What specific clinical evidence demonstrates that ribociclib-induced disease stabilization in advanced breast cancer leads to measurable reductions in fatigue, independent of direct anti-fatigue mechanisms, and how do these effects compare across different subtypes (e.g., HR+/HER2− vs. HER2+)?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1077,
+      "errors": []
+    },
+    {
+      "terms": "What specific clinical evidence demonstrates that ribociclib-induced disease stabilization in advanced breast cancer leads to measurable reductions in fatigue, independent of direct anti-fatigue mechanisms, and how do these effects compare across different subtypes (e.g., HR+/HER2− vs. HER2+)?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1143,
+      "errors": []
+    },
+    {
+      "terms": "(What specific longitudinal studies or real-world evidence demonstrate that fatigue reduction in breast cancer patients on ribociclib is temporally linked to disease stabilization rather than treatment initiation or early symptom relief?) AND \"last 1 year\"[pdat]",
+      "ids": [
+        "42034563",
+        "41476290",
+        "42508404",
+        "41526923",
+        "41688996",
+        "41943105",
+        "41419119",
+        "41559650",
+        "41975454",
+        "41455735"
+      ],
+      "max": 10,
+      "elapsed": 806,
+      "errors": []
+    },
+    {
+      "terms": "(What is the prevalence and temporal correlation of nausea and vomiting with fatigue in metastatic breast cancer patients, and how do these symptoms co-occur across different disease subtypes (e.g., HER2-positive, triple-negative, hormone receptor-positive) and treatment regimens (e.g., CDK4/6 inhibitors, taxanes, targeted therapies)?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1215,
+      "errors": []
+    },
+    {
+      "terms": "What is the prevalence and temporal correlation of nausea and vomiting with fatigue in metastatic breast cancer patients, and how do these symptoms co-occur across different disease subtypes (e.g., HER2-positive, triple-negative, hormone receptor-positive) and treatment regimens (e.g., CDK4/6 inhibitors, taxanes, targeted therapies)?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1312,
+      "errors": []
+    },
+    {
+      "terms": "(What evidence exists for the bidirectional modulation between fatigue and nausea/vomiting in breast cancer patients undergoing CDK4/6 inhibitor therapy, and how do patient-reported symptom networks differ across treatment phases (e.g., initiation, progression, discontinuation)?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1185,
+      "errors": []
+    },
+    {
+      "terms": "What evidence exists for the bidirectional modulation between fatigue and nausea/vomiting in breast cancer patients undergoing CDK4/6 inhibitor therapy, and how do patient-reported symptom networks differ across treatment phases (e.g., initiation, progression, discontinuation)?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1030,
+      "errors": []
+    },
+    {
+      "terms": "(How do the temporal dynamics of fatigue—particularly during treatment initiation, progression, and post-treatment phases—impact the validity of current) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1244,
+      "errors": []
+    },
+    {
+      "terms": "How do the temporal dynamics of fatigue—particularly during treatment initiation, progression, and post-treatment phases—impact the validity of current",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1534,
+      "errors": []
+    },
+    {
+      "terms": "(What is the current evidence base for the long-term efficacy and safety of fatigue interventions in breast cancer survivors beyond 12 months post-treatment, and how does this gap limit the development of durable quality-of-life outcomes?) AND \"last 10 years\"[pdat]",
+      "ids": [],
+      "max": 10,
+      "elapsed": 1675,
+      "errors": []
+    },
+    {
+      "terms": "What is the current evidence base for the long-term efficacy and safety of fatigue interventions in breast cancer survivors beyond 12 months post-treatment, and how does this gap limit the development of durable quality-of-life outcomes?",
+      "ids": [],
+      "max": 10,
+      "elapsed": 2267,
+      "errors": []
+    }
+  ],
+  "model_http": {
+    "200": 36
+  },
+  "summary": {
+    "lookups": 30,
+    "with_errors": 0,
+    "nonempty": 2,
+    "exact_terms": 1,
+    "from_exact_terms": {
+      "unique": 10,
+      "in_reference": [
+        "43097171",
+        "43097960",
+        "43097988",
+        "43113798",
+        "43138470",
+        "43152387",
+        "43153227",
+        "43173961",
+        "43178228",
+        "43190804"
+      ],
+      "in_shortlist": [
+        "43097960",
+        "43113798",
+        "43152387",
+        "43153227",
+        "43190804"
+      ],
+      "outside_reference": 0
+    },
+    "edat_marker": 1,
+    "pdat_marker": 15,
+    "limits": [
+      10
+    ],
+    "id_occurrences": 20,
+    "repeated_ids": 0,
+    "retrieved": {
+      "unique": 20,
+      "in_reference": [
+        "43097171",
+        "43097960",
+        "43097988",
+        "43113798",
+        "43138470",
+        "43152387",
+        "43153227",
+        "43173961",
+        "43178228",
+        "43190804"
+      ],
+      "in_shortlist": [
+        "43097960",
+        "43113798",
+        "43152387",
+        "43153227",
+        "43190804"
+      ],
+      "outside_reference": 10
+    },
+    "sources": {
+      "unique": 6,
+      "in_reference": [
+        "43097171",
+        "43152387",
+        "43153227",
+        "43173961",
+        "43178228",
+        "43190804"
+      ],
+      "in_shortlist": [
+        "43152387",
+        "43153227",
+        "43190804"
+      ],
+      "outside_reference": 0
+    },
+    "source_ids_not_in_trace": []
+  }
+}
