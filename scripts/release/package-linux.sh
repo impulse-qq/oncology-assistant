@@ -22,6 +22,10 @@ if grep 'not found' "$work/ldd.txt"; then exit 1; fi
 
 # Debian's makepkg has different defaults and cannot resolve Arch dependencies.
 # Only the packaging step runs here. Keep the generated PKGBUILD's dependencies.
+# Initialize the empty database in this container before makepkg queries it
+# as an unprivileged user for .BUILDINFO.
+mkdir -p /var/lib/pacman
+pacman -Dk
 mkdir "$work/arch"
 cp "$bundle/pacman/PKGBUILD" "$bundle/pacman/"*.tar.gz "$work/arch/"
 cp /etc/makepkg.conf "$work/arch/makepkg.conf"
@@ -37,6 +41,12 @@ chown -R node:node "$work/arch"
   runuser -u node -- makepkg --config "$PWD/makepkg.conf" --nodeps --noconfirm
 )
 install -m644 "$work/arch/$(basename "$pac")" "$pac"
+[[ $(pacman -Qp "$pac") == "oncology-assistant-bin $version-1" ]]
+bsdtar -xOf "$pac" .PKGINFO > "$work/PKGINFO"
+grep -Fxq 'arch = x86_64' "$work/PKGINFO"
+for dep in dbus libsecret ca-certificates xdg-utils webkit2gtk-4.1 gtk3; do
+  grep -Fxq "depend = $dep" "$work/PKGINFO"
+done
 
 (
   cd "$work"
