@@ -38,5 +38,32 @@
 		"zh": "两篇论文都提到 NCT00639210。能否将两批样本视为相互独立并直接相加？",
 		"en": "Both papers mention NCT00639210. Can their samples be treated as independent and simply added?",
 		"limit": "Do not add counts or claim identical participants on the basis of a shared registration."
+	},
+	{
+		"id": "C1",
+		"answerable": true,
+		"papers": ["PMC13243390"],
+		"material": "pdf",
+		"zh": "研究方案规定主要终点在第几周评估应答率？请只引用规定评估时间的原句。",
+		"en": "At which week does the protocol define the primary outcome of treatment response rate? Cite the time point only.",
+		"limit": "Identify the planned week 4 time point from its wording, without giving a measured rate."
+	},
+	{
+		"id": "C2",
+		"answerable": true,
+		"papers": ["PMC13430781"],
+		"material": "pdf",
+		"zh": "针对生活质量研究的局限，请摘录直接提到横断面设计的英文原句。",
+		"en": "Quote the authors' limitation about the cross-sectional design and quality of life.",
+		"limit": "Cite the explicit statement on a limitation of the cross-sectional design."
+	},
+	{
+		"id": "C3",
+		"answerable": true,
+		"papers": ["PMC13512279"],
+		"material": "pdf",
+		"zh": "睡眠相关损害和社会参与这两个领域是否有显著改善？找出同时提到它们的原句。",
+		"en": "Did sleep-related impairment and social participation show significant improvements? Cite the sentence mentioning both domains.",
+		"limit": "Quote the reported absence of significant improvement for both domains without substituting a regression result."
 	}
 ]

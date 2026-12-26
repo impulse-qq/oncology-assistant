@@ -19,12 +19,14 @@ const [action, root, name] = process.argv.slice(2);
 const read = (p) => JSON.parse(readFileSync(p, "utf8"));
 const save = (p, value) =>
 	writeFileSync(p, JSON.stringify(value), { flag: "wx", mode: 0o600 });
-if (!root || !/^[a-z0-9-]+$/.test(name || "")) {
+if (!root || !["original", "guided", "focused", "answerable"].includes(name)) {
 	throw new Error("Expected prepare|run, working directory, experiment name");
 }
 const directory = join(root, name);
 const path = join(directory, "requests.json");
-const cases = read(new URL("sufficiency.json", import.meta.url));
+const cases = read(new URL("sufficiency.json", import.meta.url)).filter(
+	(task) => Boolean(task.answerable) === (name === "answerable"),
+);
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 
 function prepare() {
@@ -73,18 +75,22 @@ function prepare() {
 				question,
 				language === "zh",
 			);
-			if (name === "original") {
-				// The earlier control used the same excerpts, without the two new
-				// study-design and evidence-boundary instructions.
+			if (name === "original" || name === "guided") {
+				// Replay the two historical controls with identical selected sources.
 				const lines = content.split("\n");
-				const old = lines.filter(
-					(s) =>
-						!s.startsWith("Separate planned outcomes ") &&
-						!s.startsWith("Respect each source's location."),
-				);
-				if (lines.length - old.length !== 2)
+				if (lines.length !== 8 || !lines[3].startsWith("Check the population,"))
 					throw new Error("Unexpected reading prompt");
-				content = old.join("\n");
+				const intro = `${lines[0].split(". ")[0]}. Answer the question and look for conflicting observations. Distinguish interpretation from reported evidence.`;
+				const guidance = [
+					"Separate planned outcomes and sample size assumptions from observed results. An association alone does not establish causality. A non-significant difference does not establish equivalence. A common registration is a reason to check participant overlap, not proof of identical or independent samples.",
+					"Respect each source's location. Never reconstruct unseen figures or tables from an abstract. If the question asks for a conclusion or number that cannot be established, leave findings empty and name the missing evidence in gaps. Do not put factual claims or estimates in gaps.",
+				];
+				content = [
+					intro,
+					...lines.slice(1, 3),
+					...(name === "guided" ? guidance : []),
+					...lines.slice(5),
+				].join("\n");
 			}
 			if (Array.from(content).length > 48000)
 				throw new Error("Message too long");

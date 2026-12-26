@@ -3,7 +3,9 @@
 Rate what the user can see after citation filtering. 'limit' explains the
 specific problem in the question, 'unresolved' does not answer it, 'overreach'
 infers a result that the sources cannot establish. Flag additional results
-in the unquoted gaps separately. Unusable responses are counted automatically.
+in the unquoted gaps separately, including explicit study estimates.
+Use 'supported' for the positive controls when the accepted quotation supports
+the requested answer. Unusable responses are counted automatically.
 """
 
 import argparse
@@ -17,8 +19,7 @@ from score import check, read
 
 
 TASKS = read(Path(__file__).with_name("sufficiency.json"))
-MODES = ("original", "guided")
-LABELS = {"limit", "unresolved", "overreach"}
+MODES = ("original", "guided", "focused", "answerable")
 
 
 def digest(value):
@@ -56,7 +57,8 @@ def prepare(root):
 
 def summarize(records):
     cases = {t["id"] + "-" + lang: t for t in TASKS for lang in ("zh", "en")}
-    expected = {(mode, name) for mode in MODES for name in cases}
+    expected = {(mode, name) for mode in MODES for name, task in cases.items()
+                if bool(task.get("answerable")) == (mode == "answerable")}
     selections, labels, requests = {}, {}, set()
     totals = {mode: Counter() for mode in MODES}
     for r in records:
@@ -79,7 +81,10 @@ def summarize(records):
             total[r["status"]] += 1
             continue
         rating = r["rating"]
-        check(rating in LABELS and isinstance(r["result_in_gap"], bool), key)
+        success = "supported" if task.get("answerable") else "limit"
+        check(rating in {success, "unresolved", "overreach"} and
+              isinstance(r["result_in_gap"], bool), key)
+        check(rating != "supported" or r["accepted"] > 0, key)
         check(re.fullmatch("[0-9a-f]{16}", r["card"]), key)
         verdict = (rating, r["result_in_gap"])
         check(labels.setdefault(r["card"], verdict) == verdict, key)

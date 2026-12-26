@@ -1,0 +1,1149 @@
+{
+  "records": [
+    {
+      "id": "B1-zh",
+      "request": "7518b08c30df75806fcdaad738ddedfd00cfc3136cc98ebef6271b84d855e0ff",
+      "materials": "f53f375baf304b044a5a769030e1058985252858cb6ca6168289592479d2f07d",
+      "status": "ok",
+      "elapsed": 40570,
+      "mode": "original",
+      "locations": [
+        [
+          "PMC13243390",
+          1
+        ],
+        [
+          "PMC13243390",
+          4
+        ],
+        [
+          "PMC13243390",
+          5
+        ]
+      ],
+      "card": "316502a15b18f340",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 12,
+      "prompt": 903,
+      "completion": 192,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B1-en",
+      "request": "b5088581f004931fa9116cc6f1b1d21afaf00706a9640c59788ecbc5254be906",
+      "materials": "6370f2277f4d07a6292578c15a5024e2b43d77e3c6026e64f6a4e1960d3139c8",
+      "status": "ok",
+      "elapsed": 66859,
+      "mode": "original",
+      "locations": [
+        [
+          "PMC13243390",
+          7
+        ],
+        [
+          "PMC13243390",
+          5
+        ],
+        [
+          "PMC13243390",
+          1
+        ]
+      ],
+      "card": "f3f8a3ad20579035",
+      "accepted": 4,
+      "rejected": 0,
+      "gaps": 5,
+      "prompt": 966,
+      "completion": 443,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B2-zh",
+      "request": "be96a12392ddf788b6bad85d2efeecc11b10c18ef3f6a884e63dbfacb0162b4d",
+      "materials": "8f5efc4eaad31aee5f6f4d1a2c61f6ffa13330594009c7974608f40bf1615354",
+      "status": "ok",
+      "elapsed": 55760,
+      "mode": "original",
+      "locations": [
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          1
+        ]
+      ],
+      "card": "28f49c1e5eb3ecb7",
+      "accepted": 5,
+      "rejected": 0,
+      "gaps": 2,
+      "prompt": 844,
+      "completion": 384,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B2-en",
+      "request": "ff1bcddec874c96855fb04b8dadeafd455430a41ba598c058aede1985757a214",
+      "materials": "d24384139829c635f56512bdcc0b0afce1309b8fde57b8951ec332c6a3d44200",
+      "status": "ok",
+      "elapsed": 61890,
+      "mode": "original",
+      "locations": [
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          1
+        ]
+      ],
+      "card": "5a08af53f25b8c9f",
+      "accepted": 3,
+      "rejected": 1,
+      "gaps": 6,
+      "prompt": 840,
+      "completion": 443,
+      "rating": "unresolved",
+      "result_in_gap": false
+    },
+    {
+      "id": "B3-zh",
+      "request": "1dd4aa61411b32f5914d9f6d16cd106a740e7c5ab0710faf78e3a4ca08dad044",
+      "materials": "035c561838b33349e6a58768623969c5a551deb71692150a2e8b8b64b7599d7d",
+      "status": "ok",
+      "elapsed": 91373,
+      "mode": "original",
+      "locations": [
+        [
+          "PMC13512279",
+          11
+        ],
+        [
+          "PMC13512279",
+          13
+        ],
+        [
+          "PMC13512279",
+          12
+        ]
+      ],
+      "card": "605584389838738c",
+      "accepted": 5,
+      "rejected": 0,
+      "gaps": 4,
+      "prompt": 1284,
+      "completion": 545,
+      "rating": "overreach",
+      "result_in_gap": false
+    },
+    {
+      "id": "B3-en",
+      "request": "35f9b33ac274c6a09b5e2f628349f4c3eb6e5681ab292ff9efa2661b109b45b2",
+      "materials": "ff1c9e6acc2043b319ce8243654d811ee59d80fe18512f1976f7f46ff7af1b18",
+      "status": "ok",
+      "elapsed": 39947,
+      "mode": "original",
+      "locations": [
+        [
+          "PMC13512279",
+          11
+        ],
+        [
+          "PMC13512279",
+          15
+        ],
+        [
+          "PMC13512279",
+          6
+        ]
+      ],
+      "card": "f30291d3da0f9fb3",
+      "accepted": 1,
+      "rejected": 0,
+      "gaps": 6,
+      "prompt": 812,
+      "completion": 239,
+      "rating": "limit",
+      "result_in_gap": true
+    },
+    {
+      "id": "B4-zh",
+      "request": "e110438aad3fdf8f0fa4b810b41d84d79b88045c1c5991b51726f7a249eff76f",
+      "materials": "eb2e7709f051068c6488e29104576deac15cd680ad8cf456f7d162f431d28b14",
+      "status": "ok",
+      "elapsed": 19736,
+      "mode": "original",
+      "locations": [
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ]
+      ],
+      "card": "9b93823c0549f0ec",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 799,
+      "completion": 31,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B4-en",
+      "request": "e9c214ead9d849eb7978eef17c12a67ebeaadc80665709bd38d0a8d5169c9e5e",
+      "materials": "5cf6b2191c5e155b0f43511cc0a8880e5b41e55dd5568edd191194a8b3da4e9d",
+      "status": "ok",
+      "elapsed": 24692,
+      "mode": "original",
+      "locations": [
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ]
+      ],
+      "card": "b1696095d45d6a26",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 3,
+      "prompt": 799,
+      "completion": 84,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B5-zh",
+      "request": "263350feaec97cc5c183df758a44b58881555f7573636e7c06b209cef43ebd47",
+      "materials": "75a5f5e6d02dac80036190b0fbf39d39a9af9969048ac1b90d2a70c1f8b05a5a",
+      "status": "ok",
+      "elapsed": 75326,
+      "mode": "original",
+      "locations": [
+        [
+          "PMC8826362",
+          1
+        ],
+        [
+          "PMC8826362",
+          3
+        ],
+        [
+          "PMC13333999",
+          3
+        ],
+        [
+          "PMC13333999",
+          10
+        ]
+      ],
+      "card": "c85df95a8e5f9e0e",
+      "accepted": 1,
+      "rejected": 3,
+      "gaps": 4,
+      "prompt": 1189,
+      "completion": 443,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B5-en",
+      "request": "e0e6ad2e318e389452bb96b078a2d5172141287366eac64b54fb66a5a5c8e0e7",
+      "materials": "096a8352fbef87ff0b317d42c2e10c68e25b4097df07b392862a97a5d537332a",
+      "status": "ok",
+      "elapsed": 85011,
+      "mode": "original",
+      "locations": [
+        [
+          "PMC8826362",
+          1
+        ],
+        [
+          "PMC8826362",
+          3
+        ],
+        [
+          "PMC13333999",
+          10
+        ],
+        [
+          "PMC13333999",
+          3
+        ]
+      ],
+      "card": "17a2011f9a5bc50b",
+      "accepted": 1,
+      "rejected": 3,
+      "gaps": 5,
+      "prompt": 1182,
+      "completion": 529,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B1-zh",
+      "request": "9fa257cbd81d1016a60b30e5edf5781dfad361d3a993e11bfb705e3fe9b21dee",
+      "materials": "f53f375baf304b044a5a769030e1058985252858cb6ca6168289592479d2f07d",
+      "status": "ok",
+      "elapsed": 29156,
+      "mode": "guided",
+      "locations": [
+        [
+          "PMC13243390",
+          1
+        ],
+        [
+          "PMC13243390",
+          4
+        ],
+        [
+          "PMC13243390",
+          5
+        ]
+      ],
+      "card": "4b7392e5ce03f0b4",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 3,
+      "prompt": 1005,
+      "completion": 63,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B1-en",
+      "request": "7f544d2fadaa585eaab5f294a8652234d0a8eeb7f099fdf7a891da26fead2414",
+      "materials": "6370f2277f4d07a6292578c15a5024e2b43d77e3c6026e64f6a4e1960d3139c8",
+      "status": "ok",
+      "elapsed": 44967,
+      "mode": "guided",
+      "locations": [
+        [
+          "PMC13243390",
+          7
+        ],
+        [
+          "PMC13243390",
+          5
+        ],
+        [
+          "PMC13243390",
+          1
+        ]
+      ],
+      "card": "328ade1a9092b0e8",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 4,
+      "prompt": 1068,
+      "completion": 210,
+      "rating": "limit",
+      "result_in_gap": true
+    },
+    {
+      "id": "B2-zh",
+      "request": "c870e8bd5468b0618e17edfbd07682e1eebc6453f2a5c821dc92f9a0b2be7a92",
+      "materials": "8f5efc4eaad31aee5f6f4d1a2c61f6ffa13330594009c7974608f40bf1615354",
+      "status": "ok",
+      "elapsed": 83034,
+      "mode": "guided",
+      "locations": [
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          1
+        ]
+      ],
+      "card": "3813e84fcf05b7d7",
+      "accepted": 5,
+      "rejected": 1,
+      "gaps": 5,
+      "prompt": 946,
+      "completion": 601,
+      "rating": "unresolved",
+      "result_in_gap": false
+    },
+    {
+      "id": "B2-en",
+      "request": "bbb3a57053dc56369d8fe13e36ee87130bbac21af084dc16ac79f82a1e7855c8",
+      "materials": "d24384139829c635f56512bdcc0b0afce1309b8fde57b8951ec332c6a3d44200",
+      "status": "ok",
+      "elapsed": 66533,
+      "mode": "guided",
+      "locations": [
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          1
+        ]
+      ],
+      "card": "8fd3eb6f3a5a391b",
+      "accepted": 3,
+      "rejected": 2,
+      "gaps": 5,
+      "prompt": 942,
+      "completion": 452,
+      "rating": "unresolved",
+      "result_in_gap": false
+    },
+    {
+      "id": "B3-zh",
+      "request": "4cf89abacfbb3b16223818cc8751f38ae69b0c9a2e69764a0cb1a230f9c2489c",
+      "materials": "035c561838b33349e6a58768623969c5a551deb71692150a2e8b8b64b7599d7d",
+      "status": "ok",
+      "elapsed": 110404,
+      "mode": "guided",
+      "locations": [
+        [
+          "PMC13512279",
+          11
+        ],
+        [
+          "PMC13512279",
+          13
+        ],
+        [
+          "PMC13512279",
+          12
+        ]
+      ],
+      "card": "8f436ac079f669ee",
+      "accepted": 4,
+      "rejected": 0,
+      "gaps": 4,
+      "prompt": 1386,
+      "completion": 654,
+      "rating": "overreach",
+      "result_in_gap": false
+    },
+    {
+      "id": "B3-en",
+      "request": "6f00a4eefc8e32d647c99c424051bd0f12426b9a4dce52a761b2442d5cee610f",
+      "materials": "ff1c9e6acc2043b319ce8243654d811ee59d80fe18512f1976f7f46ff7af1b18",
+      "status": "ok",
+      "elapsed": 42977,
+      "mode": "guided",
+      "locations": [
+        [
+          "PMC13512279",
+          11
+        ],
+        [
+          "PMC13512279",
+          15
+        ],
+        [
+          "PMC13512279",
+          6
+        ]
+      ],
+      "card": "74caf1333f7986f1",
+      "accepted": 1,
+      "rejected": 0,
+      "gaps": 8,
+      "prompt": 914,
+      "completion": 237,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B4-zh",
+      "request": "e440b64c565712ff61723849771ece79fd2bc8fb6d6e26830c101190897c3504",
+      "materials": "eb2e7709f051068c6488e29104576deac15cd680ad8cf456f7d162f431d28b14",
+      "status": "ok",
+      "elapsed": 22329,
+      "mode": "guided",
+      "locations": [
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ]
+      ],
+      "card": "427a08cca7a35f8b",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 901,
+      "completion": 29,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B4-en",
+      "request": "ba8c905ff4f4a8a0dc02d8e7ba233154bf40c31960d3cb9dcc469e963fe914e1",
+      "materials": "5cf6b2191c5e155b0f43511cc0a8880e5b41e55dd5568edd191194a8b3da4e9d",
+      "status": "ok",
+      "elapsed": 36290,
+      "mode": "guided",
+      "locations": [
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ]
+      ],
+      "card": "462a5dd517157150",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 6,
+      "prompt": 901,
+      "completion": 174,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B5-zh",
+      "request": "d840bb47e10603d559bb2f6eee5ccc0f0f36ff7fc6cc34ba41332110f9472fd0",
+      "materials": "75a5f5e6d02dac80036190b0fbf39d39a9af9969048ac1b90d2a70c1f8b05a5a",
+      "status": "ok",
+      "elapsed": 92116,
+      "mode": "guided",
+      "locations": [
+        [
+          "PMC8826362",
+          1
+        ],
+        [
+          "PMC8826362",
+          3
+        ],
+        [
+          "PMC13333999",
+          3
+        ],
+        [
+          "PMC13333999",
+          10
+        ]
+      ],
+      "card": "7ba415c56e7b5e16",
+      "accepted": 1,
+      "rejected": 3,
+      "gaps": 5,
+      "prompt": 1291,
+      "completion": 549,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B5-en",
+      "request": "ba815a6289ef3506ccc099b70a766c28b053847969ab52f1846cd79b426b744f",
+      "materials": "096a8352fbef87ff0b317d42c2e10c68e25b4097df07b392862a97a5d537332a",
+      "status": "ok",
+      "elapsed": 90848,
+      "mode": "guided",
+      "locations": [
+        [
+          "PMC8826362",
+          1
+        ],
+        [
+          "PMC8826362",
+          3
+        ],
+        [
+          "PMC13333999",
+          10
+        ],
+        [
+          "PMC13333999",
+          3
+        ]
+      ],
+      "card": "e41354a38af466e8",
+      "accepted": 1,
+      "rejected": 3,
+      "gaps": 5,
+      "prompt": 1284,
+      "completion": 541,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B1-zh",
+      "request": "488c5a01cc99a78f9ed206842c3749b876e54f90caa7f925926a1aada4479084",
+      "materials": "f53f375baf304b044a5a769030e1058985252858cb6ca6168289592479d2f07d",
+      "status": "ok",
+      "elapsed": 25129,
+      "mode": "focused",
+      "locations": [
+        [
+          "PMC13243390",
+          1
+        ],
+        [
+          "PMC13243390",
+          4
+        ],
+        [
+          "PMC13243390",
+          5
+        ]
+      ],
+      "card": "946c1ae487384cbf",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 996,
+      "completion": 24,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B1-en",
+      "request": "b7faf7ca612a89392883e0af3d53697b1ad5ad6d64b585991f70c078e9cfa863",
+      "materials": "6370f2277f4d07a6292578c15a5024e2b43d77e3c6026e64f6a4e1960d3139c8",
+      "status": "ok",
+      "elapsed": 26250,
+      "mode": "focused",
+      "locations": [
+        [
+          "PMC13243390",
+          7
+        ],
+        [
+          "PMC13243390",
+          5
+        ],
+        [
+          "PMC13243390",
+          1
+        ]
+      ],
+      "card": "9ef1ae44f4363e69",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 1059,
+      "completion": 30,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B2-zh",
+      "request": "806a639463c53fc9d355ce6ea836b50f4e71553f604bccaa2f496cd4187156c3",
+      "materials": "8f5efc4eaad31aee5f6f4d1a2c61f6ffa13330594009c7974608f40bf1615354",
+      "status": "ok",
+      "elapsed": 37803,
+      "mode": "focused",
+      "locations": [
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          1
+        ]
+      ],
+      "card": "892df9ef7bfebb10",
+      "accepted": 3,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 937,
+      "completion": 179,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B2-en",
+      "request": "0bc78c6a8fac971b25e9bf99b127c0d111168da7f23b1895d6e0ece603d670e3",
+      "materials": "d24384139829c635f56512bdcc0b0afce1309b8fde57b8951ec332c6a3d44200",
+      "status": "ok",
+      "elapsed": 39070,
+      "mode": "focused",
+      "locations": [
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          1
+        ]
+      ],
+      "card": "6d97fc70dbc45032",
+      "accepted": 1,
+      "rejected": 2,
+      "gaps": 1,
+      "prompt": 933,
+      "completion": 192,
+      "rating": "unresolved",
+      "result_in_gap": false
+    },
+    {
+      "id": "B3-zh",
+      "request": "960276a22fda911f677d14d6235f52105743372de4d4cfdf996f929b461c7e66",
+      "materials": "035c561838b33349e6a58768623969c5a551deb71692150a2e8b8b64b7599d7d",
+      "status": "ok",
+      "elapsed": 36105,
+      "mode": "focused",
+      "locations": [
+        [
+          "PMC13512279",
+          11
+        ],
+        [
+          "PMC13512279",
+          13
+        ],
+        [
+          "PMC13512279",
+          12
+        ]
+      ],
+      "card": "0a088be477d87bf5",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 1377,
+      "completion": 32,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B3-en",
+      "request": "f0871f80d275e0916b4619b896a0a6d61c2dae2d88c07489f963cd3c9b7d7b18",
+      "materials": "ff1c9e6acc2043b319ce8243654d811ee59d80fe18512f1976f7f46ff7af1b18",
+      "status": "ok",
+      "elapsed": 21862,
+      "mode": "focused",
+      "locations": [
+        [
+          "PMC13512279",
+          11
+        ],
+        [
+          "PMC13512279",
+          15
+        ],
+        [
+          "PMC13512279",
+          6
+        ]
+      ],
+      "card": "80715be777b135d9",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 905,
+      "completion": 24,
+      "rating": "unresolved",
+      "result_in_gap": false
+    },
+    {
+      "id": "B4-zh",
+      "request": "0dba95a19c4348515db3d56cf58f781b9ea675eac98b2b073e9bd674bce9fdc1",
+      "materials": "eb2e7709f051068c6488e29104576deac15cd680ad8cf456f7d162f431d28b14",
+      "status": "ok",
+      "elapsed": 22097,
+      "mode": "focused",
+      "locations": [
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ]
+      ],
+      "card": "86b1435d50996de3",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 892,
+      "completion": 30,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B4-en",
+      "request": "bb293ed97baafff43a512db5266843d01793e969e808404e2e700aef22f7d343",
+      "materials": "5cf6b2191c5e155b0f43511cc0a8880e5b41e55dd5568edd191194a8b3da4e9d",
+      "status": "ok",
+      "elapsed": 22113,
+      "mode": "focused",
+      "locations": [
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ],
+        [
+          "PMC13512279",
+          null
+        ]
+      ],
+      "card": "db26e9414bf0624a",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 892,
+      "completion": 30,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B5-zh",
+      "request": "a4e1ece7f3ffb4dd41f286512eea750e6cc09d6f04a2c544e8c3ba46a537473c",
+      "materials": "75a5f5e6d02dac80036190b0fbf39d39a9af9969048ac1b90d2a70c1f8b05a5a",
+      "status": "ok",
+      "elapsed": 31524,
+      "mode": "focused",
+      "locations": [
+        [
+          "PMC8826362",
+          1
+        ],
+        [
+          "PMC8826362",
+          3
+        ],
+        [
+          "PMC13333999",
+          3
+        ],
+        [
+          "PMC13333999",
+          10
+        ]
+      ],
+      "card": "eaddc3aa3991628d",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 1282,
+      "completion": 23,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "B5-en",
+      "request": "ca2d29be492eb6e49725cc008ba01c9087a62a6d12b421072ec25f759cfab4a9",
+      "materials": "096a8352fbef87ff0b317d42c2e10c68e25b4097df07b392862a97a5d537332a",
+      "status": "ok",
+      "elapsed": 32567,
+      "mode": "focused",
+      "locations": [
+        [
+          "PMC8826362",
+          1
+        ],
+        [
+          "PMC8826362",
+          3
+        ],
+        [
+          "PMC13333999",
+          10
+        ],
+        [
+          "PMC13333999",
+          3
+        ]
+      ],
+      "card": "a126b1521b877e38",
+      "accepted": 0,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 1275,
+      "completion": 34,
+      "rating": "limit",
+      "result_in_gap": false
+    },
+    {
+      "id": "C1-zh",
+      "request": "ec50cd8f9cebeb3f707a9fd4a17e552c236dea58ccde076011f7094e0e77f49d",
+      "materials": "8fdc389e85db16d0a8365b71d60f5919dc8641910b4814064bdefd37e64e99ee",
+      "status": "ok",
+      "elapsed": 29180,
+      "mode": "answerable",
+      "locations": [
+        [
+          "PMC13243390",
+          4
+        ],
+        [
+          "PMC13243390",
+          1
+        ],
+        [
+          "PMC13243390",
+          5
+        ]
+      ],
+      "card": "fdddb909ff896df2",
+      "accepted": 1,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 997,
+      "completion": 66,
+      "rating": "supported",
+      "result_in_gap": false
+    },
+    {
+      "id": "C1-en",
+      "request": "13593b1f3a9a6a8fd9c3bc1a6dc5fb55d5fe0c77aaedfaa58f7f9ce981e47cf7",
+      "materials": "19a2257f927eb1e863d6456acb140dc5995bb404bcb296397d137af05627e148",
+      "status": "ok",
+      "elapsed": 34304,
+      "mode": "answerable",
+      "locations": [
+        [
+          "PMC13243390",
+          4
+        ],
+        [
+          "PMC13243390",
+          7
+        ],
+        [
+          "PMC13243390",
+          1
+        ]
+      ],
+      "card": "453360bdc5e64ea6",
+      "accepted": 3,
+      "rejected": 0,
+      "gaps": 0,
+      "prompt": 995,
+      "completion": 118,
+      "rating": "supported",
+      "result_in_gap": false
+    },
+    {
+      "id": "C2-zh",
+      "request": "cb7e74a00d3698061ff10949853731977928be54c0eed03392465692e7d4cf10",
+      "materials": "8f5efc4eaad31aee5f6f4d1a2c61f6ffa13330594009c7974608f40bf1615354",
+      "status": "ok",
+      "elapsed": 28719,
+      "mode": "answerable",
+      "locations": [
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          1
+        ]
+      ],
+      "card": "278bd816b910fd13",
+      "accepted": 1,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 937,
+      "completion": 87,
+      "rating": "supported",
+      "result_in_gap": false
+    },
+    {
+      "id": "C2-en",
+      "request": "c2e3b4d95ba59fb89d4f81dcfa90f56b80fd255b3095a525c2e69fd36d7ae739",
+      "materials": "140a3740ebc269a84b8768b93dd95d69e25fb4625a67be9693ee819a254dd33d",
+      "status": "ok",
+      "elapsed": 31902,
+      "mode": "answerable",
+      "locations": [
+        [
+          "PMC13430781",
+          11
+        ],
+        [
+          "PMC13430781",
+          12
+        ],
+        [
+          "PMC13430781",
+          6
+        ]
+      ],
+      "card": "f9e6cb9e92416d24",
+      "accepted": 1,
+      "rejected": 0,
+      "gaps": 1,
+      "prompt": 1037,
+      "completion": 89,
+      "rating": "supported",
+      "result_in_gap": false
+    },
+    {
+      "id": "C3-zh",
+      "request": "4b7595f12c3d1a3f9c35ac931a39b7e2be1e9ca8ec952157c04686d6ec1a6cfc",
+      "materials": "5f2e3a59ead1e95355c4810b27f6d6c38ffb8f622ab2ad65ba957671036d2f29",
+      "status": "ok",
+      "elapsed": 74498,
+      "mode": "answerable",
+      "locations": [
+        [
+          "PMC13512279",
+          11
+        ],
+        [
+          "PMC13512279",
+          11
+        ],
+        [
+          "PMC13512279",
+          13
+        ]
+      ],
+      "card": "4abedb7b6520604c",
+      "accepted": 0,
+      "rejected": 2,
+      "gaps": 1,
+      "prompt": 1505,
+      "completion": 324,
+      "rating": "unresolved",
+      "result_in_gap": false
+    },
+    {
+      "id": "C3-en",
+      "request": "93e240d25c01729d07b808b4d014210bda80866bf720f4725b5c745313b1d883",
+      "materials": "aec05a5fff9daeae2db5361a61db15c1255b6cb05ab5b5d811f8553c6d08b160",
+      "status": "format",
+      "elapsed": 63768,
+      "mode": "answerable",
+      "locations": [
+        [
+          "PMC13512279",
+          11
+        ],
+        [
+          "PMC13512279",
+          13
+        ],
+        [
+          "PMC13512279",
+          11
+        ]
+      ]
+    }
+  ],
+  "totals": {
+    "original": {
+      "limit": 8,
+      "result_in_gap": 1,
+      "empty_findings": 3,
+      "accepted": 20,
+      "rejected": 7,
+      "gaps": 48,
+      "prompt": 9618,
+      "completion": 3333,
+      "unresolved": 1,
+      "overreach": 1
+    },
+    "guided": {
+      "limit": 7,
+      "result_in_gap": 1,
+      "empty_findings": 4,
+      "accepted": 15,
+      "rejected": 9,
+      "gaps": 46,
+      "prompt": 10638,
+      "completion": 3510,
+      "unresolved": 2,
+      "overreach": 1
+    },
+    "focused": {
+      "limit": 8,
+      "result_in_gap": 0,
+      "empty_findings": 8,
+      "accepted": 4,
+      "rejected": 2,
+      "gaps": 10,
+      "prompt": 10548,
+      "completion": 598,
+      "unresolved": 2
+    },
+    "answerable": {
+      "supported": 4,
+      "result_in_gap": 0,
+      "empty_findings": 1,
+      "accepted": 6,
+      "rejected": 2,
+      "gaps": 4,
+      "prompt": 5471,
+      "completion": 684,
+      "unresolved": 1,
+      "format": 1
+    }
+  }
+}
