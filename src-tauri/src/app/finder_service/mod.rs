@@ -1,4 +1,4 @@
-//! Finder "Open with Agentero" Quick Action management (macOS).
+//! Manage the optional "Open with Oncology Assistant" Quick Action on macOS.
 //!
 //! Finder offers no "Open With" for folders, so the app can install a
 //! user-level Quick Action (a `.workflow` bundle in `~/Library/Services/`).
@@ -7,15 +7,14 @@
 //! handles them (running app → single-instance forward, otherwise cold start).
 
 use crate::core::error::AppError;
-use crate::core::paths::agentero_config_dir;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 
 pub mod commands;
 
-pub const WORKFLOW_NAME: &str = "Open with Agentero";
+pub const WORKFLOW_NAME: &str = "Open with Oncology Assistant";
 /// Ownership marker — never overwrite a `.workflow` we did not create.
-pub const MARKER_BUNDLE_ID: &str = "com.poco-ai.agentero.open-vault-service";
+pub const MARKER_BUNDLE_ID: &str = "io.github.impulse-qq.oncology-assistant.open-vault-service";
 
 #[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
@@ -41,17 +40,6 @@ pub fn workflow_root() -> PathBuf {
         .join("Library")
         .join("Services")
         .join(format!("{WORKFLOW_NAME}.workflow"))
-}
-
-/// Written when the user explicitly removes the Quick Action, so the startup
-/// auto-install does not silently resurrect it. Cleared on explicit install.
-fn opt_out_marker() -> PathBuf {
-    agentero_config_dir().join("finder-service.removed")
-}
-
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-fn opted_out() -> bool {
-    opt_out_marker().exists()
 }
 
 /// The target a Quick Action should launch.
@@ -119,15 +107,14 @@ pub fn install() -> Result<FinderServiceStatus, AppError> {
     let root = workflow_root();
     if root.exists() && !is_ours(&root) {
         return Err(AppError::message(format!(
-            "refusing to overwrite non-Agentero workflow at {}",
+            "refusing to overwrite a workflow owned by another application at {}",
             root.display()
         )));
     }
     let contents = root.join("Contents");
     std::fs::create_dir_all(&contents)?;
-    std::fs::write(contents.join("Info.plist"), INFO_PLIST)?;
+    std::fs::write(contents.join("Info.plist"), info_plist())?;
     std::fs::write(contents.join("document.wflow"), build_wflow(&bundle))?;
-    let _ = std::fs::remove_file(opt_out_marker());
     refresh_services_db();
     log::info!(
         target: "agentero::op",
@@ -148,15 +135,11 @@ pub fn uninstall() -> Result<FinderServiceStatus, AppError> {
     if root.exists() {
         if !is_ours(&root) {
             return Err(AppError::message(format!(
-                "refusing to remove non-Agentero workflow at {}",
+                "refusing to remove a workflow owned by another application at {}",
                 root.display()
             )));
         }
         std::fs::remove_dir_all(&root)?;
-        if let Some(parent) = opt_out_marker().parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
-        let _ = std::fs::write(opt_out_marker(), "");
         refresh_services_db();
         log::info!(
             target: "agentero::op",
@@ -165,32 +148,6 @@ pub fn uninstall() -> Result<FinderServiceStatus, AppError> {
         );
     }
     Ok(collect_status())
-}
-
-/// Install or refresh the Quick Action if absent or stale (app moved /
-/// updated). Silent by design — the entry is user-level and removable from
-/// Settings → About; a foreign workflow at the same path is left alone.
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-pub fn ensure_installed() {
-    if !is_macos() || opted_out() {
-        return;
-    }
-    let status = collect_status();
-    if status.installed && status.current {
-        return;
-    }
-    let root = workflow_root();
-    if root.exists() && !is_ours(&root) {
-        log::info!(
-            target: "agentero::op",
-            "finder_service ensure skipped: foreign workflow at {}",
-            root.display()
-        );
-        return;
-    }
-    if let Err(e) = install() {
-        log::warn!(target: "agentero::op", "finder_service ensure failed: {e}");
-    }
 }
 
 /// Best-effort Services database refresh so the menu updates without logout.
@@ -221,14 +178,16 @@ fn build_wflow(bundle: &Path) -> String {
     WFLOW_TEMPLATE.replace("__COMMAND_STRING__", &xml_escape(&script))
 }
 
-const INFO_PLIST: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+fn info_plist() -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.poco-ai.agentero.open-vault-service</string>
+	<string>{MARKER_BUNDLE_ID}</string>
 	<key>CFBundleName</key>
-	<string>Open with Agentero</string>
+	<string>{WORKFLOW_NAME}</string>
 	<key>CFBundlePackageType</key>
 	<string>Wflow</string>
 	<key>CFBundleShortVersionString</key>
@@ -239,7 +198,7 @@ const INFO_PLIST: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Open with Agentero</string>
+				<string>{WORKFLOW_NAME}</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>runWorkflowAsService</string>
@@ -253,7 +212,9 @@ const INFO_PLIST: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 	</array>
 </dict>
 </plist>
-"#;
+"#
+    )
+}
 
 const WFLOW_TEMPLATE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -419,13 +380,13 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("agentero-finder-svc-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("Contents")).unwrap();
-        let bundle = dir.join("Agentero.app");
+        let bundle = dir.join("Oncology Assistant.app");
         std::fs::write(
             dir.join("Contents").join("document.wflow"),
             build_wflow(&bundle),
         )
         .unwrap();
-        std::fs::write(dir.join("Contents").join("Info.plist"), INFO_PLIST).unwrap();
+        std::fs::write(dir.join("Contents").join("Info.plist"), info_plist()).unwrap();
         assert!(is_ours(&dir));
         assert_eq!(baked_bundle_path(&dir), Some(bundle));
         let _ = std::fs::remove_dir_all(&dir);

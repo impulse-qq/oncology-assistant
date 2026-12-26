@@ -16,7 +16,7 @@ import { notifyError } from "@/lib/platform/notify";
 import { isMacOS, isTauri } from "@/lib/platform/tauri";
 
 /**
- * Finder "Open with Agentero" Quick Action (macOS only).
+ * Finder "Open with Oncology Assistant" Quick Action (macOS only).
  *
  * Renders nothing on other platforms or when the Host does not support it, so
  * callers can mount it unconditionally inside a settings group.

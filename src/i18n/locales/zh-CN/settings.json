@@ -162,7 +162,7 @@
 		},
 		"finder": {
 			"label": "Finder 集成",
-			"stale": "Agentero 位置已变化，更新以修复菜单项",
+			"stale": "应用位置已变化，请更新 Finder 菜单项",
 			"install": "安装",
 			"update": "更新",
 			"uninstall": "移除",

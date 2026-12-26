@@ -163,7 +163,7 @@
 		},
 		"finder": {
 			"label": "Finder integration",
-			"stale": "Agentero was moved — update to fix the menu entry",
+			"stale": "The app has moved. Update its Finder menu entry.",
 			"install": "Install",
 			"update": "Update",
 			"uninstall": "Remove",
