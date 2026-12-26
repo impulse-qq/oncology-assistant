@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 /// Stable id the frontend keys rows and brand logos on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, specta::Type)]
@@ -186,7 +186,8 @@ const APPS: &[AppSpec] = &[
 /// the agent catalog re-probes every template on each scan. A short TTL keeps
 /// repeated scans cheap while still noticing an app installed mid-session; an
 /// installer also calls [`invalidate_detect_cache`].
-const DETECT_TTL: Duration = Duration::from_secs(60);
+#[cfg(not(target_os = "linux"))]
+const DETECT_TTL: std::time::Duration = std::time::Duration::from_secs(60);
 
 type DetectCache = HashMap<DesktopAppId, (Instant, Option<PathBuf>)>;
 static DETECT_CACHE: OnceLock<Mutex<DetectCache>> = OnceLock::new();
@@ -208,6 +209,7 @@ pub fn invalidate_detect_cache() {
 /// Cached [`detect_app_uncached`]. Negative results matter most: a missing app
 /// costs two `mdfind` spawns per lookup, and the catalog asks several times
 /// per scan.
+#[cfg(not(target_os = "linux"))]
 fn detect_app(spec: &AppSpec) -> Option<PathBuf> {
     if let Some((probed_at, path)) = detect_cache()
         .lock()

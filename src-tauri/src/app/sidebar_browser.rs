@@ -1350,12 +1350,14 @@ mod native {
         use tauri::WebviewWindow;
         use wry::{WebView, WebViewBuilder, WebViewBuilderExtUnix, WebViewExtUnix};
 
+        type OverlayRects = Rc<RefCell<HashMap<usize, Rectangle>>>;
+
         struct OverlayHost {
             overlay: gtk::Overlay,
             /// Logical rectangles keyed by each child `GtkWidget` pointer so
             /// `get-child-position` allocates overlay children directly without
             /// inflating `GtkOverlay`'s minimum window size via margins.
-            rects: Rc<RefCell<HashMap<usize, Rectangle>>>,
+            rects: OverlayRects,
         }
 
         thread_local! {
@@ -1386,7 +1388,7 @@ mod native {
         /// covering the workspace with a full-window input surface.
         fn ensure_overlay_host(
             window: &WebviewWindow,
-        ) -> Result<(gtk::Overlay, Rc<RefCell<HashMap<usize, Rectangle>>>), String> {
+        ) -> Result<(gtk::Overlay, OverlayRects), String> {
             let label = window.label().to_owned();
             if let Some(existing) = OVERLAY_HOSTS.with(|hosts| {
                 hosts
@@ -1426,8 +1428,7 @@ mod native {
                 overlay
             };
 
-            let rects: Rc<RefCell<HashMap<usize, Rectangle>>> =
-                Rc::new(RefCell::new(HashMap::new()));
+            let rects: OverlayRects = Rc::new(RefCell::new(HashMap::new()));
             let rects_for_signal = Rc::clone(&rects);
             overlay.connect_get_child_position(move |_overlay, widget| {
                 rects_for_signal.borrow().get(&widget_key(widget)).cloned()
