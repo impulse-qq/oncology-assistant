@@ -20,6 +20,10 @@ main{padding-top:20px}#message{color:#9a3e1d}
 .layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:23px;margin:16px 0 24px}
 aside{font-size:14px;color:#45616b}aside nav{display:grid;gap:8px;margin-bottom:18px}
 nav button{text-align:left}progress{width:100%;accent-color:#086b61}
+#timing{background:white;border:1px solid #d2e0dc;border-radius:8px;padding:12px;margin:12px 0}
+#elapsed{font-variant-numeric:tabular-nums;font-size:19px;color:#10584e}
+#timing .line{margin-bottom:7px}#timing button{padding:5px 9px}
+#timing small{display:block;font-size:13px}
 article{background:white;border:1px solid #d2e0dc;border-radius:10px;padding:24px 30px}
 #card{min-height:175px}#path{font-size:14px;color:#4c6872}a{color:#046a64;text-underline-offset:.2em}
 blockquote{margin:6px 0;padding:10px 16px;border-left:4px solid #0b796d;background:#eff6f4}
@@ -48,6 +52,12 @@ th{background:#e7f0ee}#results{margin-top:24px}footer{font-size:14px;color:#5570
 <nav aria-label="复核项目" id="modes"></nav>
 <strong id="count"></strong><progress id="bar" aria-label="已完成进度"></progress>
 <p id="guide"></p>
+<section id="timing" aria-label="可选计时">
+<div class="line"><strong>本条核查</strong><span role="timer" id="elapsed" aria-label="累计核查时间"></span></div>
+<div class="line"><button type="button" id="toggleTime">开始计时</button><button type="button" id="resetTime">清零</button></div>
+<small>可选。查看外部原文期间继续计时。换条、完成标注或保存进度时暂停。</small>
+<details><summary>查看和导出核查时间</summary><p id="timed"></p><button id="timeCsv" type="button">导出计时 CSV</button></details>
+</section>
 <details><summary>按序号跳转</summary><div id="numbers"></div><small>✓ 表示已完成标注。</small></details>
 <details><summary>查看检索式</summary><p id="query"></p></details>
 </aside>
@@ -87,6 +97,58 @@ let dirty = false;
 const current = () => groups[mode].items[positions[mode]];
 const rating = item => responses.get(item.id) || {label:"",responsive:""};
 const complete = item => Boolean(rating(item).label && (kind(item)!=="finding" || rating(item).responsive));
+let times=new Map(), timer=null;
+function duration(id){
+ return (times.get(id)||0)+(timer?.id===id?Math.round(performance.now()-timer.start):0);
+}
+function clock(ms){
+ const sec=Math.floor(ms/1000);
+ return [Math.floor(sec/60),sec%60].map(x=>String(x).padStart(2,"0")).join(":");
+}
+function drawTimer(){
+ const spent=duration(current().id);
+ $("elapsed").textContent=clock(spent);
+ $("toggleTime").textContent=timer?"暂停计时":spent?"继续计时":"开始计时";
+ $("toggleTime").setAttribute("aria-pressed",String(Boolean(timer)));
+ $("resetTime").disabled=!timer&&!spent;
+ const measured=groups[mode].items.map(item=>duration(item.id)).filter(x=>x>0).sort((a,b)=>a-b);
+ const n=measured.length;
+ const median=n?(measured[Math.floor(n/2)]+measured[Math.floor((n-1)/2)])/2:0;
+ $("timed").textContent=groups[mode].name+" · 已计时 "+n+" 条"+(n?"，中位数 "+(median/1000).toFixed(1)+" 秒。":"。");
+ $("timeCsv").disabled=!n;
+}
+function pauseTimer(){
+ if(!timer)return;
+ const {id,interval}=timer;
+ times.set(id,duration(id));
+ clearInterval(interval);
+ timer=null;
+ drawTimer();
+}
+$("toggleTime").onclick=()=>{
+ if(timer)pauseTimer();
+ else{
+  timer={id:current().id,start:performance.now(),interval:setInterval(drawTimer,500)};
+  dirty=true;
+  drawTimer();
+  $("message").textContent="计时中，关闭前请保存进度。";
+ }
+ if(!timer)$("message").textContent="计时已暂停。";
+};
+$("resetTime").onclick=()=>{
+ pauseTimer();
+ times.delete(current().id);
+ dirty=true;
+ drawTimer();
+ update();
+};
+$("timeCsv").onclick=()=>{
+ pauseTimer();
+ const rows=groups[mode].items.filter(item=>times.get(item.id)>0)
+  .map(item=>[item.id,kind(item),times.get(item.id)].join(","));
+ download(mode?"review-times.csv":"screen-times.csv",["id,kind,milliseconds",...rows].join("\r\n")+"\r\n","text/csv");
+ $("message").textContent="已请求下载本项目的计时记录。进度请另行保存。";
+};
 function node(parent,tag,text) {
  const child=document.createElement(tag);
  if (text!=null) child.textContent=String(text);
@@ -147,6 +209,7 @@ function options(item,key,title,labels) {
  for(const [value,label] of labels){
   button(line,label,()=>{
    responses.set(item.id,{...rating(item),[key]:value});
+   if(complete(item))pauseTimer();
    dirty=true;
    update();
    line.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.textContent===label)));
@@ -197,6 +260,7 @@ function results(items,n){
  const selected=items.filter(x=>rating(x).label==="keep");
  const pending=items.filter(x=>rating(x).label==="uncertain");
  node(box,"h3","本轮必读 "+selected.length+" 篇，待定 "+pending.length+" 篇");
+ button(box,"导出筛选 CSV",()=>download("screen-filled.csv",["pmid,label",...items.map(x=>x.id+","+rating(x).label)].join("\r\n")+"\r\n","text/csv"));
  if(pending.length){
   button(box,"返回待定条目",()=>go(items.indexOf(pending[0])));
   return;
@@ -237,7 +301,9 @@ function update(){
 function go(i) {
  const group=groups[mode];
  if(!Number.isInteger(i)||i<0||i>=group.items.length)return;
+ pauseTimer();
  positions[mode]=i;
+ drawTimer();
  const item=current();
  $("modes").replaceChildren();
  groups.forEach(({name},k)=>button($("modes"),name,()=>{mode=k;go(positions[k]);},k===mode));
@@ -254,7 +320,7 @@ function go(i) {
 }
 $("back").onclick=()=>go(positions[mode]-1);
 $("next").onclick=()=>go(positions[mode]+1);
-$("clear").onclick=()=>{responses.delete(current().id);dirty=true;go(positions[mode]);};
+$("clear").onclick=()=>{pauseTimer();responses.delete(current().id);times.delete(current().id);dirty=true;go(positions[mode]);};
 $("skip").onclick=()=>{
  const {items}=groups[mode];
  for(let j=1;j<=items.length;j++){
@@ -263,7 +329,8 @@ $("skip").onclick=()=>{
  }
 };
 $("save").onclick=()=>{
- download("oncology-review.json",JSON.stringify({revision:data.revision,mode,positions,responses:[...responses]}),"application/json");
+ pauseTimer();
+ download("oncology-review.json",JSON.stringify({revision:data.revision,mode,positions,responses:[...responses],times:[...times]}),"application/json");
  dirty=false;
  $("message").textContent="已请求下载，请确认保存成功。";
 };
@@ -277,6 +344,16 @@ $("file").onchange=async()=>{
   if(saved.revision!==data.revision||!Array.isArray(saved.responses)||!Number.isInteger(saved.mode)||!groups[saved.mode])throw Error();
   if(!Array.isArray(saved.positions)||groups.some((g,k)=>!Number.isInteger(saved.positions[k])||!g.items[saved.positions[k]]))throw Error();
   const valid=new Map(groups.flatMap(g=>g.items.map(x=>[x.id,x])));
+  const loadedTimes=new Map();
+  if(saved.times!==undefined){
+   if(!Array.isArray(saved.times))throw Error();
+   for(const entry of saved.times){
+    if(!Array.isArray(entry)||entry.length!==2)throw Error();
+    const [id,ms]=entry;
+    if(!valid.has(id)||loadedTimes.has(id)||!Number.isSafeInteger(ms)||ms<0)throw Error();
+    loadedTimes.set(id,ms);
+   }
+  }
   const fresh=new Map();
   for(const [id,r] of saved.responses){
    const item=valid.get(id);
@@ -286,6 +363,8 @@ $("file").onchange=async()=>{
    fresh.set(id,{label:r.label,responsive:r.responsive});
   }
   if(dirty&&!window.confirm("载入进度会替换未保存的标注，是否继续？"))return;
+  pauseTimer();
+  times=loadedTimes;
   mode=saved.mode;responses=fresh;dirty=false;
   groups.forEach((_,k)=>{positions[k]=saved.positions[k]});
   go(positions[mode]);

@@ -33,8 +33,11 @@ def screening(directory):
         group = runs[key]["ids"]
         check(len(group) == len(set(group)) == 10 and set(group) <= set(ids),
               f"Unexpected top ten for {key}")
-    return dict(query=snapshot["query"], records=records,
-                prefixes={label: runs[key]["ids"] for label, key in methods.items()})
+    prefixes = {label: runs[key]["ids"] for label, key in methods.items()}
+    rss = read(BASE / "observations/rss.json")
+    check(rss["rss10"]["ids"] == ids[:10], "Recheck captured RSS prefix")
+    prefixes["PubMed RSS"] = rss["rss10"]["ids"]
+    return dict(query=snapshot["query"], records=records, prefixes=prefixes)
 
 
 def credits(xml):
