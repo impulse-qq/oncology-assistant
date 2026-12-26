@@ -93,7 +93,7 @@ jobs:
           retention-days: 7
 
   windows-installed:
-    name: Windows x64 · install, start from the Start menu and uninstall
+    name: Windows x64 · install, launch from Start, uninstall and reinstall
     needs: [version, windows]
     runs-on: windows-2025
     timeout-minutes: 20
@@ -109,13 +109,14 @@ jobs:
         with:
           name: installers-windows-x64
           path: installers
-      - name: Test the downloaded installer on a clean runner
+      - name: Test the default installation and reinstall in a Chinese path
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           ./scripts/release/enter-msvc.ps1
           $installer = Resolve-Path "installers/Oncology-Assistant_${env:VERSION}_x64-setup.exe"
           ./scripts/release/check-windows.ps1 -Installer $installer.Path -Version $env:VERSION
+          ./scripts/release/check-windows.ps1 -Installer $installer.Path -Version $env:VERSION -Reinstall
       - name: Save a clean first-run screenshot for the integration branch
         if: github.ref == 'refs/heads/build/desktop'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

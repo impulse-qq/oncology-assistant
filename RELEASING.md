@@ -22,7 +22,7 @@
 
 | 产物 | 构建及验证 |
 | --- | --- |
-| `Oncology-Assistant_X.Y.Z_x64-setup.exe` | Windows Server 2025 x64、MSVC、NSIS。当前用户安装，含 [WebView2 离线安装程序](https://v2.tauri.app/distribute/windows-installer/)。在含中文和空格的目录安装，检查版本、运行库、开始菜单、阅读功能、可响应窗口和欢迎页语言选择。卸载后检查应用链接与快捷方式已移除、用户目录测试文件仍在、原版 Agentero 的链接和文件夹菜单注册未变。 |
+| `Oncology-Assistant_X.Y.Z_x64-setup.exe` | Windows Server 2025 x64、MSVC、NSIS。安装包内含 [WebView2 离线安装程序](https://v2.tauri.app/distribute/windows-installer/)。先装到当前用户的默认目录，再卸载并重装到含中文和空格的目录。两次都从开始菜单打开，检查版本、运行库、阅读功能和中英文切换。重装后应恢复上次选用的语言。 |
 | `Oncology-Assistant_X.Y.Z_amd64.deb` | 在 Debian 12 中编译，在新的 Ubuntu 24.04 运行器安装，检查桌面入口、PDF 及 Xvfb 中的窗口。 |
 | `Oncology-Assistant-X.Y.Z-x86_64.AppImage` | 复用 Debian 安装树，固定 appimagetool 1.9.1 和 type2-runtime 20251108，先核对工具散列。便携包依赖系统的 GTK 和 WebKitGTK 等组件。 |
 | `oncology-assistant-bin-X.Y.Z-1-x86_64.pkg.tar.zst` | 用 Tauri 的 PKGBUILD 和同次编译结果构建。非 root 账号运行 makepkg，保留 Arch 运行时依赖。 |
@@ -30,7 +30,9 @@
 
 [桌面验收脚本](scripts/release/check-desktop.mjs)让已安装的桌面程序和内部助手各自用新的缓存目录解析两份随包 PDF，检查普通页与扫描页中的 `READ-204`、扫描页中文和识别索引、词典、语言文件散列及第三方声明。内部助手另测导入、回查与抽取。[Linux 包比对](scripts/verify-linux-preview.sh)解出三份包，除类型标记和便携运行时许可外，要求所有共享文件相同。
 
-Windows 的安装路径和测试缓存路径都包含中文及空格。OCR 引擎通过 C 运行库读取语言文件。两个可执行程序共用[应用清单](resources/packaging/windows-app.manifest)，让原生库按 UTF-8 处理文件名。[微软说明](https://learn.microsoft.com/zh-cn/windows/apps/design/globalizing/use-utf8-code-page)列出了支持此设置的系统版本。
+[Windows 验收脚本](scripts/release/check-windows.ps1)通过系统自带的 UI Automation 点击欢迎页按钮，确认页面标题和语言设置。每次卸载都要移除应用链接和快捷方式，保持设置文件的散列、原版 Agentero 的链接和文件夹菜单注册不变。`build/desktop` 试打包时会额外保存一张空配置下的应用窗口截图，方便检查中文显示。
+
+重装目录和测试缓存路径都包含中文及空格。OCR 引擎通过 C 运行库读取语言文件。两个可执行程序共用[应用清单](resources/packaging/windows-app.manifest)，让原生库按 UTF-8 处理文件名。[微软说明](https://learn.microsoft.com/zh-cn/windows/apps/design/globalizing/use-utf8-code-page)列出了支持此设置的系统版本。
 
 [构建证明](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)可用于核对来源。Windows Authenticode 证书需单独配置，此预览版会提示用户尚无代码签名。历史 Linux 本地包的 OpenPGP 测试密钥不参与 GitHub 发布。
 

@@ -1,7 +1,22 @@
 # Run only on a disposable Windows runner, against our just-built NSIS installer.
-param([Parameter(Mandatory)][string]$Installer, [Parameter(Mandatory)][string]$Version)
+param(
+    [Parameter(Mandatory)][string]$Installer,
+    [Parameter(Mandatory)][string]$Version,
+    [switch]$Reinstall
+)
 $ErrorActionPreference = 'Stop'
-$root = Join-Path $env:RUNNER_TEMP '肿瘤文献 Oncology Assistant'
+$profileDir = Join-Path $env:APPDATA 'oncology-assistant'
+$settings = Join-Path $profileDir 'settings.json'
+$arguments = @('/S')
+if ($Reinstall) {
+    $root = Join-Path $env:RUNNER_TEMP '肿瘤文献 Oncology Assistant'
+    # /D must be the last argument and must not be quoted, even with spaces.
+    $arguments += "/D=$root"
+    if (!(Test-Path -LiteralPath $settings)) { throw 'Missing previous settings' }
+} else {
+    $root = Join-Path $env:LOCALAPPDATA 'Oncology Assistant'
+    if (Test-Path -LiteralPath $settings) { throw 'Expected a fresh desktop profile' }
+}
 $app = Join-Path $root 'oncology-assistant.exe'
 $uninstall = Join-Path $root 'uninstall.exe'
 if (Test-Path -LiteralPath $root) { throw "Expected a clean install directory" }
@@ -25,12 +40,11 @@ function Assert-UpstreamUnchanged {
 }
 if (Test-Path -LiteralPath $scheme) { throw "Expected a fresh user profile" }
 
-# /D must be the last argument and must not be quoted, even when it contains spaces.
-$setup = Start-Process -FilePath $Installer -ArgumentList '/S', "/D=$root" -PassThru
+$setup = Start-Process -FilePath $Installer -ArgumentList $arguments -PassThru
 if (!$setup.WaitForExit(300000) -or $setup.ExitCode -ne 0) {
     throw "NSIS did not complete successfully ($($setup.ExitCode))"
 }
-if (!(Test-Path $app) -or !(Test-Path $uninstall)) { throw "Incomplete NSIS installation" }
+if (!(Test-Path $app) -or !(Test-Path $uninstall)) { throw "Incomplete NSIS installation in $root" }
 Assert-UpstreamUnchanged
 $command = (Get-Item -LiteralPath "$scheme\shell\open\command").GetValue('')
 if ($command -ne ('"{0}" "%1"' -f $app)) { throw "Unexpected application URL handler: $command" }
@@ -68,24 +82,15 @@ try {
 node scripts/release/check-desktop.mjs $app $root
 if ($LASTEXITCODE -ne 0) { throw 'Packaged reader check failed' }
 
-# Limit WebView2 automation to this one clean test launch on the hosted runner.
-$listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
-$listener.Start()
-$port = $listener.LocalEndpoint.Port
-$listener.Stop()
-# Invoke the actual Start menu link with ShellExecute. WScript.Shell.TargetPath
-# can lose characters outside the system code page. Verify the running image.
+# ShellExecute the real shortcut. WScript.Shell.TargetPath can lose characters
+# outside the system code page, so verify the process path and window instead.
 if (Get-Process -Name oncology-assistant -ErrorAction SilentlyContinue) { throw 'Expected no running desktop' }
-$previous = $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
-try {
-    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$port"
-    $launch = [Diagnostics.ProcessStartInfo]::new($entry[0].FullName)
-    $launch.UseShellExecute = $true
-    $null = [Diagnostics.Process]::Start($launch)
-} finally {
-    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $previous
-}
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$launch = [Diagnostics.ProcessStartInfo]::new($entry[0].FullName)
+$launch.UseShellExecute = $true
+$null = [Diagnostics.Process]::Start($launch)
 $desktop = $null
+$ready = $false
 try {
     $until = [DateTime]::UtcNow.AddSeconds(90)
     do {
@@ -99,30 +104,74 @@ try {
         $desktop.Refresh()
         if ($desktop.HasExited) { throw "Desktop exited on startup ($($desktop.ExitCode))" }
         $webview = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($desktop.Id) AND Name = 'msedgewebview2.exe'"
-    } until (($desktop -and $desktop.MainWindowHandle -ne 0 -and $webview) -or [DateTime]::UtcNow -gt $until)
+        # The single-instance plugin also has a small message window during startup.
+        $ready = $desktop.MainWindowTitle -eq 'Oncology Assistant' -and $webview -and $desktop.Responding
+    } until ($ready -or [DateTime]::UtcNow -gt $until)
     if (!$desktop) { throw "Start menu shortcut failed to launch $app" }
-    if (!$webview -or $desktop.MainWindowHandle -eq 0 -or !$desktop.Responding) {
-        throw 'No responsive WebView2 desktop window appeared'
+    if (!$ready) { throw 'No responsive WebView2 desktop window appeared' }
+    $window = [Windows.Automation.AutomationElement]::FromHandle($desktop.MainWindowHandle)
+    if ($window.Current.IsOffscreen -or $window.Current.BoundingRectangle.Width -lt 700) {
+        throw 'Expected a visible desktop window'
     }
-    Write-Host "Visible WebView2 window: $($desktop.MainWindowTitle)"
-    node scripts/release/check-webview.mjs $port
-    if ($LASTEXITCODE -ne 0) { throw 'Welcome screen did not respond to language selection' }
+    Write-Host "Visible WebView2 window: $($window.Current.Name)"
+
+    # Exercise the installed UI through Windows accessibility, without opening
+    # any debugging port or requiring developer tools in a production build.
+    function Wait-WelcomeControl([string]$Label) {
+        $query = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $Label)
+        $end = [DateTime]::UtcNow.AddSeconds(20)
+        do {
+            $element = $window.FindFirst([Windows.Automation.TreeScope]::Descendants, $query)
+            if ($element -and !$element.Current.IsOffscreen -and $element.Current.IsEnabled) {
+                return $element
+            }
+            Start-Sleep -Milliseconds 250
+        } while ([DateTime]::UtcNow -lt $end)
+        throw "Missing visible control: $Label"
+    }
+    function Select-WelcomeLanguage([string]$Language, [string]$Next) {
+        $button = Wait-WelcomeControl $Language
+        $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $null = Wait-WelcomeControl $Next
+        Write-Host "Welcome screen switched to $Language ($Next)"
+    }
+    if ($Reinstall) {
+        $null = Wait-WelcomeControl '开始设置'
+        Write-Host 'Reinstalled desktop opened in the previously selected language'
+    } else {
+        Select-WelcomeLanguage '简体中文' '开始设置'
+    }
+    Select-WelcomeLanguage 'English' 'Start setup'
+    Select-WelcomeLanguage '简体中文' '开始设置'
+    $null = Wait-WelcomeControl '欢迎使用 Oncology Assistant'
+    $saved = $null
+    $deadline = [DateTime]::UtcNow.AddSeconds(10)
+    do {
+        Start-Sleep -Milliseconds 250
+        if (Test-Path -LiteralPath $settings) {
+            $saved = (Get-Content -Raw -LiteralPath $settings | ConvertFrom-Json).locale
+        }
+    } until ($saved -eq 'zh-CN' -or [DateTime]::UtcNow -gt $deadline)
+    if ($saved -ne 'zh-CN') { throw 'Language preference did not persist' }
+    if (!$Reinstall -and $env:GITHUB_REF -eq 'refs/heads/build/desktop') {
+        ./scripts/release/capture-welcome.ps1 -Window $window
+    }
 } finally {
     if ($desktop -and !$desktop.HasExited) {
         $null = $desktop.CloseMainWindow()
-        if (!$desktop.WaitForExit(15000)) { $desktop.Kill($true); $desktop.WaitForExit() }
+        if (!$desktop.WaitForExit(15000)) {
+            $desktop.Kill($true)
+            $desktop.WaitForExit()
+            throw 'The desktop did not close normally'
+        }
     }
 }
-$profileDir = Join-Path $env:APPDATA 'oncology-assistant'
-New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
-$marker = Join-Path $profileDir "保留资料 $([guid]::NewGuid()).txt"
-Set-Content -LiteralPath $marker -Value 'keep' -NoNewline
+$hash = (Get-FileHash -LiteralPath $settings).Hash
 $remove = Start-Process -FilePath $uninstall -ArgumentList '/S' -Wait -PassThru
 if ($remove.ExitCode -ne 0 -or (Test-Path $app) -or (Test-Path $entry[0].FullName)) {
     throw 'Uninstall failed to remove the desktop or its shortcut'
 }
 if (Test-Path -LiteralPath $scheme) { throw 'Uninstall left the application URL handler behind' }
-if ((Get-Content -LiteralPath $marker -Raw) -cne 'keep') { throw 'Uninstall modified user data' }
-Remove-Item -LiteralPath $marker
+if ((Get-FileHash -LiteralPath $settings).Hash -ne $hash) { throw 'Uninstall modified user settings' }
 Assert-UpstreamUnchanged
 Write-Host 'NSIS installation, desktop launch, URL handling, profile retention and uninstall passed.'
