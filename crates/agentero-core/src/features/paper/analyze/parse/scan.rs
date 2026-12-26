@@ -1,10 +1,34 @@
 //! Use the same recognition pass for LiteParse words and reader symbols.
 use crate::features::pdf::ocr_index::{Index, Page};
 use liteparse::ocr::{OcrEngine, OcrFuture, OcrOptions, OcrResult};
-use std::{path::PathBuf, sync::Mutex};
+use std::{
+    path::{Path, PathBuf},
+    sync::Mutex,
+};
 use tesseract_rs::{TessPageIteratorLevel::*, TessPageSegMode, TesseractAPI};
 
 mod projection;
+
+// Workers run both as the desktop binary and as the bundled helper. Resolve
+// against that executable, never the directory containing the user's PDF.
+fn bundled_data_for(exe: &Path) -> Option<PathBuf> {
+    let resolved = exe.canonicalize().ok();
+    let bin = resolved.as_deref().unwrap_or(exe).parent()?;
+    let mut dirs = vec![bin.join("tessdata")];
+    if bin.file_name().is_some_and(|name| name == "cli") {
+        dirs.push(bin.join("../tessdata"));
+    }
+    if cfg!(target_os = "macos") {
+        dirs.push(bin.join("../Resources/tessdata"));
+    }
+    if cfg!(target_os = "linux") {
+        dirs.push(bin.join("../lib/Oncology Assistant/tessdata"));
+        dirs.push(bin.join("../lib/oncology-assistant/tessdata"));
+    }
+    dirs.into_iter().find(|dir| {
+        dir.join("eng.traineddata").is_file() && dir.join("chi_sim.traineddata").is_file()
+    })
+}
 
 pub(super) struct ReaderOcr {
     pub index: Mutex<Index>,
@@ -17,10 +41,13 @@ impl ReaderOcr {
         Self {
             index: Mutex::new(Index::new(count, scans_only)),
             api: Mutex::new(None),
-            dir: std::env::var_os("TESSDATA_PREFIX")
-                .map(PathBuf::from)
+            dir: std::env::current_exe()
+                .ok()
+                .as_deref()
+                .and_then(bundled_data_for)
+                .or_else(|| std::env::var_os("TESSDATA_PREFIX").map(PathBuf::from))
                 .or_else(tesseract_rs::default_tessdata_dir)
-                .unwrap_or_else(|| "tessdata".into()),
+                .unwrap_or_default(),
         }
     }
 }
@@ -98,9 +125,7 @@ impl OcrEngine for ReaderOcr {
                 .get("reader_page")
                 .and_then(|v| v.parse::<usize>().ok());
             let mut row = Builder::default();
-            let words = self
-                .read_pixels(pixels, w, h, opts, page.map(|_| &mut row))
-                .await?;
+            let words = self.read_pixels(pixels, w, h, opts, page.map(|_| &mut row))?;
             if let Some(i) = page {
                 self.index.lock().unwrap().add(i, row.page);
             }
@@ -110,7 +135,7 @@ impl OcrEngine for ReaderOcr {
 }
 
 impl ReaderOcr {
-    async fn read_pixels(
+    fn read_pixels(
         &self,
         pixels: &[u8],
         w: u32,
@@ -118,26 +143,15 @@ impl ReaderOcr {
         opts: &OcrOptions,
         symbols: Option<&mut Builder>,
     ) -> Result<Vec<OcrResult>, Box<dyn std::error::Error + Send + Sync>> {
-        if opts
-            .language
-            .split('+')
-            .any(|l| !self.dir.join(format!("{l}.traineddata")).is_file())
+        if self.dir.as_os_str().is_empty()
+            || opts.language.split('+').any(|code| {
+                !matches!(code, "eng" | "chi_sim")
+                    || !self.dir.join(format!("{code}.traineddata")).is_file()
+            })
         {
-            // Let LiteParse install missing language data on first use. Even
-            // that first page retains the measured word bounds.
-            let engine = liteparse::ocr::tesseract::TesseractOcrEngine::new(None);
-            let words = engine.recognize(pixels, w, h, opts).await?;
-            if let Some(row) = symbols {
-                let mut line = [0; 4];
-                for word in &words {
-                    let b = word.bbox.map(|v| v as i32);
-                    if b[1] >= line[3] || b[3] <= line[1] {
-                        line = b
-                    }
-                    row.symbol(&word.text, b, line, b, w, h);
-                }
-            }
-            return Ok(words);
+            // LiteParse's fallback fetches missing language packs over HTTP.
+            // A local import must stay local even if the installation is damaged.
+            return Err("Missing offline OCR data. Reinstall Oncology Assistant.".into());
         }
         let mut slot = self.api.lock().unwrap();
         if slot.is_none() {

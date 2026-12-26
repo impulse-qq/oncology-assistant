@@ -9,6 +9,7 @@ fi
 deb=$(realpath -e "$1")
 pac=$(realpath -e "$2")
 image=$(realpath -e "$3")
+models=$(realpath -e "$(dirname "$0")/../resources/packaging/tessdata.json")
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 cd "$tmp"
@@ -26,6 +27,7 @@ for root in debian pacman squashfs-root; do
     grep -Fxq 'Exec=oncology-assistant %U' "$desktop"
     [[ -x bin/oncology-assistant && -x "$app/cli/agentero-cli" && ! -e bin/agentero-cli ]]
     for file in dictionary/lexicon.sqlite pdfium/libpdfium.so pdfium/PDFium-NOTICES.txt \
+      tessdata/eng.traineddata tessdata/chi_sim.traineddata notices/Tesseract-Data-LICENSE.txt \
       notices/THIRD_PARTY.md notices/Agentero-LICENSE.txt practice/reading-practice.pdf
     do
       [[ -s "$app/$file" ]] || { echo "Missing $root resource $file" >&2; exit 1; }
@@ -35,7 +37,9 @@ for root in debian pacman squashfs-root; do
     [[ -z "$unexpected" ]] || { echo "Unexpected file $root/$unexpected" >&2; exit 1; }
   )
 done
-python3 - <<'PY'
+python3 - "$models" <<'PY'
+import json
+import sys
 from hashlib import sha256
 from pathlib import Path
 
@@ -58,6 +62,9 @@ def manifest(root, marker):
     return files
 
 reference = manifest("debian", b"DEB")
+for filename, expected in json.loads(Path(sys.argv[1]).read_text())["sha256"].items():
+    if reference.get("lib/Oncology Assistant/tessdata/" + filename) != expected:
+        raise ValueError(f"Changed OCR data: {filename}")
 for name, marker in [("pacman", b"PAC"), ("squashfs-root", b"APP")]:
     files = manifest(name, marker)
     if marker == b"APP":

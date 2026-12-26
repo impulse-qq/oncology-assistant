@@ -32,3 +32,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Tesseract OCR language data
+
+The English and Simplified Chinese recognition files in `tessdata/` are
+unmodified copies of `eng.traineddata` and `chi_sim.traineddata` from
+[tesseract-ocr/tessdata_best](https://github.com/tesseract-ocr/tessdata_best/tree/e12c65a915945e4c28e237a9b52bc4a8f39a0cec).
+The [upstream license](https://github.com/tesseract-ocr/tessdata_best/blob/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/LICENSE)
+is Apache-2.0. The installation includes a copy in
+`notices/Tesseract-Data-LICENSE.txt`.

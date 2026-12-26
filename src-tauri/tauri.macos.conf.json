@@ -20,7 +20,7 @@
   },
   "bundle": {
     "externalBin": ["sidecars/agentero-cli"],
-    "resources": ["notices/*", "adapters/**/*", "dictionary/*"],
+    "resources": ["notices/*", "adapters/**/*", "dictionary/*", "tessdata/*.traineddata", "practice/*"],
     "macOS": {
       "frameworks": ["pdfium/libpdfium.dylib"]
     }

@@ -27,7 +27,8 @@ res="$app/usr/lib/Oncology Assistant"
 for asset in cli/agentero-cli pdfium/libpdfium.so pdfium/PDFium-NOTICES.txt \
   dictionary/lexicon.sqlite dictionary/ECDICT-LICENSE.txt dictionary/AI-GLOSSARY-LICENSE.txt \
   dictionary/AI-ENGINEERING-LICENSE.txt practice/reading-practice.pdf notices/Agentero-LICENSE.txt \
-  notices/THIRD_PARTY.md
+  notices/THIRD_PARTY.md notices/Tesseract-Data-LICENSE.txt \
+  tessdata/eng.traineddata tessdata/chi_sim.traineddata
 do
   if [[ ! -s "$res/$asset" ]]; then
     echo "Missing resource $asset" >&2

@@ -58,6 +58,9 @@ jobs:
       - name: Verify bundled offline dictionary
         if: matrix.task == 'quality'
         run: pnpm dictionary:stage
+      - name: Verify bundled OCR data
+        if: matrix.task == 'quality'
+        run: pnpm ocr:stage
       - name: Stage bundled ACP adapters
         if: matrix.task == 'quality'
         # Exercise staging before release builds consume these trees.
@@ -182,6 +185,9 @@ jobs:
       - name: Stage offline dictionary
         if: matrix.task != 'cli-tests'
         run: pnpm dictionary:stage
+      - name: Stage offline OCR data
+        if: matrix.task != 'cli-tests'
+        run: pnpm ocr:stage
       - name: Stage bundled ACP adapters
         if: matrix.task != 'cli-tests'
         run: node scripts/prepare-adapters.mjs
@@ -323,6 +329,9 @@ jobs:
       - name: Stage offline dictionary
         if: matrix.task != 'cli-tests'
         run: pnpm dictionary:stage
+      - name: Stage offline OCR data
+        if: matrix.task != 'cli-tests'
+        run: pnpm ocr:stage
       - name: Stage bundled ACP adapters
         if: matrix.task != 'cli-tests'
         run: node scripts/prepare-adapters.mjs

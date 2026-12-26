@@ -4,9 +4,9 @@
   "version": "0.1.2",
   "identifier": "io.github.impulse-qq.oncology-assistant",
   "build": {
-    "beforeDevCommand": "pnpm cli:bundle && pnpm dictionary:stage && pnpm pdfium:stage && pnpm adapters:stage && pnpm dev",
+    "beforeDevCommand": "pnpm cli:bundle && pnpm dictionary:stage && pnpm pdfium:stage && pnpm ocr:stage && pnpm adapters:stage && pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm cli:bundle:release && pnpm dictionary:stage && pnpm pdfium:stage && pnpm adapters:stage && pnpm build",
+    "beforeBuildCommand": "pnpm cli:bundle:release && pnpm dictionary:stage && pnpm pdfium:stage && pnpm ocr:stage && pnpm adapters:stage && pnpm build",
     "frontendDist": "../dist"
   },
   "app": {
@@ -68,6 +68,7 @@
     "resources": [
       "cli",
       "pdfium/*",
+      "tessdata/*.traineddata",
       "adapters/**/*",
       "rtex/tex/**/*",
       "dictionary/*",
