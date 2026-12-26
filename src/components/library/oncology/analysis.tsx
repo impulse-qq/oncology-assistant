@@ -26,7 +26,7 @@ import type { PaperLibraryRow } from "@/lib/paper/types";
 import { openExternalUrl } from "@/lib/platform/open-external";
 
 const modes = ["clinical", "basic", "review", "compare", "question"] as const;
-type Entry = Pick<Passage, "paper" | "page"> & {
+export type Entry = Pick<Passage, "paper" | "page"> & {
 	quote: string;
 	claim?: string;
 };
@@ -45,6 +45,7 @@ export type ReviewSession = {
 export function EvidencePanel({
 	vault,
 	contextKey,
+	excerpt,
 	session,
 	cache,
 	offline,
@@ -58,8 +59,9 @@ export function EvidencePanel({
 }: {
 	vault: string;
 	contextKey: string;
+	excerpt?: Passage;
 	session?: ReviewSession;
-	cache: (state: ReviewSession) => void;
+	cache?: (state: ReviewSession) => void;
 	offline: boolean;
 	papers: Paper[];
 	library: PaperLibraryRow[];
@@ -75,7 +77,9 @@ export function EvidencePanel({
 	const [pdf, setPdf] = useState(session?.pdf ?? true);
 	const [hop, setHop] = useState(session?.hop ?? false);
 	const [mode, setMode] = useState<ReadingMode>(
-		session?.mode ?? (papers.length > 1 ? "compare" : "clinical"),
+		excerpt
+			? "question"
+			: (session?.mode ?? (papers.length > 1 ? "compare" : "clinical")),
 	);
 	const [passages, setPassages] = useState<Passage[]>(session?.passages ?? []);
 	const [preview, setPreview] = useState(session?.preview ?? "");
@@ -86,7 +90,7 @@ export function EvidencePanel({
 	const [saved, setSaved] = useState(session?.saved ?? false);
 	const token = useRef(0);
 	useEffect(() => {
-		cache({
+		cache?.({
 			contextKey,
 			question,
 			pdf,
@@ -126,6 +130,11 @@ export function EvidencePanel({
 	async function prepare() {
 		clear();
 		report("");
+		if (excerpt) {
+			setPassages([excerpt]);
+			setPreview(prompt(papers, [excerpt], "question", question, zh));
+			return;
+		}
 		if (!offline && mode === "compare" && papers.length < 2) {
 			report(t("needTwo"));
 			return;
@@ -223,9 +232,9 @@ export function EvidencePanel({
 	return (
 		<div className="oa-stack">
 			<section className="oa-card">
-				<p>{t("localHint")}</p>
+				<p>{t(excerpt ? "selectionHint" : "localHint")}</p>
 				<fieldset disabled={working} className="grid gap-3">
-					{!offline && (
+					{!offline && !excerpt && (
 						<div className="oa-line">
 							{modes.map((m) => (
 								<Button
@@ -254,17 +263,19 @@ export function EvidencePanel({
 						}}
 					/>
 					<div className="oa-line">
-						<label className="oa-line">
-							<input
-								type="checkbox"
-								checked={pdf}
-								onChange={(e) => {
-									clear();
-									setPdf(e.target.checked);
-								}}
-							/>
-							{t("pdf")}
-						</label>
+						{!excerpt && (
+							<label className="oa-line">
+								<input
+									type="checkbox"
+									checked={pdf}
+									onChange={(e) => {
+										clear();
+										setPdf(e.target.checked);
+									}}
+								/>
+								{t("pdf")}
+							</label>
+						)}
 						{offline && (
 							<label className="oa-line">
 								<input
@@ -406,56 +417,63 @@ export function EvidencePanel({
 					)}
 				</section>
 			)}
-			{passages.map((s) => {
-				const quote = offline ? focusedExcerpt(s, question) : s.text;
-				const start = s.text.indexOf(quote);
-				const paper = papers.find((p) => p.id === s.paper);
-				const libraryId =
-					paper && s.page !== null ? linked(paper, library)?.id : undefined;
-				const pinned = paper?.evidence?.some(
-					(e) =>
-						!e.claim &&
-						e.quote === quote &&
-						e.page === s.page &&
-						e.libraryId === libraryId,
-				);
-				return (
-					<article key={s.id} className="oa-card">
-						{reference(s, quote)}
-						<div className="oa-line">
-							{s.counter && <span className="oa-badge">{t("counter")}</span>}
-							{s.expanded && <span className="oa-badge">{t("expanded")}</span>}
-							{offline && (
-								<Button
-									disabled={busy || pinned}
-									variant="outline"
-									size="sm"
-									onClick={() =>
-										void append([{ paper: s.paper, page: s.page, quote }])
-									}
-								>
-									{t(
-										pinned ? "saved" : quote === s.text ? "pin" : "pinSentence",
-									)}
-								</Button>
-							)}
-						</div>
-						<div className="select-text leading-relaxed">
-							{quote === s.text ? (
-								s.text
-							) : (
-								<>
-									{s.text.slice(0, start)}
-									<mark className="rounded-sm bg-amber-200 text-stone-950">
-										{quote}
-									</mark>
-									{s.text.slice(start + quote.length)}
-								</>
-							)}
-						</div>
-					</article>
-				);
-			})}
+			{!excerpt &&
+				passages.map((s) => {
+					const quote = offline ? focusedExcerpt(s, question) : s.text;
+					const start = s.text.indexOf(quote);
+					const paper = papers.find((p) => p.id === s.paper);
+					const libraryId =
+						paper && s.page !== null ? linked(paper, library)?.id : undefined;
+					const pinned = paper?.evidence?.some(
+						(e) =>
+							!e.claim &&
+							e.quote === quote &&
+							e.page === s.page &&
+							e.libraryId === libraryId,
+					);
+					return (
+						<article key={s.id} className="oa-card">
+							{reference(s, quote)}
+							<div className="oa-line">
+								{s.counter && <span className="oa-badge">{t("counter")}</span>}
+								{s.expanded && (
+									<span className="oa-badge">{t("expanded")}</span>
+								)}
+								{offline && (
+									<Button
+										disabled={busy || pinned}
+										variant="outline"
+										size="sm"
+										onClick={() =>
+											void append([{ paper: s.paper, page: s.page, quote }])
+										}
+									>
+										{t(
+											pinned
+												? "saved"
+												: quote === s.text
+													? "pin"
+													: "pinSentence",
+										)}
+									</Button>
+								)}
+							</div>
+							<div className="select-text leading-relaxed">
+								{quote === s.text ? (
+									s.text
+								) : (
+									<>
+										{s.text.slice(0, start)}
+										<mark className="rounded-sm bg-amber-200 text-stone-950">
+											{quote}
+										</mark>
+										{s.text.slice(start + quote.length)}
+									</>
+								)}
+							</div>
+						</article>
+					);
+				})}
 		</div>
 	);
 }

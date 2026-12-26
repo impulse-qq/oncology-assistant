@@ -27,6 +27,7 @@ import { matchesVault } from "@/lib/core/path";
 import { enqueueLookup, importLocalPdf } from "@/lib/paper/import-actions";
 import { refreshLibrary } from "@/lib/paper/library-store";
 import { exportText } from "@/lib/paper/oncology/api";
+import { normalize } from "@/lib/paper/oncology/evidence";
 import { loadProfile } from "@/lib/paper/oncology/profile";
 import {
 	addEvidence,
@@ -35,6 +36,7 @@ import {
 	linked,
 	matches,
 	type Paper,
+	paperForSelection,
 	patchPaper,
 	replayBatch,
 	type Topic,
@@ -47,7 +49,7 @@ import { joinVaultPath } from "@/lib/vault";
 import { getVaultPath } from "@/lib/vault/store";
 import { openPaper } from "@/lib/workspace/actions";
 import { openOncologyExcerpt } from "@/lib/workspace/actions/citation-actions";
-import { EvidencePanel, type ReviewSession } from "./analysis";
+import { type Entry, EvidencePanel, type ReviewSession } from "./analysis";
 import { Comparison } from "./comparison";
 import { feedback } from "./feedback";
 import { type Draft, PaperCard } from "./papers";
@@ -94,7 +96,11 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 	const library = useLibraryStore((s) => s.papers);
 	const libraryBusy = useLibraryStore((s) => Boolean(s.ioBusy));
 	const open = useUiStore((s) => s.oncologyOpen);
-	const [tab, setTab] = useState<Tab>("discover");
+	const request = useUiStore((s) => s.oncologySelection);
+	const selection =
+		request && matchesVault(vault, request.vault) ? request : null;
+	const [section, setTab] = useState<Tab>("discover");
+	const tab = selection ? "excerpt" : section;
 	const [query, setQuery] = useState("");
 	const [days, setDays] = useState(7);
 	const [topic, setTopic] = useState("");
@@ -117,6 +123,42 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 	const [drafts, setDrafts] = useState(new Map<string, Draft>());
 	const issue = state?.topics.some((item) => failures.has(item.id));
 	const papers = state?.papers || [];
+	const source = selection
+		? paperForSelection(papers, library, selection.path, today)
+		: undefined;
+	const text = normalize(selection?.text ?? "");
+	const selectedRow = source && linked(source, library);
+	const pinned = source?.evidence?.some(
+		(e) =>
+			e.page === selection?.page &&
+			e.quote === text &&
+			!e.claim &&
+			e.libraryId === selectedRow?.id,
+	);
+	function saveSelection(entries: Entry[]) {
+		if (!source || !selectedRow?.has_pdf || !selection)
+			return Promise.resolve(false);
+		return run((s) => {
+			const paper = paperForSelection(s.papers, library, selection.path, today);
+			if (!paper || paper.id !== source.id)
+				throw new Error(t("selectionMissing"));
+			const evidence = entries.map((e) => ({
+				page: selection.page,
+				libraryId: selectedRow.id,
+				quote: e.quote,
+				claim: e.claim,
+				saved: today,
+				reviewed: false,
+			}));
+			return patchPaper(
+				s,
+				addEvidence(
+					{ ...paper, stage: paper.stage === "new" ? "queue" : paper.stage },
+					evidence,
+				),
+			);
+		});
+	}
 	const chosen = selected.flatMap((id) => papers.filter((p) => p.id === id));
 	// A cached result must never open a page from a replacement document or
 	// carry an AI submission preview into the local-only retrieval panel.
@@ -136,6 +178,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 		library: library.length,
 	};
 	function go(target: Tab) {
+		if (selection) setOpen(true);
 		setTab(target);
 		setFilter("");
 		setLimit(chunk);
@@ -226,7 +269,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 	const results = list.filter(
 		(p) =>
 			(tab !== "discover" ||
-				((batch || !topic || p.topics.includes(topic)) &&
+				((batch || (topic ? p.topics.includes(topic) : !!p.pmid)) &&
 					(stage === "all" ||
 						p.stage === (stage === "unread" ? "new" : stage)))) &&
 			[p.title, p.journal, p.doi, p.pmid].some((v) =>
@@ -389,6 +432,71 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 							)}
 							{state && (
 								<div key={tab} className="oa-main agentero-scroll">
+									{selection &&
+										(!source || !selectedRow?.has_pdf ? (
+											<p className="oa-empty">{t("selectionMissing")}</p>
+										) : !text || text.length > 850 || selection.page < 1 ? (
+											<p className="oa-empty">{t("selectionLength")}</p>
+										) : (
+											<>
+												<section className="oa-card mb-3">
+													<div className="oa-eyebrow">
+														{t("selectionAction")} · PDF · {selection.page}
+													</div>
+													<h3>{source.title}</h3>
+													<blockquote className="select-text border-l-2 pl-3 leading-relaxed">
+														{text}
+													</blockquote>
+													<div className="oa-line">
+														<Button
+															size="sm"
+															disabled={busy || pinned}
+															onClick={() =>
+																void saveSelection([
+																	{
+																		paper: source.id,
+																		page: selection.page,
+																		quote: text,
+																	},
+																])
+															}
+														>
+															{t(pinned ? "saved" : "pin")}
+														</Button>
+														<Button
+															size="sm"
+															variant="outline"
+															onClick={() => setOpen(false)}
+														>
+															{t("returnReader")}
+														</Button>
+													</div>
+												</section>
+												{text.length >= 8 && (
+													<EvidencePanel
+														key={source.id}
+														contextKey={source.id}
+														vault={vault}
+														excerpt={{
+															paper: source.id,
+															page: selection.page,
+															text,
+															id: "E1",
+															expanded: false,
+															counter: false,
+														}}
+														offline={false}
+														papers={[source]}
+														library={library}
+														profile={profile}
+														busy={busy}
+														report={setError}
+														append={saveSelection}
+														open={openSource}
+													/>
+												)}
+											</>
+										))}
 									{tab === "discover" && (
 										<>
 											<section className="oa-card">
@@ -859,7 +967,7 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 									)}
 								</div>
 							)}
-							{chosen.length > 0 && (
+							{!selection && chosen.length > 0 && (
 								<div className="oa-foot">
 									<div className="oa-line">
 										<span>

@@ -1,4 +1,4 @@
-import { Bookmark, MessageSquare } from "lucide-react";
+import { Bookmark, BookOpenCheck, MessageSquare } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -39,6 +39,7 @@ type SelectionMenuProps = {
 	avoidBounds?: DOMRectReadOnly | HTMLElement;
 	onHighlight?: (color: HighlightColor, shape: PdfTextMarkupKind) => void;
 	onAsk?: () => void;
+	onExcerpt?: () => void;
 	onAddToChat?: () => void;
 	onTranslate?: () => void;
 	selectionText?: string;
@@ -56,6 +57,7 @@ export function SelectionMenu({
 	avoidBounds,
 	onHighlight,
 	onAsk,
+	onExcerpt,
 	onAddToChat,
 	onTranslate,
 	selectionText,
@@ -67,6 +69,7 @@ export function SelectionMenu({
 	contributionContext,
 }: SelectionMenuProps) {
 	const { t } = useTranslation("viewer");
+	const { t: oncology } = useTranslation("oncology");
 	const palette = useHighlightPalette();
 	const colors = palette.colors;
 	const dividerRef = useRef<HTMLDivElement>(null);
@@ -153,6 +156,14 @@ export function SelectionMenu({
 								onClick={() => onNote(noteShape)}
 							>
 								<MessageSquare className="size-3.5" />
+							</SelectionToolbarIconButton>
+						)}
+						{onExcerpt && (
+							<SelectionToolbarIconButton
+								label={oncology("selectionAction")}
+								onClick={onExcerpt}
+							>
+								<BookOpenCheck className="size-3.5" />
 							</SelectionToolbarIconButton>
 						)}
 						{(onCopy || (showTranslate && onTranslate)) && (

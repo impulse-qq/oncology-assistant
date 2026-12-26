@@ -206,8 +206,10 @@ import { PDF_ZOOM_MAX, PDF_ZOOM_MIN } from "@/lib/pdf/zoom";
 import { notifyError } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { markOnce } from "@/lib/platform/perf";
+import { isWorkspaceWindowLabel } from "@/lib/platform/window-label";
 import { loadSettings } from "@/lib/settings";
 import { domSelectionSeed } from "@/lib/shell/find-seed";
+import { inspectOncologySelection } from "@/lib/shell/ui-store";
 import { isRemoteVaultHandle } from "@/lib/vault/remote/remote-vault";
 import { wikiTargetForPaper } from "@/lib/wiki/annotation-link";
 
@@ -2404,7 +2406,30 @@ function PdfViewerInner({
 										showTranslate: true,
 										contributionContext: undefined,
 									}
-								: cardSelectionMenu
+								: {
+										...cardSelectionMenu,
+										onExcerpt:
+											selectionMenu?.pages.length === 1 &&
+											selectionMenu.anchor.quote?.trim() &&
+											!selectionMenu.fromTranslation &&
+											!plainViewer &&
+											pdfKey === MAIN_PDF_KEY &&
+											vaultPath &&
+											paperRelPath &&
+											!isRemotePaper &&
+											!isRemoteVaultHandle(vaultPath) &&
+											isWorkspaceWindowLabel()
+												? () => {
+														inspectOncologySelection({
+															vault: vaultPath,
+															path: paperRelPath,
+															page: selectionMenu.anchor.page,
+															text: selectionMenu.anchor.quote ?? "",
+														});
+														closeSelectionMenu();
+													}
+												: undefined,
+									}
 					}
 					citationPreview={cardCitationPreview}
 					crossrefPreview={cardCrossrefPreview}

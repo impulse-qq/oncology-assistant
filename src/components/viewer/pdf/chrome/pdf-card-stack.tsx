@@ -31,6 +31,7 @@ type PdfCardStackProps = {
 		state: SelectionMenuState | null;
 		onHighlight: (color: HighlightColor, shape: PdfTextMarkupKind) => void;
 		onAsk?: () => void;
+		onExcerpt?: () => void;
 		onAddToChat: () => void;
 		onTranslate: () => void;
 		onCopy?: () => Promise<boolean>;
@@ -160,6 +161,7 @@ export const PdfCardStack = memo(function PdfCardStack({
 					}
 					onHighlight={selectionMenu.onHighlight}
 					onAsk={selectionMenu.onAsk}
+					onExcerpt={selectionMenu.onExcerpt}
 					onAddToChat={selectionMenu.onAddToChat}
 					onTranslate={selectionMenu.onTranslate}
 					onCopy={selectionMenu.onCopy}

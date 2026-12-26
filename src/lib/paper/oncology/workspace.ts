@@ -166,6 +166,23 @@ export function fromLibrary(row: PaperLibraryRow, now: string): Paper {
 	};
 }
 
+/** Resolve a selection against the exact visible library entry. An identifier
+ * match must not redirect an excerpt to a different PDF with the same DOI. */
+export function paperForSelection(
+	papers: Paper[],
+	library: PaperLibraryRow[],
+	path: string,
+	now: string,
+) {
+	const row = library.find((r) => r.path === path && r.has_pdf);
+	if (!row) return;
+	const tracked =
+		papers.find((p) => p.libraryId === row.id) ??
+		papers.find((p) => matches(p, row));
+	if (!tracked) return fromLibrary(row, now);
+	return linked(tracked, library)?.id === row.id ? tracked : undefined;
+}
+
 export function patchPaper(s: Workspace, paper: Paper) {
 	const exists = s.papers.some((p) => p.id === paper.id);
 	return {

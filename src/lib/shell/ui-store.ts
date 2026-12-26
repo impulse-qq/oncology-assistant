@@ -22,6 +22,13 @@ export type FeatureViewType = "agent" | "annotations";
 /** Layout presets plus the free-form arrangement after any manual change. */
 export type LayoutMode = LayoutPresetMode | "custom";
 
+export type OncologySelection = {
+	vault: string;
+	path: string;
+	page: number;
+	text: string;
+};
+
 type UiStore = {
 	sidebarCollapsed: boolean;
 	/** Last layout preset selected from the title-bar menu. */
@@ -52,6 +59,7 @@ type UiStore = {
 	/** Increment to open magic-wand popover (⇧⌘I). */
 	lookupOpenSignal: number;
 	oncologyOpen: boolean;
+	oncologySelection: OncologySelection | null;
 	/** Zotero one-click migration dialog. */
 	zoteroOpen: boolean;
 	/**
@@ -106,6 +114,7 @@ export const uiStore = createStore<UiStore>(() => ({
 	featurePoppedOut: {},
 	lookupOpenSignal: 0,
 	oncologyOpen: false,
+	oncologySelection: null,
 	zoteroOpen: false,
 	zoteroParentDir: null,
 	alphaxivOpen: false,
@@ -206,7 +215,12 @@ export function setAgentPanelMounted(mounted: boolean): void {
 }
 
 export function setOncologyOpen(open: boolean) {
-	uiStore.setState({ oncologyOpen: open });
+	uiStore.setState({ oncologyOpen: open, oncologySelection: null });
+}
+
+/** In-memory handoff from the local reader. Never persist or send on selection. */
+export function inspectOncologySelection(selection: OncologySelection) {
+	uiStore.setState({ oncologyOpen: true, oncologySelection: selection });
 }
 
 export function bumpLookupOpenSignal(): void {
@@ -324,6 +338,7 @@ export function clearUiVaultState(opts?: { keepAgentWindow?: boolean }): void {
 	uiStore.setState({
 		hoveredPaperPath: null,
 		oncologyOpen: false,
+		oncologySelection: null,
 		zoteroOpen: false,
 		zoteroParentDir: null,
 		alphaxivOpen: false,
