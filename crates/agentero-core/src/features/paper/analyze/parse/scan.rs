@@ -16,7 +16,7 @@ fn bundled_data_for(exe: &Path) -> Option<PathBuf> {
     let bin = resolved.as_deref().unwrap_or(exe).parent()?;
     let mut dirs = vec![bin.join("tessdata")];
     if bin.file_name().is_some_and(|name| name == "cli") {
-        dirs.push(bin.join("../tessdata"));
+        dirs.push(bin.parent()?.join("tessdata"));
     }
     if cfg!(target_os = "macos") {
         dirs.push(bin.join("../Resources/tessdata"));
@@ -38,16 +38,21 @@ pub(super) struct ReaderOcr {
 
 impl ReaderOcr {
     pub fn new(count: usize, scans_only: bool) -> Self {
+        let dir = std::env::current_exe()
+            .ok()
+            .as_deref()
+            .and_then(bundled_data_for)
+            .or_else(|| std::env::var_os("TESSDATA_PREFIX").map(PathBuf::from))
+            .or_else(tesseract_rs::default_tessdata_dir)
+            .unwrap_or_default();
+        // Tesseract appends '/' to its data directory. Verbatim Windows paths
+        // returned by canonicalize require backslashes for every separator.
+        #[cfg(windows)]
+        let dir = super::strip_verbatim_prefix(&dir);
         Self {
             index: Mutex::new(Index::new(count, scans_only)),
             api: Mutex::new(None),
-            dir: std::env::current_exe()
-                .ok()
-                .as_deref()
-                .and_then(bundled_data_for)
-                .or_else(|| std::env::var_os("TESSDATA_PREFIX").map(PathBuf::from))
-                .or_else(tesseract_rs::default_tessdata_dir)
-                .unwrap_or_default(),
+            dir,
         }
     }
 }
