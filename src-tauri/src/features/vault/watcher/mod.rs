@@ -314,13 +314,15 @@ fn invalidate_caps_for_paths(app: &AppHandle, vault_root: &str, paths: &[String]
     }
 }
 
-/// Temp path used by Host `atomic_write` (wiki rename / heading rename).
+/// Temp paths used by the core file store and wiki rename transactions.
 ///
 /// Those temps are never user-facing wiki targets. Emitting them as `rename`
 /// without a trusted pair triggers a false "unverified external rename" toast
 /// for content-only overwrites.
 fn is_agentero_atomic_temp(path: &str) -> bool {
-    path.replace('\\', "/").contains(".agentero-rename-")
+    let file = path.rsplit(['/', '\\']).next().unwrap_or_default();
+    file.contains(".agentero-rename-")
+        || (file.starts_with(".agentero-write-") && file.ends_with(".tmp"))
 }
 
 fn kind_label(kind: &EventKind) -> &'static str {
@@ -422,6 +424,10 @@ mod tests {
         assert!(is_agentero_atomic_temp(
             "/vault/papers/demo/.NOTES.md.agentero-rename-deadbeef.tmp"
         ));
+        assert!(is_agentero_atomic_temp(
+            "/vault/papers/demo/.agentero-write-tbCZan.tmp"
+        ));
+        assert!(!is_agentero_atomic_temp("/vault/.agentero-write-draft.md"));
         assert!(!is_agentero_atomic_temp("/vault/papers/demo/NOTES.md"));
     }
 
