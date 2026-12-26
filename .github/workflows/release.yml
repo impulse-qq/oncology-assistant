@@ -60,7 +60,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   windows:
-    name: Windows x64 · build, install, open and uninstall
+    name: Windows x64 · build offline NSIS installer
     needs: version
     runs-on: windows-2025
     timeout-minutes: 120
@@ -72,19 +72,16 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
-        with:
-          arch: x64
       - uses: ./.github/actions/desktop-toolchain
       - name: Build offline NSIS installer
-        run: pnpm tauri build --ci --bundles nsis -- --locked
-      - name: Test installed application and collect only the installer
-        timeout-minutes: 15
+        run: |
+          ./scripts/release/enter-msvc.ps1
+          pnpm tauri build --ci --bundles nsis -- --locked
+      - name: Collect only the installer
         run: |
           $packages = @(Get-ChildItem target/release/bundle/nsis -File -Filter '*-setup.exe')
           if ($packages.Count -ne 1) { throw "Expected one NSIS installer" }
           $installer = $packages[0].FullName
-          ./scripts/release/check-windows.ps1 -Installer $installer -Version $env:VERSION
           New-Item -ItemType Directory -Path installers
           Copy-Item -LiteralPath $installer -Destination "installers/Oncology-Assistant_${env:VERSION}_x64-setup.exe"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -94,6 +91,31 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+
+  windows-installed:
+    name: Windows x64 · install, start from the Start menu and uninstall
+    needs: [version, windows]
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: installers-windows-x64
+          path: installers
+      - name: Test the downloaded installer on a clean runner
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          ./scripts/release/enter-msvc.ps1
+          $installer = Resolve-Path "installers/Oncology-Assistant_${env:VERSION}_x64-setup.exe"
+          ./scripts/release/check-windows.ps1 -Installer $installer.Path -Version $env:VERSION
       - name: Save a clean first-run screenshot for the integration branch
         if: github.ref == 'refs/heads/build/desktop'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -167,7 +189,7 @@ jobs:
 
   verify:
     name: Verify complete download set and create checksums
-    needs: [version, windows, linux-installed]
+    needs: [version, windows-installed, linux-installed]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

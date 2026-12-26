@@ -5,7 +5,7 @@
 ## 从 GitHub 网页打包
 
 1. 在 [Actions → Desktop release](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml) 点 **Run workflow**，选择分支。默认只构建。希望先验证待合并的代码时，选择该分支即可。
-2. 打开运行记录。Windows 和 Linux 分别编译。成功后可在 **Artifacts** 下载 `installers-windows-x64`、`installers-linux-x64` 以及含校验清单和发布文案的 `release-metadata`。这些测试用的 ZIP 保存 7 天。解压后再安装。
+2. 打开运行记录。Windows 和 Linux 分别编译，安装验收在另外两台运行器上进行。构建后 **Artifacts** 就会出现 `installers-windows-x64` 和 `installers-linux-x64`。等两端验收都通过、生成含校验清单及发布文案的 `release-metadata` 再下载。测试用的 ZIP 保存 7 天，解压后再安装。
 3. 正式向用户提供某个版本时，先核对下文的版本准备步骤，在 **main** 上运行并勾选 **发布到 GitHub Releases**。工作流会重新构建和验收，给通过的提交创建版本标签，并在同一条 Release 中发布全部安装文件。默认分支在构建期间有新提交时，请从新提交重新运行。
 4. 点开 [Releases](https://github.com/impulse-qq/oncology-assistant/releases)，检查下载链接和四份安装包。版本号以 `0.` 开头时标记为 **Pre-release**。提供给用户的链接应指向该版本或 Releases 列表，预览版可能不在 GitHub 的 Latest 链接下显示。
 
