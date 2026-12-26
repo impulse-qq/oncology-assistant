@@ -41,12 +41,9 @@
       "mobile": [
         {
           "scheme": [
-            "agentero"
-          ],
-          "appLink": false,
-          "schemes": [
             "oncology-assistant"
-          ]
+          ],
+          "appLink": false
         }
       ]
     }
@@ -55,6 +52,17 @@
     "active": true,
     "createUpdaterArtifacts": false,
     "targets": "all",
+    "linux": {
+      "deb": {
+        "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0", "libc6 (>= 2.36)", "libstdc++6", "libdbus-1-3", "libsecret-1-0", "ca-certificates", "xdg-utils"],
+        "recommends": ["fonts-noto-cjk", "gnome-keyring"],
+        "section": "science"
+      },
+      "pacman": {
+        "depends": ["webkit2gtk-4.1", "gtk3", "dbus", "libsecret", "ca-certificates", "xdg-utils"],
+        "optdepends": ["noto-fonts-cjk: Chinese text", "gnome-keyring: Store service credentials"]
+      }
+    },
     "category": "Productivity",
     "externalBin": [],
     "resources": [

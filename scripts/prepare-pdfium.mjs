@@ -297,6 +297,34 @@ if (size < 1024 * 1024) {
 const stageDir = fs.mkdtempSync(path.join(outDir, ".stage-"));
 const staged = path.join(stageDir, libName);
 try {
+	// Bundle the complete notice set from the same distribution as the library.
+	// CI can point PDFIUM_LIB_PATH at our own previously staged directory.
+	const notice = path.join(outDir, "PDFium-NOTICES.txt");
+	if (path.resolve(src) !== dest || !fs.existsSync(notice)) {
+		const archive = path.resolve(path.dirname(src), "..");
+		const licenseDir = path.join(archive, "licenses");
+		if (
+			!fs.existsSync(licenseDir) ||
+			!fs.existsSync(path.join(archive, "LICENSE"))
+		) {
+			throw new Error(
+				"Stage PDFium from its full archive with LICENSE and licenses/.",
+			);
+		}
+		const files = fs
+			.readdirSync(licenseDir, { withFileTypes: true })
+			.filter((entry) => entry.isFile())
+			.map((entry) => path.join("licenses", entry.name))
+			.sort();
+		const notices = ["LICENSE", ...files]
+			.map(
+				(name) =>
+					name + "\n\n" + fs.readFileSync(path.join(archive, name), "utf8"),
+			)
+			.join("\n\n");
+		if (!fs.existsSync(notice) || fs.readFileSync(notice, "utf8") !== notices)
+			fs.writeFileSync(notice, notices);
+	}
 	fs.copyFileSync(src, staged);
 	fs.chmodSync(staged, 0o644);
 	if (isMac) {
