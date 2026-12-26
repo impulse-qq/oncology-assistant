@@ -16,9 +16,7 @@ if (output === report) throw new Error("Choose distinct output files");
 const link = (from, to) => encodeURI(relative(dirname(from), to));
 const reportLink = report ? link(output, report) : "说明与评测/检索评测.md";
 const sample = join(dirname(report ?? output), "扫描演练.pdf");
-const scan = readFileSync(
-	join(repo, "evaluation/oncology/scanned-reading.pdf"),
-);
+const scan = readFileSync(join(repo, "src-tauri/practice/scanned-reading.pdf"));
 if (sample === output || sample === report)
 	throw new Error("Use a different path for the HTML document");
 if (existsSync(sample)) {
@@ -41,7 +39,7 @@ const sections = guide.map((part, index) => {
 	const body = lines
 		.join("\n")
 		.replace(
-			"](evaluation/oncology/scanned-reading.pdf)",
+			"](src-tauri/practice/scanned-reading.pdf)",
 			`](${link(output, sample)})`,
 		)
 		.replace("[预览记录](PREVIEW.md)", "[版本与验证说明](#preview)");
@@ -63,6 +61,24 @@ const sections = guide.map((part, index) => {
 					shot(
 						"practice-excerpt",
 						"点「保存原文片段」并返回阅读器，或输入问题后先检查材料。",
+					)
+				);
+			}
+			if (part.startsWith("### 中文问题没搜到怎么办")) {
+				return (
+					rendered +
+					shot(
+						"practice-related",
+						"试搜「计时」，对照原问题与英文补查找到的段落。",
+					)
+				);
+			}
+			if (part.startsWith("### 模型设置与发送范围")) {
+				return (
+					rendered +
+					shot(
+						"practice-preview",
+						"逐段选择待发送的材料。展开预览，核对编号和原文。",
 					)
 				);
 			}
