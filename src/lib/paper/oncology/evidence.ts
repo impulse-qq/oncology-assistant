@@ -38,20 +38,85 @@ const glossary: Record<string, string> = {
 	入组: "eligibility inclusion",
 	终点: "endpoint",
 	预后: "prognosis",
-	复发: "recurrence",
+	复发: "recurrence relapse",
+	生活质量: "quality of life QOL HRQOL",
+	患者报告: "patient-reported",
+	量表: "scale instrument",
+	问卷: "questionnaire",
+	评分: "score",
+	结局: "outcome",
+	主要终点: "primary outcome endpoint",
+	应答率: "response rate",
+	干预: "intervention",
+	样本量: "sample size",
+	亚组: "subgroup",
+	随机分配: "randomization allocation",
+	区组: "block",
+	分层: "stratified stratification",
+	盲法: "blinding blinded",
+	安慰剂: "placebo",
+	单中心: "single-center",
+	多中心: "multicenter",
+	横断面: "cross-sectional",
+	回顾性: "retrospective",
+	前瞻性: "prospective",
+	置信区间: "confidence interval CI",
+	风险比: "hazard ratio HR",
+	显著: "significant significantly",
+	交互作用: "interaction",
+	相关性: "association correlation",
+	评估: "assessment",
+	时间: "time",
+	纳入: "inclusion eligible",
+	排除: "excluded exclusion",
+	智能手机: "smartphone",
+	住院: "hospital inpatient",
+	延迟: "delay delays",
+	睡眠: "sleep sleep-related",
+	失眠: "insomnia",
+	损害: "impairment",
+	社会参与: "social participation",
+	抑郁: "depressive depression",
+	焦虑: "anxiety",
+	认知: "cognitive",
+	症状: "symptoms",
+	疲劳: "fatigue",
+	乏力: "fatigue",
+	疼痛: "pain",
+	复健: "rehabilitation",
+	手术: "surgery",
+	运动: "exercise",
+	内分泌治疗: "endocrine therapy",
+	靶向治疗: "targeted therapy",
+	未显著改善: "not significantly improved",
+	无显著: "no significant",
+	未达到: "not met",
+	进展: "progression",
+	生存期: "survival",
+	耐药: "resistance",
+	转移: "metastasis metastatic",
+	基线: "baseline",
+	安全性: "safety",
+	疗效: "efficacy",
 };
 const stop = new Set(
-	"the and for with from were was are has had that this which who have into but than among between more when what did does can not no how why any".split(
+	"the and for with from were was are has had that this which who have into but than among between more when what did does can not no how why any find where passage locate compare contrast there using used original definitions between study studies show describe report reported defined please result results trail".split(
 		" ",
 	),
 );
 const negative =
-	/\b(?:no (?:statistically )?(?:significant|benefit|improvement|difference|association|effect)|not (?:statistically )?(?:significant|associated|improve|superior|met)|failed to|did not|inconsistent|contrary|null result|negative result)\b|无显著|差异无统计|未见改善|未达到/i;
+	/\b(?:no (?:statistically )?(?:significant|benefit|improvement|difference|association|effect)|not (?:statistically )?(?:significant(?:ly)?|associated|improve|superior|met)|failed to|did not|inconsistent|contrary|null result|negative result)\b|无显著|差异无统计|未见改善|未达到/i;
 export const normalize = (s: string) => s.replace(/\s+/gu, " ").trim();
+function searchable(s: string) {
+	return s
+		.normalize("NFKC")
+		.replace(/[‐‑‒–—−]/g, "-")
+		.toLowerCase();
+}
 function tokens(s: string) {
 	return [
 		...new Set(
-			s.toLowerCase().match(/[a-z0-9][a-z0-9-]+|[\u4e00-\u9fff]{2,}/g) || [],
+			searchable(s).match(/[a-z0-9][a-z0-9-]+|[\u4e00-\u9fff]{2,}/g) || [],
 		),
 	].filter((w) => !stop.has(w));
 }
@@ -90,6 +155,18 @@ export function rank(
 		.map(([, en]) => en)
 		.join(" ");
 	const terms = tokens(`${question} ${translated}`);
+	// A named trial or study code is a hard constraint. Common words must not
+	// turn a missing identifier into seemingly relevant study evidence.
+	const identifiers = terms.filter((term) =>
+		/^(?:nct[0-9]{8}|[a-z]{2,}[0-9]*-[0-9]{3,}[a-z]?)$/.test(term),
+	);
+	if (identifiers.length) {
+		segments = segments.filter((s) => {
+			const words = new Set(tokens(s.text));
+			return identifiers.some((id) => words.has(id));
+		});
+	}
+	if (!segments.length || !terms.length || limit < 1) return [];
 	const chinese = terms.filter((t) => /[\u4e00-\u9fff]/.test(t));
 	const df = new Map<string, number>();
 	const rows = segments.map((s, index) => {
@@ -141,10 +218,34 @@ export function rank(
 	const hits = rows.filter((r) => r.score > 0);
 	hits.sort((a, b) => b.score - a.score || a.index - b.index);
 	const chosen = hits.slice(0, limit);
+	// A comparison can name two instruments or trial arms in disjoint sections.
+	// Reserve a small number of slots for informative terms missing from the top hits.
+	if (chosen.length >= 5) {
+		const rare = terms
+			.filter(
+				(w) => df.has(w) && (df.get(w) || 0) <= Math.max(2, rows.length * 0.02),
+			)
+			.sort((a, b) => idf(b) - idf(a));
+		let next = chosen.length - 1;
+		for (const term of rare) {
+			if (next < chosen.length - 2) break;
+			if (chosen.some((row) => row.words.has(term))) continue;
+			const alternate = hits.find((row) => row.words.has(term));
+			if (alternate && alternate.score >= chosen[0].score * 0.3)
+				chosen[next--] = alternate;
+		}
+	}
 	// Reserve one slot for a possible conflicting passage only if relevant.
 	const opposing = hits.find((r) => r.counter);
-	if (opposing && chosen.length > 1 && !chosen.includes(opposing))
-		chosen[chosen.length - 1] = opposing;
+	if (
+		opposing &&
+		chosen.length > 1 &&
+		!chosen.includes(opposing) &&
+		(opposing.expanded || opposing.score >= chosen[0].score * 0.4)
+	) {
+		const slot = chosen.findLastIndex((row) => hits.indexOf(row) < limit);
+		if (slot > 0) chosen[slot] = opposing;
+	}
 	return chosen.map(({ s, counter, expanded }, i) => ({
 		...s,
 		counter,
@@ -172,6 +273,8 @@ export function readingPassages(
 	question: string,
 ) {
 	const selected: Passage[] = [];
+	if (mode === "question" && !rank(sources, question, false, 1).length)
+		return [];
 	for (const paper of papers) {
 		const own = sources.filter((s) => s.paper === paper.id);
 		if (!own.length) continue;
@@ -184,7 +287,8 @@ export function readingPassages(
 			true,
 			12,
 		);
-		const ordered = [own[0], ...ranked, own.at(-1), ...own];
+		const ordered =
+			mode === "question" ? ranked : [own[0], ...ranked, own.at(-1), ...own];
 		const used = new Set<string>();
 		const cap = Math.floor(22 / papers.length);
 		for (const s of ordered) {
