@@ -1,0 +1,86 @@
+[
+	{
+		"id": "R01",
+		"kind": "single",
+		"zh": "PBSPS 研究如何界定乳房手术后疼痛和入组者？",
+		"en": "How was post-breast surgery pain syndrome (PBSPS) defined for recruitment?",
+		"targets": ["PMC13512279:5"]
+	},
+	{
+		"id": "R02",
+		"kind": "single",
+		"zh": "哪一段列出了智能手机和过去一年住院治疗有关的入组条件？",
+		"en": "Where do eligibility criteria refer to smartphone ownership and hospital treatment in the previous year?",
+		"targets": ["PMC13170889:13"]
+	},
+	{
+		"id": "R03",
+		"kind": "single",
+		"zh": "四周治疗的主要终点如何用 ISI 评分下降定义应答率？",
+		"en": "How was the four-week primary treatment response rate defined by a decrease in ISI score?",
+		"targets": ["PMC13243390:17"]
+	},
+	{
+		"id": "R04",
+		"kind": "comparison",
+		"zh": "比较 LongHua 方案和随机变区组试验的随机分配方法。",
+		"en": "Compare random allocation in the LongHua protocol with permuted block randomization using varying block sizes.",
+		"targets": ["PMC13243390:9", "PMC13308909:11"]
+	},
+	{
+		"id": "R05",
+		"kind": "comparison",
+		"zh": "横断面研究中的 FT 和就医延迟，与 70 人单中心研究，在研究局限上有什么差别？",
+		"en": "Contrast limitations of the cross-sectional FT and care delays study with the single-center study of 70 participants.",
+		"targets": ["PMC13337682:24", "PMC13511236:40"]
+	},
+	{
+		"id": "R06",
+		"kind": "comparison",
+		"zh": "比较生活质量测量工具，分别查找 PROMIS 和 EORTC QLQ-BR23 配合 QLQ-C30 的描述。",
+		"en": "Compare the quality of life instruments in the PROMIS report and the report using EORTC QLQ-BR23 with QLQ-C30.",
+		"targets": ["PMC13512279:10", "PMC13845919:6"]
+	},
+	{
+		"id": "R07",
+		"kind": "counter",
+		"zh": "找出睡眠相关损害和社会参与未显著改善的原文。",
+		"en": "Find the passage on sleep-related impairment and social participation that were not significantly improved.",
+		"targets": ["PMC13512279:21"]
+	},
+	{
+		"id": "R08",
+		"kind": "counter",
+		"zh": "少于十二周的 DMT 亚组对抑郁症状未见显著效果的描述在哪里？",
+		"en": "Where is the subgroup result on DMT under twelve weeks and no significant effect on depressive symptoms?",
+		"targets": ["PMC13140518:20"]
+	},
+	{
+		"id": "R09",
+		"kind": "counter",
+		"zh": "认知疲劳模型里评估时间和生活质量是否有显著交互作用？",
+		"en": "Was there a significant interaction between assessment time and quality of life for cognitive fatigue?",
+		"targets": ["PMC13511236:26"]
+	},
+	{
+		"id": "R10",
+		"kind": "insufficient",
+		"zh": "查找注册号 NCT99998127 对应的研究随访记录。",
+		"en": "Find the follow-up record for trial registration NCT99998127.",
+		"targets": []
+	},
+	{
+		"id": "R11",
+		"kind": "insufficient",
+		"zh": "哪里报告了 ZYXQ-9971 量表的生活质量评分？",
+		"en": "Where is a quality of life score for the ZYXQ-9971 scale reported?",
+		"targets": []
+	},
+	{
+		"id": "R12",
+		"kind": "insufficient",
+		"zh": "请找出 OAX-72156 研究所有主要终点的原始定义。",
+		"en": "Locate definitions of all primary endpoints in study OAX-72156.",
+		"targets": []
+	}
+]

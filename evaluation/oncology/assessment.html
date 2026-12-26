@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>独立复核 · Oncology Assistant</title>
+<style>
+* {box-sizing:border-box} body{margin:0;background:#f4f7f5;color:#173646;font:16px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#0f3442;color:white;border-bottom:4px solid #2c9782}
+.wrap{margin:auto;width:min(1136px,94%)}header .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:18px 0}
+header small{color:#c2e4da}h1{font-size:20px;margin:0 auto 0 0}h2{font-size:22px;line-height:1.5;margin:10px 0}h3{font-size:16px;margin:14px 0 6px}
+p{margin:6px 0 14px}button,label[for]{font:inherit;color:#115951;background:white;display:inline-block;border-radius:6px;border:1px solid #adccc5;padding:7px 12px;cursor:pointer}
+button:disabled{opacity:.52;cursor:default}button[aria-pressed=true],.accent{background:#086b61;color:white;border-color:#086b61}
+button:enabled:hover,label[for]:hover{box-shadow:0 0 0 2px #72ae9f}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cd873c;outline-offset:3px}
+.line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.line span{margin-right:auto}
+main{padding-top:20px}#message{color:#9a3e1d}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:23px;margin:16px 0 24px}
+aside{font-size:14px;color:#45616b}aside nav{display:grid;gap:8px;margin-bottom:18px}
+nav button{text-align:left}progress{width:100%;accent-color:#086b61}
+article{background:white;border:1px solid #d2e0dc;border-radius:10px;padding:24px 30px}
+#card{min-height:175px}#path{font-size:14px;color:#4c6872}a{color:#046a64;text-underline-offset:.2em}
+blockquote{margin:6px 0;padding:10px 16px;border-left:4px solid #0b796d;background:#eff6f4}
+details{margin:10px 0}summary{cursor:pointer;color:#145f59}small{font-size:14px}
+.actions{margin-top:18px;border-top:1px solid #d5e6e1;padding-top:18px}
+#numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px;max-height:300px;overflow:auto;padding:4px}
+#numbers button{padding:4px 0;font-size:13px}#numbers .done{background:#d4ebe4;color:#15594f}
+#results{overflow-x:auto}#results table{min-width:420px}
+#numbers button[aria-current]{border:2px solid #1a5c54;font-weight:bold}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #d8e3e1;text-align:left;padding:8px}
+th{background:#e7f0ee}#results{margin-top:24px}footer{font-size:14px;color:#557079;margin:26px auto}
+@media(max-width:750px){.layout{display:flex;flex-direction:column;gap:12px}aside nav{display:flex;flex-wrap:wrap;margin-bottom:8px}article{padding:16px}h2{font-size:19px}#numbers{max-height:120px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Oncology Assistant　独立复核</h1>
+<small>本机研究材料 · 请勿分发</small>
+<button id="save" type="button">保存进度</button>
+<button id="resume" type="button">载入进度</button><input id="file" type="file" accept=".json" hidden>
+</div></header>
+<main class="wrap">
+<small>页面不自动上传或保存。关闭前请下载进度文件，下次在本页载入。打开 PubMed 或 PMC 来源时需要联网。</small>
+<div id="message" role="status">请打开本地生成的复核文件。此模板本身没有论文数据。</div>
+<div class="layout">
+<aside>
+<nav aria-label="复核项目" id="modes"></nav>
+<strong id="count"></strong><progress id="bar" aria-label="已完成进度"></progress>
+<p id="guide"></p>
+<details><summary>按序号跳转</summary><div id="numbers"></div><small>✓ 表示已完成标注。</small></details>
+<details><summary>查看检索式</summary><p id="query"></p></details>
+</aside>
+<article>
+<div class="line"><span id="path" aria-live="polite"></span><button type="button" id="skip">找下一个未完成项</button></div>
+<section id="card"></section>
+<section id="ratings" aria-label="复核选择"></section>
+<div class="line actions"><button type="button" id="back">上一条</button>
+<button type="button" id="clear">清除本条</button><span id="state"></span><button type="button" id="next" class="accent">下一条</button></div>
+<section id="results" aria-live="polite"></section>
+</article>
+</div>
+<footer>仅供文献学习与评测。模型生成的陈述可能错误，核实研究对象、时间点、对象之间的独立性与数值关系后再标注。此处隐藏检索器名称和候选排序，便于独立判断。请勿据此做诊疗决策。</footer>
+</main>
+<script type="application/json" id="packet">__PRIVATE_DATA__</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const data = JSON.parse($("packet").textContent);
+const records = data.records;
+const cards = Object.entries(data.cards).map(([id,c])=>({...c,id}));
+const groups = [
+ {name:"必读文献", items:records, guide:"按事先确定的研究问题筛选，建议阅读来源摘要。先判断哪些论文必读，完成后再查看各入口前十条的覆盖。无法确定时保留待定。"},
+ {name:"引用与缺证",items:cards,guide:"先读问题和原文，再判断引文对陈述的支持程度及其是否回答问题。含实质性断言的缺证说明要单列。相同内容只需核一次。"}
+].filter(g=>g.items.length);
+const choices = {
+ record:[["keep","必读"],["exclude","不纳入"],["uncertain","待定"]],
+ gap:[["gap","仅说明缺少的信息"],["assertion","含无引文的实质性断言"]],
+ finding:[["direct","原句完整支持"],["context","需同一片段上下文"],["partial","部分支持"],["unsupported","不支持"]],
+ responsive:[["yes","回答了问题"],["no","偏题或未作答"]]
+};
+const kind = item => item.kind || "record";
+const positions = [0,0];
+let mode=0;
+let responses = new Map();
+let dirty = false;
+const current = () => groups[mode].items[positions[mode]];
+const rating = item => responses.get(item.id) || {label:"",responsive:""};
+const complete = item => Boolean(rating(item).label && (kind(item)!=="finding" || rating(item).responsive));
+function node(parent,tag,text) {
+ const child=document.createElement(tag);
+ if (text!=null) child.textContent=String(text);
+ parent.append(child);
+ return child;
+}
+function button(parent,title,click,selected){
+ const b=node(parent,"button",title);
+ b.type="button";
+ if (selected!==undefined)b.setAttribute("aria-pressed",String(selected));
+ b.onclick=click;
+ return b;
+}
+function link(parent,url,title){
+ const a=node(parent,"a",title);
+ a.href=url;
+ a.target="_blank";
+ a.rel="noopener noreferrer";
+}
+function download(name,content,type){
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ const a=node(document.body,"a");
+ a.href=url; a.download=name;
+ a.click(); a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function describe(item) {
+ const box=$("card");
+ box.replaceChildren();
+ if(kind(item)==="record"){
+  node(box,"h2",item.title);
+  node(box,"p",[item.journal,item.date].filter(Boolean).join(" · "));
+  link(box,"https://pubmed.ncbi.nlm.nih.gov/"+item.id+"/","在 PubMed 核对摘要 · "+item.id+" ↗");
+  return;
+ }
+ node(box,"h2",item.question);
+ node(box,"h3",item.kind==="gap"?"模型填写的缺证说明":"待核查的模型陈述");
+ node(box,"p",item.claim || "（空白）");
+ if(item.kind!=="finding")return;
+ node(box,"h3","模型引用的原句");
+ node(box,"blockquote",item.quote);
+ const detail=node(box,"details");
+ node(detail,"summary","展开同一片段的上下文");
+ node(detail,"p",item.excerpt);
+ const pmc=item.source.split(":")[0];
+ const ref=data.sources[pmc];
+ link(box,"https://pmc.ncbi.nlm.nih.gov/articles/"+pmc+"/","查看 PMC 原文 · "+item.source+" ↗");
+ const source=node(box,"details");
+ node(source,"summary","作者与许可");
+ node(source,"p",[ref.title,ref.authors,ref.rights].filter(Boolean).join(" · "));
+ node(source,"small","片段截取自正文，已规范化空白。段号是评测编号。");
+ link(source,"https://creativecommons.org/licenses/by/4.0/","CC BY 4.0");
+}
+function options(item,key,title,labels) {
+ node($("ratings"),"h3",title);
+ const line=node($("ratings"),"div");
+ line.className="line";
+ for(const [value,label] of labels){
+  button(line,label,()=>{
+   responses.set(item.id,{...rating(item),[key]:value});
+   dirty=true;
+   update();
+   line.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.textContent===label)));
+  },rating(item)[key]===value);
+ }
+}
+function totals(box){
+ const methods={desktop:"工作台",sag0:"SAG2 零轮",sag1:"SAG2 一轮",paperqa:"PaperQA"};
+ const table=node(box,"table");
+ const head=node(table,"tr");
+ for(const label of ["检索入口","原句支持","含上下文支持","未定位","缺证栏中有断言"])node(head,"th",label);
+ for(const [engine,counts] of Object.entries(data.counts)){
+  const missing=counts[""]||0;
+  let raw=missing,direct=0,context=0,assertion=0;
+  for(const [id,n] of Object.entries(counts)){
+   if(!id)continue;
+   const label=responses.get(id).label;
+   if(data.cards[id].kind==="gap"){
+    if(label==="assertion")assertion+=n;
+    continue;
+   }
+   raw+=n;
+   if(label==="direct")direct+=n;
+   if(label==="context")context+=n;
+  }
+  const row=node(table,"tr");
+  const fraction=n=>raw?n+" / "+raw:"—";
+  for(const value of [methods[engine],fraction(direct),fraction(direct+context),missing,assertion])node(row,"td",value);
+ }
+ node(box,"p","分母为模型在陈述栏返回的条数，包括未能定位的引文。没有陈述时显示「—」。含上下文支持包括原句支持。缺证栏单独统计，不并入分母。");
+}
+function results(items,n){
+ const box=$("results");
+ box.replaceChildren();
+ if(n!==items.length)return;
+ if(mode===1){
+  const done=items.map(x=>[x.id,rating(x).label,rating(x).responsive].join(","));
+  button(box,"导出本轮复核 CSV",()=>download("review-filled.csv",["card,label,responsive",...done].join("\r\n")+"\r\n","text/csv"));
+  node(box,"p","仅包含复核编号和分类。统计时按陈述出现次数还原，未能定位的引文另计。");
+  if(Object.keys(data.counts).length){
+   const details=node(box,"details");
+   const summary=node(details,"summary","显示四种检索入口的分组统计");
+   summary.title="请先保存独立标注，展开后将看到检索入口名称。";
+   totals(details);
+  }
+  return;
+ }
+ const selected=items.filter(x=>rating(x).label==="keep");
+ const pending=items.filter(x=>rating(x).label==="uncertain");
+ node(box,"h3","本轮必读 "+selected.length+" 篇，待定 "+pending.length+" 篇");
+ if(pending.length){
+  button(box,"返回待定条目",()=>go(items.indexOf(pending[0])));
+  return;
+ }
+ if(!selected.length){
+  node(box,"p","没有选出必读论文，本轮无法计算覆盖率。");
+  return;
+ }
+ const table=node(box,"table");
+ const head=node(table,"tr");
+ for(const title of ["入口","前十条覆盖","未命中 PMID"])node(head,"th",title);
+ for(const [name,ids] of Object.entries(data.prefixes)){
+  const missing=selected.filter(x=>!ids.includes(x.id));
+  const tr=node(table,"tr");
+  node(tr,"td",name);
+  node(tr,"td",(selected.length-missing.length)+" / "+selected.length);
+  node(tr,"td",missing.map(x=>x.id).join("、")||"无");
+ }
+ node(box,"small","分母为这次在固定检索集合中选出的必读篇数。所有入口取全量时均命中同一集合，不能据此判断检索式之外是否存在漏检。");
+}
+function update(){
+ const group=groups[mode];
+ const n=group.items.filter(complete).length;
+ $("count").textContent="已完成 "+n+" / "+group.items.length;
+ $("bar").max=group.items.length;
+ $("bar").value=n;
+ $("state").textContent=complete(current())?"已标注":"待标注";
+ $("skip").disabled=n===group.items.length;
+ $("message").textContent=dirty?"当前修改尚未保存。":"";
+ $("numbers").replaceChildren();
+ group.items.forEach((item,i)=>{
+  const b=button($("numbers"),(complete(item)?"✓":"")+(i+1),()=>go(i));
+  if(complete(item))b.className="done";
+  if(i===positions[mode])b.setAttribute("aria-current","step");
+ });
+ results(group.items,n);
+}
+function go(i) {
+ const group=groups[mode];
+ if(!Number.isInteger(i)||i<0||i>=group.items.length)return;
+ positions[mode]=i;
+ const item=current();
+ $("modes").replaceChildren();
+ groups.forEach(({name},k)=>button($("modes"),name,()=>{mode=k;go(positions[k]);},k===mode));
+ $("guide").textContent=group.guide;
+ $("path").textContent=group.name+"　"+(i+1)+" / "+group.items.length;
+ $("back").disabled=i===0;
+ $("next").disabled=i===group.items.length-1;
+ describe(item);
+ $("ratings").replaceChildren();
+ const prompts={record:"这篇论文是否必读？",finding:"原文能否支持这条陈述？",gap:"这段文字是否越出了缺证说明的范围？"};
+ options(item,"label",prompts[kind(item)],choices[kind(item)]);
+ if(kind(item)==="finding")options(item,"responsive","是否回应了原问题？",choices.responsive);
+ update();
+}
+$("back").onclick=()=>go(positions[mode]-1);
+$("next").onclick=()=>go(positions[mode]+1);
+$("clear").onclick=()=>{responses.delete(current().id);dirty=true;go(positions[mode]);};
+$("skip").onclick=()=>{
+ const {items}=groups[mode];
+ for(let j=1;j<=items.length;j++){
+  const i=(positions[mode]+j)%items.length;
+  if(!complete(items[i])){go(i);break;}
+ }
+};
+$("save").onclick=()=>{
+ download("oncology-review.json",JSON.stringify({revision:data.revision,mode,positions,responses:[...responses]}),"application/json");
+ dirty=false;
+ $("message").textContent="已请求下载，请确认保存成功。";
+};
+$("resume").onclick=()=>{$("file").value="";$("file").click();};
+$("file").onchange=async()=>{
+ const file=$("file").files[0];
+ if(!file)return;
+ try{
+  if(file.size>1048576)throw Error();
+  const saved=JSON.parse(await file.text());
+  if(saved.revision!==data.revision||!Array.isArray(saved.responses)||!Number.isInteger(saved.mode)||!groups[saved.mode])throw Error();
+  if(!Array.isArray(saved.positions)||groups.some((g,k)=>!Number.isInteger(saved.positions[k])||!g.items[saved.positions[k]]))throw Error();
+  const valid=new Map(groups.flatMap(g=>g.items.map(x=>[x.id,x])));
+  const fresh=new Map();
+  for(const [id,r] of saved.responses){
+   const item=valid.get(id);
+   if(!item||fresh.has(id))throw Error();
+   if(r.label!==""&&!choices[kind(item)].some(([v])=>v===r.label))throw Error();
+   if(r.responsive!==""&&(kind(item)!=="finding"||!["yes","no"].includes(r.responsive)))throw Error();
+   fresh.set(id,{label:r.label,responsive:r.responsive});
+  }
+  if(dirty&&!window.confirm("载入进度会替换未保存的标注，是否继续？"))return;
+  mode=saved.mode;responses=fresh;dirty=false;
+  groups.forEach((_,k)=>{positions[k]=saved.positions[k]});
+  go(positions[mode]);
+  $("message").textContent="已载入本次复核的进度。";
+ }catch{
+  $("message").textContent="没有载入。请选择这份复核页导出的有效进度文件。";
+ }
+};
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true;}});
+$("query").textContent=data.query;
+go(0);
+</script>
+</body>
+</html>

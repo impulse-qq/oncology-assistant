@@ -1,0 +1,86 @@
+[
+	{
+		"id": "H01",
+		"kind": "single",
+		"zh": "在筛查研究中，QALY 怎样把寿命与生活质量结合起来？",
+		"en": "How does the screening study combine length and quality of life in a QALY?",
+		"targets": ["PMC13565422:18"]
+	},
+	{
+		"id": "H02",
+		"kind": "single",
+		"zh": "用 Dean 量表评估脱发时，成功的脱发比例阈值是多少？",
+		"en": "What threshold for hair loss defined success when evaluating alopecia with the Dean scale?",
+		"targets": ["PMC13546731:17"]
+	},
+	{
+		"id": "H03",
+		"kind": "single",
+		"zh": "从基线 M0 到随访 M18 共有几次评估，间隔多久？",
+		"en": "How many assessment points occurred from baseline M0 to follow-up M18 and at what intervals?",
+		"targets": ["PMC13117978:10"]
+	},
+	{
+		"id": "H04",
+		"kind": "comparison",
+		"zh": "对比 BREX 有氧运动研究与遵循 CONSORT 的等待名单对照试点研究的随机设计。",
+		"en": "Compare the randomized designs of the BREX aerobic exercise trial and the waitlist-controlled CONSORT pilot trial.",
+		"targets": ["PMC13333999:6", "PMC12945909:5"]
+	},
+	{
+		"id": "H05",
+		"kind": "comparison",
+		"zh": "使用 Facebook 和 Instagram 传单的试验与 BRBC 项目各如何招募参与者？",
+		"en": "How did recruitment using Facebook and Instagram flyers differ from sampling in the BRBC program?",
+		"targets": ["PMC12945909:6", "PMC13151383:5"]
+	},
+	{
+		"id": "H06",
+		"kind": "comparison",
+		"zh": "比较数据完整性所致选择偏倚的检查方法与社区双语 promotora 定性研究所述的优势。",
+		"en": "Contrast the selection bias check for insufficient data completeness with the strengths described for the community-based qualitative promotora study.",
+		"targets": ["PMC13117978:11", "PMC13501409:20"]
+	},
+	{
+		"id": "H07",
+		"kind": "counter",
+		"zh": "哪处提到饮食指导与 PF 和 CF 在合并样本中无显著关联？",
+		"en": "Where were associations of dietary guidance with PF and CF nonsignificant in the combined sample?",
+		"targets": ["PMC13362903:39"]
+	},
+	{
+		"id": "H08",
+		"kind": "counter",
+		"zh": "在 42 名完成者中，eHealth 和对照组的比较是否发现显著差异？",
+		"en": "Did the comparison of the eHealth and control groups among the 42 completers find significant differences?",
+		"targets": ["PMC12945909:24"]
+	},
+	{
+		"id": "H09",
+		"kind": "counter",
+		"zh": "哪项汇总分析显示运动对循环乳酸浓度无显著影响？",
+		"en": "Which pooled analysis found no significant effect of exercise on circulating lactate concentrations?",
+		"targets": ["PMC13398076:26"]
+	},
+	{
+		"id": "H10",
+		"kind": "insufficient",
+		"zh": "研究中 MELD-Na 评分的入组阈值是多少？",
+		"en": "What was the MELD-Na score threshold for eligibility?",
+		"targets": []
+	},
+	{
+		"id": "H11",
+		"kind": "insufficient",
+		"zh": "随访期间 WOMAC 评分有何变化？",
+		"en": "How did the WOMAC score change during follow-up?",
+		"targets": []
+	},
+	{
+		"id": "H12",
+		"kind": "insufficient",
+		"zh": "五分钟时 Apgar 评分的组间差异是多少？",
+		"en": "What was the between-group difference in Apgar score at five minutes?",
+		"targets": []
+	}
+]
