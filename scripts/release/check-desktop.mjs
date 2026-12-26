@@ -1,0 +1,117 @@
+// Exercise the installed GUI executable's own PDF worker, including image-only OCR.
+// Never accept the toolchain's PDFium or the developer's cache as a substitute.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+	existsSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	statSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+const executable = resolve(process.argv[2]);
+const resources = resolve(process.argv[3]);
+const windows = process.platform === "win32";
+const model = JSON.parse(
+	readFileSync(
+		new URL("../../resources/packaging/tessdata.json", import.meta.url),
+	),
+);
+for (const [name, expected] of Object.entries(model.sha256)) {
+	const bytes = readFileSync(join(resources, "tessdata", name));
+	assert.equal(
+		createHash("sha256").update(bytes).digest("hex"),
+		expected,
+		name,
+	);
+}
+for (const name of [
+	"practice/reading-practice.pdf",
+	"practice/scanned-reading.pdf",
+	"pdfium/PDFium-NOTICES.txt",
+	"notices/THIRD_PARTY.md",
+	"notices/Agentero-LICENSE.txt",
+	"notices/Tesseract-Data-LICENSE.txt",
+	"dictionary/ECDICT-LICENSE.txt",
+	"dictionary/AI-GLOSSARY-LICENSE.txt",
+	"dictionary/AI-ENGINEERING-LICENSE.txt",
+]) {
+	assert.ok(statSync(join(resources, name)).size > 0, name);
+}
+const db = new DatabaseSync(join(resources, "dictionary/lexicon.sqlite"), {
+	readOnly: true,
+});
+try {
+	const row = db
+		.prepare("SELECT COUNT(*) AS n FROM entries WHERE source = 'ecdict'")
+		.get();
+	assert.ok(row.n >= 700000, "Incomplete installed dictionary");
+	assert.ok(
+		db.prepare("SELECT 1 FROM entries WHERE lookup = 'attention'").get(),
+	);
+	console.log("Offline dictionary verified, ECDICT entries", row.n);
+} finally {
+	db.close();
+}
+const scratch = mkdtempSync(join(tmpdir(), "oncology-reader-"));
+const env = {
+	...process.env,
+	LANG: "zh_CN.UTF-8",
+	XDG_CONFIG_HOME: join(scratch, "config"),
+	XDG_DATA_HOME: join(scratch, "data"),
+	XDG_CACHE_HOME: join(scratch, "cache"),
+	PDFIUM_LIB_PATH: scratch,
+};
+delete env.TESSDATA_PREFIX;
+delete env.PDFIUM_INCLUDE_PATH;
+try {
+	for (const name of ["reading-practice", "scanned-reading"]) {
+		const response = join(scratch, `${name}.json`);
+		execFileSync(
+			executable,
+			[
+				"--agentero-internal-pdf-parse-worker",
+				join(resources, "practice", `${name}.pdf`),
+				response,
+			],
+			{ cwd: scratch, env, timeout: 120000, windowsHide: true },
+		);
+		const result = JSON.parse(readFileSync(response, "utf8"));
+		assert.equal(result.status, "ok", result.message);
+		assert.match(result.markdown, /READ-204/);
+		if (name === "scanned-reading") {
+			assert.match(result.markdown.replace(/\s/g, ""), /核对原文/);
+			const index = join(env.XDG_CACHE_HOME, "oncology-assistant", "ocr");
+			assert.ok(readdirSync(index).some((file) => file.endsWith(".bin")));
+		}
+		console.log("Desktop PDF extraction verified", name);
+	}
+} finally {
+	rmSync(scratch, { recursive: true, force: true });
+}
+
+const helper = join(
+	resources,
+	"cli",
+	windows ? "agentero-cli.exe" : "agentero-cli",
+);
+const pdfium = join(
+	resources,
+	"pdfium",
+	windows ? "pdfium.dll" : "libpdfium.so",
+);
+assert.ok(existsSync(pdfium));
+execFileSync(
+	process.execPath,
+	["scripts/verify-packaged-cli.mjs", helper, pdfium],
+	{
+		stdio: "inherit",
+		timeout: 180000,
+	},
+);

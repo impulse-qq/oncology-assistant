@@ -15,8 +15,12 @@ out=$(realpath -m "$4")
   exit 2
 }
 cd "$(dirname "$0")/.."
-# The runtime notice and build record refer to AppImage/type2-runtime@fedfad5.
-echo "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  $runtime" | sha256sum --check --status
+# Tagged 20251108 (CI) and fedfad5 (local 0.1.4) have identical license notices.
+case "$(sha256sum < "$runtime" | cut -d' ' -f1)" in
+  2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d) ;;
+  617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46) ;;
+  *) echo "Unexpected AppImage runtime" >&2; exit 1 ;;
+esac
 version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
