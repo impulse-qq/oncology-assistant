@@ -109,6 +109,15 @@ const sections = guide.map((part, index) => {
 	const content = subsections
 		.map((part) => {
 			const rendered = marked.parse(part);
+			if (heading === "安装与首次打开" && !part.startsWith("### ")) {
+				return (
+					rendered +
+					shot(
+						"first-welcome-zh",
+						"在欢迎页上方切换到简体中文，再开始设置。完成后选一个空文件夹作为练习用知识库。",
+					)
+				);
+			}
 			if (part.startsWith("### 先用示例走一遍")) {
 				return (
 					rendered +
@@ -159,6 +168,19 @@ const sections = guide.map((part, index) => {
 					shot(
 						"practice-preview",
 						"示例只选了 E2。发送前展开预览，核对编号和原文。图中的模型和地址仅供本机测试，请勿照填。",
+					)
+				);
+			}
+			if (part.startsWith("### 逐篇检查有没有漏掉材料")) {
+				return (
+					rendered +
+					shot(
+						"practice-materials",
+						"在「本地文献」选中两份演练，核对底部的两条题名，再点「医学精读」。",
+					) +
+					shot(
+						"practice-coverage",
+						"本例取消了扫描演练的 E4，只剩一篇。点 E4 或「全选」恢复，再核对入选篇数。",
 					)
 				);
 			}
@@ -255,6 +277,12 @@ figure:target .shrink{display:inline}
 #preview{border-top:1px solid #ccc;margin-top:60px;font-size:15px}
 details{padding:12px 16px;background:white;border:1px solid #d4e1df;border-radius:8px}summary{cursor:pointer;font-weight:600;color:#087065}
 @media(max-width:790px){.wrap{width:90%}main{display:block;padding-top:18px}.id small{display:block;font-size:12px}nav{position:static;margin-bottom:30px}nav a{display:inline-block;margin-right:8px}nav h2{display:none}body{font-size:15px}}
+@media screen and (max-width:600px){
+header{padding:24px 0 20px}.id{display:grid;grid-template-columns:48px 1fr;gap:0 12px}
+.id img{grid-row:1/3}.id small{grid-column:2;margin:0}h1{margin-top:20px}
+nav{margin-bottom:20px}nav a.step{display:none}nav a.related{margin-top:0}
+.packages{gap:8px}.packages a{padding:11px 14px}
+}
 @media print{body{background:white}main{display:block}aside{display:none}header{padding:10px;background:white;color:#173243}header p,.id small{color:inherit}figure,tr{break-inside:avoid}h2,h3{break-after:avoid}}
 </style></head>
 <body id="start">

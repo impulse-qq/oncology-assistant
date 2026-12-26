@@ -68,7 +68,7 @@ pnpm tauri bundle --bundles deb,pacman --ci
 1. 运行前端生产构建、`pnpm deps:check` 和 `pnpm exec vitest run --maxWorkers=1`。按 [AGENTS.md](AGENTS.md) 执行原生库、命令绑定、事件合约、监听器和变更相关的检查。测试使用独立 HOME 和 XDG 数据目录。
 2. 对本地刚完成的构建用 [安装树核对脚本](scripts/verify-linux-preview.sh) 依次传入 deb、pkg.tar.zst 和 AppImage 的路径。脚本使用 ar、bsdtar、Python 3 及便携版自带的解包命令，只可检查可信文件。核对桌面入口、主程序和内部助手的可执行位、包类型、词典、PDFium、许可及演练材料。除包类型和便携版许可外，共享内容应逐文件一致。另在目标系统检查动态依赖。隔离运行桌面程序，避免误用开发机的 PDFIUM_LIB_PATH、模型配置或用户知识库。
 3. 在隔离测试账户下检查首次启动、离线中文路径、同机原版、升级与卸载重装。用三份不同文档回查已保存的页码。升级前后分别校验原始 PDF 和批注。测试服务只使用虚构密钥与演练材料。
-4. 只使用虚构材料的桌面截图，逐张查看后放入单独的演练目录。需要 `practice-search.png`、`practice-page.png`、`practice-select.png`、`practice-excerpt.png`、`practice-marks.png`、`practice-related.png`、`practice-ocr.png`、`practice-preview.png`、`practice-findings.png` 和 `practice-replayed.png`。
+4. 只使用欢迎页和虚构材料的桌面截图，逐张查看后放入单独的演练目录。需要 `first-welcome-zh.png`、`practice-search.png`、`practice-page.png`、`practice-select.png`、`practice-excerpt.png`、`practice-marks.png`、`practice-related.png`、`practice-ocr.png`、`practice-preview.png`、`practice-materials.png`、`practice-coverage.png`、`practice-findings.png` 和 `practice-replayed.png`。
 
 ### 整理离线交付目录
 

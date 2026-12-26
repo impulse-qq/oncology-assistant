@@ -21,9 +21,10 @@ STUDY = ROOT / "evaluation/oncology"
 VERSION = json.loads((ROOT / "src-tauri/tauri.conf.json").read_text())["version"]
 OBSERVATIONS = """
 answers.csv desktop-pdf.json discovery.json e5.json environment.json metrics.json
-paperqa-native.csv questions.csv reader-013.json reader.json report-sources.json
-report.json retrieval.csv review.csv review.json rss.json startup.json static.json
-sufficiency.json upstream.json variants.csv variants.json windows.json wording.json
+paperqa-native.csv questions.csv reader-013.json reader-014.json reader.json report-sources.json
+report.json retrieval.csv review.csv review.json rss.json startup.json startup-013-repeat.json
+startup-014.json static.json sufficiency.json upstream.json variants.csv variants.json
+windows.json wording.json
 """.split()
 
 
@@ -97,14 +98,20 @@ def assemble(bundle, image, screens, destination):
     if destination.exists() or destination.is_symlink() or destination.resolve().is_relative_to(ROOT):
         raise ValueError("Choose a new release folder outside the source tree")
     portable = f"Oncology-Assistant-{VERSION}-x86_64.AppImage"
+    deb = bundle / f"deb/Oncology Assistant_{VERSION}_amd64.deb"
     packages = {
-        f"Oncology-Assistant_{VERSION}_amd64.deb": bundle / f"deb/Oncology Assistant_{VERSION}_amd64.deb",
+        f"Oncology-Assistant_{VERSION}_amd64.deb": deb,
         f"oncology-assistant-bin-{VERSION}-1-x86_64.pkg.tar.zst":
             bundle / f"pacman/oncology-assistant-bin-{VERSION}-1-x86_64.pkg.tar.zst",
         portable: image,
     }
     if any(not path.is_file() for path in packages.values()) or image.name != portable:
         raise ValueError("Check the three local package files and their versions")
+    series = json.loads((STUDY / "observations/startup-014.json").read_text())["summary"]
+    if VERSION in series:
+        with deb.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != series[VERSION]["sha256"]:
+                print("Warning: local deb differs from the one in the published startup study.", file=sys.stderr)
     subprocess.run([sys.executable, "-B", STUDY / "audit_observations.py"], check=True)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
