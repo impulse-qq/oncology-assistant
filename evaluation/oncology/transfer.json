@@ -1,0 +1,86 @@
+[
+	{
+		"id": "T01",
+		"kind": "counter",
+		"zh": "谈到病人做决定时的纠结，哪篇综述里有一项研究和另外六项不一致？",
+		"en": "Which review reported one exception to six studies on patients feeling torn about a decision?",
+		"targets": ["PMC13605262:31"]
+	},
+	{
+		"id": "T02",
+		"kind": "counter",
+		"zh": "哪段提到焦虑减轻了，但情绪低落的变化没那么明确？",
+		"en": "Where did anxiety fall without a clear change in depressive symptoms?",
+		"targets": ["PMC13454830:44"]
+	},
+	{
+		"id": "T03",
+		"kind": "counter",
+		"zh": "术后过了多久，和病人自己填报的结果有没有关系？找一处不支持这种关联的文字。",
+		"en": "Find an example with no clear link between time since the operation and outcomes reported by patients themselves.",
+		"targets": ["PMC13513956:25"]
+	},
+	{
+		"id": "T04",
+		"kind": "counter",
+		"zh": "哪处说两组人在家庭月收入和费用支付方式上看不出明显差别？",
+		"en": "Where did the two groups look similar in monthly household income and how costs were paid?",
+		"targets": ["PMC13212090:17"]
+	},
+	{
+		"id": "T05",
+		"kind": "counter",
+		"zh": "比较 BCO 和 OC 两组的身体成分时，哪些差别没能得到支持，哪一项例外？",
+		"en": "Which body composition differences were absent between BCO and OC, and which measure was the exception?",
+		"targets": ["PMC13282274:25"]
+	},
+	{
+		"id": "T06",
+		"kind": "counter",
+		"zh": "把正在接受治疗和没有接受治疗的人分开分析后，作者是否报告大部分差别不显著？",
+		"en": "Did the authors describe mostly nonsignificant differences after separating people on treatment from those off treatment?",
+		"targets": ["PMC12900079:25"]
+	},
+	{
+		"id": "T07",
+		"kind": "single",
+		"zh": "用平板电脑填写问卷时，研究人员怎样在不问姓名的情况下把答案和病历连起来？",
+		"en": "How did a tablet survey link responses to medical records without collecting identifying information?",
+		"targets": ["PMC13430781:8"]
+	},
+	{
+		"id": "T08",
+		"kind": "single",
+		"zh": "一项研究考察了放疗和化疗，却没单独分析手术，文章给了什么理由？",
+		"en": "Why was surgery left out of an analysis that considered radiation treatment and chemotherapy?",
+		"targets": ["PMC13210196:27"]
+	},
+	{
+		"id": "T09",
+		"kind": "single",
+		"zh": "按世卫组织的建议测身高和体重时，成年人和年长者的身高分别怎么得到？",
+		"en": "How was stature obtained for younger and older adults in the study following World Health Organization measurement guidance?",
+		"targets": ["PMC13676304:10"]
+	},
+	{
+		"id": "T10",
+		"kind": "single",
+		"zh": "汇总饮食和锻炼相关研究的文章，查了哪些文献数据库？",
+		"en": "Which databases were searched by the review of diet and physical activity?",
+		"targets": ["PMC13259178:18"]
+	},
+	{
+		"id": "T11",
+		"kind": "single",
+		"zh": "两位研究人员分别提取数据后，人工智能工具又帮忙检查了什么？",
+		"en": "How did an AI tool assist two people who independently collected the study data?",
+		"targets": ["PMC13421397:11"]
+	},
+	{
+		"id": "T12",
+		"kind": "single",
+		"zh": "用 Xiao 的十道题测量来自他人的支持时，具体分成哪三方面？",
+		"en": "Which three dimensions are covered by Xiao’s ten questions on support from other people?",
+		"targets": ["PMC12728071:14"]
+	}
+]
