@@ -1,5 +1,5 @@
 /** Build the offline Chinese launch guide using the tested package screenshots. */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
@@ -15,15 +15,21 @@ const report = process.argv[4] ? resolve(process.argv[4]) : null;
 if (output === report) throw new Error("Choose distinct output files");
 const link = (from, to) => encodeURI(relative(dirname(from), to));
 const reportLink = report ? link(output, report) : "说明与评测/检索评测.md";
-const sample = join(dirname(report ?? output), "扫描演练.pdf");
-const scan = readFileSync(join(repo, "src-tauri/practice/scanned-reading.pdf"));
-if (sample === output || sample === report)
-	throw new Error("Use a different path for the HTML document");
-if (existsSync(sample)) {
-	if (!readFileSync(sample).equals(scan))
-		throw new Error("A different scan exercise is already present");
-} else {
-	writeFileSync(sample, scan, { flag: "wx" });
+const exercises = [
+	["reading-practice.pdf", "阅读演练.pdf"],
+	["scanned-reading.pdf", "扫描演练.pdf"],
+];
+for (const [source, name] of exercises) {
+	const sample = join(dirname(report ?? output), name);
+	const original = readFileSync(join(repo, "src-tauri/practice", source));
+	if (sample === output || sample === report)
+		throw new Error("Use a different path for the HTML document");
+	if (existsSync(sample)) {
+		if (!readFileSync(sample).equals(original))
+			throw new Error(`A different exercise is already present at ${sample}`);
+	} else {
+		writeFileSync(sample, original, { flag: "wx" });
+	}
 }
 const read = (path) => readFileSync(join(repo, path), "utf8");
 const png = (path) =>
@@ -31,6 +37,57 @@ const png = (path) =>
 const conf = JSON.parse(read("src-tauri/tauri.conf.json"));
 const version = conf.version;
 const icon = png(join(repo, "src-tauri/icons/128x128.png"));
+function localPackages() {
+	const options = [
+		["Ubuntu / Debian", ".deb", `Oncology-Assistant_${version}_amd64.deb`],
+		[
+			"Arch / CachyOS",
+			".pkg.tar.zst",
+			`oncology-assistant-bin-${version}-1-x86_64.pkg.tar.zst`,
+		],
+		[
+			"Linux 便携版",
+			".AppImage",
+			`Oncology-Assistant-${version}-x86_64.AppImage`,
+		],
+	];
+	const cards = options.flatMap(([label, type, name]) => {
+		const path = join(dirname(output), name);
+		const file = statSync(path, { throwIfNoEntry: false });
+		if (!file?.isFile()) return [];
+		const size = (file.size / 1048576).toFixed(1);
+		return [
+			`<a download href="${link(output, path)}" title="${name}"><strong>${label}</strong><span>${type} · ${size} MiB</span></a>`,
+		];
+	});
+	if (!cards.length) return "";
+	return `<div class="packages">${cards.join("")}</div><p class="hint">只需选一种。文件与本指南在同一目录，可用文件管理器打开，或点上方链接另存一份。</p>`;
+}
+
+function evidenceChart() {
+	const counts = JSON.parse(
+		read("evaluation/oncology/observations/review.json"),
+	).desktop;
+	const points = [
+		["模型给出陈述", counts.raw],
+		["在原片段找到引文", counts.located],
+		["原句直接支持解读", counts.direct],
+		["同时回应所问问题", counts.direct_responsive],
+	];
+	const bars = points.map(([label, value], i) => {
+		if (
+			!Number.isInteger(value) ||
+			value < 0 ||
+			(i === 0 ? value === 0 : value > points[i - 1][1])
+		)
+			throw new Error("Check citation counts");
+		return `<div><span>${label}</span><span class="bar" aria-hidden="true"><span style="width:${(value / counts.raw) * 100}%"></span></span><b>${value} 条</b></div>`;
+	});
+	return `<figure class="evidence"><figcaption>工作台检索配合统一评测模型，逐条核对后还剩多少？</figcaption>
+${bars.join("")}
+<p class="hint">每行都满足上一行的条件。分母是同一批 ${counts.raw} 条陈述。定位由程序检查，支持与切题由 AI 初评。此图只统计四路对照中的工作台一组。</p></figure>`;
+}
+
 const shot = (filename, label) =>
 	`<figure id="${filename}"><figcaption id="caption-${filename}">${label}
 <a class="zoom" href="#${filename}">放大截图</a>
@@ -39,15 +96,17 @@ const shot = (filename, label) =>
 const guide = read("ONCOLOGY.md").split("\n## ").slice(1);
 const sections = guide.map((part, index) => {
 	const [heading, ...lines] = part.split("\n");
-	const body = lines
+	let body = lines
 		.join("\n")
-		.replace(
-			"](src-tauri/practice/scanned-reading.pdf)",
-			`](${link(output, sample)})`,
-		)
 		.replace("[预览记录](PREVIEW.md)", "[版本与验证说明](#preview)");
+	for (const [source, name] of exercises) {
+		body = body.replaceAll(
+			`](src-tauri/practice/${source})`,
+			`](${link(output, join(dirname(report ?? output), name))})`,
+		);
+	}
 	const subsections = body.split(/(?=^### )/m);
-	const html = subsections
+	const content = subsections
 		.map((part) => {
 			const rendered = marked.parse(part);
 			if (part.startsWith("### 先用示例走一遍")) {
@@ -124,6 +183,7 @@ const sections = guide.map((part, index) => {
 			return rendered;
 		})
 		.join("");
+	const html = index === 0 ? localPackages() + content : content;
 	return { heading, id: `guide-${index}`, html };
 });
 const notice = marked.parse(
@@ -169,6 +229,16 @@ h3:target{color:#006859;text-decoration:underline;text-underline-offset:5px}
 nav a{display:block;text-decoration:none;padding:7px 4px;border-bottom:1px solid #dde6e3}nav a:hover,nav a:focus-visible{text-decoration:underline}
 nav h2{font-size:15px;color:#456164;margin-top:0}article{min-width:0;overflow-wrap:anywhere}
 section{margin-bottom:38px}h2,h3{line-height:1.5;font-weight:630}h2{font-size:24px}article>section:first-child h2{margin-top:0}
+.packages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+.packages a,.evidence{padding:16px 20px;border:1px solid #cadeda;border-radius:10px;background:white}
+.packages a{display:flex;flex-direction:column;text-decoration:none}.packages a:hover,.packages a:focus-visible{border-color:#007b6e;background:#eef9f6}
+.packages a strong{text-decoration:underline;text-underline-offset:.25em}
+.packages a span,.hint{font-size:14px;color:#456164}.hint{margin:9px 0 0}
+.evidence figcaption{color:#163042;font-weight:650;font-size:17px;margin-bottom:13px}
+.evidence>div{display:grid;grid-template-columns:9em 1fr 3.2em;gap:12px;align-items:center;line-height:1.5;margin:9px 0;font-size:15px}
+.evidence b{text-align:right;font-variant-numeric:tabular-nums}.bar,.bar span{display:block;height:12px;border-radius:4px;background:#e7eeec}
+.bar span{background:#19857b}.evidence>div:last-of-type .bar span{background:#0b4753}
+@media(max-width:500px){.evidence>div{grid-template-columns:1fr auto;gap:4px}.bar{grid-row:2;grid-column:1/-1}}
 ol,ul{padding-left:1.4em}li{margin:.65em 0}li::marker{color:#007b6e;font-weight:bold}
 code{padding:.1em .3em;color:#06564e;background:#e3efec;border-radius:5px;font-size:.93em}strong{font-weight:650}
 pre{overflow:auto;max-width:100%;padding:1em;background:#e3efec;border-radius:8px;line-height:1.5}
@@ -226,7 +296,8 @@ if (report) {
 			return {
 				id: `report-${index}`,
 				heading,
-				html: marked.parse(lines.join("\n")),
+				html:
+					(index === 0 ? evidenceChart() : "") + marked.parse(lines.join("\n")),
 			};
 		});
 	writeFileSync(

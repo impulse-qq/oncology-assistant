@@ -68,4 +68,19 @@ pnpm tauri bundle --bundles deb,pacman --ci
 1. 运行前端生产构建、`pnpm deps:check` 和 `pnpm exec vitest run --maxWorkers=1`。按 [AGENTS.md](AGENTS.md) 执行原生库、命令绑定、事件合约、监听器和变更相关的检查。测试使用独立 HOME 和 XDG 数据目录。
 2. 对本地刚完成的构建用 [安装树核对脚本](scripts/verify-linux-preview.sh) 依次传入 deb、pkg.tar.zst 和 AppImage 的路径。脚本使用 ar、bsdtar、Python 3 及便携版自带的解包命令，只可检查可信文件。核对桌面入口、主程序和内部助手的可执行位、包类型、词典、PDFium、许可及演练材料。除包类型和便携版许可外，共享内容应逐文件一致。另在目标系统检查动态依赖。隔离运行桌面程序，避免误用开发机的 PDFIUM_LIB_PATH、模型配置或用户知识库。
 3. 在隔离测试账户下检查首次启动、离线中文路径、同机原版、升级与卸载重装。用三份不同文档回查已保存的页码。升级前后分别校验原始 PDF 和批注。测试服务只使用虚构密钥与演练材料。
-4. 用 `node scripts/package-linux-guide.mjs <screens> <guide.html> [<report.html>]` 创建本地指南。可选的 HTML 评测报告应与评测记录的 observations 目录、标注文件和语料清单放在同一层。脚本将[一页扫描练习](src-tauri/practice/scanned-reading.pdf)放在报告旁，省略报告时放在指南旁。屏幕记录目录应提供实测的 `practice-search.png`、`practice-page.png`、`practice-select.png`、`practice-excerpt.png`、`practice-marks.png`、`practice-related.png`、`practice-ocr.png`、`practice-preview.png`、`practice-findings.png` 和 `practice-replayed.png`。正式发行前重新复核全部授权和签名，保管正式签名密钥，独立验证更新源及回滚。不得将本次测试签名用作正式更新凭据。
+4. 只使用虚构材料的桌面截图，逐张查看后放入单独的演练目录。需要 `practice-search.png`、`practice-page.png`、`practice-select.png`、`practice-excerpt.png`、`practice-marks.png`、`practice-related.png`、`practice-ocr.png`、`practice-preview.png`、`practice-findings.png` 和 `practice-replayed.png`。
+
+### 整理离线交付目录
+
+[交付脚本](scripts/assemble-linux-preview.py)使用 Python 3.11 或以上版本，调用上面的核对脚本和 [Node 指南生成器](scripts/package-linux-guide.mjs)。只可传入本机刚完成并确认可信的构建。AppImage 名称须与版本一致。目标为源码树外的新目录。以下示例按顺序执行，不与编译或模型推理并行。
+
+```bash
+version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
+scripts/limited-linux-job.sh python3 scripts/assemble-linux-preview.py \
+  "${CARGO_TARGET_DIR:-target}/release/bundle" \
+  "$WORK/Oncology-Assistant-$version-x86_64.AppImage" "$WORK/screens" "$WORK/releases/$version"
+```
+
+脚本先复算公开评测，核对三个安装文件，生成「开始使用」和「检索评测」两份离线网页，放入两份演练 PDF，再检查本地链接及文件校验值。评测资料按文件清单复制，禁止整目录复制本机数据。完成这些步骤后才会出现目标目录。只更新图文说明时可单独调用 `node scripts/package-linux-guide.mjs <screens> <guide.html> [<report.html>]`，两份演练放在报告旁，省略报告时放在指南旁。
+
+交付前还需核查界面、版本说明和签名。校验清单用相对路径，签名和公钥放在「校验与签名」中。对清单和三个程序文件分别做分离签名，验证每份签名及清单内的文件。签名材料另行管理，脚本不读取密钥。正式发行前重新复核授权、发布者身份、更新源与回滚路径。本次测试密钥只用于本机预览。
