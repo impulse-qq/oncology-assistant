@@ -10,8 +10,10 @@ import {
 const read = (f) => JSON.parse(readFileSync(f, "utf8"));
 const [input, output, split = "development", mode = "guarded"] =
 	process.argv.slice(2);
-if (!["guarded", "rank-only"].includes(mode))
-	throw new Error("Expected guarded or rank-only");
+if (!["guarded", "rank-only", "wording"].includes(mode))
+	throw new Error("Expected guarded, rank-only or wording");
+if (mode === "wording" && split !== "holdout")
+	throw new Error("Wording variants are defined only for the second corpus");
 if (!input || !output || !["development", "holdout"].includes(split))
 	throw new Error(
 		"Expected corpus, output and optional split (development or holdout)",
@@ -40,6 +42,41 @@ for (const entry of manifest) {
 	}
 }
 const labels = new Set(catalog.map((s) => s.paper));
+if (mode === "wording") {
+	// Keep the previously fixed paragraph targets. No new relevance judgments.
+	const variants = read(new URL("rephrased.json", root));
+	const rows = [];
+	for (const c of cases.filter((entry) => entry.targets.length)) {
+		const relevant = new Set(c.targets.map((key) => key.split(":")[0]));
+		// Conditional on the reader already knowing the relevant publication(s).
+		// Add other articles deterministically, without consulting the ranker.
+		const others = manifest
+			.map(({ id }) => id)
+			.filter((id) => !relevant.has(id))
+			.sort();
+		const selected = new Set([...relevant, ...others].slice(0, 4));
+		const short = catalog.filter((s) => selected.has(s.paper.split(":")[0]));
+		for (const language of ["zh", "en"]) {
+			for (const phrasing of ["original", "rephrased"]) {
+				const question = (phrasing === "original" ? c : variants[c.id])[language];
+				for (const scope of ["all", "selected"]) {
+					const pool = scope === "all" ? catalog : short;
+					const missing = missingNamedTerms(pool, question);
+					const hits = missing.length ? [] : rank(pool, question, false);
+					const ids = hits.map((s) => s.paper);
+					rows.push({
+						id: c.id, language, phrasing, scope,
+						...(scope === "selected" ? {selected: [...selected]} : {}),
+						ids, found: c.targets.filter((key) => ids.includes(key)),
+					});
+				}
+			}
+		}
+	}
+	if (rows.length !== 72) throw new Error("Incomplete wording comparison");
+	writeFileSync(output, JSON.stringify(rows, null, 2) + "\n");
+	process.exit(0);
+}
 const results = [];
 for (const c of cases) {
 	if (c.targets.some((target) => !labels.has(target)))

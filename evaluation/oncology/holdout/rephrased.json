@@ -1,0 +1,38 @@
+{
+	"H01": {
+		"zh": "评估筛查收益时，怎样把多活多久和生活得怎样算在一起？",
+		"en": "When valuing a screening program, how is time lived combined with how well people live?"
+	},
+	"H02": {
+		"zh": "那项给掉发程度分级的研究，头发最多掉多少还算达标？",
+		"en": "In the study that graded hair shedding, how much hair could be lost and still count as a success?"
+	},
+	"H03": {
+		"zh": "持续一年半追踪心理症状的那篇研究，一共测几回，多久测一次？",
+		"en": "How often and how many times did the year-and-a-half study measure psychological symptoms?"
+	},
+	"H04": {
+		"zh": "对照一下为期一年的有氧训练和让一部分人先等候的试点，参加者是怎么分组的？",
+		"en": "How were people assigned in the year-long aerobic training study and in the pilot where some participants had to wait?"
+	},
+	"H05": {
+		"zh": "大学通过社交媒体发传单的项目，和乳腺癌心理韧性项目，分别怎么找人参加？",
+		"en": "Compare how people were recruited by the university social media campaign and the breast cancer resilience program."
+	},
+	"H06": {
+		"zh": "一组作者怎么排查资料缺漏造成的人群差异？另一组用两种语言访问农场工人有什么好处？",
+		"en": "How did one team check whether people left out for missing data were different, and how did another benefit from interviewing farmworkers in two languages?"
+	},
+	"H07": {
+		"zh": "把各组放在一起看，饮食方面的建议和身体活动能力、认知能力之间有明确联系吗？",
+		"en": "Across the groups as a whole, did advice about eating show a clear link with physical or cognitive abilities?"
+	},
+	"H08": {
+		"zh": "线上健康项目里，最后完成研究的人在两组间的基本情况有明显不同吗？",
+		"en": "Among those who finished the digital health project, did participant characteristics differ clearly between arms?"
+	},
+	"H09": {
+		"zh": "把多项研究放在一起看，锻炼对血里的乳酸有没有明确影响？",
+		"en": "When studies were combined, was there clear evidence that training changed blood lactate?"
+	}
+}
