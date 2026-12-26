@@ -406,7 +406,7 @@
 		"refreshMetadataTaskTitle": "同步出版信息",
 		"refreshMetadataTaskDetail": "{{current}} / {{total}} · 已更新 {{updated}} · 失败 {{failed}} · 未找到 {{empty}}",
 		"refreshMetadataPartial": "已更新 {{updated}} 篇，失败 {{failed}} 篇，未找到 {{empty}} 篇",
-		"refreshCitations": "刷新被引量",
+		"refreshCitations": "联网刷新被引量",
 		"refreshCitationsFailed": "刷新被引量失败。",
 		"refreshCitationsTaskTitle": "刷新被引量",
 		"refreshCitationsTaskDetail": "{{current}} / {{total}} · 已更新 {{updated}} · 失败 {{failed}} · 未找到 {{empty}}",

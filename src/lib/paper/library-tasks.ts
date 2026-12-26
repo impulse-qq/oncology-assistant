@@ -28,7 +28,6 @@ import {
 	syncPublication,
 	updatePaperMeta,
 } from "@/lib/paper/api";
-import { scheduleSilentCitationBackfillAllMissing } from "@/lib/paper/citation-backfill";
 import {
 	currentLookupParentDir,
 	resolvedMetaPatch,
@@ -125,9 +124,6 @@ async function runLibraryIoJob(ctx: TaskExecutorContext): Promise<void> {
 		if (activeVault && matchesVault(activeVault, ctx.vaultPath)) {
 			await refreshTree(activeVault);
 			await refreshLibrary();
-			if (r.imported > 0) {
-				scheduleSilentCitationBackfillAllMissing(activeVault);
-			}
 		}
 		if (r.errors.length) {
 			notifyWarning(

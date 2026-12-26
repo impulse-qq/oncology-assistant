@@ -139,7 +139,6 @@ const deps = vi.hoisted(() => ({
 	refreshLibrary: vi.fn(async () => undefined),
 	noteCommittedLibraryList: vi.fn(),
 	flushCommittedLibraryList: vi.fn(async () => undefined),
-	scheduleSilentCitationBackfillAllMissing: vi.fn(),
 	setCitingScanDraft: vi.fn(),
 	currentLookupParentDir: vi.fn(() => "papers"),
 	resolvedMetaPatch: vi.fn(() => ({ title: "Resolved" })),
@@ -157,11 +156,6 @@ vi.mock("@/lib/paper/api", () => ({
 	refreshPaperCitations: deps.refreshPaperCitations,
 	resolveIdentifierMetadata: deps.resolveIdentifierMetadata,
 	updatePaperMeta: deps.updatePaperMeta,
-}));
-
-vi.mock("@/lib/paper/citation-backfill", () => ({
-	scheduleSilentCitationBackfillAllMissing:
-		deps.scheduleSilentCitationBackfillAllMissing,
 }));
 
 vi.mock("@/lib/lifecycle/refresh-port", () => ({
@@ -290,9 +284,7 @@ describe("library task executors", () => {
 			);
 			expect(refreshTree).toHaveBeenCalledWith("/vault");
 			expect(deps.refreshLibrary).toHaveBeenCalledTimes(1);
-			expect(
-				deps.scheduleSilentCitationBackfillAllMissing,
-			).toHaveBeenCalledWith("/vault");
+			expect(deps.refreshPaperCitations).not.toHaveBeenCalled();
 			expect(deps.notifyWarning).toHaveBeenCalledWith(
 				expect.stringContaining("bad entry"),
 			);

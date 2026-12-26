@@ -188,7 +188,7 @@ it("keeps refresh citations inside the citations column submenu", async () => {
 	expect(citationsMenu?.textContent).not.toContain("Venue metrics");
 	expect(citationsMenu?.textContent).not.toContain("Date format");
 	await press("ArrowDown");
-	expectFocus("Refresh citations", "menuitem");
+	expectFocus("Refresh citations online", "menuitem");
 	await press("Enter");
 	expect(onRefreshCitations).toHaveBeenCalledTimes(1);
 });
