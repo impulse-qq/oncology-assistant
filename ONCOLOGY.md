@@ -4,7 +4,7 @@
 
 ## 安装与首次打开
 
-打开 [Oncology Assistant 下载页](https://github.com/impulse-qq/oncology-assistant/releases)，选择最新的桌面预览版。展开 **Assets**，按系统只下载一个安装文件。标有 **Source code** 的压缩包供开发使用。
+打开 [Oncology Assistant 最新下载页](https://github.com/impulse-qq/oncology-assistant/releases/latest)，直接点正文里的 Windows 下载标题或 Linux 表格中的链接。按系统只下载一个安装文件。下方 **Assets** 加载失败时，也可从[仓库首页](https://github.com/impulse-qq/oncology-assistant#readme)下载。标有 **Source code** 的压缩包供开发使用。
 
 ### Windows 64 位（Intel / AMD）
 

@@ -1,8 +1,12 @@
 # Oncology Assistant
 
-**[Download for Windows and Linux](https://github.com/impulse-qq/oncology-assistant/releases)** · [简体中文](README.md)
+## [Download for Windows x64 (v0.1.5 · .exe · 407.4 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant_0.1.5_x64-setup.exe)
 
-On Windows x64, download the file ending in **`x64-setup.exe`**. Double-click it, choose English or Simplified Chinese and open **Oncology Assistant** from the Start menu. This preview has no Windows code signature, so Windows may show an unknown publisher warning. Choose a `.deb`, AppImage or Arch package for Linux x86-64.
+Double-click the installer, choose English or Simplified Chinese and open **Oncology Assistant** from the Start menu. The installer includes the offline WebView2 installer. This preview has no Windows code signature, so Windows may show an unknown publisher warning.
+
+**Linux x86-64 (v0.1.5)**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant_0.1.5_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant-0.1.5-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/oncology-assistant-bin-0.1.5-1-x86_64.pkg.tar.zst)
+
+[Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.1.5 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/SHA256SUMS) · [简体中文](README.md)
 
 A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. Use **Oncology** in the sidebar to track PubMed searches, read and annotate local PDFs, pin quotations, compare notes and abstracts, revisit evidence and export your work. The optional model connection has a preview step. Always verify the source. This preview is for research and study.
 

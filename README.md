@@ -1,8 +1,12 @@
 # Oncology Assistant · 肿瘤学文献工作台
 
-**[下载 Windows 与 Linux 桌面版](https://github.com/impulse-qq/oncology-assistant/releases)** · [安装说明](ONCOLOGY.md) · [English](README.en.md)
+## [下载 Windows 64 位安装包（v0.1.5 · .exe · 407.4 MiB）](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant_0.1.5_x64-setup.exe)
 
-Windows 64 位用户请在最新预览版中选择 **`x64-setup.exe`** 结尾的文件，双击安装，在开始菜单打开 **Oncology Assistant**。支持简体中文和英文。预览版尚无 Windows 代码签名，系统可能提示未知发布者。Linux 用户可选 `.deb`、`.AppImage` 或 Arch 软件包。两端都无需命令行或另装 Agent。
+点击上方链接，双击下载的 `.exe`，选择简体中文或英文，在开始菜单打开 **Oncology Assistant**。安装包内含 WebView2 离线安装程序，无需命令行或另装 Agent。此预览版尚无 Windows 代码签名，系统可能提示未知发布者。
+
+**Linux 64 位（v0.1.5）**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant_0.1.5_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant-0.1.5-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/oncology-assistant-bin-0.1.5-1-x86_64.pkg.tar.zst)
+
+[最新版本](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.1.5 校验清单](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/SHA256SUMS) · [安装说明](ONCOLOGY.md) · [English](README.en.md)
 
 基于 [Agentero](https://github.com/poco-ai/Agentero) 的独立桌面分支，面向文献学习和科研。打开应用，选择知识库，进入侧栏的 **肿瘤学工作台**。可离线阅读、保存带页码的摘录、安排复习、对比原文和笔记，也可联网追踪 PubMed。调用模型前可以预览将要发送的材料。
 
