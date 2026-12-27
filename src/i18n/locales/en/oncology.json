@@ -359,7 +359,8 @@
 			"checking": "Recheck needed",
 			"changed": "Text or page changed · Historical clue",
 			"missing": "Original unavailable · Historical clue",
-			"ocrOff": "Enable existing OCR to recheck"
+			"ocrOff": "Enable existing OCR to recheck",
+			"unchecked": "Check interrupted. Recheck this source."
 		},
 		"include": "Include in this AI request",
 		"chosen": "Selected text · {{n}}/8",
@@ -386,7 +387,7 @@
 		"questionForAI": "What would you like to ask the model?",
 		"askExample": "For example, what did the authors report about the visits?",
 		"copyQuestion": "Use my question above, editable before sending",
-		"aiScope": "Choose each excerpt for this request. Notes, earlier discussions and unchecked excerpts are left out.",
+		"aiScope": "Choose excerpts for each request. Notes and previous discussions are not added automatically.",
 		"forAI": "For this request · {{n}}/{{max}}",
 		"preview": "Preview request",
 		"configure": "Model settings",
@@ -479,6 +480,8 @@
 		},
 		"records": "{{n}} have notes or saved questions. These come first in a tie. Please confirm the paper.",
 		"noRecords": "None of these matches has a workspace note or saved question. Your earlier reasoning is unknown.",
-		"lost": "Related questions without a confirmed paper"
+		"lost": "Related questions without a confirmed paper",
+		"toPrimary": "Return to the main paper",
+		"runAgain": "Search this paper again using the current options."
 	}
 }

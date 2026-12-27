@@ -185,10 +185,11 @@ function Passage({ item, thread }: { item: Context; thread: Thread }) {
 export function Reading({ thread }: { thread: Thread }) {
 	const t = useLabels();
 	const { controller, vault, open, session } = useDialogue();
-	const { reading, subject, keywords } = thread;
+	const { reading, subject, keywords, readingTarget } = thread;
 	const [limit, setLimit] = useState(3);
 	const article =
-		reading?.article ?? controller.shelf.byRef.get(refKey(subject));
+		reading?.article ??
+		controller.shelf.byRef.get(refKey(readingTarget ?? subject));
 	if (!article) return <p>{t("notice.missingSubject")}</p>;
 	const ref = article.ref;
 	const isPrimary = sameArticle(article, subject);
@@ -211,7 +212,21 @@ export function Reading({ thread }: { thread: Thread }) {
 						</Button>
 					)}
 				</div>
-				{!isPrimary && <h3>{ref.title}</h3>}
+				{!isPrimary && (
+					<div className="kb-row">
+						<h3>{ref.title}</h3>
+						<button
+							type="button"
+							className="kb-link"
+							onClick={() =>
+								void controller.read(subject, thread.primaryKeywords)
+							}
+						>
+							{t("toPrimary")}
+						</button>
+					</div>
+				)}
+				{!reading && !session.pending && <p>{t("runAgain")}</p>}
 				<Identity article={article} />
 				<QueryLine
 					placeholder={t("keywords")}

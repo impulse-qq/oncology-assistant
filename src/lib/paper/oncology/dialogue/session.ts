@@ -20,7 +20,7 @@ export type Draft = Pick<
 	"text" | "asked" | "claim" | "reflection" | "next"
 >;
 export type Picked = Context & {
-	status: Checked["status"] | "checking" | "ocrOff";
+	status: Checked["status"] | "checking" | "unchecked" | "ocrOff";
 };
 export type Result = {
 	query: string;
@@ -38,6 +38,8 @@ export type Thread = {
 	keywords: string;
 	laterQuery: string;
 	lastTurn?: { panel: Step; text: string };
+	readingTarget?: PaperRef;
+	primaryKeywords: string;
 	reading?: Reading;
 	later?: Later;
 	picked: Picked[];
@@ -94,13 +96,15 @@ export function begin(
 	saved?: Question,
 ): Thread {
 	const { text, claim, asked, reflection, next } = saved ?? blank;
+	const keywords = query || (saved?.text ?? subject.title).slice(0, 500);
 	return {
 		subject,
 		origin: saved,
 		draft: { text, claim, asked, reflection, next },
 		panel: "subject",
 		follow: "",
-		keywords: query || (saved?.text ?? subject.title).slice(0, 500),
+		keywords,
+		primaryKeywords: keywords,
 		laterQuery: [query || saved?.text, subject.title]
 			.filter(Boolean)
 			.join(" ")

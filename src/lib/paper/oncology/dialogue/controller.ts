@@ -128,13 +128,32 @@ export class Dialogue {
 	clear(notice?: Notice) {
 		if (this.state.pending === "writing") return;
 		this.cancel(false);
-		this.store.setState({ ...start(), notice }, true);
+		this.reset(notice);
+	}
+
+	private reset(notice?: Notice) {
+		const { personal, expand } = this.state.scope;
+		this.store.setState(
+			{ ...start(), scope: { personal, expand, ocr: false }, notice },
+			true,
+		);
 	}
 
 	cancel(report = true) {
 		if (this.state.pending === "writing") return;
 		this.work?.abort();
 		this.work = undefined;
+		const { thread } = this.state;
+		if (thread?.picked.some((p) => p.status === "checking")) {
+			this.modify({
+				picked: thread.picked.map((p) =>
+					p.status === "checking" ? { ...p, status: "unchecked" } : p,
+				),
+				send: [],
+				answers: [],
+				preview: undefined,
+			});
+		}
 		this.set({
 			pending: undefined,
 			...(report ? { notice: "cancelled" as const } : {}),
@@ -185,16 +204,29 @@ export class Dialogue {
 
 	scope(values: Partial<Session["scope"]>) {
 		if (this.state.pending) return;
-		const { scope, thread } = this.state;
+		const { scope, thread, result, input } = this.state;
+		const next = { ...scope, ...values };
+		const catalog =
+			scope.personal !== next.personal || scope.expand !== next.expand;
+		const ocr = scope.ocr !== next.ocr;
+		if (!catalog && !ocr) return;
 		this.set({
-			scope: { ...scope, ...values },
-			result: undefined,
+			scope: next,
+			result: !catalog && result ? { ...result, scan: undefined } : undefined,
 			notice: undefined,
 		});
 		if (thread) {
-			this.modify({ reading: undefined, later: undefined, preview: undefined });
-			if (scope.ocr !== this.state.scope.ocr) void this.checkSaved();
-		}
+			this.modify({
+				reading: undefined,
+				later:
+					!catalog && thread.later
+						? { ...thread.later, scan: undefined }
+						: undefined,
+				preview: undefined,
+			});
+			if (ocr) void this.checkSaved();
+			else if (thread.panel === "later" && thread.later) void this.findLater();
+		} else if (catalog && result?.query === input.trim()) void this.lookup();
 	}
 
 	lookup() {
@@ -287,11 +319,17 @@ export class Dialogue {
 			preview: undefined,
 		});
 		if (panel === "later") return this.findLater();
-		if (panel === "read")
+		if (panel === "read") {
+			const current = thread.panel === "read" && thread.readingTarget;
 			return this.read(
-				thread.subject,
-				action === "query" ? text : thread.keywords,
+				current || thread.subject,
+				action === "query"
+					? text
+					: current
+						? thread.keywords
+						: thread.primaryKeywords,
 			);
+		}
 	}
 
 	findLater() {
@@ -328,6 +366,8 @@ export class Dialogue {
 		return this.run("reading", async (_, __, signal) => {
 			this.modify({
 				keywords: query,
+				readingTarget: ref,
+				...(key === refKey(thread.subject) ? { primaryKeywords: query } : {}),
 				reading: undefined,
 				panel: "read",
 				preview: undefined,
@@ -534,6 +574,9 @@ export class Dialogue {
 				request.zh,
 			);
 			if (now?.input !== request.input) return;
+			// A confirmed request consumes its selection, including when the
+			// service returns late or with an error. Never resend by default.
+			this.modify({ send: [] });
 			this.set({ pending: "model" });
 			const raw = await this.ports.complete(env.profile, request.input);
 			if (!this.available(signal)) return;
@@ -544,7 +587,11 @@ export class Dialogue {
 				return this.modify({}, "badReply");
 			}
 			this.set({ pending: "checking" });
-			const after = await this.validate(live, signal, request.sources);
+			const after = await this.validate(
+				{ ...live, send: [] },
+				signal,
+				request.sources,
+			);
 			if (this.available(signal) && after?.valid)
 				this.modify({ answers: [answer, ...thread.answers].slice(0, 4) });
 		});
@@ -614,8 +661,7 @@ export class Dialogue {
 					throw new Error("Workspace changed in another window");
 				return { ...state, notebook: forgetQuestion(state.notebook, saved.id) };
 			});
-			if (ok)
-				this.store.setState({ ...start(), notice: "removedQuestion" }, true);
+			if (ok) this.reset("removedQuestion");
 			else this.set({ notice: "saveFailed" });
 		});
 	}
