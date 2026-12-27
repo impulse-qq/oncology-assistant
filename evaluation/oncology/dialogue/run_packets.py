@@ -7,8 +7,8 @@ from ablate import MODEL, SYSTEM, run
 
 def packets(path):
     data = json.loads(path.read_text())
-    if len(data) not in (48,56):
-        raise ValueError("Expected the 48 single excerpts or the 56 joint tasks")
+    if len(data) not in (24, 48, 56):
+        raise ValueError("Expected the 24 ranked, 48 single-excerpt or 56 joint tasks")
     for row in data:
         key = row["id"]
         if "skip" in row:

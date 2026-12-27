@@ -9,13 +9,18 @@ import {
 	SYSTEM,
 } from "../../../src/lib/paper/oncology/dialogue/model.ts";
 import { read } from "../catalog.mjs";
+import { selector } from "./ranked.mjs";
 
 const single = process.argv.includes("--single");
+const ranked = process.argv.includes("--ranked");
+assert.ok(!single || !ranked);
 const [material, destination, results] = process.argv
 	.slice(2)
-	.filter((arg) => arg !== "--single");
+	.filter((arg) => arg !== "--single" && arg !== "--ranked");
 if (!material || !destination)
-	throw Error("Use the private document.mjs output and a local output path");
+	throw Error(
+		"Use extracted.json for --ranked, otherwise private document.mjs output. Include an output path.",
+	);
 const expected = read(new URL("../holdout/cases.json", import.meta.url));
 const study = read(new URL("../holdout/pdf.json", import.meta.url));
 const packets = [];
@@ -67,14 +72,34 @@ function add(id, subject, task, sources, lang, roles) {
 		});
 	}
 }
-const all = read(material);
+const notebook = read(material);
+const choose = ranked
+	? selector(
+			Object.fromEntries(
+				Object.keys(study.pdfs).map((name) => [name, notebook[name]]),
+			),
+		)
+	: undefined;
+const all = ranked
+	? expected.flatMap((row) =>
+			["zh", "en"].map((language) => ({
+				id: row.id,
+				language,
+				query: row[language],
+			})),
+		)
+	: notebook;
 assert.equal(all.length, 24);
 for (const item of all) {
 	const row = expected.find((t) => t.id === item.id);
 	assert.equal(item.query, row[item.language]);
-	const selection = study.plan[item.id].papers.flatMap((name) =>
-		item.materials[name].slice(0, 2).map((q) => ({ source: q.source, name })),
-	);
+	const selection = choose
+		? await choose(item.query)
+		: study.plan[item.id].papers.flatMap((name) =>
+				item.materials[name]
+					.slice(0, 2)
+					.map((q) => ({ source: q.source, name })),
+			);
 	const sources = selection.map((s) => s.source);
 	if (single) {
 		for (const [i, s] of selection.entries()) {
@@ -98,7 +123,9 @@ for (const item of all) {
 		selection.map((s) => ({ paper: s.name })),
 	);
 }
-for (const c of single ? [] : read(new URL("./cases.json", import.meta.url))) {
+for (const c of single || ranked
+	? []
+	: read(new URL("./cases.json", import.meta.url))) {
 	const subject = {
 		kind: "tracked",
 		id: c.id,
@@ -141,7 +168,10 @@ for (const c of single ? [] : read(new URL("./cases.json", import.meta.url))) {
 			);
 		}
 }
-assert.equal(new Set(packets.map((p) => p.id)).size, single ? 48 : 56);
+assert.equal(
+	new Set(packets.map((p) => p.id)).size,
+	ranked ? 24 : single ? 48 : 56,
+);
 const flags = { mode: 0o600, flag: "wx" };
 if (results) {
 	assert.deepEqual(JSON.parse(readFileSync(destination, "utf8")), packets);
