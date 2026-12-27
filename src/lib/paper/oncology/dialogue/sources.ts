@@ -461,14 +461,18 @@ export async function verifySources(
 			material.push(...current);
 			body = mainText(current, {});
 		}
+		const hashes = new Map<Page, string>();
 		for (const entry of items) {
+			if (signal.aborted) break;
 			const s = entry.source;
 			const page = material.find((p) => p.page === s.page);
 			if (!page) continue;
+			const hash = hashes.get(page) ?? (await fingerprint(page.text));
+			hashes.set(page, hash);
 			if (
 				!!page.ocr !== !!s.ocr ||
 				!page.text.includes(s.quote) ||
-				s.pageHash !== (await fingerprint(page.text))
+				s.pageHash !== hash
 			) {
 				entry.status = "changed";
 				continue;

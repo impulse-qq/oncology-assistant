@@ -3,10 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { refKey, type Source } from "@/lib/paper/oncology/dialogue/notebook";
 import {
-	type Checked,
 	evidenceStatus,
 	locationIssue,
-	verifySources,
 } from "@/lib/paper/oncology/dialogue/sources";
 import { definitions } from "@/lib/paper/oncology/knowledge/modeling/catalog";
 import {
@@ -20,8 +18,10 @@ import {
 	canApprove,
 	canIndex,
 	effects,
+	type ReviewSource,
 	reviewCandidate,
 	type Vote,
+	verifyReviewSource,
 } from "@/lib/paper/oncology/knowledge/modeling/review";
 import type { Analysis } from "@/lib/paper/oncology/knowledge/relations";
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
@@ -30,9 +30,26 @@ import { useLinks } from "../common";
 import { Impact } from "../impact";
 import { access, Label, type Panel, useModel } from "./shared";
 
-export function Highlight({ text, span }: { text: string; span: string }) {
-	const pos = text.indexOf(span);
-	if (pos < 0 || text.lastIndexOf(span) !== pos) return <>{text}</>;
+export function Highlight({
+	text,
+	span,
+	quote = text,
+}: {
+	text: string;
+	span: string;
+	quote?: string;
+}) {
+	if (!span) return <>{text}</>;
+	const base = text.indexOf(quote);
+	const inside = quote.indexOf(span);
+	if (
+		base < 0 ||
+		base !== text.lastIndexOf(quote) ||
+		inside < 0 ||
+		inside !== quote.lastIndexOf(span)
+	)
+		return <>{text}</>;
+	const pos = base + inside;
 	return (
 		<>
 			{text.slice(0, pos)}
@@ -52,14 +69,14 @@ function SourceCheck({
 	panel: Panel;
 	source: Source;
 	span: string;
-	check?: Checked;
-	set: (c: Checked) => void;
+	check?: ReviewSource;
+	set: (c: ReviewSource) => void;
 }) {
 	const { desk, ocr, perform } = panel;
 	const t = useModel();
 	async function load(signal: AbortSignal) {
 		const ctx = access(desk, ocr, signal);
-		const [row] = await verifySources(ctx.shelf, [source], ctx.read, signal);
+		const row = await verifyReviewSource(ctx, source, span);
 		if (!signal.aborted && desk.current()) set(row);
 	}
 	const live = check?.status === "current";
@@ -88,19 +105,22 @@ function SourceCheck({
 						size="sm"
 						onClick={() => {
 							if (desk.current() && source.page)
-								desk.openSource?.(
-									row,
-									source.page,
-									check.offset === undefined ? null : source.quote,
-								);
+								desk.openSource?.(row, source.page, check.pageTarget);
 						}}
 					>
 						{t("openPage")}
 					</Button>
 				)}
 			</div>
+			{live && check.pageTarget === source.quote && span !== source.quote && (
+				<small>{t("fullQuote")}</small>
+			)}
 			<blockquote>
-				<Highlight text={live ? check.context : source.quote} span={span} />
+				<Highlight
+					text={live ? check.context : source.quote}
+					quote={source.quote}
+					span={live && check.offset === undefined ? "" : span}
+				/>
 			</blockquote>
 			<small>
 				{issue
@@ -137,7 +157,7 @@ export function CandidateCard({
 		toggle.current.scrollIntoView({ block: "center" });
 	}, [jump]);
 	const [checked, recordCheck] = useState<{
-		row: Checked;
+		row: ReviewSource;
 		source: Source;
 		library: typeof desk.library;
 	}>();

@@ -1,4 +1,10 @@
-import { refKey, sourceKey } from "../../dialogue/notebook.ts";
+import { cutsToken } from "../../boundaries.ts";
+import { refKey, type Source, sourceKey } from "../../dialogue/notebook.ts";
+import {
+	type Checked,
+	evidenceStatus,
+	verifySources,
+} from "../../dialogue/sources.ts";
 import { addRelation, relation, withdraw } from "../relations.ts";
 import {
 	addTerm,
@@ -19,6 +25,44 @@ import { decide, validate } from "./decide.ts";
 import { uses } from "./lineage.ts";
 import { previousDecisions } from "./repeats.ts";
 import { checkPlan, type LibraryAccess, replaceRun } from "./workflow.ts";
+
+export type ReviewSource = Checked & { pageTarget: string | null };
+
+// Confirm the passage and its proposed subspan in the same page read. Never
+// navigate to matching words outside the actual passage the reviewer chose.
+export async function verifyReviewSource(
+	access: LibraryAccess,
+	source: Source,
+	span: string,
+): Promise<ReviewSource> {
+	access.signal.throwIfAborted();
+	if (source.ocr && !access.ocr) throw Error("OCR text was not enabled");
+	const pos = source.quote.indexOf(span);
+	const focused =
+		source.page !== null &&
+		source.quote !== span &&
+		pos >= 0 &&
+		pos === source.quote.lastIndexOf(span) &&
+		[...span.replace(/\s/g, "")].length >= 4;
+	const [checked, detail] = await verifySources(
+		access.shelf,
+		focused ? [source, { ...source, quote: span }] : [source],
+		access.read,
+		access.signal,
+	);
+	access.signal.throwIfAborted();
+	if (
+		!source.page ||
+		checked.status !== "current" ||
+		checked.offset === undefined
+	)
+		return { ...checked, pageTarget: null };
+	const exact =
+		detail &&
+		evidenceStatus(detail) === "current" &&
+		!cutsToken(detail.context, detail.context.indexOf(span), span.length);
+	return { ...checked, pageTarget: exact ? span : source.quote };
+}
 
 export type Vote = {
 	action: Review["action"];
