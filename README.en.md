@@ -1,5 +1,7 @@
 # Oncology Assistant
 
+**Source version 0.2.1** adds **Library chat**. Find a paper by a phrase from your notes, check the original passage and save a question to revisit later. The **v0.1.5** downloads below predate Library chat. Check your installed version in **Settings → About**.
+
 ## [Download for Windows x64 (v0.1.5 · .exe · 407.4 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant_0.1.5_x64-setup.exe)
 
 Double-click the installer, choose English or Simplified Chinese and open **Oncology Assistant** from the Start menu. The installer includes the offline WebView2 installer. This preview has no Windows code signature, so Windows may show an unknown publisher warning.
@@ -8,15 +10,28 @@ Double-click the installer, choose English or Simplified Chinese and open **Onco
 
 [Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.1.5 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/SHA256SUMS) · [简体中文](README.md)
 
-A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. Use **Oncology** in the sidebar to track PubMed searches, read and annotate local PDFs, pin quotations, compare notes and abstracts, revisit evidence and export your work. The optional model connection has a preview step. Always verify the source. This preview is for research and study.
+A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. Opening a local vault in 0.2.1 takes you to the **Oncology workspace**. In v0.1.5, open it from the sidebar. You can track PubMed searches, annotate local PDFs, pin quotations, compare notes and abstracts, revisit evidence and export your work. Always verify the source. This preview is for research and study.
 
 The desktop preview uses its own application identifier, preferences and local workspace database. For a first run, choose a new vault. Go to **Library → Add practice PDF**, queue and select the example, search for `READ-204` under **Evidence**, then save the matching sentence and open page 2 from the saved entry. Reading, local search, notes and reviews work offline. No terminal or separately installed Agent is required.
 
-![Local search in the Chinese interface, with the matching passage highlighted and a link to page 2 of the practice PDF.](.github/readme/oncology-practice.png)
+## Try Library chat offline in 0.2.1
 
-Back up both the workspace JSON and the entire vault directory before switching computers or upgrading. Keep your API key separate. Download links in the archived section below refer to the original application.
+1. In **Reading queue**, open **Reading notes** on the practice paper. Save a note such as `Blue clip — check how many readers found the paragraph`. Library chat works even if you deselect the paper.
+2. In **Library chat**, search for `Blue clip` with **Find locally**. Click **Choose paper**, then enter `READ-204` and select **Continue locally**. Click **PDF p. 2** to check the passage about the five readers in each group. Return via **Oncology** in the sidebar and click **Use excerpt**.
+3. Click **Save for next time** at the bottom or **Save for later** near the top. Enter a question such as `How many readers in each group found the paragraph?` and a **Next step** such as `Pencil — check the time limit`. Click **Confirm save**.
+4. Start a **New chat**, search for `Pencil` and click **Resume** next to your saved question. Open **Review or ask AI**, scroll to **Selected text** and click **PDF p. 2**. Look for the one-minute limit above the highlighted passage.
+
+![A search for Pencil matches the saved next step. Resume opens the question with its source. The reading note came from v0.1.5, so its edit date is unknown.](.github/readme/oncology-library-chat-en.png)
+
+You can keep up to eight passages with a question. Asking AI is optional. Select up to four passages, review the destination, instructions, question, titles and excerpts, then **Confirm and send once**. Notes, saved questions and previous replies stay out of the request unless you copy their contents into your prompt. External Agents have separate permissions. [Read the evaluation and its limitations (Chinese)](docs/oncology-dialogue-evaluation.md).
+
+## Upgrading from v0.1.5
+
+Export the workspace JSON, close the app and copy the entire vault directory before upgrading. Keep your API key separate. On the same computer, open your original vault at the same path. Older notes remain searchable and may show **Edit date unknown**. If you move to a different path or device, restore the JSON in the destination vault. Restoring a legacy backup replaces the workspace and clears saved questions. Keep a full backup even if you also export a copy for v0.1.5.
 
 [Chinese guide](ONCOLOGY.md) · [Release checks](PREVIEW.md) · [Evaluation](evaluation/oncology/README.md) · [Release workflow](RELEASING.md) · [Linux build notes](LINUX-PREVIEW.md)
+
+Download links in the archived section below refer to the original application.
 
 <details>
 <summary>Original Agentero documentation</summary>

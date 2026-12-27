@@ -1,8 +1,8 @@
 # 肿瘤学工作台菜单与业务逻辑
 
-[返回项目首页](../README.md) · [安装与操作手册](../ONCOLOGY.md)
+[返回项目首页](../README.md) · [安装与操作手册](../ONCOLOGY.md) · [知识库对话实测与局限](oncology-dialogue-evaluation.md)
 
-本文按当前源码中左侧菜单的顺序说明数据来源、操作结果和例外情况。当前源码打开本地知识库后默认显示工作台，点右上角 **进入阅读器** 可切换到论文库。使用 v0.1.5 安装包时，从侧栏打开 **肿瘤学工作台**。下文的 **知识库对话**、疑问记录和新版备份仅在开发中的源码版提供。
+本文按 0.2.1 左侧菜单的顺序说明数据来源、操作结果和例外情况。打开本地知识库后默认显示工作台，点右上角 **进入阅读器** 可切换到论文库。使用 v0.1.5 安装包时，从侧栏打开 **肿瘤学工作台**。该版没有 **知识库对话**、疑问记录和新版备份。
 
 ## 先分清用途
 
@@ -133,15 +133,15 @@
 
 1. 在 **本地文献** 添加三页演练 PDF，加入待读并确认已选中。
 2. 在 **证据检索** 搜索 `READ-204`，保存命中句，点击页码确认能打开第 2 页。
-3. 在 **待读** 打开阅读笔记，将复习日设为今天并保存。
-4. 在 **复习** 点击完成复习，确认该论文移出到期列表。若今天首次收录，还可在 **本周简报** 看到已读状态和保存的证据。
+3. 在 **待读** 打开阅读笔记，写下「蓝夹子，核对找回原段的人数」，将复习日设为今天并保存。
+4. 在 **知识库对话** 搜 `蓝夹子`，点 **就这篇**。输入 `READ-204` 查第 2 页的原句，选用这段。点 **留到下次**，写下疑问和下一步，确认保存。开 **新对话** 搜下一步中的词，点 **继续 → 逐条核查或问 AI**，在 **已选原文** 回查页码。详见[三页演练步骤](../ONCOLOGY.md#用随包的三页演练试一次)。
+5. 在 **复习** 点击完成复习，确认该论文移出到期列表。若今天首次收录，还可在 **本周简报** 看到已读状态和保存的证据。
 
 这条路径可离线完成。工作台用于科研学习，引用和解读需回到原文核对。
 
 ## 对照实现
 
 - [知识库对话](../src/components/library/oncology/dialogue/library-dialogue.tsx) · [问题、原文与模型请求](../src/lib/paper/oncology/dialogue/controller.ts) · [本机文件线索](../crates/agentero-core/src/features/oncology/clues.rs)
-
 - [菜单、筛选与选中范围](../src/components/library/oncology/workspace.tsx) · [论文卡片与复习操作](../src/components/library/oncology/papers.tsx)
 - [标识匹配、收录、证据去重与周报](../src/lib/paper/oncology/workspace.ts) · [订阅与数据加载](../src/components/library/oncology/use-workspace.ts)
 - [证据检索](../src/lib/paper/oncology/evidence.ts) · [研究对比](../src/lib/paper/oncology/comparison.ts) · [注册号核对](../src/lib/paper/oncology/trials.ts)

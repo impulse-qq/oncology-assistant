@@ -16,8 +16,10 @@
 
 ## 版本准备
 
-- 更新 [Tauri 配置](src-tauri/tauri.conf.json) 的 `version`，例如 `0.1.5`。在[更新记录](src/lib/update/changelog.json)最前面写入同版标签、发布日期、中文和英文小标题与项目列表。内部 Rust 和 npm 版本沿用兼容约定，安装包和标签以 Tauri 版本为准。
-- 复查[发布范围](PREVIEW.md)、[安装说明](ONCOLOGY.md)和[下载文案生成脚本](scripts/release/verify-assets.sh)。公开版本不重复使用旧版本号。
+- 先更新[发布范围](PREVIEW.md)、[安装说明](ONCOLOGY.md)和[工作台说明](docs/oncology-workspace.md)，核对[下载文案生成脚本](scripts/release/verify-assets.sh)。预览记录的标题与四个预期文件名使用目标版本。首页标明源码版本，安装包直链保留最近一次通过公开下载检查的版本。
+- 更新 [Tauri 配置](src-tauri/tauri.conf.json) 的 `version`，例如 `0.2.1`。在[更新记录](src/lib/update/changelog.json)最前面写入同版标签、发布日期、中文和英文小标题与项目列表。内部 Rust 和 npm 版本沿用兼容约定，安装包和标签以 Tauri 版本为准。公开版本不重复使用旧版本号。
+- 在仓库根目录运行 `node scripts/validate-release-changelog.mjs v0.2.1`，按目标版本替换参数。检查 `pnpm build` 和 `pnpm --dir docs build`。核对中英文更新说明，启动桌面后在 **设置 → 关于** 核对版本。
+- 验收 0.2.1 时，在测试知识库按[三页演练](ONCOLOGY.md#用随包的三页演练试一次)用阅读笔记找回论文，保存疑问，重启后按下一步中的词回查第 2 页。备份恢复使用单独副本，分别核对完整格式和旧格式的疑问数量。
 - 在仓库的 **Settings → Secrets and variables → Actions → Variables** 中，可设置用于 PubMed 请求的项目邮箱 `ONCOLOGY_NCBI_CONTACT`。请使用可公开、有人查收的地址。该值会编译进桌面程序，留空时沿用仓库的 noreply 标识，无法接收运维通知。扩大分发前请按 [NCBI 开发者说明](https://www.ncbi.nlm.nih.gov/books/NBK25501/pdf/Bookshelf_NBK25501.pdf#page=23)核对联系信息。
 - 工作流使用 GitHub 自动提供的令牌。构建任务仅读取仓库，证明任务可签发 GitHub 构建证明，只有发布任务可写入标签和 Release。请勿把模型密钥、个人资料库、测试签名私钥或上游发布凭据放进源码或安装包。
 
