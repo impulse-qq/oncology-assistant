@@ -1044,7 +1044,10 @@
 		"reportNumber": "{{role}} · 第 {{i}} 条",
 		"conditions": "分析条件",
 		"limitHint": "未查完所有关系",
-		"pageHint": "尚有 PDF 或 OCR 待复核"
+		"pageHint": "尚有 PDF 或 OCR 待复核",
+		"trialScope": "仅查这些登记号的后续报告　{{ids}}",
+		"invalidTrial": "疑问或命题里的 NCT 编号格式不完整。请核对 NCT 后的 8 位数字。格式有误的编号未用于后续报告检查。",
+		"missingTrial": "起点论文还没有可核实的报告依据对应 {{ids}}。请核对论文角色、原文或签名目录。"
 	},
 	"restoreTeam": "这次操作不会删除服务上的数据。本库保留共享编号、待处理的撤回和已见目录版本。请重新连接知识服务核对，确认以前的模型请求状态再提交。",
 	"agenda": {

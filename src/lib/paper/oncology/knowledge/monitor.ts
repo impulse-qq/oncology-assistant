@@ -18,7 +18,7 @@ import {
 } from "../dialogue/sources.ts";
 import { pmid, verifyRelations } from "./connections.ts";
 import { unavailable } from "./dependencies.ts";
-import { digest, digestSchema } from "./directory.ts";
+import { digest, digestSchema, nctSchema } from "./directory.ts";
 import { lineage } from "./modeling/lineage.ts";
 import { canDependOn, type Relation } from "./relations.ts";
 import type { Research } from "./state.ts";
@@ -56,7 +56,31 @@ export type Issue = {
 	sources: Source[];
 	release?: number;
 };
+type TrialScope = {
+	trials: string[];
+	invalid: boolean;
+	unverified: string[];
+};
+
+// A registration in a reader's question limits later reports only. It
+// cannot hide corrections to a cited source or invalidated evidence.
+function trialScope(q: Question): TrialScope | undefined {
+	const trials = new Set<string>();
+	let invalid = false;
+	for (const field of [q.text, q.claim]) {
+		const text = field.normalize("NFKC").replace(/[‐‑‒–—−]/g, "-");
+		for (const m of text.matchAll(/\bNCT\s*[-:#]?\s*(\d\w*)/gi)) {
+			const id = "NCT" + m[1];
+			if (nctSchema.safeParse(id).success) trials.add(id);
+			else invalid = true;
+		}
+	}
+	if (trials.size || invalid)
+		return { trials: [...trials], invalid, unverified: [...trials] };
+}
+
 export type Update = Watch & {
+	scope?: TrialScope;
 	items: Issue[];
 	skipped: boolean;
 	incomplete: boolean;
@@ -146,14 +170,22 @@ export async function scanChanges(
 	const missing = new Set<string>(),
 		limited = new Set<string>();
 	const originals = new Map<string, Source>();
+	const scopes = new Map<string, TrialScope>();
+	function needsStudy(study: string, id: string) {
+		const scope = scopes.get(id);
+		if (!scope || scope.trials.includes(study)) index(studies, study, id);
+	}
 	for (const { question: q, record } of batch) {
 		const target = refKey(q.subject);
 		index(cited, target, q.id);
 		const origin = shelf.byRef.get(target);
+		if (q.asked && q.asked <= today) {
+			const scope = trialScope(q);
+			if (scope) scopes.set(q.id, scope);
+		}
 		if (origin && !ambiguous.has(origin) && q.asked && q.asked <= today) {
 			index(origins, target, q.id);
-			for (const id of registry.get(pmid(origin)) ?? [])
-				index(studies, id, q.id);
+			for (const id of registry.get(pmid(origin)) ?? []) needsStudy(id, q.id);
 		}
 		for (const s of q.sources) {
 			index(cited, refKey(s.ref), q.id);
@@ -168,13 +200,13 @@ export async function scanChanges(
 		if (!canDependOn(link)) continue;
 		const from = refKey(link.from);
 		if (link.kind === "REPORTS" && link.study) {
-			for (const id of origins.get(from) ?? []) index(studies, link.study, id);
+			for (const id of origins.get(from) ?? []) needsStudy(link.study, id);
 		} else if (link.to) {
 			const to = refKey(link.to);
 			if (link.kind === "SAME_STUDY") {
 				for (const endpoint of [from, to])
 					for (const id of origins.get(endpoint) ?? [])
-						index(needs, link.id, id);
+						if (!scopes.has(id)) index(needs, link.id, id);
 			} else if (link.kind === "CORRECTS" || link.kind === "SUPPLEMENTS") {
 				for (const id of cited.get(to) ?? []) index(needs, link.id, id);
 			}
@@ -246,7 +278,7 @@ export async function scanChanges(
 		const start = refKey(q.subject);
 		const origin = shelf.byRef.get(start);
 		const refs = new Set([start, ...q.sources.map((s) => refKey(s.ref))]);
-		const specific = new Set(`${q.text} ${q.claim}`.match(/\bNCT\d{8}\b/g));
+		const scope = scopes.get(q.id);
 		async function emit(
 			kind: Issue["kind"],
 			links: Relation[],
@@ -384,8 +416,13 @@ export async function scanChanges(
 			const from = reports(start),
 				publicFrom = registry.get(pmid(origin)) ?? [];
 			const studyIds = new Set([...publicFrom, ...from.map((r) => r.study)]);
-			const same =
-				related.get(start)?.filter((r) => r.kind === "SAME_STUDY") ?? [];
+			// A generic paper-to-paper link has no specific registration ID.
+			// Require evidence for that identifier at both ends when one was named.
+			if (scope)
+				scope.unverified = scope.trials.filter((id) => !studyIds.has(id));
+			const same = scope
+				? []
+				: (related.get(start)?.filter((r) => r.kind === "SAME_STUDY") ?? []);
 			if (studyIds.size || same.length)
 				for (const article of eligible) {
 					const end = refKey(article.ref);
@@ -400,7 +437,7 @@ export async function scanChanges(
 						...new Set([...publicTo, ...to.map((r) => r.study)]),
 					].filter(
 						(id): id is string =>
-							!!id && studyIds.has(id) && (!specific.size || specific.has(id)),
+							!!id && studyIds.has(id) && (!scope || scope.trials.includes(id)),
 					);
 					if (!direct.length && !matching.length) continue;
 					const roles = [...from, ...to].filter(
@@ -433,6 +470,7 @@ export async function scanChanges(
 			question: q,
 			record,
 			items,
+			...(scope && { scope }),
 			skipped: missing.has(q.id),
 			incomplete: limited.has(q.id),
 		});

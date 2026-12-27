@@ -111,6 +111,10 @@ function Notice({
 	);
 }
 
+function requiresTrialCheck({ scope }: Update) {
+	return !!scope && (scope.invalid || scope.unverified.length > 0);
+}
+
 function Entry({
 	update,
 	show,
@@ -127,7 +131,7 @@ function Entry({
 	const q = update.question;
 	const items = update.items.filter((i) => show || !i.read);
 	const [limit, more] = useState(5);
-	if (!items.length && !manage) return null;
+	if (!items.length && !manage && !requiresTrialCheck(update)) return null;
 	return (
 		<section className="oa-term">
 			<div className="oa-line">
@@ -146,6 +150,19 @@ function Entry({
 			<b>{q.text}</b>
 			<small>{q.subject.title}</small>
 			{q.claim && <p>{q.claim}</p>}
+			{!!update.scope?.trials.length && (
+				<small>
+					{t("trialScope", { ids: update.scope.trials.join(" · ") })}
+				</small>
+			)}
+			{update.scope?.invalid && (
+				<small className="oa-restricted">{t("invalidTrial")}</small>
+			)}
+			{!!update.scope?.unverified.length && (
+				<small className="oa-restricted">
+					{t("missingTrial", { ids: update.scope.unverified.join(" · ") })}
+				</small>
+			)}
 			{(!q.asked || q.asked > today) && <small>{t("missingDay")}</small>}
 			{items.slice(0, limit).map((item) => (
 				<Notice
@@ -249,7 +266,8 @@ export function Monitor({
 	const count =
 		rows?.reduce((n, r) => n + r.items.filter((i) => !i.read).length, 0) ?? 0;
 	const [expanded, expand] = useState(!compact);
-	const skipped = rows?.filter((r) => r.skipped).length ?? 0;
+	const skipped =
+		rows?.filter((r) => r.skipped || requiresTrialCheck(r)).length ?? 0;
 	if (!watches.length)
 		return compact ? null : (
 			<section className="oa-card">

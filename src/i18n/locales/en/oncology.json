@@ -1044,7 +1044,10 @@
 		"reportNumber": "{{role}} · Record {{i}}",
 		"conditions": "Analysis details",
 		"limitHint": "Not all links checked",
-		"pageHint": "PDF or OCR check pending"
+		"pageHint": "PDF or OCR check pending",
+		"trialScope": "Later reports limited to {{ids}}",
+		"invalidTrial": "Check the eight digits after NCT in the question or claim. Later reports for malformed identifiers were skipped.",
+		"missingTrial": "The starting paper has no verified report link for {{ids}}. Check the paper’s role, source or signed directory."
 	},
 	"restoreTeam": "Restoring does not delete server data. This library keeps publication IDs, pending withdrawals and observed directory versions. Reconnect to check records and previous model requests before submitting again.",
 	"agenda": {
