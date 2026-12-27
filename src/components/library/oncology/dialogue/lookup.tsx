@@ -101,7 +101,9 @@ function Candidate({
 	const { thread } = session;
 	const t = useLabels();
 	const { lead } = match ?? {};
-	const page = lead?.question;
+	const page =
+		match?.question ??
+		(article.questions.length === 1 ? article.questions[0] : undefined);
 	const showNote = !thread && session.scope.personal;
 	const extra = article.questions.filter((q) => q.id !== page?.id);
 	return (
@@ -152,7 +154,10 @@ function Candidate({
 			{children}
 			{showNote && (
 				<>
-					<Mine article={article} />
+					<Mine
+						article={article}
+						words={lead?.field === "memo" ? lead.words : []}
+					/>
 					{page && <SavedQuestions items={[page]} inline />}
 					{extra.length > 0 && (
 						<details>
@@ -293,8 +298,16 @@ export function Results({
 				)}
 				{query && !search.hits.length ? (
 					<p>{t(search.terms.literal.length ? "noMatch" : "needClue")}</p>
+				) : query && search.personalQuery ? (
+					<p>
+						{search.recordCount
+							? t("records", { n: search.recordCount })
+							: t("noRecords")}
+					</p>
 				) : (
-					!session.thread && <p>{t("chooseHint")}</p>
+					!session.thread && (
+						<p>{t(session.scope.personal ? "chooseHint" : "personalOff")}</p>
+					)
 				)}
 			</div>
 			<Scan data={data} articles={articles} />
@@ -358,18 +371,27 @@ export function Lookup() {
 			{result && (
 				<Results key={result.query} data={result} articles={shelf.articles} />
 			)}
+			{!!result?.unlinked?.length && session.scope.personal && (
+				<section className="kb-section">
+					<h3>{t("lost")}</h3>
+					<p>{t("notice.missingSubject")}</p>
+					<SavedQuestions items={result.unlinked} />
+				</section>
+			)}
 			{!result && !!shelf.articles.length && (
 				<Browse articles={shelf.articles} />
 			)}
-			{session.scope.personal && saved.length > 0 && (
-				<section className="kb-section">
-					<h3>
-						<NotebookPen size={16} />
-						{t("recent")}
-					</h3>
-					<SavedQuestions items={saved} />
-				</section>
-			)}
+			{session.scope.personal &&
+				!result?.search.terms.literal.length &&
+				saved.length > 0 && (
+					<section className="kb-section">
+						<h3>
+							<NotebookPen size={16} />
+							{t("recent")}
+						</h3>
+						<SavedQuestions items={saved} />
+					</section>
+				)}
 			{!result && !saved.length && (
 				<p className="kb-description">{t("nothingSaved")}</p>
 			)}

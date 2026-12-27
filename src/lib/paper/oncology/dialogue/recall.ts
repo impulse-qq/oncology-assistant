@@ -26,13 +26,17 @@ type Signal = {
 export type Match = {
 	article: Article;
 	lead: Signal;
+	question?: Question;
 	score: number;
+	hasRecord: boolean;
 };
 
 export type Search = {
 	terms: Terms;
 	hits: Match[];
 	total: number;
+	recordCount: number;
+	personalQuery: boolean;
 };
 export type Scope = { personal: boolean; expand: boolean };
 
@@ -97,7 +101,18 @@ function* search(
 	const query = terms(input, scope.expand);
 	const hits: Match[] = [];
 	const df = new Map<string, number>();
-	const result = { terms: query, hits, total: articles.length };
+	const personalQuery =
+		scope.personal &&
+		/上次|上回|当时|之前我|我(?:的|写|曾|记|觉得|担心)|存疑|笔记|手记|标记|下次|疑问|记得|\b(?:my|i|remember|notes?|handwritten|skeptical|last time|previously)\b/i.test(
+			input,
+		);
+	const result = {
+		terms: query,
+		hits,
+		total: articles.length,
+		recordCount: 0,
+		personalQuery,
+	};
 	if (!query.literal.length && !query.hints.length) return result;
 	const candidates = [];
 	let count = 0;
@@ -122,6 +137,8 @@ function* search(
 		const best = new Map<string, number>();
 		let lead = signals[0],
 			max = 0;
+		let question: Question | undefined;
+		let bestQuestion = 0;
 		for (const signal of signals) {
 			let contribution = 0;
 			for (const term of signal.words) {
@@ -133,12 +150,26 @@ function* search(
 				max = contribution;
 				lead = signal;
 			}
+			if (signal.question && contribution > bestQuestion) {
+				bestQuestion = contribution;
+				question = signal.question;
+			}
 		}
 		let score = 0;
 		for (const value of best.values()) score += value;
-		hits.push({ article, lead, score });
+		const hasRecord =
+			scope.personal &&
+			!!(article.questions.length || article.paper?.memo.trim());
+		if (hasRecord) result.recordCount++;
+		hits.push({ article, lead, question, score, hasRecord });
 	}
-	hits.sort((a, b) => b.score - a.score);
+	// A matching paper with an attached note is useful for "why did I…".
+	// Break ties only. Never turn an unrelated note into a search hit.
+	hits.sort(
+		(a, b) =>
+			b.score - a.score ||
+			(personalQuery ? Number(b.hasRecord) - Number(a.hasRecord) : 0),
+	);
 	return result;
 }
 

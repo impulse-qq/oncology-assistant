@@ -203,8 +203,22 @@ export class Dialogue {
 		if (!query || this.state.thread) return;
 		return this.run("lookup", async (shelf, _, signal) => {
 			const search = await searchLibrary(shelf.articles, query, scope, signal);
+			const unlinked =
+				scope.personal && shelf.detached.length && search
+					? (
+							await searchLibrary(
+								shelf.detached.map((item) => ({
+									ref: item.subject,
+									questions: [item],
+								})),
+								query,
+								scope,
+								signal,
+							)
+						)?.hits.flatMap((h) => h.article.questions)
+					: undefined;
 			if (search && this.available(signal))
-				this.set({ result: { query, search } });
+				this.set({ result: { query, search, unlinked } });
 		});
 	}
 

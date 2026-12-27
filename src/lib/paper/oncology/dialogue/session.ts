@@ -22,7 +22,12 @@ export type Draft = Pick<
 export type Picked = Context & {
 	status: Checked["status"] | "checking" | "ocrOff";
 };
-export type Result = { query: string; search: Search; scan?: PdfScan };
+export type Result = {
+	query: string;
+	search: Search;
+	scan?: PdfScan;
+	unlinked?: Question[];
+};
 export type Later = NonNullable<ReturnType<typeof laterPapers>> & Result;
 export type Thread = {
 	subject: PaperRef;

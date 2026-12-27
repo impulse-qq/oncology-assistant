@@ -10,6 +10,7 @@ import { useImeGuard } from "@/hooks/use-ime-guard";
 import type { Profile } from "@/lib/paper/oncology/api";
 import type { Dialogue } from "@/lib/paper/oncology/dialogue/controller";
 import type { PaperRef } from "@/lib/paper/oncology/dialogue/notebook";
+import { previewText } from "@/lib/paper/oncology/dialogue/recall";
 import type { Session } from "@/lib/paper/oncology/dialogue/session";
 import {
 	type Article,
@@ -122,9 +123,11 @@ export function Identity({ article }: { article: Article }) {
 export function Mine({
 	article,
 	full = false,
+	words,
 }: {
 	article: Article;
 	full?: boolean;
+	words?: string[];
 }) {
 	const t = useLabels();
 	const { session } = useDialogue();
@@ -142,7 +145,7 @@ export function Mine({
 			</div>
 			{note.length > (full ? 440 : 170) ? (
 				<details>
-					<summary>{note.slice(0, 130)}…</summary>
+					<summary>{previewText(note, words, 130)}</summary>
 					{value}
 				</details>
 			) : (

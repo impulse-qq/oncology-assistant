@@ -294,7 +294,7 @@
 		"browse": "Browse all {{n}} papers in scope",
 		"matches": "{{n}} matches across {{total}} papers",
 		"expansion": "{{n}} additional terms",
-		"noMatch": "No match in the fields searched. Try another word or search PDFs below.",
+		"noMatch": "No match in the current catalog and linked records. Try another term or look inside PDFs.",
 		"needClue": "Try a study name, a marking you remember or a specific question.",
 		"chooseHint": "Choose the paper you meant. Any attached note appears alongside the matched field.",
 		"welcome": "Where did you leave off?",
@@ -476,6 +476,9 @@
 			"missingSelection": "Enter a question or claim and choose the excerpts for AI.",
 			"modelFailed": "The request failed. You can still review the text and save your work.",
 			"failed": "This action did not finish. Check the materials and try again."
-		}
+		},
+		"records": "{{n}} have notes or saved questions. These come first in a tie. Please confirm the paper.",
+		"noRecords": "None of these matches has a workspace note or saved question. Your earlier reasoning is unknown.",
+		"lost": "Related questions without a confirmed paper"
 	}
 }
