@@ -133,3 +133,16 @@ done
 ```bash
 python evaluation/oncology/dialogue/stance_score.py "$WORK/stance" "$WORK/checked" --review evaluation/oncology/dialogue/records/reasons.csv
 ```
+
+## 真实题录的最后一组检查
+
+在首轮和口语修正后，拿两套语料中剩下的 31 篇全部做目标。去掉所有以前作为正文答案、迁移答案及 F01–F12 目标的论文。这次只查这 31 篇，每篇都手写一条不同的模拟笔记，并各编中文主题、英文主题、中文回忆三种问法。英文主题刻意保留容易识别的文章用语，中文回忆不保证复用同一个医学名词。原始标题可见，笔记与目标由同一个研究者编写，问题均为检索演练。读者的担忧和文章实际发现不能相互代替。
+
+固定[第三批题目](narrow.json)后跑首次排名。比较只查看题名与摘要和加笔记，原词和补查各一次。观察前一、前五、前十、未返回任何候选、命中来源变化和分数并列。篇名按原题录文件顺序，不能改顺序把标准答案排到前面。另按同一批材料做静态向量与 E5 语义对照，比较正确关联与所有非零循环位移，不把批处理得分称为用户的恢复率。关联错配只用于量化干扰风险。
+
+```bash
+node evaluation/oncology/dialogue/recall.mjs "$WORK" "$WORK/recall.csv"
+node evaluation/oncology/dialogue/narrow.mjs "$WORK" "$WORK/narrow.csv" "$WORK/private-narrow.json"
+```
+
+`recall.mjs` 包含三种资料条件和两种补查设置。K 组模拟 24 篇混排的题录，只有摘要资料和已存摘录才有正文文字。C 把实际有手记的论文装入对应手记及摘录，D 另放入单独下一步记录。本次只评查找，不推断笔记有创建日期。`later` 项固定读者选出主论文、明示日期、用原问和原题名查找，K05 同日没有目标，单列。F 组按 72 篇真实题录及模拟个人文字。另有 `N` 开头的无答案或缺失编号问题。表中 `rank` 留空表示没查出目标，`targetField` 是目标被选为首要原因的字段。题录自动召回、手动选中的文章、实际页码与模型结论不能混算。

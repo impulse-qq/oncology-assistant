@@ -17,6 +17,11 @@ const aliases: [string, string][] = [
 	["综述", "review|reviews"],
 	["系统评价|系统综述", "systematic review|meta-analysis"],
 	["检索式|检索策略|文献检索", "search strategy|literature search"],
+	["检索|搜文献|搜索", "search|searched"],
+	[
+		"纳入排除|纳排|入选标准",
+		"eligibility|inclusion criteria|exclusion criteria",
+	],
 	["数据集", "dataset|datasets"],
 	["回归", "regression"],
 	["变量", "covariates|variables"],
@@ -29,7 +34,10 @@ const aliases: [string, string][] = [
 	["再入院|重新住院", "readmission|rehospitalization"],
 	["预康复|术前康复", "prehabilitation"],
 	["生活质量|生活品质", "quality of life|QOL|HRQOL"],
-	["照护者|照顾者", "caregivers|caregiver"],
+	["照护者|照顾者|照料者|照看病人", "caregivers|caregiver"],
+	["分数|计分|打分|得分", "score|scoring|scores"],
+	["分量表|维度", "subscale|subscales|domains"],
+	["恐惧|害怕", "fear"],
 	["生存分析", "survival analysis"],
 	["患者报告结局", "patient-reported outcomes|PROs"],
 	["预测|预测模型", "prediction|predictive"],
@@ -47,7 +55,7 @@ const common = new Set(
 		"me my we do or in is at an of to it on as be by if am so any all out now please " +
 		"study studies results paper papers article articles research journal original author " +
 		"note notes handwritten saved question discussion discuss concern concerns remember " +
-		"concerned worried doubt doubts skeptical why earlier previously again " +
+		"concerned worried doubt doubts skeptical earlier previously again save " +
 		"pdf abstract doi pmid pubmed"
 	).split(" "),
 );
@@ -65,9 +73,14 @@ export type Terms = {
 };
 
 function words(value: string): string[] {
-	return (value.match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []).filter(
-		(word) => word.length >= 2 && !common.has(word),
-	);
+	const parts = value.match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? [];
+	return parts
+		.flatMap((word) =>
+			/^[a-z]+(?:-[a-z]+)+$/.test(word)
+				? [word, word.replaceAll("-", " "), ...word.split("-")]
+				: [word],
+		)
+		.filter((word) => word.length >= 2 && !common.has(word));
 }
 
 function chinese(value: string) {
@@ -89,13 +102,14 @@ export function medicalHints(input: string) {
 	for (const [keys, suggestions] of aliases) {
 		const zh = keys.split("|"),
 			en = suggestions.toLowerCase().split("|");
-		if (zh.some((v) => value.includes(v))) {
+		const chineseMatch = zh.some((v) => value.includes(v));
+		if (chineseMatch) {
 			for (const term of en) {
 				extra.add(term);
 				for (const word of words(term)) extra.add(word);
 			}
 		}
-		if (en.some((v) => tokens.includes(` ${v} `)))
+		if (chineseMatch || en.some((v) => tokens.includes(` ${v} `)))
 			for (const term of zh) extra.add(term);
 	}
 	for (const [zh, en] of Object.entries(glossary)) {
@@ -108,7 +122,9 @@ export function medicalHints(input: string) {
 }
 
 export function terms(input: string, expand = true): Terms {
-	const query = searchable(input.trim());
+	const query = searchable(input.trim())
+		.replace(/\b(?:(?:last|that|this) time|(?:i|we|you) mean)\b/g, " ")
+		.replace(/我(?:当时|上次|上回|以前)?(?:在)?担心/g, " ");
 	const dois = [...query.matchAll(/\b10\.\d{4,9}\/[a-z0-9._;()/:+-]+/g)].map(
 		(m) => m[0].replace(/[.;,:]+$/, ""),
 	);
@@ -120,14 +136,16 @@ export function terms(input: string, expand = true): Terms {
 	const codes =
 		query.match(/\b(?:nct\d{8}|[a-z]{2,}[0-9]*-\d{3,}[a-z]?)\b/g) ?? [];
 	const literal = new Set([...codes, ...words(query), ...chinese(query)]);
-	const hints = expand
-		? medicalHints(input).filter((word) => !literal.has(word))
-		: [];
+	const hints =
+		expand && literal.size > 0
+			? medicalHints(query).filter((word) => !literal.has(word))
+			: [];
 	return { literal: [...literal].slice(0, 64), hints, codes, dois, pmids };
 }
 
 // Match names at word boundaries. "MET" alone must not match "methods".
 export function contains(text: string, term: string) {
+	if (!term) return false;
 	if (/\p{Script=Han}/u.test(term)) return text.includes(term);
 	for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
 		if (
