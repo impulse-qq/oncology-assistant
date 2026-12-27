@@ -72,7 +72,7 @@ export function ResearchDesk(props: DeskProps) {
 			{section === "links.directory" && <Directory {...props} shelf={shelf} />}
 			{section === "links.tab" && (
 				<Agenda
-					{...props}
+					desk={{ ...props, shelf }}
 					open={(next) => {
 						if (next === "team") choose("team.title");
 						else if (next === "monitor") choose("monitor.tab");

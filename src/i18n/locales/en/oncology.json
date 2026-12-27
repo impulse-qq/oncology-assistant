@@ -1054,6 +1054,46 @@
 		"watch": "Tracked",
 		"next": "Next · {{next}}",
 		"resume": "Continue reading",
-		"more": "Show 10 more"
+		"more": "Show 10 more",
+		"report": "Review sheet",
+		"closeReport": "Close sheet"
+	},
+	"sheet": {
+		"title": "Evidence review sheet",
+		"question": "Question",
+		"start": "Starting paper",
+		"undated": "Not recorded",
+		"note": "Personal reading record. Checks cover saved passages and their required links. Matching text alone cannot establish a correct interpretation or comparable populations.",
+		"sources": "Passage checks",
+		"coverage": "Of {{m}} passages, {{n}} have a personal judgment with a checked source and required links.",
+		"conflict": "The judgments include support and refutation. Check their scope.",
+		"archived": "Showing the latest {{n}} of {{m}} earlier judgments. They have not been rechecked and do not count as current.",
+		"privacy": "Generates a local plain-text file with the saved question, claim, titles, citation IDs, judgments and text fingerprints. By default only abstracts are checked. Review the preview and permissions before sharing.",
+		"pages": "Recheck related PDFs",
+		"ocr": "Use existing OCR",
+		"quotes": "Include saved excerpts",
+		"notes": "Include notes, link reasons and checked analysis details",
+		"history": "Include earlier judgments (latest 20)",
+		"preview": "Check and preview",
+		"save": "Save Markdown",
+		"error": "Could not prepare or save the review sheet. Check the library and destination.",
+		"saved": "Review sheet saved",
+		"status": {
+			"current": "Passage and required links verified",
+			"missing": "Original unavailable, review paused",
+			"changed": "Source changed, review paused",
+			"ambiguous": "Ambiguous location, check required",
+			"dependency": "Required link has changed or could not be checked, review paused",
+			"unchecked": "PDF or OCR not rechecked, review paused",
+			"subject": "Starting paper unavailable, review paused",
+			"references": "In the reference section, separate check needed"
+		},
+		"link": {
+			"missing": "Missing link record",
+			"retired": "Withdrawn",
+			"changed": "Link changed",
+			"unchecked": "Not rechecked",
+			"recorded": "Recorded link revision matches"
+		}
 	}
 }

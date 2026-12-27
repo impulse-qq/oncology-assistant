@@ -329,3 +329,30 @@
 		justify-self: start;
 	}
 }
+
+.oa-agenda-entry .oa-sheet {
+	grid-column: 1 / -1;
+	border-inline-start: 2px solid var(--oa-border);
+	padding-inline-start: 12px;
+}
+.oa-agenda-entry .oa-sheet p {
+	color: var(--muted-foreground);
+	display: block;
+}
+.oa-sheet fieldset {
+	min-width: 0;
+}
+.oa-sheet textarea {
+	width: 100%;
+	font-family: var(--font-mono);
+	max-height: 24rem;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	overflow-y: auto;
+	padding: 12px;
+	background: var(--oa-fill);
+	border-radius: 8px;
+	font-size: 12px;
+	line-height: 1.6;
+	user-select: text;
+}

@@ -11,13 +11,17 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { recalled, workload } from "@/lib/paper/oncology/knowledge/agenda";
-import type { DeskProps } from "./common";
+import type { ViewProps } from "./common";
+import { ReportPanel } from "./report";
 
-type Props = Pick<DeskProps, "state" | "back" | "resume" | "busy"> & {
+type Props = {
+	desk: ViewProps;
 	open: (section: "unchecked" | "unresolved" | "team" | "monitor") => void;
 };
 
-export function Agenda({ state, open, back, resume, busy }: Props) {
+export function Agenda({ desk, open }: Props) {
+	const { state, back, resume, busy } = desk;
+	const [sheet, preview] = useState<string>();
 	const { t } = useTranslation("oncology", { keyPrefix: "agenda" });
 	const tasks = useMemo(() => workload(state.research), [state.research]);
 	const [expanded, show] = useState(false);
@@ -49,7 +53,10 @@ export function Agenda({ state, open, back, resume, busy }: Props) {
 						size="sm"
 						className="ml-auto"
 						aria-expanded={expanded}
-						onClick={() => show(!expanded)}
+						onClick={() => {
+							show(!expanded);
+							preview(undefined);
+						}}
 					>
 						<ListFilter size={14} />
 						{t(expanded ? "collapse" : "list")}
@@ -113,6 +120,7 @@ export function Agenda({ state, open, back, resume, busy }: Props) {
 					type="search"
 					value={query}
 					onChange={(e) => {
+						preview(undefined);
 						search(e.target.value);
 						more(5);
 					}}
@@ -135,12 +143,23 @@ export function Agenda({ state, open, back, resume, busy }: Props) {
 						{q.next && <p>{t("next", { next: q.next })}</p>}
 						<small>{q.subject.title}</small>
 					</div>
-					{resume && (
-						<Button size="sm" onClick={() => resume(q.id)} disabled={busy}>
-							{t("resume")}
-							<ArrowRight size={14} />
+					<div className="oa-line">
+						{resume && (
+							<Button size="sm" onClick={() => resume(q.id)} disabled={busy}>
+								{t("resume")}
+								<ArrowRight size={14} />
+							</Button>
+						)}
+						<Button
+							variant="outline"
+							size="sm"
+							aria-expanded={sheet === q.id}
+							onClick={() => preview(sheet === q.id ? undefined : q.id)}
+						>
+							{t(sheet === q.id ? "closeReport" : "report")}
 						</Button>
-					)}
+					</div>
+					{sheet === q.id && <ReportPanel desk={desk} q={q} />}
 				</div>
 			))}
 			{expanded && list.length > limit && (
