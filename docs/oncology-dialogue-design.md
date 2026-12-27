@@ -2,6 +2,8 @@
 
 2026-12-27 · 开发前方案。依据见[现状、对照和桌面实测](oncology-dialogue-research.md)和[复现实验](../evaluation/oncology/dialogue/protocol.md)。本文写的是拟实现的行为，交付时用实际验收记录逐项核对。所有示例均为虚构。
 
+开发完成后的取舍和验证结果见[开发版实测与局限](oncology-dialogue-evaluation.md)。具体操作见[工作台说明](oncology-workspace.md#3-知识库对话)。
+
 ## 要解决的阅读中断
 
 读者刚参加完组会，想起上次怀疑一篇文章“两个时间点是不是同一批人”，但电脑里有很多题名相近的英文论文。组会还提到一份新附录。读者有三个决定要做。

@@ -2,6 +2,8 @@
 
 2026-12-27 调研。这里记录开发前看到的路径和设计依据。题目、材料与验收口径见[实验方案](../evaluation/oncology/dialogue/protocol.md)。示例均为虚构的阅读练习。
 
+后续可读[开发前设计](oncology-dialogue-design.md)和[开发版实测与局限](oncology-dialogue-evaluation.md)。下文“当前”指调研基线。
+
 ## 先回答一个具体问题
 
 读者记得“上次觉得那篇 EGFR 文章有问题”，却想不起标题。值得找回的有三件东西。
