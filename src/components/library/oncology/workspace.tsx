@@ -14,14 +14,9 @@ import {
 	Table2,
 } from "lucide-react";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogTitle,
-} from "@/components/ui/dialog";
 import { useLibraryStore, useUiStore } from "@/hooks/use-app-stores";
 import { errorText } from "@/lib/core/error";
 import { matchesVault } from "@/lib/core/path";
@@ -93,7 +88,7 @@ function QuickGuide({ go }: { go: (to: Tab) => void }) {
 				const Icon = sections[target];
 				return (
 					<section key={target} className="oa-card">
-						<div className="oa-line">
+						<div className="oa-line ml-auto">
 							<span className="oa-badge">{i + 1}</span>
 							<Button variant="outline" size="sm" onClick={() => go(target)}>
 								<Icon size={15} />
@@ -116,7 +111,13 @@ const examples = [
 const filters = ["all", "unread", "queue", "read"] as const;
 const chunk = 25;
 
-export function OncologyWorkspace({ vault }: { vault: string }) {
+export function OncologyWorkspace({
+	vault,
+	launcher,
+}: {
+	vault: string;
+	launcher: HTMLDivElement | null;
+}) {
 	const { t, i18n } = useTranslation("oncology");
 	const zh = i18n.language.startsWith("zh");
 	const {
@@ -390,36 +391,35 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 	}
 	return (
 		<>
-			<button
-				type="button"
-				className="oa-launch"
-				title={t("title")}
-				onClick={() => setOpen(true)}
-			>
-				<BookOpenCheck size={16} />
-				<span className="truncate">{t("launcher")}</span>
-				{error || issue ? (
-					<strong>!</strong>
-				) : due.length ? (
-					<strong>{due.length}</strong>
-				) : (
-					<ChevronRight className="ml-auto" size={14} />
+			{launcher &&
+				createPortal(
+					<button
+						type="button"
+						className="oa-launch"
+						title={t("title")}
+						onClick={() => setOpen(true)}
+					>
+						<BookOpenCheck size={16} />
+						<span className="truncate">{t("launcher")}</span>
+						{error || issue ? (
+							<strong>!</strong>
+						) : due.length ? (
+							<strong>{due.length}</strong>
+						) : (
+							<ChevronRight className="ml-auto" size={14} />
+						)}
+					</button>,
+					launcher,
 				)}
-			</button>
-			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent
-					className="oa-dialog sm:max-w-[1120px]"
-					onOpenAutoFocus={(e) => e.preventDefault()}
-				>
+			{open && (
+				<main className="oa-home absolute inset-0">
 					<div className="oa-head">
 						<div>
-							<DialogTitle className="flex items-center gap-2">
+							<h1 className="flex items-center gap-2 text-lg font-semibold">
 								<BookOpenCheck size={20} />
 								{t("title")}
-							</DialogTitle>
-							<DialogDescription className="mt-1">
-								{t("subtitle")}
-							</DialogDescription>
+							</h1>
+							<p className="mt-1">{t("subtitle")}</p>
 						</div>
 						<div className="oa-line">
 							<span>
@@ -430,6 +430,10 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 								{t("due")} <b>{due.length}</b>
 							</span>
 						</div>
+						<Button onClick={() => setOpen(false)}>
+							<Library size={16} />
+							{t("readerHome")}
+						</Button>
 					</div>
 					<div className="oa-grid">
 						<nav aria-label={t("title")}>
@@ -1115,8 +1119,8 @@ export function OncologyWorkspace({ vault }: { vault: string }) {
 							)}
 						</div>
 					</div>
-				</DialogContent>
-			</Dialog>
+				</main>
+			)}
 		</>
 	);
 }

@@ -135,11 +135,17 @@ export function OnboardingRoot() {
 					onboardingStore.setState({ vaultSetupPending: false });
 				}}
 				onImportPaper={() =>
-					finishVaultSetup(() => void importLocalPdf({ parentDir: "papers" }))
+					finishVaultSetup(() => {
+						setOncologyOpen(false);
+						void importLocalPdf({ parentDir: "papers" });
+					})
 				}
 				onImport={() => {
 					closeOnboarding();
-					finishVaultSetup(() => setZoteroOpen(true));
+					finishVaultSetup(() => {
+						setOncologyOpen(false);
+						setZoteroOpen(true);
+					});
 				}}
 				onOpenWorkspace={() => finishVaultSetup(() => setOncologyOpen(true))}
 			/>

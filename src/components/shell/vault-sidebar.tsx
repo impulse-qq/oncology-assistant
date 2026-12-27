@@ -12,7 +12,6 @@ import {
 	useRef,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { OncologyWorkspace } from "@/components/library/oncology/workspace";
 import { registerFileTreeHandle } from "@/components/shell/file-tree-registry";
 import {
 	FileTree,
@@ -154,7 +153,11 @@ function normalizePaperRelPath(path: string | null | undefined): string | null {
 	return normalized || null;
 }
 
-export function VaultSidebar() {
+export function VaultSidebar({
+	launcherRef,
+}: {
+	launcherRef: React.Ref<HTMLDivElement>;
+}) {
 	const fileTreeRef = useRef<FileTreeHandle>(null);
 	useEffect(() => {
 		registerFileTreeHandle(fileTreeRef.current);
@@ -357,7 +360,7 @@ export function VaultSidebar() {
 					onSyncZotero={onSyncZotero}
 				/>
 				{vaultPath && !isRemoteVaultHandle(vaultPath) && (
-					<OncologyWorkspace key={vaultPath} vault={vaultPath} />
+					<div ref={launcherRef} className="contents" />
 				)}
 			</div>
 			<div className="flex min-h-0 flex-1 flex-col">

@@ -114,7 +114,7 @@ export const uiStore = createStore<UiStore>(() => ({
 	agentPanelMounted: false,
 	featurePoppedOut: {},
 	lookupOpenSignal: 0,
-	oncologyOpen: false,
+	oncologyOpen: true,
 	oncologySelection: null,
 	zoteroOpen: false,
 	zoteroParentDir: null,
@@ -338,7 +338,7 @@ export function clearUiVaultState(opts?: { keepAgentWindow?: boolean }): void {
 	if (!opts?.keepAgentWindow) setAgentWindowOpen(false);
 	uiStore.setState({
 		hoveredPaperPath: null,
-		oncologyOpen: false,
+		oncologyOpen: true,
 		oncologySelection: null,
 		zoteroOpen: false,
 		zoteroParentDir: null,

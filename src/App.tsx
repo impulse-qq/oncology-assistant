@@ -16,6 +16,7 @@ import {
 } from "@/app/bootstrap/refresh-wave";
 import { AgentHistorySidebar } from "@/components/agent/zen/agent-history-sidebar";
 import { AgentWorkspace } from "@/components/agent/zen/agent-workspace";
+import { OncologyWorkspace } from "@/components/library/oncology/workspace";
 import { OnboardingRoot } from "@/components/onboarding/onboarding-root";
 import { AppDialogs } from "@/components/shell/app-dialogs";
 import { BackgroundTasksPanel } from "@/components/shell/background-tasks-panel";
@@ -74,6 +75,7 @@ import {
 	uiStore,
 } from "@/lib/shell/ui-store";
 import { toggleBorderlessFullscreen } from "@/lib/shell/window-fullscreen";
+import { isRemoteVaultHandle } from "@/lib/vault/remote/remote-vault";
 import { renameMayAffectWikiTargets } from "@/lib/wiki";
 import {
 	scheduleWikiRebuild,
@@ -278,6 +280,11 @@ export default function App() {
 	const agentWindowOpen = useUiStore((s) => s.agentWindowOpen);
 	const initialSidebarSize = useRef(sidebarCollapsed ? 0 : initialLeftPx);
 	const initialRightSidebarSize = useRef(rightSidebarOpen ? initialRightPx : 0);
+	const [launcher, setLauncher] = useState<HTMLDivElement | null>(null);
+	const oncologyOpen = useUiStore((s) => s.oncologyOpen);
+	const localVault =
+		vaultPath && !isRemoteVaultHandle(vaultPath) ? vaultPath : null;
+	const showHome = Boolean(localVault && oncologyOpen);
 	const [agentWindowMounted, setAgentWindowMounted] = useState(false);
 
 	useEffect(() => {
@@ -468,69 +475,72 @@ export default function App() {
 					{!immersiveReading && <AppTitleBar />}
 
 					<ErrorBoundary label="workspace">
-						<ResizableGroup
-							elementRef={groupElementRef}
-							orientation="horizontal"
-							className="h-full min-h-0 flex-1 overflow-hidden motion-safe:data-[animating-rail]:[&>[data-panel]]:transition-[flex-grow] motion-safe:data-[animating-rail]:[&>[data-panel]]:duration-(--motion-duration-normal) motion-safe:data-[animating-rail]:[&>[data-panel]]:ease-(--motion-ease-out)"
-							onLayoutChanged={(nextLayout, meta) => {
-								if (!meta.isUserInteraction) return;
-								handleUserLayoutChanged(nextLayout, Boolean(vaultPath));
-							}}
-						>
-							{vaultPath ? (
-								<Fragment>
-									<ResizablePanel
-										id="sidebar"
-										panelRef={sidebarPanelRef}
-										defaultSize={initialSidebarSize.current}
-										minSize={SIDEBAR_MIN_PX}
-										maxSize={`${Math.round(SIDEBAR_MAX_RATIO * 100)}%`}
-										collapsible
-										collapsedSize={0}
-										// Keep pixel width when the right rail or Notes column toggles.
-										groupResizeBehavior="preserve-pixel-size"
-										className="min-h-0 overflow-hidden"
-										onResize={(size) => {
-											if (isRailTransitioning()) return;
-											if (size.inPixels >= RAIL_RECORD_MIN_PX) {
-												leftWidthPxRef.current = size.inPixels;
-											}
-										}}
-									>
-										{/*
+						<div className="relative min-h-0 flex-1">
+							<ResizableGroup
+								inert={showHome}
+								style={{ visibility: showHome ? "hidden" : "visible" }}
+								elementRef={groupElementRef}
+								orientation="horizontal"
+								className="h-full min-h-0 flex-1 overflow-hidden motion-safe:data-[animating-rail]:[&>[data-panel]]:transition-[flex-grow] motion-safe:data-[animating-rail]:[&>[data-panel]]:duration-(--motion-duration-normal) motion-safe:data-[animating-rail]:[&>[data-panel]]:ease-(--motion-ease-out)"
+								onLayoutChanged={(nextLayout, meta) => {
+									if (!meta.isUserInteraction) return;
+									handleUserLayoutChanged(nextLayout, Boolean(vaultPath));
+								}}
+							>
+								{vaultPath ? (
+									<Fragment>
+										<ResizablePanel
+											id="sidebar"
+											panelRef={sidebarPanelRef}
+											defaultSize={initialSidebarSize.current}
+											minSize={SIDEBAR_MIN_PX}
+											maxSize={`${Math.round(SIDEBAR_MAX_RATIO * 100)}%`}
+											collapsible
+											collapsedSize={0}
+											// Keep pixel width when the right rail or Notes column toggles.
+											groupResizeBehavior="preserve-pixel-size"
+											className="min-h-0 overflow-hidden"
+											onResize={(size) => {
+												if (isRailTransitioning()) return;
+												if (size.inPixels >= RAIL_RECORD_MIN_PX) {
+													leftWidthPxRef.current = size.inPixels;
+												}
+											}}
+										>
+											{/*
 									  `isolate` (stacking context) separates the rail from the PDF
 									  pane, but a whole-rail `transform-gpu` GPU layer goes
 									  unpainted in WKWebView after paper open / tab switch /
 									  import and only recovers on scroll. Rows use `top`, not
 									  `translateY`, so no compositing layer is needed here.
 									*/}
-										<aside
-											ref={sidebarAsideRef}
-											data-vault-sidebar={agentWindowOpen ? undefined : ""}
-											className="flex h-full min-h-0 flex-col overflow-hidden bg-sidebar isolate"
-										>
-											<div
-												className={cn(
-													"h-full min-h-0",
-													agentWindowOpen ? "hidden" : "flex flex-col",
-												)}
+											<aside
+												ref={sidebarAsideRef}
+												data-vault-sidebar={agentWindowOpen ? undefined : ""}
+												className="flex h-full min-h-0 flex-col overflow-hidden bg-sidebar isolate"
 											>
-												<VaultSidebar />
-											</div>
-											{agentWindowMounted ? (
 												<div
 													className={cn(
 														"h-full min-h-0",
-														!agentWindowOpen && "hidden",
+														agentWindowOpen ? "hidden" : "flex flex-col",
 													)}
 												>
-													<AgentHistorySidebar active={agentWindowOpen} />
+													<VaultSidebar launcherRef={setLauncher} />
 												</div>
-											) : null}
-										</aside>
-									</ResizablePanel>
+												{agentWindowMounted ? (
+													<div
+														className={cn(
+															"h-full min-h-0",
+															!agentWindowOpen && "hidden",
+														)}
+													>
+														<AgentHistorySidebar active={agentWindowOpen} />
+													</div>
+												) : null}
+											</aside>
+										</ResizablePanel>
 
-									{/*
+										{/*
 									  Keep the Separator mounted while the rail is collapsed.
 									  Unmounting it as part of the collapse leaves
 									  react-resizable-panels with a stale layout: expand() /
@@ -538,93 +548,101 @@ export default function App() {
 									  dragged again (#1163). Hide it with layout-neutral classes
 									  instead.
 									*/}
-									<ResizableHandle
-										disableDoubleClick
-										className={cn(
-											sidebarCollapsed && "pointer-events-none opacity-0",
-											sidebarCollapsed && !agentWindowOpen && "w-0",
-										)}
-										disabled={sidebarCollapsed}
-										onDoubleClick={() => resetRailWidth("left")}
-										onPointerDown={beginRailDrag}
-										onKeyDown={stopRailTransition}
-									/>
-								</Fragment>
-							) : null}
+										<ResizableHandle
+											disableDoubleClick
+											className={cn(
+												sidebarCollapsed && "pointer-events-none opacity-0",
+												sidebarCollapsed && !agentWindowOpen && "w-0",
+											)}
+											disabled={sidebarCollapsed}
+											onDoubleClick={() => resetRailWidth("left")}
+											onPointerDown={beginRailDrag}
+											onKeyDown={stopRailTransition}
+										/>
+									</Fragment>
+								) : null}
 
-							<ResizablePanel
-								id="source"
-								panelRef={sourcePanelRef}
-								minSize={200}
-								collapsible
-								collapsedSize={0}
-								className="min-h-0 min-w-0 overflow-hidden"
-							>
-								<div
-									ref={editorPaneRef}
-									className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
+								<ResizablePanel
+									id="source"
+									panelRef={sourcePanelRef}
+									minSize={200}
+									collapsible
+									collapsedSize={0}
+									className="min-h-0 min-w-0 overflow-hidden"
 								>
-									{/* Document panels + library toolbar live inside dockview. */}
-									{!vaultPath ? (
-										<WelcomeCenter />
-									) : (
-										<div className="relative h-full min-h-0 flex-1 overflow-hidden">
-											<div
-												className={cn(
-													"h-full min-h-0",
-													agentWindowOpen && "hidden",
-												)}
-											>
-												<WorkspaceHost />
-												<WritingDialogs />
-											</div>
-											{agentWindowMounted ? (
+									<div
+										ref={editorPaneRef}
+										className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
+									>
+										{/* Document panels + library toolbar live inside dockview. */}
+										{!vaultPath ? (
+											<WelcomeCenter />
+										) : (
+											<div className="relative h-full min-h-0 flex-1 overflow-hidden">
 												<div
 													className={cn(
-														"absolute inset-0 min-h-0",
-														!agentWindowOpen && "hidden",
+														"h-full min-h-0",
+														agentWindowOpen && "hidden",
 													)}
 												>
-													<AgentWorkspace />
+													<WorkspaceHost />
+													<WritingDialogs />
 												</div>
-											) : null}
-										</div>
-									)}
-								</div>
-							</ResizablePanel>
+												{agentWindowMounted ? (
+													<div
+														className={cn(
+															"absolute inset-0 min-h-0",
+															!agentWindowOpen && "hidden",
+														)}
+													>
+														<AgentWorkspace />
+													</div>
+												) : null}
+											</div>
+										)}
+									</div>
+								</ResizablePanel>
 
-							{/* Right sidebar: always mounted + collapsible (same as left).
+								{/* Right sidebar: always mounted + collapsible (same as left).
 							    Its Separator stays mounted too (see the left rail above). */}
-							<ResizableHandle
-								disableDoubleClick
-								className={cn(
-									!rightSidebarOpen && "pointer-events-none w-0 opacity-0",
-								)}
-								disabled={!rightSidebarOpen}
-								onDoubleClick={() => resetRailWidth("right")}
-								onPointerDown={beginRailDrag}
-								onKeyDown={stopRailTransition}
-							/>
-							<ResizablePanel
-								id="right-sidebar"
-								panelRef={rightSidebarPanelRef}
-								defaultSize={initialRightSidebarSize.current}
-								minSize={RIGHT_SIDEBAR_MIN_PX}
-								maxSize={`${Math.round(RIGHT_SIDEBAR_MAX_RATIO * 100)}%`}
-								collapsible
-								collapsedSize={0}
-								groupResizeBehavior="preserve-pixel-size"
-								className="min-h-0 overflow-hidden"
-								onResize={(size) => {
-									if (isRailTransitioning()) return;
-									if (size.inPixels >= RAIL_RECORD_MIN_PX) {
-										rightWidthPxRef.current = size.inPixels;
-									}
-								}}
-							>
-								<RightSidebar />
-							</ResizablePanel>
-						</ResizableGroup>
+								<ResizableHandle
+									disableDoubleClick
+									className={cn(
+										!rightSidebarOpen && "pointer-events-none w-0 opacity-0",
+									)}
+									disabled={!rightSidebarOpen}
+									onDoubleClick={() => resetRailWidth("right")}
+									onPointerDown={beginRailDrag}
+									onKeyDown={stopRailTransition}
+								/>
+								<ResizablePanel
+									id="right-sidebar"
+									panelRef={rightSidebarPanelRef}
+									defaultSize={initialRightSidebarSize.current}
+									minSize={RIGHT_SIDEBAR_MIN_PX}
+									maxSize={`${Math.round(RIGHT_SIDEBAR_MAX_RATIO * 100)}%`}
+									collapsible
+									collapsedSize={0}
+									groupResizeBehavior="preserve-pixel-size"
+									className="min-h-0 overflow-hidden"
+									onResize={(size) => {
+										if (isRailTransitioning()) return;
+										if (size.inPixels >= RAIL_RECORD_MIN_PX) {
+											rightWidthPxRef.current = size.inPixels;
+										}
+									}}
+								>
+									<RightSidebar />
+								</ResizablePanel>
+							</ResizableGroup>
+							{localVault && (
+								<OncologyWorkspace
+									key={localVault}
+									vault={localVault}
+									launcher={launcher}
+								/>
+							)}
+						</div>
 					</ErrorBoundary>
 
 					<AppDialogs />

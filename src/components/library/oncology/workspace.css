@@ -18,7 +18,7 @@
 .oa-launch strong {
 	margin-left: auto;
 }
-.oa-dialog {
+.oa-home {
 	--oa-accent: light-dark(#09645e, #85e3d1);
 	--oa-fill: light-dark(#e2f2ef, #1d3b3a);
 	--oa-border: color-mix(in srgb, currentColor 12%, transparent);
@@ -26,8 +26,8 @@
 	--oa-card: var(--background);
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr);
-	width: min(1120px, 96vw);
-	height: min(810px, 92vh);
+	width: 100%;
+	height: 100%;
 	gap: 0;
 	padding: 0;
 	overflow: hidden;
@@ -41,10 +41,10 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-	padding: 19px 58px 17px 24px;
+	padding: 19px 24px 17px 24px;
 	border-bottom: 1px solid var(--oa-border);
 }
-.oa-head svg,
+.oa-head h1 svg,
 .oa-head b {
 	color: var(--oa-accent);
 }
