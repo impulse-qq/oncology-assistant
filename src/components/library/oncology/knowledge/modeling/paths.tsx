@@ -12,7 +12,7 @@ import { useLinks } from "../common";
 import { AnalysisFields } from "./review";
 import { access, Label, type Panel, useModel } from "./shared";
 
-type Open = (id: string) => void;
+type Open = (id: string, candidate: string) => void;
 function Evidence({ step, show }: { step: Step; show: Open }) {
 	const t = useModel(),
 		l = useLinks();
@@ -31,7 +31,11 @@ function Evidence({ step, show }: { step: Step; show: Open }) {
 				{source.ocr && "· OCR"}
 			</small>
 			<div className="oa-line">
-				<Button size="sm" variant="outline" onClick={() => show(record.id)}>
+				<Button
+					size="sm"
+					variant="outline"
+					onClick={() => show(record.id, candidate.id)}
+				>
 					{t("original")}
 				</Button>
 				<span>{candidate.reviews[0].reason}</span>

@@ -76,6 +76,8 @@ function Attempt({ record, panel }: { record: Run; panel: Panel }) {
 	);
 }
 
+type ReviewTarget = { id: string; candidate?: string };
+
 function History({
 	initial,
 	panel,
@@ -86,9 +88,9 @@ function History({
 }: {
 	panel: Panel;
 	initial?: "unchecked" | "unresolved";
-	picked?: string;
+	picked?: ReviewTarget;
 	duplicate: boolean;
-	select: (id?: string) => void;
+	select: (id?: string, candidate?: string) => void;
 	start: (sources: Source[]) => void;
 }) {
 	const t = useModel(),
@@ -113,7 +115,7 @@ function History({
 					summary(run, c).toLowerCase().includes(text),
 				)),
 	);
-	const active = filtered.find((r) => r.id === picked);
+	const active = filtered.find((r) => r.id === picked?.id);
 	const visible = active
 		? [active, ...filtered.filter((r) => r !== active)]
 		: filtered;
@@ -162,7 +164,7 @@ function History({
 			{duplicate && <p role="status">{t("duplicate")}</p>}
 			{!filtered.length && <p>{t(rows.length ? "unknown" : "empty")}</p>}
 			{visible.slice(0, limit).map((run) => {
-				const open = run.id === picked;
+				const open = run.id === picked?.id;
 				return (
 					<section key={run.id} className="oa-term">
 						<div className="oa-line">
@@ -248,7 +250,7 @@ function History({
 														size="sm"
 														onClick={() => {
 															search("");
-															select(record.id);
+															select(record.id, other.id);
 														}}
 													>
 														{t("original")}
@@ -262,6 +264,7 @@ function History({
 												panel={panel}
 												record={run}
 												c={c}
+												jump={picked?.candidate === c.id}
 											/>
 										);
 									})}
@@ -325,7 +328,10 @@ export function Modeling(
 	);
 	const { loading, perform, cancel } = useRequest(owner);
 	const [ocr, permit] = useState(false);
-	const [picked, select] = useState<string>();
+	const [picked, setPicked] = useState<ReviewTarget>();
+	function select(id?: string, candidate?: string) {
+		setPicked(id ? { id, candidate } : undefined);
+	}
 	const [duplicate, repeat] = useState(false);
 	const [previous, setPrevious] = useState<Source[]>();
 	const tabs = ["new", "inbox", "catalog", "graph", "jobs"] as const;
@@ -377,6 +383,7 @@ export function Modeling(
 							size="sm"
 							onClick={() => {
 								go(key);
+								if (picked?.candidate) select(picked.id);
 								focusJob(undefined);
 								repeat(false);
 							}}
@@ -410,8 +417,8 @@ export function Modeling(
 						panel={panel}
 						picked={picked}
 						duplicate={duplicate}
-						select={(id) => {
-							select(id);
+						select={(id, candidate) => {
+							select(id, candidate);
 							repeat(false);
 						}}
 						start={(sources) => {
@@ -425,8 +432,8 @@ export function Modeling(
 				{tab === "graph" && (
 					<Paths
 						panel={panel}
-						show={(id) => {
-							select(id);
+						show={(id, candidate) => {
+							select(id, candidate);
 							repeat(false);
 							go("inbox");
 						}}

@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { refKey, type Source } from "@/lib/paper/oncology/dialogue/notebook";
 import {
 	type Checked,
+	evidenceStatus,
+	locationIssue,
 	verifySources,
 } from "@/lib/paper/oncology/dialogue/sources";
 import { definitions } from "@/lib/paper/oncology/knowledge/modeling/catalog";
@@ -59,6 +62,8 @@ function SourceCheck({
 		if (!signal.aborted && desk.current()) set(row);
 	}
 	const live = check?.status === "current";
+	const { t: kb } = useTranslation("oncology", { keyPrefix: "kb" });
+	const issue = live ? locationIssue(check) : undefined;
 	const row = desk.shelf.byRef.get(refKey(source.ref))?.row;
 	return (
 		<div className="oa-connection oa-stack">
@@ -96,7 +101,11 @@ function SourceCheck({
 			<blockquote>
 				<Highlight text={live ? check.context : source.quote} span={span} />
 			</blockquote>
-			<small>{t(live ? "checked" : check ? "changed" : "unverified")}</small>
+			<small>
+				{issue
+					? kb(`status.${issue}`)
+					: t(live ? "checked" : check ? "changed" : "unverified")}
+			</small>
 		</div>
 	);
 }
@@ -105,10 +114,12 @@ export function CandidateCard({
 	panel,
 	record,
 	c,
+	jump = false,
 }: {
 	panel: Panel;
 	record: Run;
 	c: Candidate;
+	jump?: boolean;
 }) {
 	const { desk, perform, ocr } = panel;
 	const t = useModel(),
@@ -117,7 +128,13 @@ export function CandidateCard({
 	const [translation, translate] = useState("");
 	const [index, enable] = useState(false);
 	const [manual, confirm] = useState(false);
-	const [expanded, expand] = useState(false);
+	const [expanded, expand] = useState(jump);
+	const toggle = useRef<HTMLButtonElement>(null);
+	useLayoutEffect(() => {
+		if (!jump || !toggle.current) return;
+		toggle.current.focus({ preventScroll: true });
+		toggle.current.scrollIntoView({ block: "center" });
+	}, [jump]);
 	const [checked, recordCheck] = useState<{
 		row: Checked;
 		source: Source;
@@ -144,10 +161,7 @@ export function CandidateCard({
 	const analysis = r.kind === "fact" ? r.analysis : undefined;
 	const historical = !currentPolicy(record.plan);
 	const blocked = !!(source.ocr && !ocr);
-	const current =
-		check?.status === "current" &&
-		check.offset !== undefined &&
-		!check.inReferences;
+	const current = !!check && evidenceStatus(check) === "current";
 	function save(action: Vote["action"]) {
 		void perform(async (signal) => {
 			const next = await reviewCandidate(
@@ -212,6 +226,7 @@ export function CandidateCard({
 				<Button
 					variant="outline"
 					size="sm"
+					ref={toggle}
 					aria-expanded={expanded}
 					onClick={() => expand(!expanded)}
 				>
