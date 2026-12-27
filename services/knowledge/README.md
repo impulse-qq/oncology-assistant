@@ -46,6 +46,27 @@ python -m uvicorn knowledge.api:app --host 127.0.0.1 --port 8765 --no-access-log
 
 `GET /healthz` 检查服务与表连接，`graph` 显示配置。仅在本机使用回环 HTTP。跨设备时在前面部署有可信证书的 HTTPS 反向代理，限制来源、请求速率和请求大小，避免记录令牌、请求正文、响应、完整查询和数据库参数。API 只接收有长度的 JSON，正文上限 256 KiB。桌面端输入服务根地址，不带 `/v1`、账号、查询参数或片段。服务禁用时本机仍可阅读、核对和补查。
 
+## 从公开导出文件重建目录
+
+在装好基础依赖的服务端运行。构建命令只读文件，无须数据库连接、模型或签名私钥。以下两个下载只用公开的试验编号和 PMID。先从 [ClinicalTrials.gov 研究记录](https://clinicaltrials.gov/study/NCT00667251) 核对范围，再从 [PubMed 结构化索引](https://pubmed.ncbi.nlm.nih.gov/help/#si) 取第二组映射。示例在新的空目录保存输入，重复执行时请另选输出目录。
+
+```sh
+dir=$(mktemp -d)
+source_url='https://clinicaltrials.gov/api/v2/studies?format=json&query.id=NCT00667251&fields=NCTId,Acronym,Reference&countTotal=true'
+curl -fsS --max-time 60 "$source_url" -o "$dir/registry.json"
+curl -fsS --max-time 60 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&retmode=xml&id=25779558,28484925,28750133' -o "$dir/pubmed.xml"
+python -m knowledge.build_catalog --day "$(date -u +%F)" \
+  --registry "$dir/registry.json" "$source_url" --pubmed "$dir/pubmed.xml" \
+  --example --list-missing --out "$dir/ma31.json"
+```
+
+此例以 2026-12-27 UTC 为准，产生 1 项研究、3 条登记引用、2 条 PubMed 索引。两种来源会独立更新，结果可能变化。摘要中出现的编号、参考文献和其他数据银行不会填到 PubMed 索引列。登记中同一 PMID 的不同角色原样保留。输出显示没有 PMID 的引用数、缺少 XML 的论文数及超出目录范围的索引数。显示零条不能用来断言研究没有后续发表。
+
+- 每个 `--registry JSON PUBLIC_URL` 接受 [API v2](https://clinicaltrials.gov/data-api/api) 返回的一个完整研究集合。允许重复指定。要求 `countTotal=true`，选字段时至少含 `NCTId,Acronym,Reference`。有下一页时请拆成完整的较小检索组。编号相同但来源内容冲突时会停止。
+- `--pubmed` 可列出多个 PubmedArticleSet XML。可先省略该参数配合 `--list-missing` 列出需补的 PMID。输入只用已获准的官方导出，每个文件最多 32 MiB，输出为至多 4 MiB 的新文件，已有文件不会被覆盖。
+- `--day` 填数据快照的 UTC 日期。`--previous OLD.json` 会比较前一版的研究、引用和索引。核查移除或角色变化的条目、空白字段、源文件和检索范围。查询 URL 和正式简称会公开，不能带私有检索词、账号、凭据或临床资料。原始输入留在受控目录中。
+- 演练保留 `--example`。准备正式目录时去掉它，把确认过的文件交给独立的签名发布步骤。本地导入、未再次核验的恢复副本和演练目录只能辅助查找。只有当前已验签的正式版本可以触发登记结果提醒。
+
 ## 签名发布
 
 管理员准备 4 MiB 以内的 UTF-8 文件，采用样例结构。正式包使用 `trial-directory/v1`，新内容单独升版。保管好签名私钥，放在 API 主机和版本库以外。发布到这个服务的目录对所有访问者公开，严禁包含私人资料。
