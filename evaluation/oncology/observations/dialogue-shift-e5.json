@@ -1,0 +1,1058 @@
+{
+  "engine": "e5",
+  "dimension": 384,
+  "firstFive": {
+    "zh": [
+      11,
+      2,
+      2,
+      3,
+      5,
+      2,
+      3,
+      3,
+      4,
+      3,
+      3,
+      0
+    ],
+    "en": [
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9
+    ],
+    "personal": [
+      12,
+      0,
+      0,
+      2,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "challenges": [
+    {
+      "group": "paraphrases",
+      "id": "F01",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.80944
+    },
+    {
+      "group": "paraphrases",
+      "id": "F01",
+      "scope": "withMemo",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.90836
+    },
+    {
+      "group": "paraphrases",
+      "id": "F01",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.90836
+    },
+    {
+      "group": "paraphrases",
+      "id": "F02",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.82588
+    },
+    {
+      "group": "paraphrases",
+      "id": "F02",
+      "scope": "withMemo",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.89507
+    },
+    {
+      "group": "paraphrases",
+      "id": "F02",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.89507
+    },
+    {
+      "group": "paraphrases",
+      "id": "F03",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.8072
+    },
+    {
+      "group": "paraphrases",
+      "id": "F03",
+      "scope": "withMemo",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.90414
+    },
+    {
+      "group": "paraphrases",
+      "id": "F03",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.90414
+    },
+    {
+      "group": "paraphrases",
+      "id": "F04",
+      "scope": "catalog",
+      "rank": 1,
+      "source": "catalog",
+      "top": 0.81325
+    },
+    {
+      "group": "paraphrases",
+      "id": "F04",
+      "scope": "withMemo",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.90352
+    },
+    {
+      "group": "paraphrases",
+      "id": "F04",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.90352
+    },
+    {
+      "group": "paraphrases",
+      "id": "F05",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.80826
+    },
+    {
+      "group": "paraphrases",
+      "id": "F05",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.90296
+    },
+    {
+      "group": "paraphrases",
+      "id": "F05",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.90296
+    },
+    {
+      "group": "paraphrases",
+      "id": "F06",
+      "scope": "catalog",
+      "rank": 1,
+      "source": "catalog",
+      "top": 0.79691
+    },
+    {
+      "group": "paraphrases",
+      "id": "F06",
+      "scope": "withMemo",
+      "rank": 2,
+      "source": "memo",
+      "top": 0.87634
+    },
+    {
+      "group": "paraphrases",
+      "id": "F06",
+      "scope": "withDiscussion",
+      "rank": 3,
+      "source": "memo",
+      "top": 0.87634
+    },
+    {
+      "group": "paraphrases",
+      "id": "F07",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.82723
+    },
+    {
+      "group": "paraphrases",
+      "id": "F07",
+      "scope": "withMemo",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.91373
+    },
+    {
+      "group": "paraphrases",
+      "id": "F07",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.91373
+    },
+    {
+      "group": "paraphrases",
+      "id": "F08",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.83028
+    },
+    {
+      "group": "paraphrases",
+      "id": "F08",
+      "scope": "withMemo",
+      "rank": 2,
+      "source": "memo",
+      "top": 0.9079
+    },
+    {
+      "group": "paraphrases",
+      "id": "F08",
+      "scope": "withDiscussion",
+      "rank": 3,
+      "source": "discussion",
+      "top": 0.9085
+    },
+    {
+      "group": "paraphrases",
+      "id": "F09",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.82065
+    },
+    {
+      "group": "paraphrases",
+      "id": "F09",
+      "scope": "withMemo",
+      "rank": 2,
+      "source": "memo",
+      "top": 0.90665
+    },
+    {
+      "group": "paraphrases",
+      "id": "F09",
+      "scope": "withDiscussion",
+      "rank": 2,
+      "source": "memo",
+      "top": 0.90665
+    },
+    {
+      "group": "paraphrases",
+      "id": "F10",
+      "scope": "catalog",
+      "rank": 10,
+      "source": "catalog",
+      "top": 0.8186
+    },
+    {
+      "group": "paraphrases",
+      "id": "F10",
+      "scope": "withMemo",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.8942
+    },
+    {
+      "group": "paraphrases",
+      "id": "F10",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.8942
+    },
+    {
+      "group": "paraphrases",
+      "id": "F11",
+      "scope": "catalog",
+      "rank": 2,
+      "source": "catalog",
+      "top": 0.81594
+    },
+    {
+      "group": "paraphrases",
+      "id": "F11",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.90854
+    },
+    {
+      "group": "paraphrases",
+      "id": "F11",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.90854
+    },
+    {
+      "group": "paraphrases",
+      "id": "F12",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.80416
+    },
+    {
+      "group": "paraphrases",
+      "id": "F12",
+      "scope": "withMemo",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.90532
+    },
+    {
+      "group": "paraphrases",
+      "id": "F12",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.90532
+    },
+    {
+      "group": "discussion",
+      "id": "F01",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.7882
+    },
+    {
+      "group": "discussion",
+      "id": "F01",
+      "scope": "withMemo",
+      "rank": 5,
+      "source": "memo",
+      "top": 0.87266
+    },
+    {
+      "group": "discussion",
+      "id": "F01",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.92057
+    },
+    {
+      "group": "discussion",
+      "id": "F02",
+      "scope": "catalog",
+      "rank": 7,
+      "source": "catalog",
+      "top": 0.79889
+    },
+    {
+      "group": "discussion",
+      "id": "F02",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.88249
+    },
+    {
+      "group": "discussion",
+      "id": "F02",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.9264
+    },
+    {
+      "group": "discussion",
+      "id": "F03",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.77535
+    },
+    {
+      "group": "discussion",
+      "id": "F03",
+      "scope": "withMemo",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.87692
+    },
+    {
+      "group": "discussion",
+      "id": "F03",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.9157
+    },
+    {
+      "group": "discussion",
+      "id": "F04",
+      "scope": "catalog",
+      "rank": 4,
+      "source": "catalog",
+      "top": 0.80668
+    },
+    {
+      "group": "discussion",
+      "id": "F04",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.89883
+    },
+    {
+      "group": "discussion",
+      "id": "F04",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.92701
+    },
+    {
+      "group": "discussion",
+      "id": "F05",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.81439
+    },
+    {
+      "group": "discussion",
+      "id": "F05",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.89447
+    },
+    {
+      "group": "discussion",
+      "id": "F05",
+      "scope": "withDiscussion",
+      "rank": 6,
+      "source": "memo",
+      "top": 0.89447
+    },
+    {
+      "group": "discussion",
+      "id": "F06",
+      "scope": "catalog",
+      "rank": 5,
+      "source": "catalog",
+      "top": 0.79483
+    },
+    {
+      "group": "discussion",
+      "id": "F06",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86998
+    },
+    {
+      "group": "discussion",
+      "id": "F06",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.92256
+    },
+    {
+      "group": "discussion",
+      "id": "F07",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.774
+    },
+    {
+      "group": "discussion",
+      "id": "F07",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.85492
+    },
+    {
+      "group": "discussion",
+      "id": "F07",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.91982
+    },
+    {
+      "group": "discussion",
+      "id": "F08",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.79653
+    },
+    {
+      "group": "discussion",
+      "id": "F08",
+      "scope": "withMemo",
+      "rank": 3,
+      "source": "memo",
+      "top": 0.87346
+    },
+    {
+      "group": "discussion",
+      "id": "F08",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.92247
+    },
+    {
+      "group": "discussion",
+      "id": "F09",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.79143
+    },
+    {
+      "group": "discussion",
+      "id": "F09",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86526
+    },
+    {
+      "group": "discussion",
+      "id": "F09",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.90616
+    },
+    {
+      "group": "discussion",
+      "id": "F10",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.79894
+    },
+    {
+      "group": "discussion",
+      "id": "F10",
+      "scope": "withMemo",
+      "rank": 5,
+      "source": "memo",
+      "top": 0.87908
+    },
+    {
+      "group": "discussion",
+      "id": "F10",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.89965
+    },
+    {
+      "group": "discussion",
+      "id": "F11",
+      "scope": "catalog",
+      "rank": 5,
+      "source": "catalog",
+      "top": 0.79586
+    },
+    {
+      "group": "discussion",
+      "id": "F11",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.87231
+    },
+    {
+      "group": "discussion",
+      "id": "F11",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.92558
+    },
+    {
+      "group": "discussion",
+      "id": "F12",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.78897
+    },
+    {
+      "group": "discussion",
+      "id": "F12",
+      "scope": "withMemo",
+      "rank": 1,
+      "source": "memo",
+      "top": 0.88483
+    },
+    {
+      "group": "discussion",
+      "id": "F12",
+      "scope": "withDiscussion",
+      "rank": 1,
+      "source": "discussion",
+      "top": 0.90529
+    },
+    {
+      "group": "missing",
+      "id": "1",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.7826
+    },
+    {
+      "group": "missing",
+      "id": "1",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.8749
+    },
+    {
+      "group": "missing",
+      "id": "1",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.8749
+    },
+    {
+      "group": "missing",
+      "id": "2",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.79443
+    },
+    {
+      "group": "missing",
+      "id": "2",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86732
+    },
+    {
+      "group": "missing",
+      "id": "2",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86732
+    },
+    {
+      "group": "missing",
+      "id": "3",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.78215
+    },
+    {
+      "group": "missing",
+      "id": "3",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86304
+    },
+    {
+      "group": "missing",
+      "id": "3",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86304
+    },
+    {
+      "group": "missing",
+      "id": "4",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.77552
+    },
+    {
+      "group": "missing",
+      "id": "4",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86054
+    },
+    {
+      "group": "missing",
+      "id": "4",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "discussion",
+      "top": 0.86194
+    },
+    {
+      "group": "missing",
+      "id": "5",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.77202
+    },
+    {
+      "group": "missing",
+      "id": "5",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.89365
+    },
+    {
+      "group": "missing",
+      "id": "5",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.89365
+    },
+    {
+      "group": "missing",
+      "id": "6",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.77359
+    },
+    {
+      "group": "missing",
+      "id": "6",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86272
+    },
+    {
+      "group": "missing",
+      "id": "6",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "discussion",
+      "top": 0.86275
+    },
+    {
+      "group": "missing",
+      "id": "7",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.7684
+    },
+    {
+      "group": "missing",
+      "id": "7",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.85862
+    },
+    {
+      "group": "missing",
+      "id": "7",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.85862
+    },
+    {
+      "group": "missing",
+      "id": "8",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.78316
+    },
+    {
+      "group": "missing",
+      "id": "8",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.88284
+    },
+    {
+      "group": "missing",
+      "id": "8",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.88284
+    },
+    {
+      "group": "missing",
+      "id": "9",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.7846
+    },
+    {
+      "group": "missing",
+      "id": "9",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86704
+    },
+    {
+      "group": "missing",
+      "id": "9",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86704
+    },
+    {
+      "group": "missing",
+      "id": "10",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.81608
+    },
+    {
+      "group": "missing",
+      "id": "10",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.87696
+    },
+    {
+      "group": "missing",
+      "id": "10",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.87696
+    },
+    {
+      "group": "missing",
+      "id": "11",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.80043
+    },
+    {
+      "group": "missing",
+      "id": "11",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.81753
+    },
+    {
+      "group": "missing",
+      "id": "11",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.81753
+    },
+    {
+      "group": "missing",
+      "id": "12",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.81023
+    },
+    {
+      "group": "missing",
+      "id": "12",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.82454
+    },
+    {
+      "group": "missing",
+      "id": "12",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.82454
+    },
+    {
+      "group": "strict",
+      "id": "1",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.81109
+    },
+    {
+      "group": "strict",
+      "id": "1",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86508
+    },
+    {
+      "group": "strict",
+      "id": "1",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "discussion",
+      "top": 0.86816
+    },
+    {
+      "group": "strict",
+      "id": "2",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.79282
+    },
+    {
+      "group": "strict",
+      "id": "2",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.87311
+    },
+    {
+      "group": "strict",
+      "id": "2",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "discussion",
+      "top": 0.88253
+    },
+    {
+      "group": "strict",
+      "id": "3",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.81164
+    },
+    {
+      "group": "strict",
+      "id": "3",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.88644
+    },
+    {
+      "group": "strict",
+      "id": "3",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "discussion",
+      "top": 0.89352
+    },
+    {
+      "group": "strict",
+      "id": "4",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.82612
+    },
+    {
+      "group": "strict",
+      "id": "4",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.87154
+    },
+    {
+      "group": "strict",
+      "id": "4",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "memo",
+      "top": 0.87154
+    },
+    {
+      "group": "strict",
+      "id": "5",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.86174
+    },
+    {
+      "group": "strict",
+      "id": "5",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.86174
+    },
+    {
+      "group": "strict",
+      "id": "5",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.86174
+    },
+    {
+      "group": "strict",
+      "id": "6",
+      "scope": "catalog",
+      "rank": null,
+      "source": "catalog",
+      "top": 0.83562
+    },
+    {
+      "group": "strict",
+      "id": "6",
+      "scope": "withMemo",
+      "rank": null,
+      "source": "memo",
+      "top": 0.86391
+    },
+    {
+      "group": "strict",
+      "id": "6",
+      "scope": "withDiscussion",
+      "rank": null,
+      "source": "discussion",
+      "top": 0.86731
+    }
+  ]
+}

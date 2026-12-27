@@ -5,6 +5,23 @@ from pathlib import Path
 from embeddings import MODELS, Tokenizer, load_e5, load_static, np, unit, verify
 
 
+def challenges(papers, memos, discussion, queries, expected):
+    rows = []
+    sources = [queries @ docs.T for docs in (papers, memos, discussion)]
+    for index, (kind, name, target) in enumerate(expected):
+        for count, scope in enumerate(("catalog", "withMemo", "withDiscussion"), start=1):
+            by_source = np.stack([matrix[index] for matrix in sources[:count]])
+            combined = by_source.max(axis=0)
+            order = np.argsort(-combined, kind="stable")
+            pos = order[:10].tolist()
+            rank = pos.index(target) + 1 if target in pos else None
+            match = int(by_source[:, order[0]].argmax())
+            rows.append(dict(group=kind, id=name, scope=scope, rank=rank,
+                             source=["catalog", "memo", "discussion"][match],
+                             top=round(float(combined[order[0]]), 5)))
+    return rows
+
+
 def study(data, encoder, dim):
     corpus = data["papers"]
     cases = data["cases"]
@@ -25,7 +42,16 @@ def study(data, encoder, dim):
         counts = observed.reshape(len(forms), len(cases)).sum(axis=1)
         for key, n in zip(forms, counts, strict=True):
             output.setdefault(key, []).append(int(n))
-    return output
+    challenge = json.loads(Path(__file__).with_name("challenges.json").read_text())
+    texts, expected = [], []
+    for tag, phrases in challenge.items():
+        for i, text in enumerate(phrases):
+            texts.append(text)
+            positive = tag in {"paraphrases", "discussion"}
+            expected.append((tag, cases[i]["id"] if positive else str(i+1), int(ids[i]) if positive else -1))
+    discussion = unit(encoder([r["next"] for r in corpus], "passage"), dim)
+    queries = unit(encoder(texts, "query"), dim)
+    return output, challenges(papers, notes, discussion, queries, expected)
 
 
 if __name__ == "__main__":
@@ -43,6 +69,7 @@ if __name__ == "__main__":
     factory = load_static if args.engine == "static" else load_e5
     encoder, dims = factory(weights, Tokenizer.from_file(str(tokenizer)))
     data = json.loads(args.private.read_text())
-    values = {"engine": args.engine, "dimension": dims[0], "firstFive": study(data, encoder, dims[0])}
+    counts, extra = study(data, encoder, dims[0])
+    values = {"engine": args.engine, "dimension": dims[0], "firstFive": counts, "challenges": extra}
     args.destination.write_text(json.dumps(values, indent=2) + "\n")
-    print(values)
+    print(args.engine, counts)

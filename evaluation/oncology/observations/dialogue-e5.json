@@ -1,0 +1,940 @@
+{
+  "model": "intfloat/multilingual-e5-small",
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "load_ms": 568,
+  "encode_ms": {
+    "catalog": 10453,
+    "memo": 246,
+    "discussion": 209,
+    "body": 176244,
+    "questions": 140
+  },
+  "bytes": 135429554,
+  "peak_rss_kib": 977168,
+  "observations": [
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "zh",
+      "scope": "body",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "zh",
+      "scope": "body",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "zh",
+      "scope": "body",
+      "rank": 8
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "zh",
+      "scope": "body",
+      "rank": 3
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "zh",
+      "scope": "body",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "zh",
+      "scope": "body",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "zh",
+      "scope": "body",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "zh",
+      "scope": "body",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "zh",
+      "scope": "body",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "zh",
+      "scope": "body",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "zh",
+      "scope": "body",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "zh",
+      "scope": "body",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "en",
+      "scope": "body",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "en",
+      "scope": "body",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "en",
+      "scope": "body",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "en",
+      "scope": "body",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "en",
+      "scope": "body",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "en",
+      "scope": "body",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "en",
+      "scope": "body",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "en",
+      "scope": "body",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "en",
+      "scope": "body",
+      "rank": 8
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "en",
+      "scope": "body",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "en",
+      "scope": "body",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "en",
+      "scope": "body",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": 5
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": 3
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "zh",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "en",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "en",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "en",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "en",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "en",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "en",
+      "scope": "catalog",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "en",
+      "scope": "catalog",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "en",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "en",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "en",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "en",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "en",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": 8
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": 9
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": 4
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": 9
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": 9
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "personal",
+      "scope": "catalog",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "zh",
+      "scope": "withMemo",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "en",
+      "scope": "withMemo",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "personal",
+      "scope": "withMemo",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "zh",
+      "scope": "withDiscussion",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": 2
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "en",
+      "scope": "withDiscussion",
+      "rank": null
+    },
+    {
+      "dimension": 384,
+      "id": "F01",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F02",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F03",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F04",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F05",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F06",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F07",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F08",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F09",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F10",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F11",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 1
+    },
+    {
+      "dimension": 384,
+      "id": "F12",
+      "form": "personal",
+      "scope": "withDiscussion",
+      "rank": 2
+    }
+  ]
+}
