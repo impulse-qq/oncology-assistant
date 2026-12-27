@@ -1,4 +1,4 @@
-import { glossary, searchable } from "../evidence.ts";
+import { glossary, missingNamedTerms, searchable } from "../evidence.ts";
 import { relatedTerms } from "../related.ts";
 
 // Retrieval cues only. The original question is never rewritten for the model.
@@ -68,8 +68,29 @@ export type Terms = {
 	literal: string[];
 	hints: string[];
 	codes: string[];
+	names: string[];
 	dois: string[];
 	pmids: string[];
+};
+
+// These are alternative spellings of the name itself. A related term such
+// as "resistance" alone must not stand in for the requested EGFR paper.
+const names: Record<string, string[]> = {
+	egfr: ["表皮生长因子受体", "epidermal growth factor receptor"],
+	nsclc: [
+		"非小细胞肺癌",
+		"non-small cell lung cancer",
+		"non small cell lung cancer",
+	],
+	qol: ["生活质量", "生活品质", "quality of life", "quality-of-life"],
+	hrqol: ["健康相关生活质量", "health-related quality of life"],
+	orr: ["客观缓解率", "objective response rate"],
+	pfs: ["无进展生存", "progression-free survival", "progression free survival"],
+	rct: [
+		"随机对照试验",
+		"randomized controlled trial",
+		"randomised controlled trial",
+	],
 };
 
 function words(value: string): string[] {
@@ -135,12 +156,37 @@ export function terms(input: string, expand = true): Terms {
 			);
 	const codes =
 		query.match(/\b(?:nct\d{8}|[a-z]{2,}[0-9]*-\d{3,}[a-z]?)\b/g) ?? [];
-	const literal = new Set([...codes, ...words(query), ...chinese(query)]);
+	const named = new Set(missingNamedTerms([], input).map(searchable));
+	for (const term of query.match(
+		/\b(?:egfr|nsclc|her2|brca[12]?|braf|kras|pd-l1|pd-1)\b/g,
+	) ?? [])
+		named.add(term);
+	for (const id of codes) named.delete(id);
+	const literal = new Set([
+		...codes,
+		...named,
+		...words(query),
+		...chinese(query),
+	]);
+	const alternatives = expand
+		? [...named].flatMap((name) =>
+				Object.hasOwn(names, name) ? names[name] : [],
+			)
+		: [];
 	const hints =
 		expand && literal.size > 0
-			? medicalHints(query).filter((word) => !literal.has(word))
+			? [...new Set([...alternatives, ...medicalHints(query)])].filter(
+					(word) => !literal.has(word),
+				)
 			: [];
-	return { literal: [...literal].slice(0, 64), hints, codes, dois, pmids };
+	return {
+		literal: [...literal].slice(0, 64),
+		hints,
+		codes,
+		names: [...named, ...alternatives],
+		dois,
+		pmids,
+	};
 }
 
 // Match names at word boundaries. "MET" alone must not match "methods".

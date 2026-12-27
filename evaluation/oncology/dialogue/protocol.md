@@ -146,3 +146,9 @@ node evaluation/oncology/dialogue/narrow.mjs "$WORK" "$WORK/narrow.csv" "$WORK/p
 ```
 
 `recall.mjs` 包含三种资料条件和两种补查设置。K 组模拟 24 篇混排的题录，只有摘要资料和已存摘录才有正文文字。C 把实际有手记的论文装入对应手记及摘录，D 另放入单独下一步记录。本次只评查找，不推断笔记有创建日期。`later` 项固定读者选出主论文、明示日期、用原问和原题名查找，K05 同日没有目标，单列。F 组按 72 篇真实题录及模拟个人文字。另有 `N` 开头的无答案或缺失编号问题。表中 `rank` 留空表示没查出目标，`targetField` 是目标被选为首要原因的字段。题录自动召回、手动选中的文章、实际页码与模型结论不能混算。
+
+### 排名文件说明
+
+- [第一版](records/recall-first.csv)对应提交 `6d437b3da`。[连字符、词表和问句调整](records/recall-second.csv)对应 `024b2ede6`。第三批狭窄主题的[首次检查](records/narrow.csv)冻结在第二版，后补的最高和最低并列名次不改变前七列，按行验证一致。
+- 随后的版本加上明确专名限制。题录、个人资料都未出现 PICOS 时，宁可先说短文字中没找到，允许补查正文。另存[带专名约束的 72 篇结果](records/recall.csv)与[31 篇结果](records/narrow-names.csv)，以免遮掩改变的候选数和漏报。
+- 把 `shift.py` 的输入换成 `private-narrow.json` 可重跑最后一组的[静态向量](../observations/dialogue-narrow-static.json)和 [E5](../observations/dialogue-narrow-e5.json)。`firstFive` 第一项为配对正确的数量，后 30 项为各个非零位移的命中数。`catalogFirstFive` 是题录单独编码结果。

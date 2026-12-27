@@ -1,4 +1,4 @@
-"""Move only the twelve assigned notes. Preserve the 60 generic distractors and both score scales."""
+"""Rotate only target notes, keeping distractor notes and both score scales intact."""
 import argparse
 import json
 from pathlib import Path
@@ -42,6 +42,11 @@ def study(data, encoder, dim):
         counts = observed.reshape(len(forms), len(cases)).sum(axis=1)
         for key, n in zip(forms, counts, strict=True):
             output.setdefault(key, []).append(int(n))
+    if len(cases) == len(corpus) == 31:
+        ranking = np.argsort(-scores, axis=1, kind="stable")[:, :5]
+        matches = (ranking == np.tile(ids, len(forms))[:, None]).any(axis=1)
+        totals = matches.reshape(len(forms), len(cases)).sum(axis=1)
+        return output, {key: int(n) for key, n in zip(forms, totals, strict=True)}
     challenge = json.loads(Path(__file__).with_name("challenges.json").read_text())
     texts, expected = [], []
     for tag, phrases in challenge.items():
@@ -70,6 +75,7 @@ if __name__ == "__main__":
     encoder, dims = factory(weights, Tokenizer.from_file(str(tokenizer)))
     data = json.loads(args.private.read_text())
     counts, extra = study(data, encoder, dims[0])
-    values = {"engine": args.engine, "dimension": dims[0], "firstFive": counts, "challenges": extra}
+    label = "catalogFirstFive" if isinstance(extra, dict) else "challenges"
+    values = {"engine": args.engine, "dimension": dims[0], "firstFive": counts, label: extra}
     args.destination.write_text(json.dumps(values, indent=2) + "\n")
     print(args.engine, counts)

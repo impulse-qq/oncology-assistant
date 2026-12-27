@@ -7,7 +7,7 @@ import {
 	empty,
 	fromLibrary,
 } from "../../../src/lib/paper/oncology/workspace.ts";
-import { read, loadCatalog } from "../catalog.mjs";
+import { loadCatalog, read } from "../catalog.mjs";
 
 const [work, out, privateCopy] = process.argv.slice(2);
 if (!work || !out)
@@ -47,7 +47,17 @@ const records = rows.map((r) => ({
 }));
 const { articles } = buildShelf({ ...empty(), papers: records }, rows);
 const table = [
-	["id", "form", "includeNotes", "expand", "rank", "candidates", "targetField"],
+	[
+		"id",
+		"form",
+		"includeNotes",
+		"expand",
+		"rank",
+		"candidates",
+		"targetField",
+		"bestRank",
+		"worstRank",
+	],
 ];
 for (const [i, [target, zh, en, , cue]] of cases.entries()) {
 	for (const [form, input] of [
@@ -67,6 +77,12 @@ for (const [i, [target, zh, en, , cue]] of cases.entries()) {
 					rank === -1 ? null : rank + 1,
 					hits.length,
 					hits[rank]?.lead.field ?? null,
+					rank < 0
+						? null
+						: hits.findIndex((r) => r.score === hits[rank].score) + 1,
+					rank < 0
+						? null
+						: hits.findLastIndex((r) => r.score === hits[rank].score) + 1,
 				]);
 			}
 	}

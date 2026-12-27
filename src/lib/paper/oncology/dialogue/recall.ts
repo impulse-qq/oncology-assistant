@@ -81,23 +81,27 @@ function matches(article: Article, query: Terms, personal: boolean) {
 		}
 	}
 	if (!found.size || query.codes.some((id) => !found.has(id))) return;
+	if (query.names.length && !query.names.some((name) => found.has(name)))
+		return;
 	return { article, signals, found };
 }
 
 /** Search short fields once per submitted question. One term counts at
  * most once per article, even if quoted in multiple saved discussions. */
-export function recall(
+function* search(
 	articles: Article[],
 	input: string,
 	scope: Scope,
-): Search {
+): Generator<void, Search> {
 	const query = terms(input, scope.expand);
 	const hits: Match[] = [];
 	const df = new Map<string, number>();
 	const result = { terms: query, hits, total: articles.length };
 	if (!query.literal.length && !query.hints.length) return result;
 	const candidates = [];
+	let count = 0;
 	for (const article of articles) {
+		if (++count % 64 === 0) yield;
 		const candidate = matches(article, query, scope.personal);
 		if (!candidate) continue;
 		for (const term of candidate.found) df.set(term, (df.get(term) ?? 0) + 1);
@@ -113,6 +117,7 @@ export function recall(
 		);
 	}
 	for (const { article, signals } of candidates) {
+		if (++count % 128 === 0) yield;
 		const best = new Map<string, number>();
 		let lead = signals[0],
 			max = 0;
@@ -134,6 +139,32 @@ export function recall(
 	}
 	hits.sort((a, b) => b.score - a.score);
 	return result;
+}
+
+export function recall(articles: Article[], input: string, scope: Scope) {
+	const run = search(articles, input, scope);
+	let step = run.next();
+	while (!step.done) step = run.next();
+	return step.value;
+}
+
+/** Yield to input while preserving one global set of document frequencies. */
+export async function searchLibrary(
+	articles: Article[],
+	input: string,
+	scope: Scope,
+	signal: AbortSignal,
+) {
+	const run = search(articles, input, scope);
+	let start = performance.now();
+	while (!signal.aborted) {
+		const step = run.next();
+		if (step.done) return step.value;
+		if (performance.now() - start > 10) {
+			await new Promise<void>((resume) => setTimeout(resume, 0));
+			start = performance.now();
+		}
+	}
 }
 
 export function previewText(text: string, words: string[] = [], length = 160) {
