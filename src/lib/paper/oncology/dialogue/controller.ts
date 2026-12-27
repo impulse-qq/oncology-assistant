@@ -480,8 +480,12 @@ export class Dialogue {
 		const { thread, pending } = this.state;
 		if (!thread || pending) return;
 		const key = sourceKey(source);
+		const item = thread.picked.find((p) => sourceKey(p.source) === key);
+		if (item?.status !== "current" || !thread.draft.claim.trim()) return;
 		this.modify({
-			...(!checked ? recordReview(thread, source, "pending") : {}),
+			...(!checked || item.source.review === "different"
+				? recordReview(thread, source, "pending")
+				: {}),
 			confirmed: checked
 				? [...new Set([...thread.confirmed, key])]
 				: thread.confirmed.filter((s) => s !== key),

@@ -3,6 +3,7 @@ import type {
 	ClueScope,
 	FileClue_Serialize as FileClue,
 } from "@/generated/bindings";
+import { matches } from "../workspace.ts";
 import type { Answer, Request, Task } from "./model.ts";
 import {
 	MAX_MODEL_SOURCES,
@@ -15,7 +16,12 @@ import {
 	sourceKey,
 } from "./notebook.ts";
 import type { Scope, Search } from "./recall.ts";
-import type { Article, laterPapers } from "./shelf.ts";
+import {
+	type Article,
+	catalogDay,
+	type laterPapers,
+	type Shelf,
+} from "./shelf.ts";
 import type { Checked, Context, PdfScan, Reading } from "./sources.ts";
 
 export type Panel = "subject" | "read" | "later" | "review" | "record";
@@ -145,6 +151,7 @@ export function sourceRole(
 	if (refKey(ref) === refKey(thread.subject)) return "primary";
 	if (
 		thread.draft.asked &&
+		!matches(thread.subject, ref) &&
 		added &&
 		today &&
 		added > thread.draft.asked &&
@@ -152,6 +159,53 @@ export function sourceRole(
 	)
 		return "later";
 	return "other";
+}
+
+type Group = {
+	role: ReturnType<typeof sourceRole>;
+	sources: Source[];
+	counts: Record<Review, number>;
+};
+
+/** The unit is a reader-checked passage, not an independent study or vote.
+ * Rebuild groups from live registration dates and status every time. */
+export function reviewGroups(thread: Thread, shelf: Shelf, today: string) {
+	const groups: Group[] = (["primary", "later", "other"] as const).map(
+		(role) => ({
+			role,
+			sources: [],
+			counts: {
+				pending: 0,
+				supports: 0,
+				refutes: 0,
+				insufficient: 0,
+				different: 0,
+			},
+		}),
+	);
+	let unavailable = 0;
+	const primary = shelf.byRef.has(refKey(thread.subject));
+	for (const { source, status } of thread.picked) {
+		const article = shelf.byRef.get(refKey(source.ref));
+		if (!primary || !article || status !== "current") {
+			unavailable++;
+			continue;
+		}
+		const added = article.row && catalogDay(article.row.added_at);
+		const role = sourceRole(thread, source.ref, added, today);
+		const group = groups.find((g) => g.role === role);
+		if (!group) continue;
+		group.sources.push(source);
+		group.counts[source.review]++;
+	}
+	const conflicts =
+		groups.some((g) => g.counts.supports > 0) &&
+		groups.some((g) => g.counts.refutes > 0);
+	return {
+		groups: groups.filter((g) => g.sources.length),
+		unavailable,
+		conflicts,
+	};
 }
 
 export function edited(thread: Thread) {
@@ -264,6 +318,9 @@ export function recordReview(thread: Thread, source: Source, review: Review) {
 	)
 		return;
 	return {
+		...(review === "different"
+			? { confirmed: thread.confirmed.filter((k) => k !== key) }
+			: {}),
 		picked: thread.picked.map((p) =>
 			sourceKey(p.source) === key && p.status === "current"
 				? { ...p, source: { ...p.source, review } }

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { MAX_QUESTION, refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { edited, type Thread } from "@/lib/paper/oncology/dialogue/session";
 import { Results } from "./lookup";
-import { ClaimField, Selected } from "./review";
+import { ClaimField, ReviewDigest, Selected } from "./review";
 import { QueryLine, useDialogue, useLabels } from "./shared";
 
 function DateField({ thread }: { thread: Thread }) {
@@ -59,6 +59,7 @@ export function LaterPanel({ thread }: { thread: Thread }) {
 			</section>
 			{later && (
 				<>
+					<ReviewDigest thread={thread} />
 					<div className="kb-box" role="status">
 						<b>
 							{t("laterCount", {

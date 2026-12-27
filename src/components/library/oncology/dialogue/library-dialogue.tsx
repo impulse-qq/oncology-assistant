@@ -24,7 +24,7 @@ import { Reading } from "./excerpts";
 import { FileResult } from "./file-clues";
 import { Lookup, SavedQuestions, ScopeOptions } from "./lookup";
 import { LaterPanel, RecordPanel } from "./record";
-import { ReviewPanel } from "./review";
+import { ReviewDigest, ReviewPanel } from "./review";
 import {
 	DialogueContext,
 	Mine,
@@ -100,6 +100,7 @@ function Subject({ thread }: { thread: Thread }) {
 					)}
 				</div>
 			)}
+			{show && <ReviewDigest thread={thread} />}
 			{show && !!more.length && <SavedQuestions items={more} inline />}
 			{!session.scope.personal && <small>{t("personalOff")}</small>}
 		</section>

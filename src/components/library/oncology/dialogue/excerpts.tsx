@@ -271,8 +271,9 @@ export function Reading({ thread }: { thread: Thread }) {
 						</button>
 					)}
 				</div>
-				{article.row?.has_pdf && (
+				{session.scope.personal && article.row?.has_pdf && (
 					<ReaderMarks
+						key={article.row.path}
 						paperPath={joinVaultPath(vault, article.row.path)}
 						open={(page, location) => open(ref, page, location)}
 					/>

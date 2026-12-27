@@ -511,6 +511,10 @@
 			"limited": "A read or display limit was reached. Results may be incomplete.",
 			"none": "No exact phrase found in the files checked. Try a shorter phrase or a different scope."
 		},
-		"questionClue": "The quote may come from another paper. Resume the question to check the source again."
+		"questionClue": "The quote may come from another paper. Resume the question to check the source again.",
+		"myReviews": "My passage reviews",
+		"skippedReviews": "Passages excluded because their sources could not be verified · {{n}}",
+		"mixedReviews": "You marked passages both for and against this claim. Compare the samples, time periods and conditions.",
+		"reviewBasis": "Expand to see each passage. Several may come from one study. Counts cannot establish a conclusion."
 	}
 }

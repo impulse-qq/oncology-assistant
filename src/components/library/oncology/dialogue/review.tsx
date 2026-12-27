@@ -19,6 +19,7 @@ import {
 import {
 	currentTask,
 	type Picked,
+	reviewGroups,
 	type Thread,
 } from "@/lib/paper/oncology/dialogue/session";
 import { ContextText, Location, Tag } from "./excerpts";
@@ -39,6 +40,70 @@ export function ClaimField({ thread }: { thread: Thread }) {
 			/>
 			<span>{t("claimRule")}</span>
 		</label>
+	);
+}
+
+const byReview = [
+	"supports",
+	"refutes",
+	"insufficient",
+	"different",
+	"pending",
+] as const;
+
+export function ReviewDigest({ thread }: { thread: Thread }) {
+	const { controller, today } = useDialogue();
+	const t = useLabels();
+	if (
+		!thread.draft.claim.trim() ||
+		!thread.picked.length ||
+		thread.picked.some((p) => p.status === "checking")
+	)
+		return null;
+	const { groups, unavailable, conflicts } = reviewGroups(
+		thread,
+		controller.shelf,
+		today,
+	);
+	return (
+		<section className="kb-digest">
+			<h3>{t("myReviews")}</h3>
+			{(thread.panel === "later" ||
+				(thread.panel === "review" && thread.mode === "ask")) && (
+				<div className="kb-preserve">
+					<b>{t("claim")}</b> · {thread.draft.claim}
+				</div>
+			)}
+			{groups.map(({ role, sources, counts }) => (
+				<details key={role}>
+					<summary>
+						<b>{t(`role.${role}`)}</b>
+						{byReview
+							.filter((key) => counts[key] > 0)
+							.map((key) => (
+								<span key={key}>
+									{t(`direction.${key}`)} {counts[key]}
+								</span>
+							))}
+					</summary>
+					{sources.map((source) => (
+						<article key={sourceKey(source)} className="kb-advice">
+							<div className="kb-row">
+								<b>{t(`direction.${source.review}`)}</b>
+								<Location source={source} />
+							</div>
+							<h4>{source.ref.title}</h4>
+							<blockquote>{source.quote}</blockquote>
+						</article>
+					))}
+				</details>
+			))}
+			{unavailable > 0 && (
+				<p className="kb-warning">{t("skippedReviews", { n: unavailable })}</p>
+			)}
+			{conflicts && <p className="kb-warning">{t("mixedReviews")}</p>}
+			{groups.length > 0 && <p>{t("reviewBasis")}</p>}
+		</section>
 	);
 }
 
@@ -169,6 +234,7 @@ export function Selected({
 				)}
 			</div>
 			{!picked.length && <p>{t("nothingSelected")}</p>}
+			<ReviewDigest thread={thread} />
 			{picked.map((item) => (
 				<Chosen
 					key={sourceKey(item.source)}

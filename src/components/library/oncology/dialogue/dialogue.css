@@ -289,6 +289,30 @@
 .kb-judge {
 	justify-content: space-between;
 }
+.kb-digest {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 6px;
+	padding: 12px;
+	border-radius: 8px;
+	background: var(--oa-bar);
+}
+.kb-digest summary {
+	padding-block: 3px;
+	line-height: 1.7;
+}
+.kb-digest summary span {
+	display: inline-block;
+	margin-inline-start: 12px;
+}
+.kb-digest article {
+	padding-block: 9px;
+	gap: 5px;
+}
+.kb-digest h4 {
+	font-size: 13px;
+	color: var(--kb-secondary);
+}
 .kb-root .kb-ai-label {
 	display: block;
 	color: var(--kb-ink);
