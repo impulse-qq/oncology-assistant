@@ -535,6 +535,10 @@
 		"browseNotes": "Browse papers with reading notes ({{n}})",
 		"noteOrder": "Most recently edited notes come first. Undated notes appear last.",
 		"browseHint": "Forgot the wording? Browse your workbench records below. These lists are unfiltered.",
-		"browseSaved": "Browse saved questions ({{n}})"
+		"browseSaved": "Browse saved questions ({{n}})",
+		"previewDifferent": "You marked a passage as a different sample or setting. The model will not see that label. Check whether you want to include the passage.",
+		"differentScope": "You marked a different sample or setting. This passage does not count as support or refutation.",
+		"disagreement": "The AI suggestion differs from your review. Your judgment is unchanged. Check the surrounding text.",
+		"suggested": "AI suggestion · {{value}}"
 	}
 }

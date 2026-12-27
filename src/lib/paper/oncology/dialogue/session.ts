@@ -4,7 +4,7 @@ import type {
 	FileClue_Serialize as FileClue,
 } from "@/generated/bindings";
 import { matches } from "../workspace.ts";
-import type { Answer, Request, Task } from "./model.ts";
+import type { Answer, Request, Suggestion, Task } from "./model.ts";
 import {
 	MAX_MODEL_SOURCES,
 	MAX_SOURCES,
@@ -360,6 +360,26 @@ export function chosenTexts(thread: Thread) {
 			? [source]
 			: [],
 	);
+}
+
+/** Compare against the reader's live review, never a request-time snapshot.
+ * A free-form reading and an unavailable quote cannot settle a claim. */
+export function reviewWarning(
+	thread: Thread,
+	task: Task,
+	item: Picked | undefined,
+	relation: Suggestion["relation"],
+) {
+	if (task.mode !== "check" || item?.status !== "current") return;
+	const { source } = item;
+	if (source.review === "different") return "differentScope";
+	if (source.review !== "pending" && source.review !== relation)
+		return "disagreement";
+	if (
+		refKey(thread.subject) !== refKey(source.ref) &&
+		!thread.confirmed.includes(sourceKey(source))
+	)
+		return "checkScope";
 }
 
 // Short, explicit local actions. Free text otherwise searches the selected

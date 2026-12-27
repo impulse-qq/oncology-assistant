@@ -21,6 +21,7 @@ import {
 	currentTask,
 	type Picked,
 	reviewGroups,
+	reviewWarning,
 	type Thread,
 } from "@/lib/paper/oncology/dialogue/session";
 import { ContextText, Location, Tag } from "./excerpts";
@@ -280,6 +281,10 @@ function Preview({
 				<b>{t("offlinePreview")}</b>
 			)}
 			<p>{t("sending", { n: preview.sources.length })}</p>
+			{preview.task.mode === "check" &&
+				preview.sources.some((s) => s.review === "different") && (
+					<p className="kb-warning">{t("previewDifferent")}</p>
+				)}
 			{preview.missing.length > 0 && (
 				<p className="kb-warning">
 					{t("needs", { words: preview.missing.join(" · ") })}
@@ -335,9 +340,9 @@ function AIAnswer({ answer, thread }: { answer: Answer; thread: Thread }) {
 				const item = thread.picked.find(
 					(p) => sourceKey(p.source) === sourceKey(source),
 				);
-				const same =
-					refKey(source.ref) === refKey(thread.subject) ||
-					thread.confirmed.includes(sourceKey(source));
+				const warning =
+					suggestion &&
+					reviewWarning(thread, answer.request.task, item, suggestion.relation);
 				return (
 					<article className="kb-advice" key={id}>
 						<div className="kb-row">
@@ -349,12 +354,18 @@ function AIAnswer({ answer, thread }: { answer: Answer; thread: Thread }) {
 						<blockquote>{source.quote}</blockquote>
 						{suggestion ? (
 							<div>
-								<span className="kb-ai-label">
-									{t(`direction.${suggestion.relation}`)}
-								</span>
-								{!same && answer.request.task.mode === "check" && (
-									<div className="kb-warning">{t("checkScope")}</div>
+								{warning && (
+									<div className="kb-warning" role="status">
+										{t(warning)}
+									</div>
 								)}
+								<span className="kb-ai-label">
+									{suggestion.relation === "observation"
+										? t("direction.observation")
+										: t("suggested", {
+												value: t(`direction.${suggestion.relation}`),
+											})}
+								</span>
 								{suggestion.reason && (
 									<div className="kb-preserve">{suggestion.reason}</div>
 								)}
