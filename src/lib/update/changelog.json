@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.2.1",
+			"releaseDate": "2026-12-27",
+			"summary": {
+				"zh-CN": "### 在新对话里接着查上次的疑问\n\n- 打开本地知识库后默认进入肿瘤学工作台。在「知识库对话」用手记、摘录或已存疑问找回论文，无需预选或配置模型。\n- 点页码核对原文，再查后来入库的论文。用「留到下次」保存疑问、更正、下一步和最多 8 段原文。\n- 问 AI 时，每次最多勾选 4 段，预览发送内容并确认。手记不会自动附加。AI 建议与个人核查分开显示，出现分歧时会提醒。\n- 升级前请导出工作台并备份整个知识库。恢复旧格式备份会清空已存疑问，请先保留完整备份。",
+				"en": "### Pick up a question in a new Library chat\n\n- Local vaults now open in the Oncology workspace. Find papers using notes, excerpts or saved questions without selecting papers first or setting up a model.\n- Check the original page and compare papers added later. Save a question, corrections, a next step and up to eight passages for your next chat.\n- To ask AI, select up to four passages, review the request and confirm. Notes stay private unless you include them. AI suggestions appear alongside your review, with disagreements highlighted.\n- Export your workspace and back up the entire vault before upgrading. Restoring a legacy backup clears saved questions. Keep a full backup first."
+			}
+		},
+		{
 			"tag": "v0.1.5",
 			"releaseDate": "2026-12-27",
 			"summary": {
