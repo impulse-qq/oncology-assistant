@@ -1,0 +1,188 @@
+[
+	{
+		"id": "N01",
+		"request": "76bdc14bbeb53dd7c67a7b5082eca0686fc86eec44a1d47e124ac2313038b2c8",
+		"zh": "如何将菲律宾研究中的灵性与信仰区分方式应用于其他文化？",
+		"en": "Can Philippines' spiritual vs faith distinction be applied elsewhere?"
+	},
+	{
+		"id": "N02",
+		"request": "e7753c808e683771a42fab3c0a1ee5f6b18be0d6d953d8a2613a1410441f74e7",
+		"zh": "老年群体情感表达在横断面研究中是否能被清晰识别？",
+		"en": "Can emotional expression in elderly be clearly identified in cross-sectional studies?"
+	},
+	{
+		"id": "N03",
+		"request": "2bd0711e4af035ee7f8ebfdd96695717d4d8cab44cbadc7427aba07fca1f2ae6",
+		"zh": "图中支持与自我表露的箭头指向哪里，病耻感在哪个位置",
+		"en": "Which way do the arrows point from support to self-disclosure, where is stigma located"
+	},
+	{
+		"id": "N04",
+		"request": "3c147a65c7ea08701365b64b167dec5b767d6ad602e66df9f744fb05adedc274",
+		"zh": "健康素养分型后各组样本量如何分布，最小类是否过少",
+		"en": "Sample distribution across health literacy types, especially the smallest group"
+	},
+	{
+		"id": "N05",
+		"request": "7b9de66c17d7673f10a75130f052efa69d09c03f12f4711925845a58bc7a40e2",
+		"zh": "化疗疲乏的分型在不同时间是否稳定一致？",
+		"en": "Does fatigue classification remain consistent across chemotherapy periods?"
+	},
+	{
+		"id": "N06",
+		"request": "9998fe92db4f34254fd23ef2ade45b3f23b249dce109f808c864a26a569ca0cf",
+		"zh": "农村项目是否必须线下参与，与交通条件有关吗",
+		"en": "Does rural project participation require in-person attendance linked to transport access?"
+	},
+	{
+		"id": "N07",
+		"request": "91e4ab57a03053b74d054cc4032c60093e968e06c8f7bafe21f3b0ab4fa88e3d",
+		"zh": "护士主导的干预是否涵盖电话和门诊服务？",
+		"en": "Does nurse-led intervention include phone and outpatient services?"
+	},
+	{
+		"id": "N08",
+		"request": "f8484dbcf99842a4f749d33505e4428859c84290931eb7df6fbca018843db7e6",
+		"zh": "记得有篇论文讲过双拐辅助下健走的训练方法，区别于常规步行",
+		"en": "Recall a paper on double-cane walking training, distinct from regular walking"
+	},
+	{
+		"id": "N09",
+		"request": "81c363841c59c89551ec125842d288dde8e9a57f5640fb4e6f4b406bd0fa49a6",
+		"zh": "物理治疗中新技术是设备还是软件？哪些算在内？",
+		"en": "Is new tech in physiotherapy equipment or software? Which counts?"
+	},
+	{
+		"id": "N10",
+		"request": "e0e957dfdfdcba0ccdee4a7c09fd39aefb9486f3c72d8b05a21a29cec0aa7821",
+		"zh": "访谈对象是否应是病人而非基层医生？",
+		"en": "Should interviews target patients, not Australian frontline doctors?"
+	},
+	{
+		"id": "N11",
+		"request": "7b3779295fdd0208cb52ca0a6685269e976357c477caf05ca3e9399930a17079",
+		"zh": "有没有人持续监督十二周运动的每次参与？如何记录和处理缺勤？",
+		"en": "Was attendance in the 12-week program always supervised? How to track and handle absences?"
+	},
+	{
+		"id": "N12",
+		"request": "e965b001496cbcc6ba52e8edf1dacde4fd88a0ce9bc8dffd06db9ed668128d12",
+		"zh": "健康对照是怎么按年龄配对的",
+		"en": "How were age-matched healthy controls selected in case-control reviews"
+	},
+	{
+		"id": "N13",
+		"request": "dfcdaacf1de1c819e7725e1e5dbcb00e2d2ba025acc7fd2c97255672a93223e4",
+		"zh": "疼痛在模型中是解释变量还是调节变量？原疑问标记在自我效能处",
+		"en": "Was pain an explanatory or moderating variable? The question was marked next to self-efficacy"
+	},
+	{
+		"id": "N14",
+		"request": "4adf598972dc181ebcc536fe05ea4e74cfd2a267628a4538ac1974b81231d65a",
+		"zh": "研究非洲国家入组是否同步，诊断后时间需避免用日历年",
+		"en": "Africa study: check enrollment sync, avoid using calendar years for diagnosis time"
+	},
+	{
+		"id": "N15",
+		"request": "bcd0dbab9786c872e60a3405bd5ff8996bfc41770744582540fb6bb9832f0b47",
+		"zh": "问卷中婚姻功能分是病人自填还是伴侣也作答？",
+		"en": "Was the marital function scale self-reported or completed by partner?"
+	},
+	{
+		"id": "N16",
+		"request": "a7465e5a655a220e8788e807e3ffd88b612714d131858d270de25e2a217f266e",
+		"zh": "先看结局如何定义，再比对药物使用与结局发生的时间顺序",
+		"en": "Check outcome definition, then compare timing between drug use and outcome"
+	},
+	{
+		"id": "N17",
+		"request": "fbedd5a215729182203766ed1bff4cda5ee4575d67cf28809c238ac25072fdc5",
+		"zh": "反向示踪里临床水肿的定义阈值是多少？小变化是否被忽略？",
+		"en": "What threshold defines clinical edema in retrograde tracing? Are minor changes overlooked?"
+	},
+	{
+		"id": "N18",
+		"request": "bb6a9d0da27df3cdeb00749100638e893ea759e6aef750c9b22094ce9dce3926",
+		"zh": "有没有系统筛选方法支撑跨学科抑郁研究的综述结构",
+		"en": "Did the review use systematic screening for interdisciplinary depression studies?"
+	},
+	{
+		"id": "N19",
+		"request": "ab224969d2f23de4c032cbaa5956fa7f976be1d7fc19ca1cb4545f475368fb48",
+		"zh": "希腊语翻译后维度是否保留，因子结构如何验证",
+		"en": "Did factor structure remain after Greek translation?"
+	},
+	{
+		"id": "N20",
+		"request": "3091921be86adc87e562357738d95a9dbfc85f599be40f41878be8198efffc76",
+		"zh": "放疗周期短时，信仰问卷是治疗前还是后填写？",
+		"en": "Short radiotherapy schedule: when is the faith questionnaire administered?"
+	},
+	{
+		"id": "N21",
+		"request": "b5099478f9281b67ff9302ce0fe86ecff9bd84712275a7a52b04e11ce1843e02",
+		"zh": "论文里区分过肌力与肌量在晚期肌肉功能中的不同作用吗",
+		"en": "Did the paper distinguish muscle strength from muscle mass in late-stage muscle function?"
+	},
+	{
+		"id": "N22",
+		"request": "978aa9d07a664813c518bee8206d377fd681461ebe027e27136937e836c927f7",
+		"zh": "术后睡眠问题的观察起始时间及持续周期是怎样的",
+		"en": "When does post-op sleep disturbance observation start and how long does it last"
+	},
+	{
+		"id": "N23",
+		"request": "c4ff8b575a5e46324d8c7ec6e26bc3916c5f2d3f7b4d2b853076461497dc9977",
+		"zh": "术后肺部功能与呼吸感受是否分开记录过？",
+		"en": "Were lung function and breathing sensation recorded separately post-surgery?"
+	},
+	{
+		"id": "N24",
+		"request": "471926f1b4feaecd7396de9453602587e0446868db5b6b5c6820bd03ceb82e50",
+		"zh": "斯里兰卡研究中，治疗终点是按化疗还是放疗结束计算？",
+		"en": "In the Sri Lanka study, was treatment endpoint defined by chemo or radiotherapy completion?"
+	},
+	{
+		"id": "N25",
+		"request": "e2012ab3d937083f553c8f88ad7a7364740bb461999baf32fd52c5bd532c4efe",
+		"zh": "西班牙版量表新增条目是否仅是题量增加，维度有无变化？",
+		"en": "Did the Spanish version just add more items, or change dimensions?"
+	},
+	{
+		"id": "N26",
+		"request": "629e0acf4cfbe4cbe48ae661ef1fb88af51be3d6b8ec2b5333ce0414404d1edd",
+		"zh": "经济毒性数据何时被记录在治疗间隔的分析中？",
+		"en": "When was economic toxicity recorded in relation to treatment intervals?"
+	},
+	{
+		"id": "N27",
+		"request": "328f41351714133707e61af3c98d09190ce3cb074e0a87250ed4b23ce9821ae1",
+		"zh": "有没有新入组的人，文章提到联合用药且标注了观点类字样",
+		"en": "Did new participants enter after citing a viewpoint article on combination therapy?"
+	},
+	{
+		"id": "N28",
+		"request": "866301dd3b35d2c0a1e9cbd22e5d47f700fd9e0cc2a1517ac63e68676871f583",
+		"zh": "目标是无疾病证据，还是实际观察到的无病状态？",
+		"en": "Is absence of disease evidence a target or observed outcome?"
+	},
+	{
+		"id": "N29",
+		"request": "43360004c9f2545b8c1f97f6110c693cfa8d827413f3f3294b1b1750c5c5743f",
+		"zh": "单个肺部病例的时间顺序能否支持因果推断？",
+		"en": "Can temporal sequence in single lung case imply causation?"
+	},
+	{
+		"id": "N30",
+		"request": "81cd168abdc9a244140cdbe6f126b23397fbdae58dcb632417ea444141475e45",
+		"zh": "身体意象和情绪是否在同一次测量中被同时评估？",
+		"en": "Were body image and mood assessed in the same measurement?"
+	},
+	{
+		"id": "N31",
+		"request": "c3cd51dba1389570a40faae10a081388acc874c8d6bb4e50d9f5fc64618bde6a",
+		"zh": "关于灵气研究中分组设计，是否检验了期待效应？",
+		"en": "In spirit research group design, was expectancy effect tested?"
+	}
+]
