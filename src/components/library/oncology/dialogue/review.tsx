@@ -249,9 +249,15 @@ export function Selected({
 	);
 }
 
-function Preview({ thread }: { thread: Thread }) {
+function Preview({
+	thread,
+	configured,
+}: {
+	thread: Thread;
+	configured: boolean;
+}) {
 	const t = useLabels();
-	const { controller, profile, session } = useDialogue();
+	const { controller, profile, session, settings } = useDialogue();
 	const ref = useRef<HTMLElement>(null);
 	const { preview } = thread;
 	useLayoutEffect(() => {
@@ -264,11 +270,15 @@ function Preview({ thread }: { thread: Thread }) {
 				<ShieldCheck size={16} />
 				{t("previewTitle")}
 			</h3>
-			<div className="kb-preserve">
-				{t("service")} · {profile.base.trim()}
-				<br />
-				{t("model")} · {profile.model.trim()}
-			</div>
+			{configured ? (
+				<div className="kb-preserve">
+					{t("service")} · {profile.base.trim()}
+					<br />
+					{t("model")} · {profile.model.trim()}
+				</div>
+			) : (
+				<b>{t("offlinePreview")}</b>
+			)}
 			<p>{t("sending", { n: preview.sources.length })}</p>
 			{preview.missing.length > 0 && (
 				<p className="kb-warning">
@@ -292,12 +302,19 @@ function Preview({ thread }: { thread: Thread }) {
 				</Button>
 				<Button
 					type="button"
-					disabled={!!session.pending || preview.missing.length > 0}
+					disabled={
+						!configured || !!session.pending || preview.missing.length > 0
+					}
 					onClick={() => void controller.send()}
 				>
 					{t("send")}
 					<ArrowUpRight />
 				</Button>
+				{!configured && (
+					<Button type="button" variant="outline" size="sm" onClick={settings}>
+						{t("configure")}
+					</Button>
+				)}
 			</div>
 		</section>
 	);
@@ -441,7 +458,12 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 				<div className="kb-box">
 					<div className="kb-row">
 						<b>{t("forAI", { n: send.length, max: MAX_MODEL_SOURCES })}</b>
-						{configured ? (
+						<div className="oa-line">
+							{!configured && (
+								<Button variant="outline" size="sm" onClick={settings}>
+									{t("configure")}
+								</Button>
+							)}
 							<Button
 								type="button"
 								disabled={!send.length || !currentTask(thread).text.trim()}
@@ -450,16 +472,12 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 								<ShieldCheck />
 								{t("preview")}
 							</Button>
-						) : (
-							<Button variant="outline" size="sm" onClick={settings}>
-								{t("configure")}
-							</Button>
-						)}
+						</div>
 					</div>
 					<p>{t(configured ? "private" : "withoutModel")}</p>
 				</div>
 			)}
-			<Preview thread={thread} />
+			<Preview thread={thread} configured={configured} />
 			{!!answers.length && (
 				<section ref={result} tabIndex={-1} className="oa-stack">
 					{last && <AIAnswer thread={thread} answer={last} />}

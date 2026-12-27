@@ -393,7 +393,7 @@
 		"preview": "预览发送内容",
 		"configure": "去设置模型",
 		"private": "预览不会发出请求。可先自行核查，再留到下次。",
-		"withoutModel": "未设置模型，仍可自己核查并保存。设置后回到知识库对话即可。",
+		"withoutModel": "未设置模型。可以在本机预览完整消息，自己核查并保存。",
 		"previous": "查看本次对话早先的 {{n}} 条回复",
 		"date": "疑问日期",
 		"clearDate": "清空日期",
@@ -530,6 +530,7 @@
 		"useAsk": "填入我写给 AI 的问题",
 		"personalPrompt": "原文无法还原你当时的想法。可先看本机笔记，或把问题改为作者实际报告了什么。",
 		"dismissNotice": "关闭提示",
-		"agentChoices": "点击下方操作会提交给 Agent"
+		"agentChoices": "点击下方操作会提交给 Agent",
+		"offlinePreview": "仅本机预览，尚未配置模型，无法发送。"
 	}
 }
