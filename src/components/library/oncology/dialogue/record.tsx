@@ -78,7 +78,7 @@ export function RelatedPanel({ thread }: { thread: Thread }) {
 			{related && related.kind === thread.panel && (
 				<>
 					<ReviewDigest thread={thread} />
-					<div className="kb-box" role="status">
+					<div className="kb-box kb-coverage" role="status">
 						{related.kind === "later" ? (
 							<>
 								<b>

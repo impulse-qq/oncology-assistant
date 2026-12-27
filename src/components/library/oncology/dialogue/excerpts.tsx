@@ -302,7 +302,7 @@ export function Reading({ thread }: { thread: Thread }) {
 						</p>
 					)}
 					{reading.kind === "metadata" ? (
-						<p>{t("nothingToQuote")}</p>
+						<p className="kb-status">{t("nothingToQuote")}</p>
 					) : (
 						<>
 							<p className="kb-status" role="status">

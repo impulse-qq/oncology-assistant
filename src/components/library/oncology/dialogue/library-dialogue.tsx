@@ -6,6 +6,7 @@ import {
 	ListRestart,
 	MessageSquareQuote,
 	ShieldCheck,
+	X,
 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
@@ -172,30 +173,31 @@ function Conversation({ thread }: { thread: Thread }) {
 			)}
 			{panel === "record" && <RecordPanel thread={thread} />}
 			{panel === "review" && <ReviewPanel thread={thread} />}
-			{panel !== "record" && panel !== "review" && picked.length > 0 && (
-				<div className="kb-row kb-selection-bar">
-					<b>{t("chosen", { n: picked.length })}</b>
-					<div className="oa-line">
-						<Button
-							size="sm"
-							onClick={() =>
-								void controller.follow(t("phrase.review"), "review")
-							}
-						>
-							{t("step.review")}
-						</Button>
-						<Button
-							size="sm"
-							variant="outline"
-							onClick={() =>
-								void controller.follow(t("phrase.record"), "record")
-							}
-						>
-							{t("record")}
-						</Button>
+			{(panel === "read" || panel === "later" || panel === "other") &&
+				picked.length > 0 && (
+					<div className="kb-row kb-selection-bar">
+						<b>{t("chosen", { n: picked.length })}</b>
+						<div className="oa-line">
+							<Button
+								size="sm"
+								onClick={() =>
+									void controller.follow(t("phrase.review"), "review")
+								}
+							>
+								{t("step.review")}
+							</Button>
+							<Button
+								size="sm"
+								variant="outline"
+								onClick={() =>
+									void controller.follow(t("phrase.record"), "record")
+								}
+							>
+								{t("record")}
+							</Button>
+						</div>
 					</div>
-				</div>
-			)}
+				)}
 		</div>
 	);
 }
@@ -220,6 +222,33 @@ export function LibraryDialogue(props: Props) {
 		if (top.current && page)
 			top.current.closest(".oa-main")?.scrollTo({ top: 0 });
 	}, [page]);
+	const results = !thread
+		? session.result
+		: thread.panel === thread.related?.kind
+			? thread.related
+			: undefined;
+	const reading = thread?.panel === "read" ? thread.reading : undefined;
+	useLayoutEffect(() => {
+		if (!results && !reading) return;
+		// Keep the query in view when it fits. Never scroll into the closed
+		// "browse all" list when a search found nothing.
+		let selector: string;
+		if (reading) {
+			selector = reading.quotes.length ? ".kb-passage" : ".kb-status";
+		} else if (results?.scan) {
+			selector = results.scan.results.length
+				? ".kb-scan .kb-match"
+				: ".kb-scan";
+		} else if (results && "eligible" in results) {
+			// Date eligibility and excluded studies matter before ranking.
+			selector = ".kb-coverage";
+		} else {
+			selector = results?.search.hits.length
+				? ".kb-result-head ~ .kb-match"
+				: ".kb-result-head";
+		}
+		top.current?.querySelector(selector)?.scrollIntoView({ block: "nearest" });
+	}, [results, reading]);
 
 	const leave = (go: () => void) => {
 		if (
@@ -257,8 +286,12 @@ export function LibraryDialogue(props: Props) {
 					</Button>
 				</div>
 				{(pending || notice) && (
-					<div role="status" className="kb-feedback kb-row">
-						<span>
+					<div
+						role="status"
+						className="kb-feedback kb-row"
+						data-saved={(!pending && notice === "savedQuestion") || undefined}
+					>
+						<span className="flex-1">
 							{pending
 								? t(`pending.${pending}`)
 								: notice
@@ -272,6 +305,17 @@ export function LibraryDialogue(props: Props) {
 								onClick={() => controller.cancel()}
 							>
 								{t("stop")}
+							</Button>
+						)}
+						{!pending && (
+							<Button
+								type="button"
+								size="icon-sm"
+								variant="ghost"
+								aria-label={t("dismissNotice")}
+								onClick={() => controller.dismissNotice()}
+							>
+								<X />
 							</Button>
 						)}
 					</div>

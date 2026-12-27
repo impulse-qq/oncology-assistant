@@ -211,6 +211,10 @@ export class Dialogue {
 		this.set({ input: value, notice: undefined });
 	}
 
+	dismissNotice() {
+		if (!this.state.pending) this.set({ notice: undefined });
+	}
+
 	scope(values: Partial<Session["scope"]>) {
 		if (this.state.pending) return;
 		const { scope, thread, result, input } = this.state;

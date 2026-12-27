@@ -193,7 +193,7 @@ function Scan({ data, articles }: { data: Result; articles: Article[] }) {
 	)
 		return null;
 	return (
-		<div className="kb-box">
+		<div className="kb-box kb-scan">
 			<div className="oa-line">
 				<b>{t("bodySearch")}</b>
 				{(!scan || scan.scanned < scan.total) && (

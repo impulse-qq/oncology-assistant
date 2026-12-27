@@ -256,6 +256,23 @@
 	color: var(--oa-accent);
 	background: var(--oa-fill);
 }
+.kb-root .kb-feedback[data-saved] {
+	position: static;
+}
+.kb-root
+	:is(
+		.kb-match,
+		.kb-passage,
+		.kb-status,
+		.kb-result-head,
+		.kb-scan,
+		.kb-coverage
+	) {
+	scroll-margin-block: 12px var(--kb-bottom, 12px);
+}
+.kb-root:has(.kb-selection-bar) fieldset {
+	--kb-bottom: 76px;
+}
 .kb-root .kb-selection-bar {
 	bottom: 0;
 }
@@ -369,6 +386,9 @@
 	padding: 8px 0;
 }
 @container (max-width: 555px) {
+	.kb-root:has(.kb-selection-bar) fieldset {
+		--kb-bottom: 12px;
+	}
 	.kb-root .kb-query button {
 		flex: 1 1 auto;
 	}
