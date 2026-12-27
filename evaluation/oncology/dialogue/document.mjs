@@ -10,8 +10,10 @@ import {
 import { empty } from "../../../src/lib/paper/oncology/workspace.ts";
 import { read } from "../catalog.mjs";
 
-const [source, out, privatePath] = process.argv.slice(2);
+const [source, out, privatePath, option] = process.argv.slice(2);
 if (!source || !out) throw Error("Expected extracted.json and results path");
+if (option && option !== "--include-other-papers")
+	throw Error("Unknown option");
 const snapshot = read(source);
 const cases = read(new URL("../holdout/cases.json", import.meta.url));
 const { pdfs, plan } = read(new URL("../holdout/pdf.json", import.meta.url));
@@ -71,7 +73,8 @@ for (const c of cases)
 				item.missing.length,
 				checked.length,
 			]);
-			if (row.papers.includes(name)) materials[name] = item.quotes;
+			if (row.papers.includes(name) || option === "--include-other-papers")
+				materials[name] = item.quotes;
 		}
 		packets.push({ id: c.id, language, query, materials });
 	}
