@@ -74,6 +74,14 @@ def project(db, library: UUID, runtime: str):
         ).fetchall()
         if scanned != rows:
             raise ValueError("Graph verification failed")
+        # A rebuild creates fresh label tables. Populate planner statistics
+        # before readers can traverse them, even with autovacuum delayed.
+        for label in ("Paper", "Trial", "REPORT"):
+            db.execute(
+                sql.SQL("ANALYZE {}.{}").format(
+                    sql.Identifier(graph), sql.Identifier(label)
+                )
+            )
     for schema in ("ag_catalog", graph):
         db.execute(
             sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(
