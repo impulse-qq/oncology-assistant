@@ -10,7 +10,10 @@ import {
 } from "../../../src/lib/paper/oncology/dialogue/model.ts";
 import { read } from "../catalog.mjs";
 
-const [material, destination, results] = process.argv.slice(2);
+const single = process.argv.includes("--single");
+const [material, destination, results] = process.argv
+	.slice(2)
+	.filter((arg) => arg !== "--single");
 if (!material || !destination)
 	throw Error("Use the private document.mjs output and a local output path");
 const expected = read(new URL("../holdout/cases.json", import.meta.url));
@@ -19,7 +22,7 @@ const packets = [];
 const check = [];
 function add(id, subject, task, sources, lang, roles) {
 	const request = prepareRequest(subject, task, sources, lang === "zh");
-	if (!request || request.missing.length) {
+	if (!request || (request.missing.length && !single)) {
 		packets.push({ id, skip: !request ? "no selection" : "unmatched name" });
 		return;
 	}
@@ -31,7 +34,11 @@ function add(id, subject, task, sources, lang, roles) {
 			{ role: "user", content: request.input },
 		],
 	};
-	packets.push({ id, body });
+	// The single-excerpt ablation keeps the full comparison question
+	// constant, including names absent on this side. Mark those packets
+	// as simulation only. The actual app would block them before sending.
+	const simulated = request.missing.length > 0;
+	packets.push({ id, body, ...(simulated ? { simulated } : {}) });
 	if (results) {
 		const reply = read(join(results, `${id}.json`));
 		assert.equal(id, reply.id);
@@ -43,6 +50,7 @@ function add(id, subject, task, sources, lang, roles) {
 		}
 		check.push({
 			id,
+			simulated,
 			status: reply.status,
 			ms: reply.elapsed_ms,
 			prompt: reply.usage.prompt_tokens,
@@ -68,6 +76,19 @@ for (const item of all) {
 		item.materials[name].slice(0, 2).map((q) => ({ source: q.source, name })),
 	);
 	const sources = selection.map((s) => s.source);
+	if (single) {
+		for (const [i, s] of selection.entries()) {
+			add(
+				[item.id, item.language, i + 1].join("-"),
+				sources[0].ref,
+				{ mode: "ask", text: item.query },
+				[s.source],
+				item.language,
+				[{ paper: s.name }],
+			);
+		}
+		continue;
+	}
 	add(
 		`${item.id}-${item.language}`,
 		sources[0]?.ref,
@@ -77,7 +98,7 @@ for (const item of all) {
 		selection.map((s) => ({ paper: s.name })),
 	);
 }
-for (const c of read(new URL("./cases.json", import.meta.url))) {
+for (const c of single ? [] : read(new URL("./cases.json", import.meta.url))) {
 	const subject = {
 		kind: "tracked",
 		id: c.id,
@@ -120,7 +141,7 @@ for (const c of read(new URL("./cases.json", import.meta.url))) {
 			);
 		}
 }
-assert.equal(new Set(packets.map((p) => p.id)).size, 56);
+assert.equal(new Set(packets.map((p) => p.id)).size, single ? 48 : 56);
 const flags = { mode: 0o600, flag: "wx" };
 if (results) {
 	assert.deepEqual(JSON.parse(readFileSync(destination, "utf8")), packets);

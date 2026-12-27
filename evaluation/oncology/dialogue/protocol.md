@@ -152,3 +152,58 @@ node evaluation/oncology/dialogue/narrow.mjs "$WORK" "$WORK/narrow.csv" "$WORK/p
 - [第一版](records/recall-first.csv)对应提交 `6d437b3da`。[连字符、词表和问句调整](records/recall-second.csv)对应 `024b2ede6`。第三批狭窄主题的[首次检查](records/narrow.csv)冻结在第二版，后补的最高和最低并列名次不改变前七列，按行验证一致。
 - 随后的版本加上明确专名限制。题录、个人资料都未出现 PICOS 时，宁可先说短文字中没找到，允许补查正文。另存[带专名约束的 72 篇结果](records/recall.csv)与[31 篇结果](records/narrow-names.csv)，以免遮掩改变的候选数和漏报。
 - 把 `shift.py` 的输入换成 `private-narrow.json` 可重跑最后一组的[静态向量](../observations/dialogue-narrow-static.json)和 [E5](../observations/dialogue-narrow-e5.json)。`firstFive` 第一项为配对正确的数量，后 30 项为各个非零位移的命中数。`catalogFirstFive` 是题录单独编码结果。
+
+## 开发后复测
+
+### 本机找原文
+
+复用前面同一份桌面提取，9 份 PDF 共 161 页。`extracted.json` 是隔离目录中的私有文件，按 PMC 编号保存 `{row,pages}`。每份 `row` 是 `paperList` 中对应记录，`pages` 是 `oncologyPages` 关闭 OCR 的返回值。用 [PDF 哈希与预设目标页](../holdout/pdf.json)逐项核对文件、页数及题目。原目录、路径、正文和带引文的原始回复都不提交。脚本只接受本批获准的公开材料，不要拿日常知识库的原文做模型回放。
+
+```bash
+node evaluation/oncology/dialogue/document.mjs "$WORK/extracted.json" "$WORK/document.csv" "$WORK/read.json"
+```
+
+以 12 题的两种语言逐一查 9 篇，每轮共 216 行。`target` 为空表示未指定该文为答案。`catalogRank` 是论文单看题录的名次。`found` 是该文的候选短句数，`topPage` 为第一个候选的 PDF 物理页，`pageRank` 是第一个命中预设页的短句名次。`checked` 仅说明原句和页面文字通过程序回查。每次重查重新读取同一批提取文本。另用桌面测试真实 PDF 改动和来源回跳。一个合格页可能仅有定义，也可能不止一页能回答。事后发现等价原句不会更改预设目标页。
+
+| 保留的结果 | 排序与取句规则 |
+| --- | --- |
+| [第一轮](records/document-first.csv) | 每篇都要出现问题里的专名。比较两项研究时会误拦截 |
+| [分开找各篇](records/document.csv) | 允许比较问题在各文命中不同专名，前三段优先覆盖不同物理页，补回被窗口切掉的句首和小数 |
+| [保留研究名](records/document-names.csv) | 在连续原文长度允许时纳入前面点名研究的句子。提交 `7eccb2171` |
+| [默认先看正文](records/document-body.csv) | 识别后半部独立的参考文献标题，先查之前的文字。优先带上一句能辨识样本的原文。可手动查看文后材料 |
+
+用预定的 9 道有答案问题按 6 个单篇、3 个跨篇分别计数。两语一共 24 个目标论文与目标页。另计 3 个无答案题 × 2 种语言 × 9 篇，共 54 个负例。查出与目标不同的篇，只能算有词语重合的其他候选，未逐篇验证它们是否还存在其他可行答案。
+
+### 当前产品的模型消息
+
+本轮和上面手选 A–D 不同。用业务层 `prepareRequest` 组装交给模型的文本，`decodeReply` 校验每项，桌面另测实际请求。H 组仍由研究者预先指定论文，每篇取程序返回的前两段，单篇两段，跨篇四段。K 组沿用单命题对照的输入、位置与种子。检查方案及选材先冻结。修复后用同一批题的重复回放仅能发现回归与失败类型，不能作为独立泛化估计。
+
+```bash
+D=evaluation/oncology/dialogue
+node "$D/packets.mjs" "$WORK/read.json" "$WORK/inputs.json"
+python "$D/run_packets.py" "$WORK/inputs.json" "$WORK/model" --dry
+# 只在隔离、无外网且已启动上文同一台回环推理服务的环境，去掉 --dry
+python "$D/run_packets.py" "$WORK/inputs.json" "$WORK/model"
+node "$D/packets.mjs" "$WORK/read.json" "$WORK/inputs.json" "$WORK/model"
+```
+
+- `first` 用提交 `7eccb2171` 的程序、短句和解读格式。开放问题必须逐段提交方向和理由。无效项和明确说缺证的条目都没有产出合格的回答。缺证条目中的附带陈述并未再次标注，不能假设这些缺证说明正确。
+- `open` 和 `first` 使用完全相同的短句。改为每段只给一个观察，没回答则用 JSON 空值。解析器不接受字符串形式的空值。核验命题的 32 个 K 请求与原轮逐字节相同，直接复用旧回复。
+- `main` 在 `open` 基础上改为默认先查正文。仅 H01 中文、H04 中英文、H06 英文四次请求改变。其他 14 个 H 请求逐字节对照后复用，防止把采样波动误判为选段差异。因此各表的请求数不能简单相加。
+- `solo` 在两条 `packets.mjs` 命令结尾都附加 `--single`。48 段各自只出现一次，问题和主论文题名不变。其中 17 个请求因另一方研究名等缺失，被程序标记为 `simulated=1`。它们只用于本地离线对照，实际产品会拦截。拆分后的耗时按原问题加总，比单看每次请求的响应速度更接近完成任务所需成本。
+- K 组仍然只判断片段与命题的方向。P1 原文、P2 补充材料、P3 其他样本，不用出现顺序判断身份。这次有 16 个单篇请求和 16 个混合请求。K05 的同日限制只用于按日期筛选，不用于文本本身的支持度。K05 英文涉及失访与退出两种用语，解释按上一轮相同的保守规则复核。
+
+[原始请求摘要和耗时](records/calls.csv)按实验条件保留 134 行，其中有 14 次复用。合计实际推理 120 次。输出中 `valid` 只代表外层 JSON 能解析。按编号检查的结果见 [256 条位置记录](records/answers.csv)。除核验命题外，未生成有效条目为 `invalid`，合法留空为 `empty`，首轮标为资料不足为 `gap`。没找到原句的六个预设负例未发给模型，另见上面的 54 个排查结果。
+
+### 评分与人工复核
+
+每次对照给回答、请求摘要、准确的短句和页码一起算校验码。已去重的[初评](records/ratings.csv)只对应本次具体输出。个人判定和模型答案不会进入发布版本。下次重跑若输出变化，要重新评，不能沿用同一题号的评语。
+
+```bash
+python "$D/packet_score.py" "$WORK/first.json.checked" "$WORK/open.json.checked" "$WORK/main.json.checked" "$WORK/solo.json.checked" "$WORK/scores" --ratings "$D/records/ratings.csv"
+```
+
+- `support` 只对照同一编号的原文，分为直接支持、需上下文、部分支持和不支持。标题用于辨认论文。即使模型写对了学科常识，取句中没有必要条件也不给直接支持。`relevant` 单独判断是否回答具体问题或其中一部分。比如只报告问卷采用了某个量表，不能回答成功阈值是多少。
+- `covers` 要求该句直接、相关并足以回答这一方的问题。H03 同时要有次数与间隔。跨篇每一方至少有一条这样的回答，才记为覆盖。`all clean` 另要求同题中其余非空解读均直接且切题，无未识别编号。此项对模型主动留空不作惩罚，所以另报留空数。
+- 初评是 AI 对原文与模型结果的逐项判断，不代表独立研究人员，也没有人工计时。打开本机生成的 `知识库对话新旧复核.html` 可对原有 21 条和新流程 40 条已定位的非空陈述混合盲评。未提供初评答案。进度、标注与可选计时可单独下载，页面展示统计前须完成全部标注。卡片公示引文，不能排除读者通过写法或长度猜到组别。
+- 复建本机页面可使用 `python "$D/review.py" "$WORK/知识库对话基线复核.html" "$WORK/read.json" "$WORK/main.json.checked" "$WORK/知识库对话新旧复核.html"`。目录里还要有已验证的 `PDF原文/PMC编号.pdf`。不要提交生成页或原文。无答案项、拒绝解析和覆盖率要参考单独的逐题表，不能推到这 61 张卡片里。

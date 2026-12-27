@@ -25,6 +25,8 @@ export type Reading = {
 	missing: string[];
 	quotes: Context[];
 	unverified: number;
+	references?: number;
+	includeReferences?: boolean;
 };
 type Page = Omit<Segment, "paper"> & { raw?: string };
 
@@ -186,10 +188,35 @@ function passages(parts: Segment[], search: string) {
 	return [...first, ...other].slice(0, 6);
 }
 
+// A cited paper's title can sound like an answer by this paper. Stop at
+// an explicit late bibliography heading, never an in-text "References:".
+// The user can opt back in, e.g. to find a citation or a trailing appendix.
+function mainText(material: Page[], result: Reading) {
+	for (let i = Math.floor(material.length / 2); i < material.length; i++) {
+		const page = material[i];
+		if (!page.raw || !page.page) continue;
+		const heading =
+			/(?:^|[.。]\s+|\n\s*)(?:\d+(?:\.\d+)*\.?\s+)?(references|bibliography|literature cited|参考文献)[ \t]*(?:\r?\n|$)/iu.exec(
+				page.raw,
+			);
+		if (!heading) continue;
+		result.references = page.page;
+		if (result.includeReferences) break;
+		const end = heading.index + heading[0].indexOf(heading[1]);
+		const raw = page.raw.slice(0, end);
+		return [...material.slice(0, i), { ...page, raw, text: normalize(raw) }];
+	}
+	return material;
+}
+
 export async function readEvidence(
 	article: Article,
 	query: string,
-	scope: Scope & { ocr: boolean; abstractOnly?: boolean },
+	scope: Scope & {
+		ocr: boolean;
+		abstractOnly?: boolean;
+		includeReferences?: boolean;
+	},
 	read: Reader,
 ): Promise<Reading> {
 	let problem: Reading["problem"];
@@ -213,6 +240,7 @@ export async function readEvidence(
 		missing: [],
 		quotes: [],
 		unverified: 0,
+		includeReferences: scope.includeReferences,
 	};
 	const hashes = new Map<number | null, string>();
 	const seen = new Set<string>();
@@ -256,7 +284,9 @@ export async function readEvidence(
 			await add(page, quote, saved.saved);
 		}
 	}
-	const parts = material.flatMap((p) =>
+	const body = mainText(material, result);
+	const clipped = new Map(body.map((p) => [p.page, p]));
+	const parts = body.flatMap((p) =>
 		segment(article.ref.id, p.page, p.text, !!p.ocr),
 	);
 	if (!parts.length) return result;
@@ -278,13 +308,31 @@ export async function readEvidence(
 		: parts
 				.slice(0, 6)
 				.map((s) => ({ ...s, id: "", expanded: false, counter: false }));
+	const start = result.quotes.length;
 	for (const hit of hits) {
 		const page = byPage.get(hit.page);
-		if (page)
+		const view = clipped.get(hit.page);
+		if (page && view)
 			await add(
 				page,
-				query.trim() ? excerpt(hit, search, page, local.names) : hit.text,
+				query.trim() ? excerpt(hit, search, view, local.names) : hit.text,
 			);
+	}
+	// Keep an explicit identification near the most relevant observation,
+	// even when both sentences occur on the same physical page.
+	const first = result.quotes[start];
+	if (first) {
+		const key = searchable(first.source.quote);
+		const missing = local.names.filter((w) => !contains(key, w));
+		const found = missing.length
+			? result.quotes.findIndex(
+					(q, i) =>
+						i > start &&
+						missing.some((w) => contains(searchable(q.source.quote), w)),
+				)
+			: -1;
+		if (found > start + 1)
+			result.quotes.splice(start + 1, 0, ...result.quotes.splice(found, 1));
 	}
 	return result;
 }
