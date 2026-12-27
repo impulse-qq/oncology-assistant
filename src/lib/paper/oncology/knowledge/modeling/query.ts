@@ -1,5 +1,9 @@
 import { refKey, type Source, sourceKey } from "../../dialogue/notebook.ts";
-import { type Checked, verifySources } from "../../dialogue/sources.ts";
+import {
+	type Checked,
+	evidenceStatus,
+	verifySources,
+} from "../../dialogue/sources.ts";
 import type { Research } from "../state.ts";
 import { definitions, packet } from "./catalog.ts";
 import {
@@ -171,10 +175,7 @@ export async function trace(
 	signal.throwIfAborted();
 	const current = new Map(
 		rows
-			.filter(
-				(c) =>
-					c.status === "current" && !c.inReferences && c.offset !== undefined,
-			)
+			.filter((c) => evidenceStatus(c) === "current")
 			.map((c) => [sourceKey(c.source), c]),
 	);
 	const live = new Set(

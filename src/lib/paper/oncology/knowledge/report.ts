@@ -7,7 +7,11 @@ import {
 	sourceKey,
 } from "../dialogue/notebook.ts";
 import type { Shelf } from "../dialogue/shelf.ts";
-import { type Reader, verifySources } from "../dialogue/sources.ts";
+import {
+	evidenceStatus,
+	type Reader,
+	verifySources,
+} from "../dialogue/sources.ts";
 import { inlineText } from "../markdown.ts";
 import { unavailable } from "./dependencies.ts";
 import { lineage } from "./modeling/lineage.ts";
@@ -102,9 +106,8 @@ export async function buildReport(
 			const status = (): ReportStatus => {
 				if (!origin) return "subject";
 				if (!check) return "unchecked";
-				if (check.status !== "current") return check.status;
-				if (check.inReferences) return "references";
-				if (check.offset === undefined) return "ambiguous";
+				const location = evidenceStatus(check);
+				if (location !== "current") return location;
 				if (invalid.has(sourceKey(source))) return "dependency";
 				return "current";
 			};

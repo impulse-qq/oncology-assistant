@@ -21,12 +21,14 @@ import {
 	type Preview,
 	prepare,
 	reserve,
+	SourceLocationError,
 } from "@/lib/paper/oncology/knowledge/modeling/workflow";
 import {
 	address,
 	configured as connected,
 } from "@/lib/paper/oncology/knowledge/sharing";
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
+import { notifyError } from "@/lib/platform/notify";
 import { access, type Panel, useModel } from "./shared";
 
 type Input = Panel & {
@@ -66,6 +68,7 @@ export function Start({
 	const [engine, setEngine] = useState<"rules" | "direct" | "worker">("rules");
 	const [forTeam, share] = useState(false);
 	const [consent, allow] = useState(false);
+	const [limited, setLimited] = useState<Source[]>([]);
 	const [preview, view] = useState<{
 		record: Preview;
 		base: typeof state;
@@ -99,6 +102,7 @@ export function Start({
 			? preview.record
 			: undefined;
 	function clear() {
+		setLimited([]);
 		view(undefined);
 		allow(false);
 		share(false);
@@ -106,8 +110,19 @@ export function Start({
 	async function process(signal: AbortSignal) {
 		if (!enabled || !target || !current()) return;
 		const ctx = access(desk, ocr, signal);
-		const prepared = await prepare(ctx, data, task, selection, target);
+		let prepared: Preview;
+		try {
+			prepared = await prepare(ctx, data, task, selection, target);
+		} catch (error) {
+			if (!current() || signal.aborted) return;
+			clear();
+			if (!(error instanceof SourceLocationError)) throw error;
+			setLimited(error.positions.map((i) => selection[i]));
+			notifyError(t("locationRule"));
+			return;
+		}
 		if (!current() || signal.aborted) return;
+		setLimited([]);
 		const old = existing(data, prepared.run.key);
 		if (old) return show(old.id, true);
 		if (
@@ -229,6 +244,9 @@ export function Start({
 										{s.ocr && "· OCR"}
 									</small>
 									{s.quote}
+									{limited.includes(s) && (
+										<small className="oa-restricted">{t("locationRule")}</small>
+									)}
 								</span>
 							</label>
 						))}

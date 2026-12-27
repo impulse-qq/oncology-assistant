@@ -11,7 +11,11 @@ import {
 	laterPapers,
 	type Shelf,
 } from "../dialogue/shelf.ts";
-import { type Reader, verifySources } from "../dialogue/sources.ts";
+import {
+	evidenceStatus,
+	type Reader,
+	verifySources,
+} from "../dialogue/sources.ts";
 import { pmid, verifyRelations } from "./connections.ts";
 import { unavailable } from "./dependencies.ts";
 import { digest, digestSchema } from "./directory.ts";
@@ -38,6 +42,8 @@ export type Issue = {
 		| "orphan"
 		| "basis"
 		| "changed"
+		| "ambiguous"
+		| "references"
 		| "missing"
 		| "correction"
 		| "supplement"
@@ -213,7 +219,7 @@ export async function scanChanges(
 		signal,
 	);
 	const status = new Map(
-		originalsChecked.map((c) => [sourceKey(c.source), c.status]),
+		originalsChecked.map((c) => [sourceKey(c.source), evidenceStatus(c)]),
 	);
 	const stamps = new Map<string, string>();
 	for (const r of verify) {
@@ -320,7 +326,12 @@ export async function scanChanges(
 			}
 		}
 		if (invalid.length) await emit("basis", broken, invalid);
-		for (const kind of ["changed", "missing"] as const) {
+		for (const kind of [
+			"changed",
+			"missing",
+			"ambiguous",
+			"references",
+		] as const) {
 			const changed = q.sources.filter(
 				(s) => status.get(sourceKey(s)) === kind,
 			);

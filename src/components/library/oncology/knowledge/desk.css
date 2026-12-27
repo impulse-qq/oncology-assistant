@@ -166,6 +166,7 @@
 	border-inline-start: 2px solid var(--oa-border);
 	padding: 3px 12px;
 }
+.oa-pick small.oa-restricted,
 .oa-review[data-gate="EXPERT"] .oa-badge,
 .oa-review[data-gate="HOLD"] .oa-badge {
 	background: light-dark(#fff2d7, #452f13);

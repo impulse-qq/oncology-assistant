@@ -14,6 +14,7 @@ import {
 import { abstractOf, catalogDay } from "@/lib/paper/oncology/dialogue/shelf";
 import {
 	type Context,
+	locationIssue,
 	selectSpan,
 } from "@/lib/paper/oncology/dialogue/sources";
 import { joinVaultPath } from "@/lib/vault";
@@ -149,6 +150,7 @@ function Passage({ item, thread }: { item: Context; thread: Thread }) {
 	const { controller } = useDialogue();
 	const t = useLabels();
 	const { source, saved } = item;
+	const issue = locationIssue(item);
 	const selected = thread.picked.some(
 		(p) => sourceKey(p.source) === sourceKey(source),
 	);
@@ -178,7 +180,11 @@ function Passage({ item, thread }: { item: Context; thread: Thread }) {
 			</div>
 			{source.ocr && <span className="kb-warning">{t("ocrHint")}</span>}
 			<blockquote>{source.quote}</blockquote>
-			<CheckedTerms item={item} />
+			{issue ? (
+				<p className="kb-warning">{t(`status.${issue}`)}</p>
+			) : (
+				<CheckedTerms item={item} />
+			)}
 			<ContextText item={item} selectable />
 		</article>
 	);

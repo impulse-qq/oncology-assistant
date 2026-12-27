@@ -362,7 +362,9 @@
 			"missing": "Original unavailable · Historical clue",
 			"ocrOff": "Enable existing OCR to recheck",
 			"unchecked": "Check interrupted. Recheck this source.",
-			"dependency": "Recheck required · supporting relationship changed or evidence unavailable"
+			"dependency": "Recheck required · supporting relationship changed or evidence unavailable",
+			"ambiguous": "This text occurs more than once on the page. Keep it as a lead or select a longer passage.",
+			"references": "This appears in the references. Use it as a lead and check the body or the cited paper."
 		},
 		"include": "Include in this AI request",
 		"chosen": "Selected text · {{n}}/8",
@@ -965,7 +967,9 @@
 		"pathCount": "{{n}} direct connections",
 		"graphFrom": "Through this study",
 		"historicalRun": "This batch used older rules ({{version}}). Reviews are retained. To adopt new proposals, run the original excerpts again.",
-		"onlyIssues": "Unresolved batches only"
+		"onlyIssues": "Unresolved batches only",
+		"eligible": "Only {{n}} of {{total}} passages can be checked and carried over.",
+		"locationRule": "This passage repeats on the page or appears in the references. Deselect it or choose a unique passage from the main text."
 	},
 	"monitor": {
 		"watch": "Track new material and corrections for this question",
@@ -1023,7 +1027,9 @@
 			"correction": "Correction to a source",
 			"supplement": "Supplement to a source",
 			"later": "Later addition from the same study",
-			"registry": "Later paper linked by the registry"
+			"registry": "Later paper linked by the registry",
+			"ambiguous": "Repeated text · select more context",
+			"references": "Possible reference entry · check the main text"
 		},
 		"expand": "View changes",
 		"collapse": "Collapse",

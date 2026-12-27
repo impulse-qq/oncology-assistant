@@ -4,7 +4,11 @@ import {
 	sourceKey,
 } from "../../dialogue/notebook.ts";
 import type { Shelf } from "../../dialogue/shelf.ts";
-import { type Reader, verifySources } from "../../dialogue/sources.ts";
+import {
+	evidenceStatus,
+	type Reader,
+	verifySources,
+} from "../../dialogue/sources.ts";
 import { digest } from "../directory.ts";
 import { address } from "../sharing.ts";
 import type { Research } from "../state.ts";
@@ -94,6 +98,14 @@ export async function checkPlan(
 	return { plan, checked: checked.slice(0, sources.length) };
 }
 
+export class SourceLocationError extends Error {
+	readonly positions: number[];
+	constructor(positions: number[]) {
+		super("Select unique passages from the main text");
+		this.positions = positions;
+	}
+}
+
 export async function prepare(
 	access: LibraryAccess,
 	data: Research,
@@ -102,7 +114,16 @@ export async function prepare(
 	target: Destination,
 ): Promise<Preview> {
 	const provider = receiver(target);
-	const { plan } = await checkPlan(access, data, task, sources);
+	const { plan, checked } = await checkPlan(access, data, task, sources);
+	// The saved-question and rerun entry points can contain historical
+	// leads. Check them before preview and again immediately before sending.
+	// Local rules may still explain why a lead was held for review.
+	if (target.engine !== "rules") {
+		const positions = checked.flatMap((row, i) =>
+			evidenceStatus(row) === "current" ? [] : [i],
+		);
+		if (positions.length) throw new SourceLocationError(positions);
+	}
 	const body = packet(plan);
 	const input =
 		target.engine === "rules"

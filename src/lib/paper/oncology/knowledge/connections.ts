@@ -6,7 +6,11 @@ import {
 } from "../dialogue/notebook.ts";
 import type { Match } from "../dialogue/recall.ts";
 import { type Article, abstractOf, type Shelf } from "../dialogue/shelf.ts";
-import { type Reader, verifySources } from "../dialogue/sources.ts";
+import {
+	evidenceStatus,
+	type Reader,
+	verifySources,
+} from "../dialogue/sources.ts";
 import { trialNumbers } from "../trials.ts";
 import type { RegistryRole } from "./directory.ts";
 import { lineage } from "./modeling/lineage.ts";
@@ -302,10 +306,7 @@ export async function verifyRelations(
 	);
 	const valid = new Set(
 		checked
-			.filter(
-				(c) =>
-					c.status === "current" && !c.inReferences && c.offset !== undefined,
-			)
+			.filter((c) => evidenceStatus(c) === "current")
 			.map((c) => sourceKey(c.source)),
 	);
 	if (!signal.aborted)

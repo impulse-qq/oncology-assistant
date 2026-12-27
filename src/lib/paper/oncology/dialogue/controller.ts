@@ -55,6 +55,7 @@ import {
 	currentTask,
 	type Draft,
 	followUp,
+	isLocationClue,
 	type Notice,
 	type Pending,
 	type Picked,
@@ -70,6 +71,7 @@ import {
 import { buildShelf, laterPapers, otherPapers, type Shelf } from "./shelf.ts";
 import {
 	type Context,
+	evidenceStatus,
 	type Reader,
 	readEvidence,
 	scanDocuments,
@@ -674,6 +676,20 @@ export class Dialogue {
 		if (!thread || pending) return;
 		const next = selectQuote(thread, item);
 		this.modify(next ?? {}, next ? undefined : "limit");
+		const changed = this.state.thread;
+		// A manually selected phrase may also occur outside the displayed
+		// context. Check only that selection against the complete page.
+		if (
+			changed &&
+			next?.picked?.some(
+				(p) =>
+					p.status === "checking" &&
+					sourceKey(p.source) === sourceKey(item.source),
+			)
+		)
+			return this.run("checking", async (_, __, signal) => {
+				await this.validate(changed, signal, [item.source], "keepLeads");
+			});
 	}
 
 	watch(enabled: boolean) {
@@ -730,13 +746,12 @@ export class Dialogue {
 						)[0]
 					: undefined;
 			if (!this.available(signal)) return;
-			if (fresh?.status !== "current" && required)
+			const status = fresh ? evidenceStatus(fresh) : "ocrOff";
+			if (status !== "current" && required)
 				return this.modify({}, "unverified");
 			this.modify({
 				picked: next.picked.map((p) =>
-					p === target
-						? { ...p, ...(fresh ?? { status: "ocrOff" as const, context: "" }) }
-						: p,
+					p === target ? { ...p, ...(fresh ?? { context: "" }), status } : p,
 				),
 				confirmed: thread.confirmed.filter((k) => k !== key),
 				send: thread.send.filter((k) => k !== key),
@@ -786,6 +801,7 @@ export class Dialogue {
 		thread: Thread,
 		signal: AbortSignal,
 		subset?: Source[],
+		mode: "evidence" | "keepLeads" = "evidence",
 	) {
 		const ocr = this.state.scope.ocr;
 		const targets = subset ?? thread.picked.map((p) => p.source);
@@ -797,7 +813,10 @@ export class Dialogue {
 		);
 		if (!this.available(signal)) return;
 		const checked = new Map<string, Picked>(
-			rows.map((p) => [sourceKey(p.source), p]),
+			rows.map((p) => [
+				sourceKey(p.source),
+				{ ...p, status: evidenceStatus(p) },
+			]),
 		);
 		for (const source of targets) {
 			if (source.ocr && !ocr)
@@ -831,12 +850,23 @@ export class Dialogue {
 						: row.status,
 			};
 		});
-		const current = new Set(
-			picked
-				.filter((p) => p.status === "current")
-				.map((p) => sourceKey(p.source)),
+		const current = new Set<string>();
+		const leads = new Set<string>();
+		for (const p of picked) {
+			if (p.status === "current") current.add(sourceKey(p.source));
+			else if (
+				mode === "keepLeads" &&
+				isLocationClue(p) &&
+				p.source.review === "pending" &&
+				!p.required
+			)
+				leads.add(sourceKey(p.source));
+		}
+		// Leads can be saved without a judgment. Model requests and review
+		// summaries only use passages with a unique location in the text.
+		const valid = targets.every(
+			(s) => current.has(sourceKey(s)) || leads.has(sourceKey(s)),
 		);
-		const valid = targets.every((s) => current.has(sourceKey(s)));
 		this.modify(
 			{
 				picked,
@@ -860,7 +890,7 @@ export class Dialogue {
 					context: "",
 				})),
 			});
-			await this.validate(thread, signal);
+			await this.validate(thread, signal, undefined, "keepLeads");
 		});
 	}
 
@@ -1020,6 +1050,7 @@ export class Dialogue {
 				thread,
 				signal,
 				required.map((p) => p.source),
+				"keepLeads",
 			);
 			if (!this.available(signal) || !verified?.valid) return;
 			this.set({ pending: "writing" });

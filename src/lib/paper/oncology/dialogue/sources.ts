@@ -34,12 +34,25 @@ export type Context = {
 	source: Source;
 	context: string;
 	offset?: number;
+	inReferences?: true;
 	saved?: string;
 };
 export type Checked = Context & {
-	inReferences?: true;
 	status: "current" | "missing" | "changed";
 };
+// A matching page hash establishes that the text still exists. It does
+// not distinguish repeated wording or make a citation a study result.
+export function locationIssue(item: Context) {
+	if (item.inReferences) return "references" as const;
+	if (item.offset === undefined) return "ambiguous" as const;
+}
+
+export function evidenceStatus(check: Checked) {
+	return check.status === "current"
+		? (locationIssue(check) ?? ("current" as const))
+		: check.status;
+}
+
 export type Reading = {
 	article: Article;
 	kind: "pdf" | "abstract" | "metadata";
@@ -234,10 +247,7 @@ function passages(parts: Segment[], search: string, plan: Terms) {
 // A cited paper's title can sound like an answer by this paper. Stop at
 // an explicit late bibliography heading, never an in-text "References:".
 // The user can opt back in, e.g. to find a citation or a trailing appendix.
-function mainText(
-	material: Page[],
-	result: Pick<Reading, "includeReferences" | "references">,
-) {
+function mainText(material: Page[], result: Pick<Reading, "references">) {
 	for (let i = Math.floor(material.length / 2); i < material.length; i++) {
 		const page = material[i];
 		if (!page.raw || !page.page) continue;
@@ -247,7 +257,6 @@ function mainText(
 			);
 		if (!heading) continue;
 		result.references = page.page;
-		if (result.includeReferences) break;
 		const end = heading.index + heading[0].indexOf(heading[1]);
 		const raw = page.raw.slice(0, end);
 		return [...material.slice(0, i), { ...page, raw, text: normalize(raw) }];
@@ -289,6 +298,9 @@ export async function readEvidence(
 		unverified: 0,
 		includeReferences: scope.includeReferences,
 	};
+	const prose = mainText(material, result);
+	const body = scope.includeReferences ? material : prose;
+	const mainByPage = new Map(prose.map((p) => [p.page, p.text]));
 	const hashes = new Map<number | null, string>();
 	const seen = new Set<string>();
 	async function add(page: Page, quote: string, saved?: string) {
@@ -311,6 +323,9 @@ export async function readEvidence(
 			source,
 			context: surrounding(page.text, quote),
 			offset: offset(page.text, quote),
+			...(page.page !== null && !mainByPage.get(page.page)?.includes(quote)
+				? { inReferences: true as const }
+				: {}),
 			saved,
 		});
 	}
@@ -332,7 +347,6 @@ export async function readEvidence(
 			await add(page, quote, saved.saved);
 		}
 	}
-	const body = mainText(material, result);
 	if (scope.terminology) {
 		result.terminology = await scanTerms(
 			article.ref,

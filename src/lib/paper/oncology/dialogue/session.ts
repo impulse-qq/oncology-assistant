@@ -25,7 +25,7 @@ import {
 	type otherPapers,
 	type Shelf,
 } from "./shelf.ts";
-import type { Checked, Context, PdfScan, Reading } from "./sources.ts";
+import type { Context, evidenceStatus, PdfScan, Reading } from "./sources.ts";
 
 export type Panel =
 	| "subject"
@@ -41,13 +41,16 @@ export type Draft = Pick<
 >;
 export type Picked = Context & {
 	status:
-		| Checked["status"]
+		| ReturnType<typeof evidenceStatus>
 		| "checking"
 		| "unchecked"
 		| "ocrOff"
 		| "dependency";
 	required?: Requirement;
 };
+export function isLocationClue(item: Picked) {
+	return item.status === "ambiguous" || item.status === "references";
+}
 export type Result = {
 	query: string;
 	search: Search;
@@ -319,7 +322,11 @@ export function selectQuote(
 					...thread.picked,
 					{
 						...item,
-						status: "current",
+						status: item.inReferences
+							? "references"
+							: item.offset === undefined
+								? "checking"
+								: "current",
 						source: { ...item.source, review: "pending" },
 					},
 				],

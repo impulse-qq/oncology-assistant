@@ -20,11 +20,13 @@ import {
 import {
 	asksAboutMemory,
 	currentTask,
+	isLocationClue,
 	type Picked,
 	reviewGroups,
 	reviewWarning,
 	type Thread,
 } from "@/lib/paper/oncology/dialogue/session";
+import { useMonitor } from "../knowledge/impact";
 import { AssociationForm } from "./association";
 import { Dependencies } from "./dependencies";
 import { ContextText, Location, Tag } from "./excerpts";
@@ -169,6 +171,8 @@ function Chosen({
 	const { controller } = useDialogue();
 	const t = useLabels();
 	const { source, status } = item;
+	const m = useMonitor();
+	const lead = isLocationClue(item);
 	const selected = thread.send.includes(sourceKey(source));
 	const live = status === "current";
 	return (
@@ -195,10 +199,17 @@ function Chosen({
 			{item.status === "current" && <CheckedTerms item={item} />}
 			<ContextText item={item} />
 			{source.ocr && <p>{t("ocrHint")}</p>}
-			<Dependencies thread={thread} item={item} />
-			{(!!thread.draft.claim.trim() || (review && thread.mode === "check")) && (
-				<Judge item={item} thread={thread} />
+			{lead && source.review !== "pending" && (
+				<div className="kb-meta">
+					{m("historical")} · {t(`direction.${source.review}`)}
+				</div>
 			)}
+			{(!lead || item.required) && <Dependencies thread={thread} item={item} />}
+			{!lead &&
+				(!!thread.draft.claim.trim() ||
+					(review && thread.mode === "check")) && (
+					<Judge item={item} thread={thread} />
+				)}
 			{review && (
 				<label className="kb-choose-ai">
 					<input
@@ -496,7 +507,14 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 					>
 						{model("take")}
 					</Button>
-					<small>{model("evidenceNote")}</small>
+					<small>
+						{eligible.length < thread.picked.length &&
+							model("eligible", {
+								n: eligible.length,
+								total: thread.picked.length,
+							})}{" "}
+						{model("evidenceNote")}
+					</small>
 				</div>
 			)}
 			<AssociationForm

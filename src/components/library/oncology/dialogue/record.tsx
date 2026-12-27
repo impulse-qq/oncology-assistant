@@ -1,7 +1,11 @@
 import { BookmarkPlus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MAX_QUESTION, refKey } from "@/lib/paper/oncology/dialogue/notebook";
-import { edited, type Thread } from "@/lib/paper/oncology/dialogue/session";
+import {
+	edited,
+	isLocationClue,
+	type Thread,
+} from "@/lib/paper/oncology/dialogue/session";
 import { History, WatchChoice } from "./dependencies";
 import { Results } from "./lookup";
 import { ClaimField, ReviewDigest, Selected } from "./review";
@@ -223,9 +227,9 @@ export function RecordPanel({ thread }: { thread: Thread }) {
 				</label>
 			</section>
 			<Selected thread={thread} />
-			{thread.picked.some((p) => p.status !== "current") && (
-				<p className="kb-warning">{t("stale")}</p>
-			)}
+			{thread.picked.some(
+				(p) => p.status !== "current" && !isLocationClue(p),
+			) && <p className="kb-warning">{t("stale")}</p>}
 			<div className="kb-row kb-save">
 				<Button
 					disabled={busy || !valid || !edited(thread)}
