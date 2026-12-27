@@ -1,0 +1,110 @@
+[
+	{
+		"id": "F01",
+		"target": "PMC13453781:5",
+		"zh": "那篇回顾性队列做倾向评分匹配时，把哪些基线情况放进了回归模型？",
+		"en": "Which baseline covariates entered the propensity score regression for the retrospective nursing cohort?",
+		"personal": "翻过来画着三角的那篇护理文章，我想复核什么？",
+		"memo": "三角是我在背面随手画的。先查倾向评分的变量表，再看护理组能不能比。",
+		"next": "下次把三角那张里的协变量按时间先后重排。"
+	},
+	{
+		"id": "F02",
+		"target": "PMC13132481:25",
+		"zh": "生活质量预测工具做外部验证时，为了看模型公平性分了哪些风险组？",
+		"en": "How were risk groups for group fairness defined in the external validation of quality of life prediction?",
+		"personal": "讨论预测工具时，我写了个小天平标记，提醒自己做啥？",
+		"memo": "小天平提醒我要把预测工具的公平性与总体误差分开核对，不要只看平均数。",
+		"next": "把天平便签带去读书会，逐组找误差。"
+	},
+	{
+		"id": "F03",
+		"target": "PMC13522077:6",
+		"zh": "按 PICOS 整理检索词的综述用了哪几家数据库，检索日是哪天？",
+		"en": "Which electronic databases were searched and on what date in the review using the PICOS framework?",
+		"personal": "我写着扇贝的那张综述便签是为了提醒哪件事？",
+		"memo": "扇贝是检索策略的记号。回头检查综述有没有交代检索日。",
+		"next": "把扇贝这条的检索式拆成概念与自由词。"
+	},
+	{
+		"id": "F04",
+		"target": "PMC13303212:11",
+		"zh": "那项乳腺癌研究把年龄分成两档的界线怎么定的，为什么提到自然绝经？",
+		"en": "What two considerations, including natural menopause, motivated the age cutoff in the breast cancer study?",
+		"personal": "写着折尺的年龄分组问题，我之前卡在什么地方？",
+		"memo": "在折尺旁写了问号。年龄分组的阈值有没有独立依据？",
+		"next": "先核折尺旁边那条引用的来源。"
+	},
+	{
+		"id": "F05",
+		"target": "PMC13144206:8",
+		"zh": "讨论晚期肿瘤照护者数字支持服务的综述把哪些照护者排除在外？",
+		"en": "Who did the review of digital support for informal caregivers of people with advanced cancer explicitly exclude?",
+		"personal": "照护者那篇，我在书签上写小船是想查什么？",
+		"memo": "小船书签提醒我分清照护者的类型，检查纳入排除标准。",
+		"next": "按小船提示重做一遍筛选。"
+	},
+	{
+		"id": "F06",
+		"target": "PMC13175810:7",
+		"zh": "预康复那篇试验是怎样用随机数的排序来分观察组和对照组的？",
+		"en": "How were the prehabilitation trial participants split between observation and control arms using ranked random numbers?",
+		"personal": "试验的分组那页画了小骰子，我当时存的疑问是什么？",
+		"memo": "小骰子处要分清随机数生成、分组和分配隐藏，别混起来。",
+		"next": "小骰子旁另列一栏谁能看到序列。"
+	},
+	{
+		"id": "F07",
+		"target": "PMC13414340:6",
+		"zh": "淋巴水肿的上肢周径加在一起，是为了表示真实体积吗？",
+		"en": "Did the sum of upper limb circumference measurements in the lymphedema assessment represent true limb volume?",
+		"personal": "关于肿胀测量，我当时在皮尺旁打问号想问什么？",
+		"memo": "皮尺旁的问号指的是肿胀测量结果的单位和解释范围。",
+		"next": "读书会展示皮尺那张的原文句子。"
+	},
+	{
+		"id": "F08",
+		"target": "PMC13515326:10",
+		"zh": "晚期乳腺癌就医时间负担那篇为什么采用叙述性综述？",
+		"en": "Why was a narrative review selected to study the time burden of care in advanced breast cancer?",
+		"personal": "给综述画沙漏那次，我本来想查啥？",
+		"memo": "沙漏标给时间负担那篇，先检查综述方法再读观点。",
+		"next": "沙漏条目下补一句适用范围。"
+	},
+	{
+		"id": "F09",
+		"target": "PMC13193916:4",
+		"zh": "那组接受内分泌治疗的乳腺癌病例为何转去做整合肿瘤咨询？",
+		"en": "Why were the three women on endocrine therapy referred for integrative oncology consultation?",
+		"personal": "病例报告上我贴的橡皮章提醒自己回查什么？",
+		"memo": "橡皮章在病例报告这里是提醒我复核转诊原因。",
+		"next": "把橡皮章这项的原文和解释分别记录。"
+	},
+	{
+		"id": "F10",
+		"target": "PMC13335198:6",
+		"zh": "台湾那篇乳房摄影筛查文章中，原政策有哪些家族史条件？",
+		"en": "Which family history criteria applied before expansion of subsidized mammography screening in Taiwan?",
+		"personal": "那篇筛查研究夹着银杏叶，我当时想弄清什么？",
+		"memo": "银杏叶夹在筛查研究的政策描述那里。需要明确新旧时间界线。",
+		"next": "银杏叶这项查清政策适用年份再引用。"
+	},
+	{
+		"id": "F11",
+		"target": "PMC13688890:19",
+		"zh": "中文版疾病进展恐惧问卷分哪几个维度，总分怎么计算？",
+		"en": "What dimensions and total score range are described for the Chinese version of the fear of disease progress questionnaire?",
+		"personal": "我在问卷那篇写了风筝，想回头确认什么？",
+		"memo": "风筝代表那份恐惧问卷，我要核对计分和维度。",
+		"next": "风筝那项找一下翻译和验证的原始文献。"
+	},
+	{
+		"id": "F12",
+		"target": "PMC13337392:3",
+		"zh": "检索里用了 Google Scholar 和 SpringerLink 的综述，是怎样处理更早年份的研究的？",
+		"en": "How did the literature search including Google Scholar and SpringerLink handle highly relevant older studies?",
+		"personal": "综述里我画了个日历圈，那是给我自己什么提醒？",
+		"memo": "日历圈提醒我要核对这篇综述检索范围的例外年份。",
+		"next": "回到日历圈的页边，抄下例外的具体规则。"
+	}
+]

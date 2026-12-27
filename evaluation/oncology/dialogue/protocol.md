@@ -44,3 +44,21 @@
 python evaluation/oncology/dialogue/ablate.py "$WORK/manual" --dry
 python evaluation/oncology/dialogue/ablate.py "$WORK/manual"
 ```
+
+## 第二批问题与可复查的选材
+
+从两套固定语料（第一批 39 篇，第二批 33 篇）移除原问题和迁移题已经用作目标的 20 和 9 篇。分别按字符串 `dialogue-20261227/` 加 PMCID 的 SHA-256 升序取前 6 篇。在没有查看新增问题的排序前，每篇人工选一个方法、定义或范围段落，编写中英文提问与虚构手记。选篇可由 [shelf.mjs](shelf.mjs) 重算。选段和措辞受研究者影响，全文还可能有别的合格段落。它们是开发时新增的迁移检查，不是独立盲测。
+
+- **原文段落**。两批 72 篇一起排，段落编号去重前的前五、前十，目标一题一段，分母均为 12。比较原词、补查英文相关词、两列轮流取不重复的段落，以及名次倒数相加（各取前十，常数 10）。长段拆段后的同一段编号，融合时只保留最高的一次。所有方法保留原提问中的标识符检查。
+- **找回论文**。另从 XML 的题名与首份摘要生成 72 条题录，散列见脚本。各附一条模拟手记和一条模拟讨论，60 条干扰项使用其他提示符和相近的研究话题。目标设在题录 ID 上，按前五分开统计问方法、口语提个人标记两类题。用旧段落检索对题录逐篇排序作为离线参照。旧版没有这个一键入口。新检索需另测有无手记与有无讨论的差异。特意写入的私人线索属于容易匹配的上界。
+- **更正和空答**。以上只查覆盖。必须另测没有手记、识别不到专名、旧记录被替换、知识库切换，不能对着总有标准答案的题估算误报率。
+
+原文只保留在本机。用 [PMC 允许的 E-Utilities](https://pmc.ncbi.nlm.nih.gov/tools/developers/) 复取既有公开清单，确认 72 篇的授权、编号、段数、散列与原记录一致。[metadata.py](metadata.py) 只需本机 XML 文件。建议将 `WORK` 指向空的隔离临时目录，目录权限仅限自己。支持 Node 24 及以上。
+
+```bash
+umask 077
+python evaluation/oncology/prepare.py "$WORK/development.json" --split development --cache "$WORK"
+python evaluation/oncology/prepare.py "$WORK/holdout.json" --split holdout --cache "$WORK"
+python evaluation/oncology/dialogue/metadata.py "$WORK" "$WORK/shelf.json"
+node evaluation/oncology/dialogue/retrieval.mjs "$WORK" "$WORK/retrieval.json"
+```
