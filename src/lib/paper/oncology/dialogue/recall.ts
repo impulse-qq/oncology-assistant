@@ -1,0 +1,156 @@
+import { normalize, searchable } from "../evidence.ts";
+import type { Question } from "./notebook";
+import { type Article, abstractOf } from "./shelf.ts";
+import { contains, type Terms, terms } from "./terms.ts";
+
+const weights = {
+	identifier: 3,
+	title: 1.7,
+	authors: 1.2,
+	abstract: 1,
+	memo: 2.1,
+	excerpt: 1.2,
+	question: 2.1,
+	reflection: 1.9,
+	next: 2.1,
+};
+
+type Field = keyof typeof weights;
+type Signal = {
+	field: Field;
+	text: string;
+	words: string[];
+	question?: Question;
+};
+
+export type Match = {
+	article: Article;
+	lead: Signal;
+	score: number;
+};
+
+export type Search = {
+	terms: Terms;
+	hits: Match[];
+	total: number;
+};
+export type Scope = { personal: boolean; expand: boolean };
+
+function matches(article: Article, query: Terms, personal: boolean) {
+	const { ref, paper, row } = article;
+	const signals: Signal[] = [];
+	const found = new Set<string>();
+	const all = [...query.literal, ...query.hints];
+	function inspect(field: Field, text?: string, question?: Question) {
+		if (!text) return;
+		const value = searchable(text);
+		const words = all.filter((w) => value.includes(w) && contains(value, w));
+		if (!words.length) return;
+		for (const word of words) found.add(word);
+		signals.push({ field, text, words, question });
+	}
+	// An explicit reference cannot be satisfied by a similar ID, nor by
+	// an incidental mention of a different paper number in a note.
+	if (
+		query.pmids.length &&
+		!query.pmids.some((p) => p === ref.pmid || p === paper?.pmid)
+	)
+		return;
+	if (
+		query.dois.length &&
+		!query.dois.some((d) => d === ref.doi || d === paper?.doi)
+	)
+		return;
+	inspect(
+		"identifier",
+		[ref.pmid, ref.doi, paper?.pmid, paper?.doi].filter(Boolean).join(" "),
+	);
+	inspect("title", ref.title);
+	if (paper && paper.title !== ref.title) inspect("title", paper.title);
+	if (row?.authors?.length) inspect("authors", row.authors.join(", "));
+	inspect("abstract", abstractOf(article));
+	if (personal) {
+		inspect("memo", paper?.memo);
+		// A saved AI interpretation is not an independent observation.
+		for (const entry of paper?.evidence ?? []) inspect("excerpt", entry.quote);
+		for (const q of article.questions) {
+			inspect("question", q.text, q);
+			inspect("question", q.claim, q);
+			inspect("reflection", q.reflection, q);
+			inspect("next", q.next, q);
+		}
+	}
+	if (!found.size || query.codes.some((id) => !found.has(id))) return;
+	return { article, signals, found };
+}
+
+/** Search short fields once per submitted question. One term counts at
+ * most once per article, even if quoted in multiple saved discussions. */
+export function recall(
+	articles: Article[],
+	input: string,
+	scope: Scope,
+): Search {
+	const query = terms(input, scope.expand);
+	const hits: Match[] = [];
+	const df = new Map<string, number>();
+	const result = { terms: query, hits, total: articles.length };
+	if (!query.literal.length && !query.hints.length) return result;
+	const candidates = [];
+	for (const article of articles) {
+		const candidate = matches(article, query, scope.personal);
+		if (!candidate) continue;
+		for (const term of candidate.found) df.set(term, (df.get(term) ?? 0) + 1);
+		candidates.push(candidate);
+	}
+	const direct = new Set(query.literal);
+	const values = new Map<string, number>();
+	for (const [word, n] of df) {
+		const rarity = Math.log(1 + (articles.length + 1) / (n + 1));
+		values.set(
+			word,
+			rarity * (direct.has(word) ? 1 : 0.55) * (word.includes(" ") ? 1.4 : 1),
+		);
+	}
+	for (const { article, signals } of candidates) {
+		const best = new Map<string, number>();
+		let lead = signals[0],
+			max = 0;
+		for (const signal of signals) {
+			let contribution = 0;
+			for (const term of signal.words) {
+				const value = (values.get(term) ?? 0) * weights[signal.field];
+				contribution += value;
+				if (value > (best.get(term) ?? 0)) best.set(term, value);
+			}
+			if (contribution > max) {
+				max = contribution;
+				lead = signal;
+			}
+		}
+		let score = 0;
+		for (const value of best.values()) score += value;
+		hits.push({ article, lead, score });
+	}
+	hits.sort((a, b) => b.score - a.score);
+	return result;
+}
+
+export function previewText(text: string, words: string[] = [], length = 160) {
+	const value = normalize(text);
+	if (value.length <= length) return value;
+	const folded = searchable(value);
+	const positions = words
+		.map((word) => folded.indexOf(word))
+		.filter((pos) => pos >= 0);
+	const position = positions.length ? Math.min(...positions) : 0;
+	const start = Math.max(
+		0,
+		Math.min(value.length - length, position - Math.floor(length / 3)),
+	);
+	return (
+		(start ? "…" : "") +
+		value.slice(start, start + length) +
+		(start + length < value.length ? "…" : "")
+	);
+}

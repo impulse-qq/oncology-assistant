@@ -23,7 +23,7 @@ export type ReadingMode =
 	| "review"
 	| "compare"
 	| "question";
-const glossary: Record<string, string> = {
+export const glossary: Record<string, string> = {
 	非小细胞肺癌: "NSCLC non small cell lung cancer",
 	肺癌: "lung cancer",
 	乳腺癌: "breast cancer",
@@ -117,7 +117,7 @@ const stop = new Set(
 const negative =
 	/\b(?:no (?:statistically )?(?:significant|benefit|improvement|difference|association|effect)|not (?:statistically )?(?:significant(?:ly)?|associated|improve|superior|met)|failed to|did not|inconsistent|contrary|null result|negative result)\b|无显著|差异无统计|未见改善|未达到/i;
 export const normalize = (s: string) => s.replace(/\s+/gu, " ").trim();
-function searchable(s: string) {
+export function searchable(s: string) {
 	return (
 		s
 			.normalize("NFKC")

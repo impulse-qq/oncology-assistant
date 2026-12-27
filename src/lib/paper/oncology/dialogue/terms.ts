@@ -1,0 +1,140 @@
+import { glossary, searchable } from "../evidence.ts";
+import { relatedTerms } from "../related.ts";
+
+// Retrieval cues only. The original question is never rewritten for the model.
+const aliases: [string, string][] = [
+	["表皮生长因子受体", "EGFR|epidermal growth factor receptor"],
+	["非小细胞肺癌", "NSCLC|non-small cell lung cancer"],
+	["耐药|抗药", "resistance|resistant"],
+	["乳癌|乳腺癌", "breast cancer"],
+	["免疫检查点", "checkpoint|PD-1|PD-L1"],
+	["放射治疗", "radiotherapy|radiation"],
+	["肿瘤|癌症", "cancer|oncology|tumor|tumour"],
+	["影像|影像学", "imaging|radiology"],
+	["中位生存期", "median survival"],
+	["队列", "cohort|cohorts"],
+	["病例报告", "case report|case reports"],
+	["综述", "review|reviews"],
+	["系统评价|系统综述", "systematic review|meta-analysis"],
+	["检索式|检索策略|文献检索", "search strategy|literature search"],
+	["数据集", "dataset|datasets"],
+	["回归", "regression"],
+	["变量", "covariates|variables"],
+	["调查", "survey|surveys"],
+	["失访", "lost to follow-up|attrition"],
+	["样本|受试者", "sample|participants"],
+	["访视", "visits|visit"],
+	["症状负担", "symptom burden"],
+	["疲乏|疲劳", "fatigue"],
+	["再入院|重新住院", "readmission|rehospitalization"],
+	["预康复|术前康复", "prehabilitation"],
+	["生活质量|生活品质", "quality of life|QOL|HRQOL"],
+	["照护者|照顾者", "caregivers|caregiver"],
+	["生存分析", "survival analysis"],
+	["患者报告结局", "patient-reported outcomes|PROs"],
+	["预测|预测模型", "prediction|predictive"],
+	["外部验证", "external validation"],
+	["年龄", "age"],
+	["复发恐惧", "fear of cancer recurrence|FCR"],
+	["时间负担", "time burden|time toxicity"],
+];
+
+const common = new Set(
+	(
+		"the and for with from about between into what why who how when which where " +
+		"these those that this what was were has have before after your they one you its " +
+		"last time think did does had will can could would should would like find look tell " +
+		"me my we do or in is at an of to it on as be by if am so any all out now please " +
+		"study studies results paper papers article articles research journal original author " +
+		"note notes handwritten saved question discussion discuss concern concerns remember " +
+		"concerned worried doubt doubts skeptical why earlier previously again " +
+		"pdf abstract doi pmid pubmed"
+	).split(" "),
+);
+// Adjacent characters survive a change in word boundaries. Discard question
+// scaffolding before generating pairs, including very rare personal pronouns.
+const filler =
+	/为什么|哪些|哪个|怎么|什么|还是|那篇|这篇|文献|论文|文章|上回|上次|这次|当时|以前|之前|笔记|手记|手写|保存|记录|疑问|想起|想到|想要|觉得|自己|记号|标记|担心|怀疑|存疑|质疑|纠结|讨论|说过|原文|后来|记得|作者|提醒|帮忙|帮我|找到|记下|提到|写下|[我你它他的了过着吗呢哪啥那这给有请在么是]|[^\p{Script=Han}]/gu;
+
+export type Terms = {
+	literal: string[];
+	hints: string[];
+	codes: string[];
+	dois: string[];
+	pmids: string[];
+};
+
+function words(value: string): string[] {
+	return (value.match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []).filter(
+		(word) => word.length >= 2 && !common.has(word),
+	);
+}
+
+function chinese(value: string) {
+	const result = new Set<string>();
+	for (const pattern of value.split(filler)) {
+		if (pattern.length < 2) continue;
+		if (pattern.length <= 8) result.add(pattern);
+		for (let i = 0; i + 1 < pattern.length; i++)
+			result.add(pattern.slice(i, i + 2));
+		if (result.size >= 48) break;
+	}
+	return [...result].slice(0, 48);
+}
+
+export function medicalHints(input: string) {
+	const value = searchable(input);
+	const tokens = ` ${value.replace(/[^a-z0-9-]+/g, " ")} `;
+	const extra = new Set<string>();
+	for (const [keys, suggestions] of aliases) {
+		const zh = keys.split("|"),
+			en = suggestions.toLowerCase().split("|");
+		if (zh.some((v) => value.includes(v))) {
+			for (const term of en) {
+				extra.add(term);
+				for (const word of words(term)) extra.add(word);
+			}
+		}
+		if (en.some((v) => tokens.includes(` ${v} `)))
+			for (const term of zh) extra.add(term);
+	}
+	for (const [zh, en] of Object.entries(glossary)) {
+		if (value.includes(zh))
+			for (const word of words(en.toLowerCase())) extra.add(word);
+		if (tokens.includes(` ${en.toLowerCase()} `)) extra.add(zh);
+	}
+	for (const word of relatedTerms(input)) extra.add(word.toLowerCase());
+	return [...extra].slice(0, 40);
+}
+
+export function terms(input: string, expand = true): Terms {
+	const query = searchable(input.trim());
+	const dois = [...query.matchAll(/\b10\.\d{4,9}\/[a-z0-9._;()/:+-]+/g)].map(
+		(m) => m[0].replace(/[.;,:]+$/, ""),
+	);
+	const pmids = /^\d{5,12}$/.test(query)
+		? [query]
+		: [...query.matchAll(/\b(?:pmid|pubmed)[\s:#]*(\d{1,12})\b/g)].map(
+				(m) => m[1],
+			);
+	const codes =
+		query.match(/\b(?:nct\d{8}|[a-z]{2,}[0-9]*-\d{3,}[a-z]?)\b/g) ?? [];
+	const literal = new Set([...codes, ...words(query), ...chinese(query)]);
+	const hints = expand
+		? medicalHints(input).filter((word) => !literal.has(word))
+		: [];
+	return { literal: [...literal].slice(0, 64), hints, codes, dois, pmids };
+}
+
+// Match names at word boundaries. "MET" alone must not match "methods".
+export function contains(text: string, term: string) {
+	if (/\p{Script=Han}/u.test(term)) return text.includes(term);
+	for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
+		if (
+			!/[a-z0-9]/.test(text[i - 1] ?? "") &&
+			!/[a-z0-9]/.test(text[i + term.length] ?? "")
+		)
+			return true;
+	}
+	return false;
+}
