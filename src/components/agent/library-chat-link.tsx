@@ -8,6 +8,7 @@ import { isWorkspaceWindowLabel } from "@/lib/platform/window-label";
 import { openOncologyDialogue } from "@/lib/shell/ui-store";
 import { isRemoteVaultHandle } from "@/lib/vault/remote/remote-vault";
 import { getVaultPath } from "@/lib/vault/store";
+import { closeAgentWindow } from "@/lib/workspace/agent/agent-window";
 
 export function LibraryChatLink() {
 	const vault = useVaultStore((s) => s.vaultPath);
@@ -27,7 +28,11 @@ export function LibraryChatLink() {
 			className="h-auto max-w-full whitespace-normal rounded-lg px-3 py-2.5 text-left"
 			title={t("kb.launchHint")}
 			onClick={() => {
-				if (matchesVault(vault, getVaultPath())) openOncologyDialogue(vault);
+				if (!matchesVault(vault, getVaultPath())) return;
+				// The paper reader lives in the document dock. An Agent overlay
+				// would conceal the PDF when the user follows a citation.
+				closeAgentWindow();
+				openOncologyDialogue(vault);
 			}}
 		>
 			<BookOpenText size={16} />
