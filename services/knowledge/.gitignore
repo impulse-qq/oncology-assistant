@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+.ruff_cache/
+*.pem
+.env
+*.key
+*.sqlite*
+runtime/

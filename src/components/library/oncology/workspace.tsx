@@ -33,6 +33,9 @@ import {
 import { Dialogue } from "@/lib/paper/oncology/dialogue/controller";
 import { refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { type EvidenceEntry, normalize } from "@/lib/paper/oncology/evidence";
+import { installCatalog } from "@/lib/paper/oncology/knowledge/directory";
+import { disconnected } from "@/lib/paper/oncology/knowledge/sharing";
+import { revise } from "@/lib/paper/oncology/knowledge/state";
 import { loadProfile } from "@/lib/paper/oncology/profile";
 import {
 	addEvidence,
@@ -195,6 +198,7 @@ export function OncologyWorkspace({
 	}
 	const [message, setMessage] = useState("");
 	const [profile, setProfile] = useState(loadProfile);
+	const [service, setService] = useState(disconnected);
 	const [imports, setImports] = useState<Set<string>>(new Set());
 	const [confirmRemove, setConfirmRemove] = useState("");
 	const [drafts, setDrafts] = useState(new Map<string, Draft>());
@@ -418,10 +422,16 @@ export function OncologyWorkspace({
 		/>
 	);
 	async function restore(next: Workspace) {
-		const ok = await run(() => next);
+		const ok = await run((before) => {
+			const releases = before.research?.releases;
+			return releases?.length
+				? revise(next, (d) => installCatalog({ ...d, releases }, d.catalog))
+				: next;
+		});
 		if (ok) {
 			setDrafts(new Map());
 			dialogue.clear("restored");
+			setService(disconnected());
 			select([]);
 			setTopic("");
 			setBatch(undefined);
@@ -535,6 +545,8 @@ export function OncologyWorkspace({
 								<div key={tab} className="oa-main agentero-scroll">
 									{tab === "research" && (
 										<ResearchDesk
+											service={service}
+											setService={setService}
 											state={state}
 											busy={busy}
 											run={run}
@@ -550,6 +562,7 @@ export function OncologyWorkspace({
 									)}
 									{tab === "dialogue" && (
 										<LibraryDialogue
+											service={service}
 											controller={dialogue}
 											vault={vault}
 											workspace={state}

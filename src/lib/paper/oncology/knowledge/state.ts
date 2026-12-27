@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { indexSchema, snapshotSchema } from "./directory.ts";
+import { indexSchema, releaseSchema, snapshotSchema } from "./directory.ts";
 import {
 	type Anchor,
 	checkSchema,
@@ -10,6 +10,7 @@ import {
 	vocabulary,
 } from "./lexicon.ts";
 import { relationSchema } from "./relations.ts";
+import { cursorSchema, reconcile, shareSchema } from "./sharing.ts";
 
 export function distinct<T extends { id: string }>(rows: T[]) {
 	return new Set(rows.map((row) => row.id)).size === rows.length;
@@ -21,6 +22,19 @@ export const researchSchema = z.strictObject({
 	version: z.literal(1),
 	restored: z.literal(true).optional(),
 	catalog: snapshotSchema.optional(),
+	releases: z
+		.array(releaseSchema)
+		.max(64)
+		.refine(
+			(rows) => new Set(rows.map((r) => r.authority)).size === rows.length,
+		)
+		.optional(),
+	shares: z.array(shareSchema).max(30000).refine(distinct).optional(),
+	cursors: z
+		.array(cursorSchema)
+		.max(100)
+		.refine((rows) => new Set(rows.map((r) => r.scope)).size === rows.length)
+		.optional(),
 	indexes: z
 		.array(indexSchema)
 		.max(20000)
@@ -39,7 +53,12 @@ export type Revision = (data: Research) => Research;
 export function revise<T extends Holder>(state: T, change: Revision) {
 	const data = researchOf(state);
 	const next = change(data);
-	return next === data ? state : { ...state, research: next };
+	return next === data
+		? state
+		: {
+				...state,
+				research: next.links !== data.links ? reconcile(next) : next,
+			};
 }
 
 export function personalTerm(

@@ -5,10 +5,16 @@ import { buildShelf } from "@/lib/paper/oncology/dialogue/shelf";
 import type { DeskProps } from "./common";
 import { Directory } from "./directory";
 import { PersonalLinks } from "./links";
+import { KnowledgeService } from "./service";
 import { TermLibrary } from "./terms";
 import "./desk.css";
 
-const sections = ["links.tab", "links.directory", "terms.tab"] as const;
+const sections = [
+	"links.tab",
+	"links.directory",
+	"terms.tab",
+	"team.title",
+] as const;
 export function ResearchDesk(props: DeskProps) {
 	const { t } = useTranslation("oncology");
 	const { state, library } = props;
@@ -31,6 +37,9 @@ export function ResearchDesk(props: DeskProps) {
 				))}
 			</div>
 			{state.research?.restored && <p>{t("links.restored")}</p>}
+			{section === "team.title" && (
+				<KnowledgeService {...props} shelf={shelf} />
+			)}
 			{section === "terms.tab" && <TermLibrary {...props} />}
 			{section === "links.directory" && <Directory {...props} shelf={shelf} />}
 			{section === "links.tab" && <PersonalLinks {...props} shelf={shelf} />}

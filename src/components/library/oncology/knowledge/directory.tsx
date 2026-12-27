@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { lookupIndexes, selectDirectory } from "@/lib/paper/oncology/api";
 import {
+	installCatalog,
 	pmidSchema,
 	type Snapshot,
 	updateIndexes,
@@ -103,7 +104,7 @@ export function Directory({
 		}
 	}
 	async function activate(catalog?: Snapshot) {
-		const ok = await run((s) => revise(s, (d) => ({ ...d, catalog })));
+		const ok = await run((s) => revise(s, (d) => installCatalog(d, catalog)));
 		if (ok) {
 			setPending(undefined);
 			setRemoving(false);

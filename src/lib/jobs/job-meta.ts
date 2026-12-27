@@ -21,6 +21,7 @@ export type JobUiMeta = {
 };
 
 export const JOB_UI_META = {
+	knowledgeRequest: { surface: "panel", titleKey: "oncology:team.title" },
 	zoteroMigrate: {
 		surface: "panel",
 		titleKey: "sidebar:zoteroMigrate.task",

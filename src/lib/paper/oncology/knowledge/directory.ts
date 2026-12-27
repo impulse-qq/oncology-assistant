@@ -134,7 +134,8 @@ export async function publishedSnapshot(
 	publicKey: string,
 	previous?: Snapshot,
 ): Promise<Snapshot> {
-	const key = publicKey.trim();
+	const key = publicKey.replace(/\s/g, "");
+	if (btoa(atob(key)) !== key) throw Error("Invalid signing key encoding");
 	const envelope = z
 		.strictObject({
 			manifest: z.string().min(1).max(100000),
@@ -178,4 +179,49 @@ export async function publishedSnapshot(
 	)
 		throw Error("Superseded directory");
 	return verified;
+}
+
+// These observations remain with the receiving vault, even if the active
+// directory is removed, replaced by a local file or restored from a backup.
+export const releaseSchema = z.strictObject({
+	authority: digestSchema,
+	manifest,
+});
+type Cache = { catalog?: Snapshot; releases?: z.infer<typeof releaseSchema>[] };
+
+export function observeRelease<T extends Cache>(data: T, next: Snapshot): T {
+	const sig = next.signature;
+	if (!sig) throw Error("Signed directory required");
+	const prior = data.releases?.find((r) => r.authority === sig.authority);
+	const m = sig.manifest;
+	if (
+		prior &&
+		(m.release < prior.manifest.release ||
+			(m.release === prior.manifest.release &&
+				JSON.stringify(prior.manifest) !== JSON.stringify(m)) ||
+			prior.manifest.revoked.some((id) => !m.revoked.includes(id)))
+	)
+		throw Error("Release conflict");
+	const releases = [
+		...(data.releases ?? []).filter((r) => r.authority !== sig.authority),
+		sig,
+	];
+	const old = data.catalog;
+	return {
+		...data,
+		releases,
+		catalog: old && m.revoked.includes(old.digest) ? undefined : old,
+	};
+}
+export function installCatalog<T extends Cache>(
+	data: T,
+	catalog?: Snapshot,
+): T {
+	const next = catalog?.signature ? observeRelease(data, catalog) : data;
+	if (
+		catalog &&
+		next.releases?.some((r) => r.manifest.revoked.includes(catalog.digest))
+	)
+		throw Error("Revoked directory");
+	return { ...next, catalog };
 }

@@ -4,9 +4,9 @@ use reqwest::Url;
 use serde_json::{json, Value};
 use std::time::Duration;
 
-pub fn endpoint(base: &str) -> Result<Url, AppError> {
+pub(super) fn service_base(base: &str) -> Result<Url, AppError> {
     let invalid = || AppError::message("Use an HTTPS API base URL or a loopback HTTP address");
-    let mut url = Url::parse(base.trim()).map_err(|_| invalid())?;
+    let url = Url::parse(base.trim()).map_err(|_| invalid())?;
     if !url.username().is_empty()
         || url.password().is_some()
         || url.query().is_some()
@@ -18,8 +18,13 @@ pub fn endpoint(base: &str) -> Result<Url, AppError> {
     {
         return Err(invalid());
     }
+    Ok(url)
+}
+
+pub fn endpoint(base: &str) -> Result<Url, AppError> {
+    let mut url = service_base(base)?;
     url.path_segments_mut()
-        .map_err(|_| invalid())?
+        .map_err(|_| AppError::message("Invalid model endpoint"))?
         .pop_if_empty()
         .push("chat")
         .push("completions");

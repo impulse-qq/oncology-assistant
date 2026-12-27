@@ -17,6 +17,7 @@ import {
 	abstractOf,
 	catalogDay,
 } from "@/lib/paper/oncology/dialogue/shelf";
+import type { Service } from "@/lib/paper/oncology/knowledge/sharing";
 import type { Workspace } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import type { MarkLocation } from "../reader-marks";
@@ -27,6 +28,7 @@ export type Props = {
 	workspace: Workspace;
 	library: PaperLibraryRow[];
 	profile: Profile;
+	service?: Service;
 	today: string;
 	zh: boolean;
 	busy: boolean;

@@ -69,6 +69,37 @@ pub async fn oncology_indexes(
 }
 
 #[tauri::command]
+pub async fn oncology_knowledge(
+    app: tauri::AppHandle,
+    vault_path: String,
+    base: String,
+    library: String,
+    token: String,
+    operation: oncology::knowledge::KnowledgeOp,
+    on_started: tauri::ipc::Channel<String>,
+) -> Result<Option<String>, CommandError> {
+    use crate::features::jobs::{JobCenter, JobKind, RunOutcome};
+    JobCenter::run_command(
+        app,
+        JobKind::KnowledgeRequest,
+        vault_path,
+        move |_, _, started| async move {
+            if on_started.send(started.snapshot.id.clone()).is_err() {
+                return Ok((None, RunOutcome::Cancelled));
+            }
+            tokio::select! {
+                biased;
+                _ = started.cancel_token.cancelled() => Ok((None, RunOutcome::Cancelled)),
+                response = oncology::knowledge::execute(&base, &library, &token, operation) => {
+                    Ok((Some(response?), RunOutcome::Succeeded))
+                }
+            }
+        },
+    )
+    .await
+}
+
+#[tauri::command]
 pub async fn oncology_pages(
     vault_path: String,
     path: String,

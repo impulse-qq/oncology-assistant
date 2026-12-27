@@ -82,6 +82,7 @@ export const commands = {
 	oncologySave: (vaultPath: string, revision: number, content: string, options?: InvokeOptions) => typedError<number, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_save", { vaultPath, revision, content }, options)),
 	oncologyPubmed: (query: string, start: string, end: string, options?: InvokeOptions) => typedError<Discovery_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pubmed", { query, start, end }, options)),
 	oncologyIndexes: (pmids: string[], options?: InvokeOptions) => typedError<TrialIndex[], ErrorBody_Serialize>(__TAURI_INVOKE("oncology_indexes", { pmids }, options)),
+	oncologyKnowledge: (vaultPath: string, base: string, library: string, token: string, operation: KnowledgeOp_Deserialize, onStarted: Channel<string>, options?: InvokeOptions) => typedError<string | null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_knowledge", { vaultPath, base, library, token, operation, onStarted }, options)),
 	oncologyPages: (vaultPath: string, path: string, includeOcr: boolean, options?: InvokeOptions) => typedError<PageText[], ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pages", { vaultPath, path, includeOcr }, options)),
 	oncologyLocate: (vaultPath: string, path: string, page: number, quote: string, options?: InvokeOptions) => typedError<NormRect | null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_locate", { vaultPath, path, page, quote }, options)),
 	oncologyKey: (base: string, secret: string | null, options?: InvokeOptions) => typedError<null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_key", { base, secret }, options)),
@@ -5016,7 +5017,7 @@ export type JobFocusPaperArgs = {
 	path: string,
 };
 
-export type JobKind = "parseRefs" | "parseBody" | "downloadAssets" | "recognizeMetadata" | "modelDownload" | "latexCompile" | "jevSmartHighlights" | "citationCheck" | "zoteroMigrate" | "nodeInstall" | "latexInstall" | "layoutAnalyze" | "layoutTranslate" | "import" | "citingScan" | "libraryIo" | "metadataRefresh";
+export type JobKind = "parseRefs" | "parseBody" | "downloadAssets" | "recognizeMetadata" | "modelDownload" | "latexCompile" | "jevSmartHighlights" | "citationCheck" | "knowledgeRequest" | "zoteroMigrate" | "nodeInstall" | "latexInstall" | "layoutAnalyze" | "layoutTranslate" | "import" | "citingScan" | "libraryIo" | "metadataRefresh";
 
 export type JobLane = "focus" | "normal" | "idle";
 
@@ -5424,6 +5425,12 @@ string |
 Json[] |
 /**  JSON object. */
 { [key in string]: Json };
+
+export type KnowledgeOp = KnowledgeOp_Serialize | KnowledgeOp_Deserialize;
+
+export type KnowledgeOp_Deserialize = { kind: "catalog" } | { kind: "changes"; after: number } | { kind: "publish"; event: string; id: string; pmid: string; study: string; role: string } | { kind: "withdraw"; event: string; id: string; expected: number } | { kind: "related"; pmid: string; after?: string | null; snapshot?: number | null };
+
+export type KnowledgeOp_Serialize = { kind: "catalog" } | { kind: "changes"; after: number } | { kind: "publish"; event: string; id: string; pmid: string; study: string; role: string } | { kind: "withdraw"; event: string; id: string; expected: number } | { kind: "related"; pmid: string; after: string | null; snapshot: number | null };
 
 export type LatexArtifacts = {
 	pdfPath: string,

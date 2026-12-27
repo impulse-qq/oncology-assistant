@@ -55,7 +55,7 @@ function push<T>(map: Map<string, T[]>, key: string, value: T) {
 	else map.set(key, [value]);
 }
 
-function pmid(a: Article) {
+export function pmid(a: Article) {
 	return a.ref.pmid || a.paper?.pmid || "";
 }
 
@@ -134,6 +134,7 @@ function indexPapers(shelf: Shelf, research: Research, team: TeamClue[]) {
 		if (!ambiguous.has(a))
 			for (const c of publicLinks.get(pmid(a)) ?? []) add(c);
 		for (const c of personal.get(refKey(a.ref)) ?? []) add(c);
+		if (team.length) return byStudy;
 		for (const origin of ["title", "abstract"] as const) {
 			const text = origin === "title" ? a.ref.title : abstractOf(a);
 			if (!text) continue;

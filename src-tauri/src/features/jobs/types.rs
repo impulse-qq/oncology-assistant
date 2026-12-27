@@ -126,6 +126,7 @@ define_job_kinds!(
     ],
     // Typed IPC commands own their work closure and result channel.
     command: [
+        (KnowledgeRequest, "knowledgeRequest"),
         (ZoteroMigrate, "zoteroMigrate"),
         (NodeInstall, "nodeInstall"),
         (LatexInstall, "latexInstall"),

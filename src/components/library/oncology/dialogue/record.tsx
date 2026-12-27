@@ -5,6 +5,7 @@ import { edited, type Thread } from "@/lib/paper/oncology/dialogue/session";
 import { Results } from "./lookup";
 import { ClaimField, ReviewDigest, Selected } from "./review";
 import { QueryLine, useDialogue, useLabels } from "./shared";
+import { TeamSupplements } from "./team";
 
 function DateField({ thread }: { thread: Thread }) {
 	const { today, controller } = useDialogue();
@@ -111,6 +112,7 @@ export function RelatedPanel({ thread }: { thread: Thread }) {
 							</b>
 						)}
 					</div>
+					{!!related.eligible.length && <TeamSupplements thread={thread} />}
 					{!!related.eligible.length && (
 						<Results
 							key={related.query}

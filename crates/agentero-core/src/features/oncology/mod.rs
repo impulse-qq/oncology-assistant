@@ -2,6 +2,7 @@
 //! Never write the upstream catalog or the user's notes from this module.
 pub mod clues;
 pub mod discovery;
+pub mod knowledge;
 use crate::error::AppError;
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use std::path::Path;

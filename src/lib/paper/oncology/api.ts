@@ -5,6 +5,7 @@ import type { PaperLibraryRow } from "@/lib/paper/types";
 import { callCommand } from "@/lib/platform/ipc";
 import { type Segment, segment } from "./evidence";
 import { directoryLimit, localSnapshot } from "./knowledge/directory";
+import { freeze } from "./knowledge/sharing";
 import { trialNumbers } from "./trials";
 import {
 	collect,
@@ -94,7 +95,8 @@ export async function selectBackup() {
 		...(data.research
 			? {
 					research: {
-						...data.research,
+						...freeze(data.research),
+						releases: undefined,
 						// A backup cannot establish the current status of a signed release.
 						catalog: data.research.catalog?.signature
 							? undefined
