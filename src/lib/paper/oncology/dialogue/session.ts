@@ -20,11 +20,18 @@ import {
 	type Article,
 	catalogDay,
 	type laterPapers,
+	type otherPapers,
 	type Shelf,
 } from "./shelf.ts";
 import type { Checked, Context, PdfScan, Reading } from "./sources.ts";
 
-export type Panel = "subject" | "read" | "later" | "review" | "record";
+export type Panel =
+	| "subject"
+	| "read"
+	| "later"
+	| "other"
+	| "review"
+	| "record";
 export type Step = Exclude<Panel, "subject">;
 export type Draft = Pick<
 	Question,
@@ -39,7 +46,11 @@ export type Result = {
 	scan?: PdfScan;
 	unlinked?: Question[];
 };
-export type Later = NonNullable<ReturnType<typeof laterPapers>> & Result;
+type Related = Result &
+	(
+		| ({ kind: "later" } & NonNullable<ReturnType<typeof laterPapers>>)
+		| ({ kind: "other" } & ReturnType<typeof otherPapers>)
+	);
 export type Thread = {
 	subject: PaperRef;
 	origin?: Question;
@@ -49,11 +60,12 @@ export type Thread = {
 	follow: string;
 	keywords: string;
 	laterQuery: string;
+	otherQuery: string;
 	lastTurn?: { panel: Step; text: string };
 	readingTarget?: PaperRef;
 	primaryKeywords: string;
 	reading?: Reading;
-	later?: Later;
+	related?: Related;
 	picked: Picked[];
 	confirmed: string[];
 	send: string[];
@@ -121,6 +133,7 @@ export function begin(
 		follow: "",
 		keywords,
 		primaryKeywords: keywords,
+		otherQuery: query || (saved?.text ?? "").slice(0, 500),
 		laterQuery: [query || saved?.text, subject.title]
 			.filter(Boolean)
 			.join(" ")
@@ -247,7 +260,7 @@ export function changeDraft(
 					answers: [],
 				}
 			: {}),
-		...(draft.asked !== thread.draft.asked ? { later: undefined } : {}),
+		...(draft.asked !== thread.draft.asked ? { related: undefined } : {}),
 	};
 }
 
@@ -361,6 +374,12 @@ export function intent(text: string): Step | "query" {
 		)
 	)
 		return "later";
+	if (
+		/再查一篇|跨篇查证|另查|其他论文|另一篇|另一本|其它论文|\b(?:check|search|find|look at) (?:an? |the )?(?:other|another|second|different) (?:papers?|studies|study)\b/i.test(
+			input,
+		)
+	)
+		return "other";
 	if (
 		/问\s*AI|请\s*AI|核查命题|逐条核查|\b(?:ask (?:the )?(?:ai|model)|check (?:my|this) claim)\b/i.test(
 			input,

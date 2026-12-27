@@ -228,6 +228,13 @@ export function Reading({ thread }: { thread: Thread }) {
 				)}
 				{!reading && !session.pending && <p>{t("runAgain")}</p>}
 				<Identity article={article} />
+				<button
+					type="button"
+					className="kb-link"
+					onClick={() => void controller.follow(t("phrase.other"), "other")}
+				>
+					{t("range.other")}
+				</button>
 				<QueryLine
 					placeholder={t("keywords")}
 					action={t("findAgain")}

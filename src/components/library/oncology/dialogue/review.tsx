@@ -69,6 +69,7 @@ export function ReviewDigest({ thread }: { thread: Thread }) {
 		<section className="kb-digest">
 			<h3>{t("myReviews")}</h3>
 			{(thread.panel === "later" ||
+				thread.panel === "other" ||
 				(thread.panel === "review" && thread.mode === "ask")) && (
 				<div className="kb-preserve">
 					<b>{t("claim")}</b> · {thread.draft.claim}

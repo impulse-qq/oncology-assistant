@@ -119,7 +119,7 @@ function Candidate({
 						size="sm"
 						variant="outline"
 						onClick={() =>
-							void controller.read(article.ref, thread.later?.query ?? "")
+							void controller.read(article.ref, thread.related?.query ?? "")
 						}
 					>
 						<FileSearch />

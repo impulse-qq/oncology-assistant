@@ -39,51 +39,84 @@ function DateField({ thread }: { thread: Thread }) {
 	);
 }
 
-export function LaterPanel({ thread }: { thread: Thread }) {
+export function RelatedPanel({ thread }: { thread: Thread }) {
 	const { controller } = useDialogue();
-	const { later } = thread;
+	const { related } = thread;
+	const anyTime = thread.panel === "other";
 	const t = useLabels();
 	return (
 		<div className="oa-stack">
 			<section className="kb-box">
-				<DateField thread={thread} />
-				<p>{t("dateRule")}</p>
+				<div className="oa-line">
+					{(["later", "other"] as const).map((key) => (
+						<Button
+							key={key}
+							size="sm"
+							variant="outline"
+							aria-pressed={thread.panel === key}
+							onClick={() => void controller.follow(t(`phrase.${key}`), key)}
+						>
+							{t(`range.${key}`)}
+						</Button>
+					))}
+				</div>
+				{!anyTime && <DateField thread={thread} />}
+				<p>{t(anyTime ? "anyTime" : "dateRule")}</p>
 				<QueryLine
-					value={thread.laterQuery}
-					placeholder={t("laterQuery")}
-					onChange={(value) => controller.change({ laterQuery: value })}
-					submit={() => void controller.findLater()}
-					action={t("laterFind")}
+					value={anyTime ? thread.otherQuery : thread.laterQuery}
+					placeholder={t(anyTime ? "otherQuery" : "laterQuery")}
+					onChange={(value) =>
+						controller.change(
+							anyTime ? { otherQuery: value } : { laterQuery: value },
+						)
+					}
+					submit={() => void controller.findRelated()}
+					action={t(anyTime ? "otherFind" : "laterFind")}
 					empty
 				/>
 			</section>
-			{later && (
+			{related && related.kind === thread.panel && (
 				<>
 					<ReviewDigest thread={thread} />
 					<div className="kb-box" role="status">
-						<b>
-							{t("laterCount", {
-								day: thread.draft.asked,
-								n: later.eligible.length,
-							})}
-						</b>
-						<p>
-							{t("excluded", {
-								same: later.sameDay,
-								unregistered: later.unregistered,
-								earlier: later.earlier,
-								unknown: later.unknown,
-								copies: later.duplicate,
-							})}
-						</p>
-						{!later.eligible.length ? (
-							<p>{t("noLater")}</p>
+						{related.kind === "later" ? (
+							<>
+								<b>
+									{t("laterCount", {
+										day: thread.draft.asked,
+										n: related.eligible.length,
+									})}
+								</b>
+								<p>
+									{t("excluded", {
+										same: related.sameDay,
+										unregistered: related.unregistered,
+										earlier: related.earlier,
+										unknown: related.unknown,
+										copies: related.duplicate,
+									})}
+								</p>
+								{!related.eligible.length ? (
+									<p>{t("noLater")}</p>
+								) : (
+									<p>{t("laterHint")}</p>
+								)}
+							</>
 						) : (
-							<p>{t("laterHint")}</p>
+							<b>
+								{t("otherCount", {
+									n: related.eligible.length,
+									copies: related.duplicate,
+								})}
+							</b>
 						)}
 					</div>
-					{!!later.eligible.length && (
-						<Results key={later.query} data={later} articles={later.eligible} />
+					{!!related.eligible.length && (
+						<Results
+							key={related.query}
+							data={related}
+							articles={related.eligible}
+						/>
 					)}
 				</>
 			)}

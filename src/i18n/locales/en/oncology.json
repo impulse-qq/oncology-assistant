@@ -433,11 +433,12 @@
 			"read": "What did the paper actually say?",
 			"later": "Do the papers added later address this question?",
 			"review": "Check the selected excerpts individually.",
-			"record": "Save this question and its sources for next time."
+			"record": "Save this question and its sources for next time.",
+			"other": "Check another paper in this library alongside this one."
 		},
 		"step": {
 			"read": "Read original",
-			"later": "Later papers",
+			"later": "Later and other papers",
 			"review": "Review or ask AI",
 			"record": "Save for later"
 		},
@@ -516,6 +517,14 @@
 		"skippedReviews": "Passages excluded because their sources could not be verified · {{n}}",
 		"mixedReviews": "You marked passages both for and against this claim. Compare the samples, time periods and conditions.",
 		"reviewBasis": "Expand to see each passage. Several may come from one study. Counts cannot establish a conclusion.",
-		"alsoMatched": "Also found in other passages from this paper · {{words}}"
+		"alsoMatched": "Also found in other passages from this paper · {{words}}",
+		"range": {
+			"later": "Added later",
+			"other": "Search other papers"
+		},
+		"anyTime": "No date filter. Includes abstract-only records. Keep the original paper and your selected passages. This search does not establish which came later.",
+		"otherQuery": "Search for the other paper or leave blank to browse",
+		"otherFind": "Find other papers",
+		"otherCount": "Other papers in scope · {{n}}. Excludes the original and records with matching IDs · {{copies}}."
 	}
 }

@@ -23,7 +23,7 @@ import { edited, type Thread } from "@/lib/paper/oncology/dialogue/session";
 import { Reading } from "./excerpts";
 import { FileResult } from "./file-clues";
 import { Lookup, SavedQuestions, ScopeOptions } from "./lookup";
-import { LaterPanel, RecordPanel } from "./record";
+import { RecordPanel, RelatedPanel } from "./record";
 import { ReviewDigest, ReviewPanel } from "./review";
 import {
 	DialogueContext,
@@ -139,7 +139,9 @@ function Conversation({ thread }: { thread: Thread }) {
 								variant="outline"
 								size="sm"
 								type="button"
-								aria-pressed={panel === key}
+								aria-pressed={
+									panel === key || (key === "later" && panel === "other")
+								}
 								disabled={!primary && key !== "record"}
 								onClick={() => void controller.follow(t(`phrase.${key}`), key)}
 							>
@@ -155,12 +157,16 @@ function Conversation({ thread }: { thread: Thread }) {
 				{panel === "subject" ? (
 					<p>{t("followRule")}</p>
 				) : (
-					(panel === "read" || panel === "later") && <ScopeOptions thread />
+					(panel === "read" || panel === "later" || panel === "other") && (
+						<ScopeOptions thread />
+					)
 				)}
 			</div>
 			{lastTurn && <div className="kb-me">{lastTurn.text}</div>}
 			{panel === "read" && <Reading thread={thread} />}
-			{panel === "later" && <LaterPanel thread={thread} />}
+			{(panel === "later" || panel === "other") && (
+				<RelatedPanel thread={thread} />
+			)}
 			{panel === "record" && <RecordPanel thread={thread} />}
 			{panel === "review" && <ReviewPanel thread={thread} />}
 			{panel !== "record" && panel !== "review" && picked.length > 0 && (

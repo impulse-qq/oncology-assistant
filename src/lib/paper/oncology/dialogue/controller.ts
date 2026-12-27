@@ -39,7 +39,7 @@ import {
 	type Thread,
 	toggleModel,
 } from "./session.ts";
-import { buildShelf, laterPapers, type Shelf } from "./shelf.ts";
+import { buildShelf, laterPapers, otherPapers, type Shelf } from "./shelf.ts";
 import {
 	type Context,
 	type Reader,
@@ -116,7 +116,7 @@ export class Dialogue {
 					{
 						preview: undefined,
 						...(changed
-							? { reading: undefined, later: undefined, clue: undefined }
+							? { reading: undefined, related: undefined, clue: undefined }
 							: {}),
 						...(service ? { send: [] } : {}),
 					},
@@ -228,14 +228,14 @@ export class Dialogue {
 		if (thread) {
 			this.modify({
 				reading: undefined,
-				later:
-					!catalog && thread.later
-						? { ...thread.later, scan: undefined }
+				related:
+					!catalog && thread.related
+						? { ...thread.related, scan: undefined }
 						: undefined,
 				preview: undefined,
 			});
 			if (ocr) void this.checkSaved();
-			else if (thread.panel === "later" && thread.later) void this.findLater();
+			else if (thread.panel === thread.related?.kind) void this.findRelated();
 		} else if (catalog && result?.query === input.trim()) void this.lookup();
 	}
 
@@ -332,11 +332,11 @@ export class Dialogue {
 
 	scan() {
 		const { thread, scope, result } = this.state;
-		const data = thread ? thread.later : result;
+		const data = thread ? thread.related : result;
 		if (!data?.query) return;
 		return this.run("scan", async (shelf, _, signal) => {
 			const scan = await scanDocuments(
-				thread?.later?.eligible ?? shelf.articles,
+				thread?.related?.eligible ?? shelf.articles,
 				data.query,
 				scope.expand,
 				scope.ocr,
@@ -346,7 +346,8 @@ export class Dialogue {
 				data.search.hits,
 			);
 			if (!scan || !this.available(signal)) return;
-			if (thread?.later) this.modify({ later: { ...thread.later, scan } });
+			if (thread?.related)
+				this.modify({ related: { ...thread.related, scan } });
 			else this.set({ result: { ...data, scan } });
 		});
 	}
@@ -370,7 +371,9 @@ export class Dialogue {
 	}
 
 	change(
-		values: Partial<Pick<Thread, "follow" | "ask" | "keywords" | "laterQuery">>,
+		values: Partial<
+			Pick<Thread, "follow" | "ask" | "keywords" | "laterQuery" | "otherQuery">
+		>,
 	) {
 		if (this.state.pending) return;
 		this.modify({
@@ -399,7 +402,7 @@ export class Dialogue {
 			follow: "",
 			preview: undefined,
 		});
-		if (panel === "later") return this.findLater();
+		if (panel === "later" || panel === "other") return this.findRelated();
 		if (panel === "read") {
 			const current = thread.panel === "read" && thread.readingTarget;
 			return this.read(
@@ -413,15 +416,27 @@ export class Dialogue {
 		}
 	}
 
-	findLater() {
+	findRelated() {
 		const { thread, scope } = this.state;
-		if (!thread) return;
-		const query = thread.laterQuery.trim();
+		if (!thread || (thread.panel !== "later" && thread.panel !== "other"))
+			return;
+		const anyTime = thread.panel === "other";
+		const query = (anyTime ? thread.otherQuery : thread.laterQuery).trim();
 		const day = thread.draft.asked;
-		if (!day) return this.modify({ later: undefined }, "needDate");
+		if (!anyTime && !day)
+			return this.modify({ related: undefined }, "needDate");
 		return this.run("lookup", async (shelf, env, signal) => {
-			const set = laterPapers(shelf, thread.subject, day, env.today);
-			if (!set) return this.modify({ later: undefined }, "badDate");
+			this.modify({ related: undefined });
+			if (!shelf.byRef.has(refKey(thread.subject)))
+				return this.modify({}, "missingSubject");
+			const dated =
+				day && !anyTime
+					? laterPapers(shelf, thread.subject, day, env.today)
+					: undefined;
+			if (!anyTime && !dated) return this.modify({}, "badDate");
+			const set = dated
+				? { kind: "later" as const, ...dated }
+				: { kind: "other" as const, ...otherPapers(shelf, thread.subject) };
 			const search = await searchLibrary(
 				set.eligible,
 				query,
@@ -429,7 +444,7 @@ export class Dialogue {
 				signal,
 			);
 			if (search && this.available(signal))
-				this.modify({ later: { ...set, search, query }, reading: undefined });
+				this.modify({ related: { ...set, search, query }, reading: undefined });
 		});
 	}
 

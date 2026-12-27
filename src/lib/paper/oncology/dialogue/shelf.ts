@@ -144,6 +144,27 @@ export function catalogDay(value: string) {
 	if (Number.isFinite(instant.getTime())) return dateKey(instant);
 }
 
+export function otherPapers(
+	shelf: Shelf,
+	subject: PaperRef,
+	registeredOnly = false,
+) {
+	const primary = refKey(subject);
+	const eligible: Article[] = [];
+	let duplicate = 0,
+		unregistered = 0;
+	for (const item of shelf.articles) {
+		if (refKey(item.ref) === primary) continue;
+		if (registeredOnly && !item.row) {
+			unregistered++;
+			continue;
+		}
+		if (matches(subject, item.ref)) duplicate++;
+		else eligible.push(item);
+	}
+	return { eligible, duplicate, unregistered };
+}
+
 /** Only the local registration calendar day counts. A title or publication
  * date cannot establish when the user first had access to this paper. */
 export function laterPapers(
@@ -156,25 +177,22 @@ export function laterPapers(
 	const eligible: Article[] = [];
 	let sameDay = 0,
 		unknown = 0,
-		earlier = 0,
-		unregistered = 0,
-		duplicate = 0;
-	const primary = refKey(subject);
-	for (const item of shelf.articles) {
-		if (refKey(item.ref) === primary) continue;
-		if (!item.row) {
-			unregistered++;
-			continue;
-		}
-		if (matches(subject, item.ref)) {
-			duplicate++;
-			continue;
-		}
+		earlier = 0;
+	const other = otherPapers(shelf, subject, true);
+	for (const item of other.eligible) {
+		if (!item.row) continue;
 		const added = catalogDay(item.row.added_at);
 		if (!added || added > today) unknown++;
 		else if (added === cutoff) sameDay++;
 		else if (added < cutoff) earlier++;
 		else eligible.push(item);
 	}
-	return { eligible, sameDay, earlier, unknown, unregistered, duplicate };
+	return {
+		eligible,
+		sameDay,
+		earlier,
+		unknown,
+		unregistered: other.unregistered,
+		duplicate: other.duplicate,
+	};
 }
