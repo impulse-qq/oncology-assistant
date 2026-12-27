@@ -8,23 +8,21 @@ import { trialNumbers } from "./trials";
 import {
 	collect,
 	dateKey,
+	decodeWorkspace,
 	empty,
+	encodeWorkspace,
 	linked,
 	type Paper,
 	type Topic,
 	type Workspace,
 	windowStart,
-	workspaceSchema,
 } from "./workspace";
 
 export async function load(vault: string) {
 	const data = await callCommand(() => commands.oncologyLoad(vault));
 	return {
 		revision: data.revision,
-		state:
-			data.content === null
-				? empty()
-				: workspaceSchema.parse(JSON.parse(data.content)),
+		state: data.content === null ? empty() : decodeWorkspace(data.content),
 	};
 }
 export async function persist(
@@ -32,7 +30,7 @@ export async function persist(
 	revision: number,
 	state: Workspace,
 ) {
-	const content = JSON.stringify(workspaceSchema.parse(state));
+	const content = encodeWorkspace(state);
 	return callCommand(() => commands.oncologySave(vault, revision, content));
 }
 export async function discover(topic: Topic) {
@@ -68,7 +66,7 @@ export async function selectBackup() {
 	const info = await stat(file);
 	if (!info.isFile || info.size > 64 * 1024 * 1024)
 		throw new Error("Expected a workspace backup up to 64 MiB");
-	const data = workspaceSchema.parse(JSON.parse(await readTextFile(file)));
+	const data = decodeWorkspace(await readTextFile(file));
 	// An imported file must never initiate network requests on its own.
 	return {
 		...data,

@@ -19,25 +19,54 @@ fn open() -> Result<Connection, AppError> {
     db.execute_batch(
         "CREATE TABLE IF NOT EXISTS workspaces (
         vault TEXT PRIMARY KEY, revision INTEGER NOT NULL, content TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS dialogue_notebooks (
+        vault TEXT PRIMARY KEY, revision INTEGER NOT NULL, content TEXT NOT NULL
     )",
     )?;
     Ok(db)
 }
 
 fn current(db: &Connection, vault: &str) -> Result<Snapshot, AppError> {
-    Ok(db
+    // The installed v1 desktop reads workspaces.content with a strict schema.
+    // Keep it intact and reconstruct a v2 backup from both rows in one read.
+    let Some((revision, workspace, notebook_revision, notebook)) = db
         .query_row(
-            "SELECT revision,content FROM workspaces WHERE vault=?1",
+            "SELECT w.revision,w.content,n.revision,n.content FROM workspaces w
+             LEFT JOIN dialogue_notebooks n ON w.vault=n.vault WHERE w.vault=?1",
             [vault],
             |r| {
-                Ok(Snapshot {
-                    revision: r.get(0)?,
-                    content: Some(r.get(1)?),
-                })
+                Ok((
+                    r.get::<_, u32>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, Option<u32>>(2)?,
+                    r.get::<_, Option<String>>(3)?,
+                ))
             },
         )
         .optional()?
-        .unwrap_or_default())
+    else {
+        return Ok(Snapshot::default());
+    };
+    let content = if let Some(mut notebook) = notebook {
+        // The legacy app may have edited any memo. Its writes cannot revise
+        // dates here. Explicit questions are independent of the old memos.
+        if notebook_revision != Some(revision) {
+            let mut doc: serde_json::Value = serde_json::from_str(&notebook)?;
+            let Some(fields) = doc.as_object_mut() else {
+                return Err(AppError::message("Invalid dialogue notebook"));
+            };
+            fields.insert("memoEdits".into(), serde_json::json!([]));
+            notebook = serde_json::to_string(&doc)?;
+        }
+        format!(r#"{{"version":2,"workspace":{workspace},"notebook":{notebook}}}"#)
+    } else {
+        workspace
+    };
+    Ok(Snapshot {
+        revision,
+        content: Some(content),
+    })
 }
 
 fn commit(db: &mut Connection, vault: &str, revision: u32, content: &str) -> Result<u32, AppError> {
@@ -47,12 +76,35 @@ fn commit(db: &mut Connection, vault: &str, revision: u32, content: &str) -> Res
         ));
     }
     let doc: serde_json::Value = serde_json::from_str(content)?;
-    if doc["version"].as_u64() != Some(1) || !doc["papers"].is_array() || !doc["topics"].is_array()
+    let (workspace, notebook) = if doc["version"].as_u64() == Some(2) {
+        let notebook = &doc["notebook"];
+        if !notebook["questions"].is_array() || !notebook["memoEdits"].is_array() {
+            return Err(AppError::message("Unsupported dialogue notebook"));
+        }
+        (&doc["workspace"], Some(serde_json::to_string(notebook)?))
+    } else {
+        (&doc, None)
+    };
+    if workspace["version"].as_u64() != Some(1)
+        || !workspace["papers"].is_array()
+        || !workspace["topics"].is_array()
     {
         return Err(AppError::message("Unsupported workspace format"));
     }
+    let legacy = if notebook.is_some() {
+        Some(serde_json::to_string(workspace)?)
+    } else {
+        None
+    };
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let actual = current(&tx, vault)?.revision;
+    let actual = tx
+        .query_row(
+            "SELECT revision FROM workspaces WHERE vault=?1",
+            [vault],
+            |r| r.get::<_, u32>(0),
+        )
+        .optional()?
+        .unwrap_or_default();
     if actual != revision {
         return Err(AppError::message(
             "Workspace changed in another window. Reload before saving.",
@@ -64,8 +116,18 @@ fn commit(db: &mut Connection, vault: &str, revision: u32, content: &str) -> Res
     tx.execute(
         "INSERT INTO workspaces(vault,revision,content) VALUES (?1,?2,?3)
         ON CONFLICT(vault) DO UPDATE SET revision=excluded.revision,content=excluded.content",
-        params![vault, next, content],
+        params![vault, next, legacy.as_deref().unwrap_or(content)],
     )?;
+    if let Some(body) = notebook {
+        tx.execute(
+            "INSERT INTO dialogue_notebooks(vault,revision,content) VALUES (?1,?2,?3)
+             ON CONFLICT(vault) DO UPDATE SET revision=excluded.revision,content=excluded.content",
+            params![vault, next, body],
+        )?;
+    } else {
+        // Explicit replacement by a v1 backup or deletion of the last record.
+        tx.execute("DELETE FROM dialogue_notebooks WHERE vault=?1", [vault])?;
+    }
     tx.commit()?;
     Ok(next)
 }

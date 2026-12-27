@@ -10,7 +10,10 @@ import {
 	setKey,
 } from "@/lib/paper/oncology/api";
 import { clearProfile, saveProfile } from "@/lib/paper/oncology/profile";
-import type { Workspace } from "@/lib/paper/oncology/workspace";
+import {
+	encodeWorkspace,
+	type Workspace,
+} from "@/lib/paper/oncology/workspace";
 
 export function Settings({
 	profile,
@@ -31,6 +34,9 @@ export function Settings({
 	const [waiting, setWaiting] = useState(false);
 	const [backup, setBackup] = useState<Workspace | null>(null);
 	const [status, setStatus] = useState("");
+	const hasNotebook = !!(
+		state.notebook?.questions.length || state.notebook?.memoEdits.length
+	);
 	function editProfile(next: Profile) {
 		setStatus("");
 		report("");
@@ -180,6 +186,7 @@ export function Settings({
 			<section className="oa-card">
 				<h3>{t("backup")}</h3>
 				<p>{t("scope")}</p>
+				{hasNotebook && <p>{t("notebookBackup")}</p>}
 				<div className="oa-line">
 					<Button
 						variant="outline"
@@ -190,13 +197,31 @@ export function Settings({
 								await exportText(
 									"oncology-workspace",
 									"json",
-									JSON.stringify(state),
+									encodeWorkspace(state),
 								);
 							})
 						}
 					>
 						{t("backup")}
 					</Button>
+					{hasNotebook && (
+						<Button
+							variant="outline"
+							size="sm"
+							disabled={busy || waiting}
+							onClick={() =>
+								void perform(async () => {
+									await exportText(
+										"oncology-workspace-v1",
+										"json",
+										encodeWorkspace(state, true),
+									);
+								})
+							}
+						>
+							{t("legacyBackup")}
+						</Button>
+					)}
 					<Button
 						variant="outline"
 						size="sm"
@@ -220,6 +245,12 @@ export function Settings({
 						<strong>
 							{t("replace")} ({backup.papers.length})
 						</strong>
+						<span>
+							{t("replaceQuestions", {
+								current: state.notebook?.questions.length ?? 0,
+								incoming: backup.notebook?.questions.length ?? 0,
+							})}
+						</span>
 						<Button
 							size="sm"
 							variant="destructive"

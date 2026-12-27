@@ -1,6 +1,11 @@
 import { z } from "zod";
 import type { PaperLibraryRow } from "@/lib/paper/types";
-import { inlineText, noteText } from "./markdown";
+import {
+	type Notebook,
+	notebookSchema,
+	noteEdited,
+} from "./dialogue/notebook.ts";
+import { inlineText, noteText } from "./markdown.ts";
 
 const day = z.iso.date();
 const id = z.string().min(1).max(512);
@@ -75,7 +80,36 @@ export const workspaceSchema = z
 			new Set(s.topics.map((t) => t.id)).size === s.topics.length,
 		"Duplicate identifiers",
 	);
-export type Workspace = z.infer<typeof workspaceSchema>;
+export type Workspace = z.infer<typeof workspaceSchema> & {
+	notebook?: Notebook;
+};
+const backupSchema = z
+	.object({
+		version: z.literal(2),
+		workspace: workspaceSchema,
+		notebook: notebookSchema,
+	})
+	.strict();
+
+export function decodeWorkspace(content: string): Workspace {
+	const value = JSON.parse(content);
+	if (value?.version !== 2) return workspaceSchema.parse(value);
+	const { workspace, notebook } = backupSchema.parse(value);
+	return { ...workspace, notebook };
+}
+
+export function encodeWorkspace(state: Workspace, legacy = false): string {
+	const { notebook, ...workspace } = state;
+	if (
+		legacy ||
+		!notebook ||
+		!(notebook.questions.length || notebook.memoEdits.length)
+	)
+		return JSON.stringify(workspaceSchema.parse(workspace));
+	return JSON.stringify(
+		backupSchema.parse({ version: 2, workspace, notebook }),
+	);
+}
 export type Paper = z.infer<typeof paperSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Article = Pick<
@@ -186,13 +220,21 @@ export function paperForSelection(
 }
 
 export function patchPaper(s: Workspace, paper: Paper) {
-	const exists = s.papers.some((p) => p.id === paper.id);
-	return {
+	const exists = s.papers.find((p) => p.id === paper.id);
+	const next: Workspace = {
 		...s,
 		papers: exists
 			? s.papers.map((p) => (p.id === paper.id ? paper : p))
 			: [paper, ...s.papers],
 	};
+	if ((exists?.memo ?? "") !== paper.memo) {
+		next.notebook = noteEdited(
+			s.notebook,
+			paper.id,
+			paper.memo.trim() ? dateKey() : undefined,
+		);
+	}
+	return next;
 }
 
 export function addEvidence(paper: Paper, entries: Evidence[]) {
