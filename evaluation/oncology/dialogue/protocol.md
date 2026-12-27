@@ -246,3 +246,22 @@ python "$D/batch_score.py" "$D/records/batches-serial.csv" "$WORK/current.csv"
 
 - [排序对照](records/batch-order.csv)用 `catalog`、`shown`、`combined`、`fused`、`visible`、`blend` 分别记录上述六种策略。H、F 正例 48 个目标，共 288 行。
 - [实际业务代码](records/batches-visible.csv)包含读取顺序、首批名次、最终名次、第一条的位置，以及前五名编号。两个语料组总共 108 行，其中 12 个是无答案提问。`inAll` 为空代表全部读完仍找不到。经过两次排序检验，能查到文献、能定位原句和能回答问题始终分开。
+
+### 短引文约束实验
+
+这轮在同一批题上探索，沿用 `main` 的 18 个问题、原题次序、已知论文、前两段、模型与解码参数。两组各 48 个位置。`span` 要求短引文并基于短引文给一句解读，`literal` 仅选出原文。事先固定接受条件为每编号恰好一次、精确结构、原段内连续 8–360 字符（只去首尾空白），也可对应该段合法留空。测量全部位置上的可接受引文数、切题数，以及单篇和两边均有足够内容的跨篇覆盖题数。模型耗时按每题计算。
+
+有解读的组另计引文能直接支持解读的数量。不允许引用整段里短引文之外的信息给短引文判直接支持。纯摘引只评价相关与覆盖，不把“逐字匹配”直接计为解读正确。两组都对无法解析、缺失、超长、改写另记。先评估两组共同的题目覆盖与错误，再决定是否值得增加发给模型的字段和用户核对成本。同一作者设计、标注，重复使用小样本。不能据此估算真实临床或使用准确率。
+
+```bash
+D=evaluation/oncology/dialogue
+python "$D/anchors.py" "$WORK/inputs-main.json" "$WORK/anchor-output" --dry
+# 在上述隔离的本机推理服务中运行
+python "$D/anchors.py" "$WORK/inputs-main.json" "$WORK/anchor-output"
+python "$D/anchors.py" "$WORK/inputs-main.json" "$WORK/anchor-output" --checked "$WORK/anchor-checked.json"
+python "$D/anchor_score.py" "$WORK/anchor-checked.json" "$D/records/anchors.csv"
+```
+
+共执行 36 次，累计推理约 15 分钟。详见[逐段初评与请求摘要](records/anchors.csv)。`absent` 表示逐字匹配失败，`length` 为长度不符，`invalid` 为其余结构错误，`empty` 是明确留空。`span` 的 27 条合格摘引中，直接支持解读 16 条，直接且回答了相关部分 12 条，8/18 题覆盖所需各方，跨篇 0/6。只给引文的 `literal` 有 30 段满足结构和匹配，23 段切题，10/18 题有完整覆盖，跨篇 1/6。两种方式耗时中位数分别为 25.1 秒和 15.9 秒。
+
+初评额外看完整段是否包含相冲突的限制。H05 原文在同一段提及两种抽样方式，只摘出其中一句未计为完整回答。H08 删掉完成者人数后，单看短句不能判定组别和人数同时满足。H01 只给缩写全称无法解释如何换算。`issue` 记录部分这类问题，属于本次 AI 初评，供再次检查。评分脚本只接受提问和回复摘要都匹配的原始试验记录。
