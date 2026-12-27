@@ -12,6 +12,7 @@ import {
 	verifySources,
 } from "../dialogue/sources.ts";
 import { trialNumbers } from "../trials.ts";
+import { dateKey } from "../workspace.ts";
 import type { RegistryRole } from "./directory.ts";
 import { lineage } from "./modeling/lineage.ts";
 import { acronymContext, type Relation, type ReportRole } from "./relations.ts";
@@ -127,7 +128,7 @@ function indexPapers(shelf: Shelf, research: Research, team: TeamClue[]) {
 				link: r.id,
 				role: r.role,
 				origin: "personal",
-				at: r.created.slice(0, 10),
+				at: dateKey(new Date(r.created)),
 			});
 		}
 	}

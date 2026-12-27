@@ -15,6 +15,7 @@ import {
 	withdraw,
 } from "@/lib/paper/oncology/knowledge/relations";
 import { revise } from "@/lib/paper/oncology/knowledge/state";
+import { researchTime } from "@/lib/paper/oncology/workspace";
 import { notifyError } from "@/lib/platform/notify";
 import { AnalysisFields } from "../dialogue/association";
 import { useLinks, type ViewProps } from "./common";
@@ -239,9 +240,7 @@ export function PersonalLinks(props: ViewProps) {
 						{r.role && <b>{t(`roles.${r.role}`)}</b>}
 						{r.study && <strong>{r.study}</strong>}
 						{r.retired && <b>{t("retired")}</b>}
-						<time dateTime={r.created}>
-							{new Date(r.created).toLocaleString()}
-						</time>
+						<time dateTime={r.created}>{researchTime(r.created)}</time>
 					</div>
 					<b>{r.from.title}</b>
 					{r.to && <div>→ {r.to.title}</div>}
@@ -275,7 +274,8 @@ export function PersonalLinks(props: ViewProps) {
 					)}
 					{r.retired ? (
 						<p>
-							{new Date(r.retired.at).toLocaleString()} · {r.retired.reason}
+							<time dateTime={r.retired.at}>{researchTime(r.retired.at)}</time>{" "}
+							· {r.retired.reason}
 						</p>
 					) : (
 						<Edit link={r} desk={props} />

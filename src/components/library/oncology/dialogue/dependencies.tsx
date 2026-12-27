@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import type { Picked, Thread } from "@/lib/paper/oncology/dialogue/session";
 import type { Relation } from "@/lib/paper/oncology/knowledge/relations";
 import { applies } from "@/lib/paper/oncology/knowledge/tracking";
+import { researchTime } from "@/lib/paper/oncology/workspace";
 import { useLinks } from "../knowledge/common";
 import { Comparisons } from "../knowledge/comparison";
 import { useMonitor } from "../knowledge/impact";
@@ -41,7 +42,8 @@ function Description({ link }: { link: Relation }) {
 			</div>
 			{link.analysis && <AnalysisFields analysis={link.analysis} />}
 			<small>
-				{link.created.slice(0, 10)} · {link.reason}
+				<time dateTime={link.created}>{researchTime(link.created)}</time> ·{" "}
+				{link.reason}
 			</small>
 			{link.retired && (
 				<p className="kb-warning">
@@ -69,7 +71,7 @@ export function History({ thread }: { thread: Thread }) {
 				.reverse()
 				.map((h) => (
 					<section className="kb-advice" key={JSON.stringify([h.at, h.source])}>
-						<time>{new Date(h.at).toLocaleString()}</time> ·{" "}
+						<time dateTime={h.at}>{researchTime(h.at)}</time> ·{" "}
 						{t(`direction.${h.source.review}`)}
 						<p>{h.claim}</p>
 						<small>

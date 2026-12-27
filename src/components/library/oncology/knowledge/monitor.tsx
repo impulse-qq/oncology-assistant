@@ -16,6 +16,7 @@ import {
 	watched,
 } from "@/lib/paper/oncology/knowledge/monitor";
 import { researchOf } from "@/lib/paper/oncology/knowledge/state";
+import { researchTime } from "@/lib/paper/oncology/workspace";
 import { notifyError } from "@/lib/platform/notify";
 import { type DeskProps, useLinks } from "./common";
 import { Comparisons } from "./comparison";
@@ -72,8 +73,11 @@ function Notice({
 							<p>{r.reason}</p>
 							{r.retired && (
 								<strong>
-									{l("retired")} · {r.retired.at.slice(0, 10)} ·{" "}
-									{r.retired.reason}
+									{l("retired")} ·{" "}
+									<time dateTime={r.retired.at}>
+										{researchTime(r.retired.at)}
+									</time>{" "}
+									· {r.retired.reason}
 								</strong>
 							)}
 							{r.evidence.map((s) => (

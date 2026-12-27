@@ -14,6 +14,7 @@ import {
 } from "@/lib/paper/oncology/knowledge/modeling/remote";
 import { configured } from "@/lib/paper/oncology/knowledge/sharing";
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
+import { researchTime } from "@/lib/paper/oncology/workspace";
 import { useLinks } from "../common";
 import { AnalysisFields, Highlight } from "./review";
 import { access, type Panel, RowLabel, useModel } from "./shared";
@@ -30,7 +31,7 @@ function Summary({ job }: { job: Job }) {
 				<span className="oa-badge">{t(job.mine ? "mine" : "others")}</span>
 				<small>
 					{t("expiry", {
-						date: new Date(job.expires).toLocaleString(),
+						date: researchTime(job.expires),
 						n: job.calls,
 					})}
 				</small>

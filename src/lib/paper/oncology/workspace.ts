@@ -154,6 +154,25 @@ export function dateKey(date = new Date()) {
 		String(date.getDate()).padStart(2, "0"),
 	].join("-");
 }
+// Research events are instants. Render the same local day as a reading
+// cutoff and show the offset at that instant, including across DST changes.
+// Publication dates and dated catalog snapshots remain calendar strings.
+export function researchTime(iso: string) {
+	const when = new Date(iso);
+	if (!Number.isFinite(when.getTime())) return iso;
+	const two = (n: number) => String(n).padStart(2, "0");
+	const hms = [when.getHours(), when.getMinutes(), when.getSeconds()]
+		.map(two)
+		.join(":");
+	const offset = -when.getTimezoneOffset();
+	const minutes = Math.abs(offset);
+	const zone =
+		offset === 0
+			? "UTC"
+			: `UTC${offset < 0 ? "-" : "+"}${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`;
+	return `${dateKey(when)} ${hms} ${zone}`;
+}
+
 export function shift(day: string, n: number) {
 	const date = new Date(`${day}T12:00:00Z`);
 	date.setUTCDate(date.getUTCDate() + n);

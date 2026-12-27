@@ -14,6 +14,7 @@ import { summary } from "@/lib/paper/oncology/knowledge/modeling/review";
 import { closeAttempt } from "@/lib/paper/oncology/knowledge/modeling/workflow";
 import { configured, serviceKey } from "@/lib/paper/oncology/knowledge/sharing";
 import { revise } from "@/lib/paper/oncology/knowledge/state";
+import { researchTime } from "@/lib/paper/oncology/workspace";
 import { useLinks, type ViewProps } from "../common";
 import { useRequest } from "../request";
 import { Jobs } from "./jobs";
@@ -171,9 +172,7 @@ function History({
 							<span className="oa-badge">
 								{t(run.plan.task === "catalog" ? "build" : "extract")}
 							</span>
-							<time dateTime={run.created}>
-								{new Date(run.created).toLocaleString()}
-							</time>
+							<time dateTime={run.created}>{researchTime(run.created)}</time>
 							<small>
 								{t(run.engine)} {run.model}
 							</small>

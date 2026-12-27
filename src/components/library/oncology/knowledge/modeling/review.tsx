@@ -25,6 +25,7 @@ import {
 } from "@/lib/paper/oncology/knowledge/modeling/review";
 import type { Analysis } from "@/lib/paper/oncology/knowledge/relations";
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
+import { researchTime } from "@/lib/paper/oncology/workspace";
 import { useLinks } from "../common";
 import { Impact } from "../impact";
 import { access, Label, type Panel, useModel } from "./shared";
@@ -218,8 +219,8 @@ export function CandidateCard({
 			)}
 			{c.reviews.map((v) => (
 				<p key={v.at}>
-					<time>{v.at.slice(0, 10)}</time> · {t(`status.${v.action}`)} ·{" "}
-					{v.reason}
+					<time dateTime={v.at}>{researchTime(v.at)}</time> ·{" "}
+					{t(`status.${v.action}`)} · {v.reason}
 				</p>
 			))}
 			<div className="oa-line">

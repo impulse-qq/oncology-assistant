@@ -19,6 +19,7 @@ import {
 	revise,
 	withdrawTerm,
 } from "@/lib/paper/oncology/knowledge/state";
+import { researchTime } from "@/lib/paper/oncology/workspace";
 import { senseName, useTerms } from "../dialogue/terminology";
 import type { WorkProps } from "./common";
 
@@ -142,7 +143,7 @@ export function TermLibrary({ state, busy, run }: WorkProps) {
 							<article className="oa-term" key={id}>
 								<div className="oa-line">
 									<b>{a.short}</b> {sense ? senseName(sense) : t("cleared")}{" "}
-									<time dateTime={at}>{new Date(at).toLocaleString()}</time>
+									<time dateTime={at}>{researchTime(at)}</time>
 								</div>
 								<p>
 									{a.ref.title} ·{" "}
