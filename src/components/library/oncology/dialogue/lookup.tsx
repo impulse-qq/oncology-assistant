@@ -8,8 +8,14 @@ import {
 	type Article,
 	papersWithMemos,
 } from "@/lib/paper/oncology/dialogue/shelf";
+import { additionalPapers } from "@/lib/paper/oncology/knowledge/connections";
+import { useLinks } from "../knowledge/common";
 import { Monitor } from "../knowledge/monitor";
-import { ConnectionNote, Supplements } from "./connections";
+import {
+	ConnectionNote,
+	type SupplementMode,
+	Supplements,
+} from "./connections";
 import { FileClues } from "./file-clues";
 import {
 	Identity,
@@ -347,10 +353,22 @@ export function Results({
 	const [limit, setLimit] = useState(5);
 	const hint = search.terms.hints;
 	const links = new Map(data.connections?.items.map((i) => [i.rank, i]));
+	const linkLabels = useLinks();
+	const [mode, changeMode] = useState<SupplementMode>("preview");
+	const additional = data.connections
+		? additionalPapers(data.connections, limit)
+		: undefined;
 	const body = useRef<HTMLDivElement>(null);
-	const [target, setTarget] = useState<number>();
+	const [target, setTarget] = useState<number | "pairs">();
 	useLayoutEffect(() => {
-		if (target && target <= limit) {
+		if (target === "pairs") {
+			const panel = body.current?.querySelector<HTMLElement>(
+				":scope > .oa-supplement",
+			);
+			panel?.scrollIntoView({ block: "start" });
+			panel?.focus({ preventScroll: true });
+			setTarget(undefined);
+		} else if (target && target <= limit) {
 			const row =
 				body.current?.querySelectorAll<HTMLElement>(":scope > .kb-match")[
 					target - 1
@@ -400,6 +418,20 @@ export function Results({
 					)
 				)}
 			</div>
+			{additional?.shortcut && (
+				<div className="kb-row">
+					<button
+						type="button"
+						className="kb-link"
+						onClick={() => {
+							changeMode("paired");
+							setTarget("pairs");
+						}}
+					>
+						{linkLabels("pairedLink", { n: additional.pairs.length })}
+					</button>
+				</div>
+			)}
 			{!session.thread &&
 				session.scope.personal &&
 				!search.hits.length &&
@@ -420,10 +452,12 @@ export function Results({
 					</Candidate>
 				);
 			})}
-			{data.connections && (
+			{data.connections && additional && (
 				<Supplements
 					data={data.connections}
-					visible={limit}
+					additional={additional}
+					mode={mode}
+					changeMode={changeMode}
 					reveal={(rank) => {
 						setLimit(Math.max(limit, rank));
 						setTarget(rank);

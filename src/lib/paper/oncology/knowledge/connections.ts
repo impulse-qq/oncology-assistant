@@ -179,6 +179,23 @@ function priority(item: Connection) {
 export function registeredResult(item: Connection) {
 	return item.paths.some((p) => p.other.some((c) => c.kind === "RESULT"));
 }
+// Both roles must belong to the same registration. A paper can be a
+// result for one trial and a background reference for a different trial.
+export function registeredPair(item: Connection) {
+	return item.paths.some(
+		(path) =>
+			path.primary.some((c) => c.kind === "RESULT") &&
+			path.other.some((c) => c.kind === "RESULT"),
+	);
+}
+
+export function additionalPapers(data: Connections, visible: number) {
+	const extra = data.items.filter((m) => !m.rank || m.rank > visible);
+	const pairs = extra.filter(registeredPair);
+	const folded = data.expand ? extra.slice(2) : extra;
+	return { extra, pairs, shortcut: folded.some(registeredPair) };
+}
+
 export function connected(
 	shelf: Shelf,
 	research: Research,

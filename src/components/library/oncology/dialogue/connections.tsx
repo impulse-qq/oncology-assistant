@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import {
+	type additionalPapers,
 	type Clue,
 	type Connection,
 	type Connections,
@@ -87,25 +88,39 @@ export function ConnectionNote({ item }: { item: Connection }) {
 	);
 }
 
+export type SupplementMode = "preview" | "all" | "results" | "paired";
+
 export function Supplements({
 	data,
-	visible,
+	additional,
+	mode,
+	changeMode,
 	reveal,
 }: {
 	data: Connections;
-	visible: number;
+	additional: ReturnType<typeof additionalPapers>;
+	mode: SupplementMode;
+	changeMode: (mode: SupplementMode) => void;
 	reveal: (rank: number) => void;
 }) {
 	const t = useLinks();
 	const { controller } = useDialogue();
-	const [open, setOpen] = useState(false);
-	const [only, setOnly] = useState(false);
+	const open = mode !== "preview";
 	const [limit, setLimit] = useState(8);
-	const extras = data.items.filter((i) => !i.rank || i.rank > visible);
-	const shown = only ? extras.filter(registeredResult) : extras;
-	const max = open || only ? limit : data.expand ? 2 : 0;
+	const { extra: extras, pairs } = additional;
+	const shown =
+		mode === "paired"
+			? pairs
+			: mode === "results"
+				? extras.filter(registeredResult)
+				: extras;
+	const max = open ? limit : data.expand ? 2 : 0;
 	return (
-		<section className="kb-box oa-supplement">
+		<section
+			className="kb-box oa-supplement"
+			aria-label={t("supplement")}
+			tabIndex={-1}
+		>
 			<div className="kb-row">
 				<h3>
 					<GitFork size={16} />
@@ -117,8 +132,8 @@ export function Supplements({
 						size="sm"
 						aria-expanded={open}
 						onClick={() => {
-							setOpen(!open);
-							setOnly(false);
+							changeMode(open ? "preview" : "all");
+							setLimit(8);
 						}}
 					>
 						{t(open ? "less" : "more")}
@@ -136,16 +151,25 @@ export function Supplements({
 			)}
 			{data.partial && <p className="kb-warning">{t("partial")}</p>}
 			{open && (
-				<label>
-					<input
-						type="checkbox"
-						checked={only}
-						onChange={(e) => setOnly(e.target.checked)}
-					/>
-					{t("results")}
+				<label className="oa-line">
+					{t("extraFilter")}
+					<select
+						value={mode}
+						onChange={(e) => {
+							changeMode(e.target.value as SupplementMode);
+							setLimit(8);
+						}}
+					>
+						<option value="all">{t("all")}</option>
+						<option value="results">{t("results")}</option>
+						<option value="paired">
+							{t("pairedFilter")} · {pairs.length}
+						</option>
+					</select>
 				</label>
 			)}
-			{(!data.items.length || (only && !shown.length)) && <p>{t("empty")}</p>}
+			{mode === "paired" && shown.length > 0 && <p>{t("pairNote")}</p>}
+			{(!data.items.length || (open && !shown.length)) && <p>{t("empty")}</p>}
 			{shown.slice(0, max).map((item) => (
 				<article className="oa-term" key={refKey(item.article.ref)}>
 					<h4>{item.article.ref.title}</h4>

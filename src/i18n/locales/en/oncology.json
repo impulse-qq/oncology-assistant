@@ -714,7 +714,11 @@
 		"possible": "Mapping changes for {{n}} papers in this library · {{m}} saved questions concern related studies",
 		"diffHint": "Estimated from local PMIDs and trial IDs. Up to 12 examples per group. Personal links and judgments stay unchanged.",
 		"plus": "Added",
-		"minus": "Removed"
+		"minus": "Removed",
+		"pairedLink": "View {{n}} more papers listed with this paper as trial results",
+		"pairedFilter": "Both listed as results of the same trial",
+		"pairNote": "Both papers are listed as results under one registration. Check populations and time points separately.",
+		"extraFilter": "Filter related papers"
 	},
 	"team": {
 		"title": "Knowledge service",
