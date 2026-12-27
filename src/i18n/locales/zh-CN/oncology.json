@@ -531,6 +531,10 @@
 		"personalPrompt": "原文无法还原你当时的想法。可先看本机笔记，或把问题改为作者实际报告了什么。",
 		"dismissNotice": "关闭提示",
 		"agentChoices": "点击下方操作会提交给 Agent",
-		"offlinePreview": "仅本机预览，尚未配置模型，无法发送。"
+		"offlinePreview": "仅本机预览，尚未配置模型，无法发送。",
+		"browseNotes": "浏览写过手记的 {{n}} 篇论文",
+		"noteOrder": "按手记修改日从近到远排列，日期未知的列在最后。",
+		"browseHint": "忘了原词？可以手动翻看工作台记录。下列记录未按本次问题筛选。",
+		"browseSaved": "回看之前留下的 {{n}} 条疑问"
 	}
 }

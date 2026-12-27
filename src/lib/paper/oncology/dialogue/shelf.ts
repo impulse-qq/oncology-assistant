@@ -23,6 +23,14 @@ export type Shelf = {
 	detached: Question[];
 };
 
+/** A manual reading list, independent of any relevance score. Keep undated
+ * notes at the end without guessing when a paper was read. */
+export function papersWithMemos(articles: Article[]) {
+	return articles
+		.filter((a) => a.paper?.memo.trim())
+		.sort((a, b) => (b.lastEdit ?? "").localeCompare(a.lastEdit ?? ""));
+}
+
 function reference(row: PaperLibraryRow): PaperRef {
 	return {
 		kind: "local",

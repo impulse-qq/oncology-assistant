@@ -531,6 +531,10 @@
 		"personalPrompt": "Papers cannot establish what you were thinking. Check your local notes or ask what the authors reported.",
 		"dismissNotice": "Dismiss notice",
 		"agentChoices": "Click a suggestion below to send it to the Agent",
-		"offlinePreview": "Local preview only. Sending is disabled until you configure a model."
+		"offlinePreview": "Local preview only. Sending is disabled until you configure a model.",
+		"browseNotes": "Browse papers with reading notes ({{n}})",
+		"noteOrder": "Most recently edited notes come first. Undated notes appear last.",
+		"browseHint": "Forgot the wording? Browse your workbench records below. These lists are unfiltered.",
+		"browseSaved": "Browse saved questions ({{n}})"
 	}
 }

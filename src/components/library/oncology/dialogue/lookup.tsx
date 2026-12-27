@@ -1,10 +1,13 @@
 import { ArrowRight, FileSearch, LibraryBig, NotebookPen } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Question, refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { type Match, previewText } from "@/lib/paper/oncology/dialogue/recall";
 import type { Result } from "@/lib/paper/oncology/dialogue/session";
-import type { Article } from "@/lib/paper/oncology/dialogue/shelf";
+import {
+	type Article,
+	papersWithMemos,
+} from "@/lib/paper/oncology/dialogue/shelf";
 import { FileClues } from "./file-clues";
 import {
 	Identity,
@@ -260,24 +263,69 @@ function Scan({ data, articles }: { data: Result; articles: Article[] }) {
 	);
 }
 
-function Browse({ articles }: { articles: Article[] }) {
+function Browse({
+	articles,
+	notes = false,
+}: {
+	articles: Article[];
+	notes?: boolean;
+}) {
 	const t = useLabels();
 	const [limit, setLimit] = useState(5);
+	const [open, setOpen] = useState(false);
 	if (!articles.length) return null;
 	return (
-		<details className="kb-browse">
-			<summary>{t("browse", { n: articles.length })}</summary>
-			<div className="oa-stack mt-2">
-				{articles.slice(0, limit).map((article) => (
-					<Candidate key={refKey(article.ref)} article={article} />
-				))}
-				<More
-					limit={limit}
-					total={articles.length}
-					grow={() => setLimit(limit + 10)}
-				/>
-			</div>
+		<details
+			className="kb-browse"
+			onToggle={(e) => setOpen(e.currentTarget.open)}
+		>
+			<summary>
+				{t(notes ? "browseNotes" : "browse", { n: articles.length })}
+			</summary>
+			{open && (
+				<div className="oa-stack mt-2">
+					{notes && <p>{t("noteOrder")}</p>}
+					{articles.slice(0, limit).map((article) => (
+						<Candidate key={refKey(article.ref)} article={article} />
+					))}
+					<More
+						limit={limit}
+						total={articles.length}
+						grow={() => setLimit(limit + 10)}
+					/>
+				</div>
+			)}
 		</details>
+	);
+}
+
+function Previous({ unmatched = false }: { unmatched?: boolean }) {
+	const { controller, workspace } = useDialogue();
+	const t = useLabels();
+	const { articles } = controller.shelf;
+	const memos = useMemo(() => papersWithMemos(articles), [articles]);
+	const saved = workspace.notebook?.questions ?? [];
+	if (!saved.length && !memos.length) return null;
+	return (
+		<section className="kb-section kb-previous">
+			{unmatched && <p>{t("browseHint")}</p>}
+			{saved.length > 0 &&
+				(unmatched ? (
+					<details className="kb-browse">
+						<summary>{t("browseSaved", { n: saved.length })}</summary>
+						<SavedQuestions items={saved} />
+					</details>
+				) : (
+					<>
+						<h3>
+							<NotebookPen size={16} />
+							{t("recent")}
+						</h3>
+						<SavedQuestions items={saved} />
+					</>
+				))}
+			<Browse articles={memos} notes />
+		</section>
 	);
 }
 
@@ -324,6 +372,13 @@ export function Results({
 					)
 				)}
 			</div>
+			{!session.thread &&
+				session.scope.personal &&
+				!search.hits.length &&
+				!data.unlinked?.length &&
+				!data.scan?.results.length && (
+					<Previous unmatched={search.terms.literal.length > 0} />
+				)}
 			<Scan data={data} articles={articles} />
 			{search.hits.slice(0, limit).map((hit) => (
 				<Candidate
@@ -393,21 +448,11 @@ export function Lookup() {
 					<SavedQuestions items={result.unlinked} />
 				</section>
 			)}
+			{!result && session.scope.personal && <Previous />}
 			{!result && !!shelf.articles.length && (
 				<Browse articles={shelf.articles} />
 			)}
-			{session.scope.personal &&
-				!result?.search.terms.literal.length &&
-				saved.length > 0 && (
-					<section className="kb-section">
-						<h3>
-							<NotebookPen size={16} />
-							{t("recent")}
-						</h3>
-						<SavedQuestions items={saved} />
-					</section>
-				)}
-			{!result && !saved.length && (
+			{!result && (!session.scope.personal || !saved.length) && (
 				<p className="kb-description">{t("nothingSaved")}</p>
 			)}
 		</div>
