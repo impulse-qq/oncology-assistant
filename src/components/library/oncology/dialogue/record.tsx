@@ -133,7 +133,9 @@ export function RecordPanel({ thread }: { thread: Thread }) {
 	const valid =
 		!!text.trim() && (!asked || asked <= today) && !!(origin || article);
 	const note = session.scope.personal && article?.paper?.memo?.trim();
-	const query = session.result?.query;
+	const query = thread.initial;
+	const local = thread.follow.trim() || thread.localQuestion;
+	const ask = thread.ask.trim();
 	return (
 		<div className="oa-stack">
 			<section className="kb-box">
@@ -150,9 +152,27 @@ export function RecordPanel({ thread }: { thread: Thread }) {
 						onChange={(e) => controller.edit({ text: e.currentTarget.value })}
 					/>
 				</label>
-				{!text && (query || note) && (
+				{!text && (query || note || local || ask) && (
 					<div className="oa-line">
-						{query && (
+						{ask && (
+							<button
+								type="button"
+								className="kb-link"
+								onClick={() => controller.edit({ text: ask })}
+							>
+								{t("useAsk")}
+							</button>
+						)}
+						{local && local !== ask && local !== query && (
+							<button
+								type="button"
+								className="kb-link"
+								onClick={() => controller.edit({ text: local })}
+							>
+								{t("copyLocal")}
+							</button>
+						)}
+						{query && query !== ask && (
 							<button
 								type="button"
 								className="kb-link"

@@ -17,6 +17,7 @@ import {
 	sourceKey,
 } from "@/lib/paper/oncology/dialogue/notebook";
 import {
+	asksAboutMemory,
 	currentTask,
 	type Picked,
 	reviewGroups,
@@ -366,6 +367,7 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 	const { controller, profile, settings } = useDialogue();
 	const configured = !!profile.base.trim() && !!profile.model.trim();
 	const { ask, mode, draft, send, preview, answers } = thread;
+	const local = thread.follow.trim() || thread.localQuestion;
 	const last = thread.earlierOnly ? undefined : answers[0];
 	const previous = last ? answers.slice(1) : answers;
 	const result = useRef<HTMLElement>(null);
@@ -405,14 +407,30 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 								}
 							/>
 						</label>
-						{draft.text && (
-							<button
-								type="button"
-								className="kb-link"
-								onClick={() => controller.change({ ask: draft.text })}
-							>
-								{t("copyQuestion")}
-							</button>
+						{(draft.text || local) && (
+							<div className="oa-line">
+								{draft.text && draft.text !== ask && (
+									<button
+										type="button"
+										className="kb-link"
+										onClick={() => controller.change({ ask: draft.text })}
+									>
+										{t("copyQuestion")}
+									</button>
+								)}
+								{local && local !== draft.text && local !== ask && (
+									<button
+										type="button"
+										className="kb-link"
+										onClick={() => controller.change({ ask: local })}
+									>
+										{t("copyLocal")}
+									</button>
+								)}
+							</div>
+						)}
+						{asksAboutMemory(ask) && (
+							<p className="kb-warning">{t("personalPrompt")}</p>
 						)}
 					</>
 				)}

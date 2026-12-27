@@ -58,6 +58,8 @@ export type Thread = {
 	draft: Draft;
 	panel: Panel;
 	follow: string;
+	initial: string;
+	localQuestion: string;
 	keywords: string;
 	laterQuery: string;
 	otherQuery: string;
@@ -131,6 +133,8 @@ export function begin(
 		draft: { text, claim, asked, reflection, next },
 		panel: "subject",
 		follow: "",
+		initial: query,
+		localQuestion: query,
 		keywords,
 		primaryKeywords: keywords,
 		otherQuery: query || (saved?.text ?? "").slice(0, 500),
@@ -360,6 +364,32 @@ export function chosenTexts(thread: Thread) {
 
 // Short, explicit local actions. Free text otherwise searches the selected
 // paper. No verb or prompt can confirm a write or a model request.
+export function followUp(input: string): {
+	action: Step | "query";
+	query?: string;
+} {
+	const match =
+		/^(问\s*AI|请\s*AI|ask (?:the )?(?:ai|model)|查原文|查后来入库|另查|查另一篇|find another paper|find later papers|search the text)\s*[:：]\s*(.+)$/i.exec(
+			input,
+		);
+	if (match) {
+		const prefix = match[1];
+		const query = match[2].trim();
+		if (/^(?:问|请|ask)/i.test(prefix)) return { action: "review", query };
+		if (/后来|later/i.test(prefix)) return { action: "later", query };
+		if (/另|another/i.test(prefix)) return { action: "other", query };
+		return { action: "query", query };
+	}
+	const action = intent(input);
+	return { action, query: action === "query" ? input : undefined };
+}
+
+export function asksAboutMemory(input: string) {
+	return /(?:我.*(?:上次|当时|存疑|笔记|质疑)|我的.*(?:疑问|记录)|\b(?:my (?:notes?|question|doubts?)|why (?:did|was) i|what did i)\b)/i.test(
+		input,
+	);
+}
+
 export function intent(text: string): Step | "query" {
 	const input = text.trim().replace(/[.。?？！!]+$/g, "");
 	if (
@@ -375,7 +405,7 @@ export function intent(text: string): Step | "query" {
 	)
 		return "later";
 	if (
-		/再查一篇|跨篇查证|另查|其他论文|另一篇|另一本|其它论文|\b(?:check|search|find|look at) (?:an? |the )?(?:other|another|second|different) (?:papers?|studies|study)\b/i.test(
+		/再查一篇|跨篇查证|另查|查其他论文|查另一篇|查其它论文|\b(?:check|search|find|look at) (?:an? |the )?(?:other|another|second|different) (?:papers?|studies|study)\b/i.test(
 			input,
 		)
 	)

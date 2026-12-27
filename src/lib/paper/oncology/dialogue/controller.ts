@@ -26,7 +26,7 @@ import {
 	chosenTexts,
 	currentTask,
 	type Draft,
-	intent,
+	followUp,
 	type Notice,
 	type Pending,
 	type Picked,
@@ -324,7 +324,7 @@ export class Dialogue {
 				const ref = article.ref;
 				this.set({
 					files: undefined,
-					thread: { ...begin(ref, ref.title.slice(0, 500)), clue: match },
+					thread: { ...begin(ref, ""), clue: match },
 				});
 			}
 		});
@@ -394,13 +394,21 @@ export class Dialogue {
 		if (!thread || pending) return;
 		const text = (input ?? thread.follow).trim();
 		if (!text && !step) return;
-		const action = step ?? intent(text);
+		const { action, query } = step
+			? { action: step, query: undefined }
+			: followUp(text);
 		const panel = action === "query" ? "read" : action;
+		const ask = panel === "review" && query;
 		this.modify({
 			panel,
 			lastTurn: { panel, text },
-			follow: "",
+			// Keep text that hasn't been submitted when a shortcut was clicked.
+			follow: step ? thread.follow : "",
 			preview: undefined,
+			...(query ? { localQuestion: query } : {}),
+			...(ask ? { mode: "ask", earlierOnly: true, ask } : {}),
+			...(panel === "other" && query ? { otherQuery: query } : {}),
+			...(panel === "later" && query ? { laterQuery: query } : {}),
 		});
 		if (panel === "later" || panel === "other") return this.findRelated();
 		if (panel === "read") {
@@ -408,7 +416,7 @@ export class Dialogue {
 			return this.read(
 				current || thread.subject,
 				action === "query"
-					? text
+					? (query ?? text)
 					: current
 						? thread.keywords
 						: thread.primaryKeywords,

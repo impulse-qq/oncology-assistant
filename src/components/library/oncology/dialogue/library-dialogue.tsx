@@ -121,6 +121,9 @@ function Conversation({ thread }: { thread: Thread }) {
 	const primary = controller.shelf.byRef.has(refKey(thread.subject));
 	return (
 		<div className="oa-stack">
+			{panel === "subject" && thread.initial && (
+				<div className="kb-me">{thread.initial}</div>
+			)}
 			<Subject thread={thread} />
 			<div className="kb-follow">
 				<QueryLine
@@ -221,7 +224,10 @@ export function LibraryDialogue(props: Props) {
 	const leave = (go: () => void) => {
 		if (
 			thread &&
-			(edited(thread) || thread.answers.length || thread.ask.trim())
+			(edited(thread) ||
+				thread.answers.length ||
+				thread.ask.trim() ||
+				thread.follow.trim())
 		)
 			setConfirm({ kind: "discard", go });
 		else go();
