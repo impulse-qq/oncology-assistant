@@ -39,6 +39,7 @@ export function AnalysisFields({
 				{(
 					[
 						"population",
+						"analysisSet",
 						"denominator",
 						"arm",
 						"comparison",

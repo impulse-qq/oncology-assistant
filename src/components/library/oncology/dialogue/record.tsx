@@ -2,6 +2,7 @@ import { BookmarkPlus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MAX_QUESTION, refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { edited, type Thread } from "@/lib/paper/oncology/dialogue/session";
+import { History, WatchChoice } from "./dependencies";
 import { Results } from "./lookup";
 import { ClaimField, ReviewDigest, Selected } from "./review";
 import { QueryLine, useDialogue, useLabels } from "./shared";
@@ -195,6 +196,8 @@ export function RecordPanel({ thread }: { thread: Thread }) {
 					</div>
 				)}
 				<DateField thread={thread} />
+				<WatchChoice thread={thread} />
+				<History thread={thread} />
 				<ClaimField thread={thread} />
 				<label className="kb-field">
 					<b>{t("reflection")}</b>

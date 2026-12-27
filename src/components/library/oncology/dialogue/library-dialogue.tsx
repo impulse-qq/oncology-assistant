@@ -8,7 +8,13 @@ import {
 	ShieldCheck,
 	X,
 } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import {
@@ -250,17 +256,28 @@ export function LibraryDialogue(props: Props) {
 		top.current?.querySelector(selector)?.scrollIntoView({ block: "nearest" });
 	}, [results, reading]);
 
-	const leave = (go: () => void) => {
-		if (
-			thread &&
-			(edited(thread) ||
-				thread.answers.length ||
-				thread.ask.trim() ||
-				thread.follow.trim())
-		)
-			setConfirm({ kind: "discard", go });
-		else go();
-	};
+	const leave = useCallback(
+		(go: () => void) => {
+			if (
+				thread &&
+				(edited(thread) ||
+					thread.answers.length ||
+					thread.ask.trim() ||
+					thread.follow.trim())
+			)
+				setConfirm({ kind: "discard", go });
+			else go();
+		},
+		[thread],
+	);
+	const handled = useRef<Props["resume"]>(undefined);
+	const jump = props.resume;
+	useEffect(() => {
+		if (!jump || pending || handled.current === jump) return;
+		handled.current = jump;
+		jump.consume();
+		leave(() => void controller.resumeQuestion(jump.id, jump.paper));
+	}, [jump, pending, leave, controller]);
 	const confirmRemove = () =>
 		setConfirm({ kind: "delete", go: () => void controller.remove() });
 	return (

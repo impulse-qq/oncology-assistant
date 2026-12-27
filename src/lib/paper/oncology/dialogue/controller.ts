@@ -11,7 +11,9 @@ import {
 	verifyConnections,
 	verifyRelations,
 } from "../knowledge/connections.ts";
+import { unavailable } from "../knowledge/dependencies.ts";
 import { choices, type Occurrence, vocabulary } from "../knowledge/lexicon.ts";
+import { acknowledge, type Issue, type Watch } from "../knowledge/monitor.ts";
 import {
 	type Association,
 	addRelation,
@@ -24,6 +26,14 @@ import {
 	researchOf,
 	revise,
 } from "../knowledge/state.ts";
+import {
+	applies,
+	bind,
+	savedTracking,
+	storeTracking,
+	type Tracking,
+	tracking,
+} from "../knowledge/tracking.ts";
 import type { Workspace } from "../workspace";
 import { decodeReply, prepareRequest, type Task } from "./model.ts";
 import {
@@ -145,7 +155,12 @@ export class Dialogue {
 					},
 					changed && !returning ? "updated" : undefined,
 				);
-				if (changed || returning) void this.checkSaved();
+				if (
+					changed ||
+					returning ||
+					(researched && thread.picked.some((p) => p.required))
+				)
+					void this.checkSaved();
 			}
 		}
 	}
@@ -408,9 +423,28 @@ export class Dialogue {
 			subject,
 			saved ? "" : (this.state.result?.query ?? ""),
 			saved,
+			saved &&
+				this.env?.state.research?.tracking?.find((r) => r.id === saved.id),
 		);
 		this.set({ thread, notice: article ? undefined : "missingSubject" });
 		return this.checkSaved();
+	}
+
+	async resumeQuestion(id: string, paper?: PaperRef) {
+		const saved = this.env?.state.notebook?.questions.find((q) => q.id === id);
+		if (!this.active || this.state.pending || !saved) return;
+		await this.choose(saved.subject, saved);
+		if (this.active && this.state.thread?.origin === saved && paper)
+			return this.read(paper, "");
+	}
+
+	mark(watch: Watch, item: Issue) {
+		return this.run("writing", async () => {
+			const ok = await this.ports.commit((s) =>
+				revise(s, (d) => acknowledge(d, watch, item.key, !item.read)),
+			);
+			if (!ok) this.set({ notice: "saveFailed" });
+		});
 	}
 
 	back() {
@@ -642,6 +676,76 @@ export class Dialogue {
 		this.modify(next ?? {}, next ? undefined : "limit");
 	}
 
+	watch(enabled: boolean) {
+		if (!this.state.pending) this.modify({ watch: enabled });
+	}
+
+	// An explicit change of basis is a new decision for one excerpt.
+	depend(source: Source, ids: string[]) {
+		const { thread, scope } = this.state;
+		const key = sourceKey(source);
+		const passage = thread?.picked.find((p) => sourceKey(p.source) === key);
+		if (!thread || !passage || ids.length > 8 || !thread.draft.claim.trim())
+			return;
+		return this.run("checking", async (shelf, env, signal) => {
+			const data = researchOf(env.state);
+			const selected = (data.links ?? []).filter(
+				(r) => ids.includes(r.id) && applies(r, thread.subject, source),
+			);
+			if (selected.length !== ids.length) return this.modify({}, "unverified");
+			const required = ids.length
+				? await bind(thread.subject, thread.draft.claim, source, selected)
+				: undefined;
+			const next: Thread = {
+				...thread,
+				picked: thread.picked.map((p) =>
+					p === passage
+						? { ...p, required, source: { ...p.source, review: "pending" } }
+						: p,
+				),
+			};
+			const hidden = await unavailable(
+				shelf,
+				data,
+				this.ports.read,
+				signal,
+				scope.ocr,
+				thread.subject,
+				thread.draft.claim,
+				[{ source, required }],
+			);
+			if (!this.available(signal)) return;
+			if (hidden.size) return this.modify({}, "unverified");
+			const target = next.picked.find((p) => sourceKey(p.source) === key);
+			if (!target) return;
+			const fresh =
+				scope.ocr || !source.ocr
+					? (
+							await verifySources(
+								shelf,
+								[target.source],
+								this.ports.read,
+								signal,
+							)
+						)[0]
+					: undefined;
+			if (!this.available(signal)) return;
+			if (fresh?.status !== "current" && required)
+				return this.modify({}, "unverified");
+			this.modify({
+				picked: next.picked.map((p) =>
+					p === target
+						? { ...p, ...(fresh ?? { status: "ocrOff" as const, context: "" }) }
+						: p,
+				),
+				confirmed: thread.confirmed.filter((k) => k !== key),
+				send: thread.send.filter((k) => k !== key),
+				preview: undefined,
+				answers: [],
+			});
+		});
+	}
+
 	review(source: Source, value: Review) {
 		const { thread, pending } = this.state;
 		if (!thread || pending) return;
@@ -703,9 +807,30 @@ export class Dialogue {
 					context: "",
 				});
 		}
-		const picked = thread.picked.map(
-			(p) => checked.get(sourceKey(p.source)) ?? p,
+		const blocked = await unavailable(
+			this.shelf,
+			researchOf(this.env?.state ?? {}),
+			this.ports.read,
+			signal,
+			ocr,
+			thread.subject,
+			thread.draft.claim,
+			thread.picked.filter((p) => checked.has(sourceKey(p.source))),
 		);
+		if (!this.available(signal)) return;
+		const picked = thread.picked.map((p): Picked => {
+			const id = sourceKey(p.source),
+				row = checked.get(id);
+			if (!row) return p;
+			return {
+				...row,
+				required: p.required,
+				status:
+					row.status === "current" && blocked.has(id)
+						? "dependency"
+						: row.status,
+			};
+		});
 		const current = new Set(
 			picked
 				.filter((p) => p.status === "current")
@@ -766,7 +891,9 @@ export class Dialogue {
 						preview: undefined,
 						answers: [],
 						picked: this.state.thread?.picked.map((p) =>
-							sourceKey(p.source) === key ? entry : p,
+							sourceKey(p.source) === key
+								? { ...entry, required: p.required }
+								: p,
 						),
 						send: this.state.thread?.send.filter((k) => k !== key),
 					},
@@ -879,6 +1006,10 @@ export class Dialogue {
 			const required = thread.picked.filter(
 				(p) =>
 					p.status === "current" ||
+					!!(
+						p.required &&
+						!thread.tracking?.bindings.some((b) => b.requirement === p.required)
+					) ||
 					!thread.origin?.sources.some(
 						(s) =>
 							sourceKey(s) === sourceKey(p.source) &&
@@ -893,15 +1024,49 @@ export class Dialogue {
 			if (!this.available(signal) || !verified?.valid) return;
 			this.set({ pending: "writing" });
 			let committed = question;
+			let record: Tracking | undefined;
 			const saved = await this.ports.commit((state) => {
 				const previous = state.notebook?.questions.find(
 					(q) => q.id === question.id,
 				);
-				if (previous !== thread.origin)
+				// Marking an alert read in the research desk does not revise
+				// the draft's claim or its supporting passages.
+				const prior = state.research?.tracking?.find(
+					(r) => r.id === question.id,
+				);
+				if (
+					previous !== thread.origin ||
+					state.research !== env.state.research ||
+					prior?.history !== thread.tracking?.history ||
+					prior?.bindings !== thread.tracking?.bindings ||
+					prior?.watch !== thread.tracking?.watch
+				)
 					throw new Error("Workspace changed in another window");
 				const notebook = putQuestion(state.notebook, question);
 				committed = notebook.questions[0];
-				return { ...state, notebook };
+				const bindings = verified.picked.flatMap((p, index) =>
+					p.required ? [{ index, requirement: p.required }] : [],
+				);
+				const next = savedTracking(
+					prior ?? tracking(question.id),
+					previous,
+					committed,
+					bindings,
+					!!thread.watch,
+				);
+				if (
+					!thread.tracking &&
+					!next.watch &&
+					!next.history.length &&
+					!next.bindings.length
+				)
+					return { ...state, notebook };
+				const records = storeTracking(state.research?.tracking, next);
+				record = records.find((r) => r.id === question.id);
+				return revise({ ...state, notebook }, (d) => ({
+					...d,
+					tracking: records,
+				}));
 			});
 			if (!saved) return this.set({ notice: "saveFailed" });
 			this.set({
@@ -909,8 +1074,12 @@ export class Dialogue {
 				input: "",
 				notice: "savedQuestion",
 				thread: {
-					...begin(committed.subject, "", committed),
-					picked: verified.picked,
+					...begin(committed.subject, "", committed, record),
+					picked: verified.picked.map((p, index) => ({
+						...p,
+						required: record?.bindings.find((b) => b.index === index)
+							?.requirement,
+					})),
 				},
 			});
 		});
@@ -923,7 +1092,16 @@ export class Dialogue {
 			const ok = await this.ports.commit((state) => {
 				if (state.notebook?.questions.find((q) => q.id === saved.id) !== saved)
 					throw new Error("Workspace changed in another window");
-				return { ...state, notebook: forgetQuestion(state.notebook, saved.id) };
+				const next = {
+					...state,
+					notebook: forgetQuestion(state.notebook, saved.id),
+				};
+				if (!state.research?.tracking?.some((r) => r.id === saved.id))
+					return next;
+				return revise(next, (d) => ({
+					...d,
+					tracking: d.tracking?.filter((r) => r.id !== saved.id),
+				}));
 			});
 			if (ok) this.reset("removedQuestion");
 			else this.set({ notice: "saveFailed" });

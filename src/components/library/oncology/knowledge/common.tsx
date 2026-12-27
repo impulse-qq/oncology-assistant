@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { Profile } from "@/lib/paper/oncology/api";
-import type { Source } from "@/lib/paper/oncology/dialogue/notebook";
+import type { PaperRef, Source } from "@/lib/paper/oncology/dialogue/notebook";
 import type { Shelf } from "@/lib/paper/oncology/dialogue/shelf";
 import type { Service } from "@/lib/paper/oncology/knowledge/sharing";
 import type { Workspace } from "@/lib/paper/oncology/workspace";
@@ -22,6 +22,7 @@ export type DeskProps = WorkProps & {
 	current: () => boolean;
 	modelSources?: Source[];
 	back?: () => void;
+	resume?: (id: string, paper?: PaperRef) => void;
 	settings?: () => void;
 	openSource?: (
 		row: PaperLibraryRow,

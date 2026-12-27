@@ -51,6 +51,7 @@ async function match(q: TeamQuery, page: TeamPage, signal: AbortSignal) {
 		q.read,
 		signal,
 		q.ocr,
+		q.research,
 	);
 	const allowed = (id: string) => {
 		const s = own.get(id);

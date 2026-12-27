@@ -31,7 +31,11 @@ import {
 	searchFiles,
 } from "@/lib/paper/oncology/api";
 import { Dialogue } from "@/lib/paper/oncology/dialogue/controller";
-import { refKey, type Source } from "@/lib/paper/oncology/dialogue/notebook";
+import {
+	type PaperRef,
+	refKey,
+	type Source,
+} from "@/lib/paper/oncology/dialogue/notebook";
 import { type EvidenceEntry, normalize } from "@/lib/paper/oncology/evidence";
 import { installCatalog } from "@/lib/paper/oncology/knowledge/directory";
 import { disconnected } from "@/lib/paper/oncology/knowledge/sharing";
@@ -199,6 +203,11 @@ export function OncologyWorkspace({
 	const [message, setMessage] = useState("");
 	const [profile, setProfile] = useState(loadProfile);
 	const [service, setService] = useState(disconnected);
+	const [resume, setResume] = useState<{
+		id: string;
+		paper?: PaperRef;
+		consume: () => void;
+	}>();
 	const [modelSources, setModelSources] = useState<Source[]>();
 	const [imports, setImports] = useState<Set<string>>(new Set());
 	const [confirmRemove, setConfirmRemove] = useState("");
@@ -434,6 +443,7 @@ export function OncologyWorkspace({
 			dialogue.clear("restored");
 			setService(disconnected());
 			setModelSources(undefined);
+			setResume(undefined);
 			select([]);
 			setTopic("");
 			setBatch(undefined);
@@ -547,6 +557,14 @@ export function OncologyWorkspace({
 								<div key={tab} className="oa-main agentero-scroll">
 									{tab === "research" && (
 										<ResearchDesk
+											resume={(id, paper) => {
+												setResume({
+													id,
+													paper,
+													consume: () => setResume(undefined),
+												});
+												go("dialogue");
+											}}
 											modelSources={modelSources}
 											back={() => go("dialogue")}
 											settings={() => go("settings")}
@@ -571,6 +589,7 @@ export function OncologyWorkspace({
 									)}
 									{tab === "dialogue" && (
 										<LibraryDialogue
+											resume={resume}
 											modelSources={(sources) => {
 												setModelSources(sources);
 												go("research");

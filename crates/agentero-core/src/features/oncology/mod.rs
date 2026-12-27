@@ -80,10 +80,29 @@ fn current(db: &Connection, vault: &str) -> Result<Snapshot, AppError> {
         if research_revision != Some(revision) {
             // An older client edited the base without the research records.
             let mut value: serde_json::Value = serde_json::from_str(&research)?;
-            value
+            let fields = value
                 .as_object_mut()
-                .ok_or_else(|| AppError::message("Invalid research log"))?
-                .insert("restored".into(), serde_json::Value::Bool(true));
+                .ok_or_else(|| AppError::message("Invalid research log"))?;
+            fields.insert("restored".into(), serde_json::Value::Bool(true));
+            if fields
+                .get("catalog")
+                .is_some_and(|c| c.get("signature").is_some())
+            {
+                fields.remove("catalog");
+            }
+            // The cursor belongs to the revision that was acknowledged.
+            // Keep withdrawal tombstones and require explicit reconciliation.
+            fields.remove("cursors");
+            if let Some(shares) = fields.get_mut("shares").and_then(|s| s.as_array_mut()) {
+                for share in shares {
+                    if let Some(row) = share.as_object_mut() {
+                        if row.get("phase").and_then(|s| s.as_str()) != Some("withdrawn") {
+                            row.insert("phase".into(), serde_json::json!("checking"));
+                            row.insert("seq".into(), serde_json::json!(0));
+                        }
+                    }
+                }
+            }
             research = serde_json::to_string(&value)?;
         }
         format!(r#"{{"version":3,"base":{content},"research":{research}}}"#)

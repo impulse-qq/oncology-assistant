@@ -26,6 +26,7 @@ import {
 	type Thread,
 } from "@/lib/paper/oncology/dialogue/session";
 import { AssociationForm } from "./association";
+import { Dependencies } from "./dependencies";
 import { ContextText, Location, Tag } from "./excerpts";
 import { useDialogue, useLabels } from "./shared";
 import { CheckedTerms } from "./terminology";
@@ -136,7 +137,7 @@ function Judge({ thread, item }: { thread: Thread; item: Picked }) {
 				{t("myCheck")}
 				<select
 					disabled={!canReview}
-					value={source.review}
+					value={item.status === "dependency" ? "pending" : source.review}
 					onChange={(e) => controller.review(source, e.target.value as Review)}
 				>
 					{reviews.map((value) => (
@@ -194,6 +195,7 @@ function Chosen({
 			{item.status === "current" && <CheckedTerms item={item} />}
 			<ContextText item={item} />
 			{source.ocr && <p>{t("ocrHint")}</p>}
+			<Dependencies thread={thread} item={item} />
 			{(!!thread.draft.claim.trim() || (review && thread.mode === "check")) && (
 				<Judge item={item} thread={thread} />
 			)}

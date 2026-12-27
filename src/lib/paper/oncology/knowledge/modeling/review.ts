@@ -15,6 +15,7 @@ import {
 	sourceAt,
 } from "./contract.ts";
 import { decide, validate } from "./decide.ts";
+import { uses } from "./lineage.ts";
 import { checkPlan, type LibraryAccess, replaceRun } from "./workflow.ts";
 
 export type Vote = {
@@ -55,7 +56,11 @@ export function effects(data: Research, c: Candidate) {
 		data.extractions?.filter((r) =>
 			r.plan.bindings.some((b) => b.candidate === c.id),
 		) ?? [];
-	const related = dependent.flatMap((r) => r.candidates.filter(accepted));
+	const related = dependent.flatMap((r) =>
+		r.candidates.filter(
+			(row) => accepted(row) && uses(r, row).some((b) => b.candidate === c.id),
+		),
+	);
 	const links = [c, ...related].flatMap((c) => c.reviews[0]?.link ?? []);
 	return { runs: dependent.length, decisions: related.length, links };
 }
@@ -192,8 +197,17 @@ export async function reviewCandidate(
 		const { term, link } = candidate.reviews[0];
 		if (term && data.terms.some((t) => t.id === term && !t.withdrawn))
 			next = withdrawTerm(next, term);
-		if (link && next.links?.some((r) => r.id === link && !r.retired))
-			next = { ...next, links: withdraw(next.links, link, v.reason) };
+		const targets = new Set([
+			...effects(data, candidate).links,
+			...(link ? [link] : []),
+		]);
+		if (targets.size && next.links) {
+			let links = next.links;
+			for (const id of targets)
+				if (links.some((r) => r.id === id && !r.retired))
+					links = withdraw(links, id, v.reason);
+			next = { ...next, links };
+		}
 	} else {
 		if (candidate.reviews.length) throw Error("Candidate already reviewed");
 		if (v.action === "approve") {

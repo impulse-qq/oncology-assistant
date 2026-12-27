@@ -12,6 +12,7 @@ import {
 import { runsSchema } from "./modeling/contract.ts";
 import { relationSchema } from "./relations.ts";
 import { cursorSchema, reconcile, shareSchema } from "./sharing.ts";
+import { trackingSchema } from "./tracking.ts";
 
 export function distinct<T extends { id: string }>(rows: T[]) {
 	return new Set(rows.map((row) => row.id)).size === rows.length;
@@ -42,6 +43,7 @@ export const researchSchema = z.strictObject({
 		.max(20000)
 		.refine((rows) => new Set(rows.map((r) => r.pmid)).size === rows.length)
 		.optional(),
+	tracking: z.array(trackingSchema).max(5000).refine(distinct).optional(),
 	links: z.array(relationSchema).max(15000).refine(distinct).optional(),
 	terms: z.array(termSchema).max(2000).refine(distinct),
 	checks: z.array(checkSchema).max(30000).refine(distinct),

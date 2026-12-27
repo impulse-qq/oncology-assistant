@@ -2,10 +2,13 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { buildShelf } from "@/lib/paper/oncology/dialogue/shelf";
+import { acknowledge } from "@/lib/paper/oncology/knowledge/monitor";
+import { revise } from "@/lib/paper/oncology/knowledge/state";
 import type { DeskProps } from "./common";
 import { Directory } from "./directory";
 import { PersonalLinks } from "./links";
 import { Modeling } from "./modeling/workbench";
+import { Monitor } from "./monitor";
 import { KnowledgeService } from "./service";
 import { TermLibrary } from "./terms";
 import "./desk.css";
@@ -13,6 +16,7 @@ import "./desk.css";
 const sections = [
 	"links.tab",
 	"modeling.title",
+	"monitor.tab",
 	"links.directory",
 	"terms.tab",
 	"team.title",
@@ -42,6 +46,16 @@ export function ResearchDesk(props: DeskProps) {
 			</div>
 			{state.research?.restored && <p>{t("links.restored")}</p>}
 			{section === "modeling.title" && <Modeling {...props} shelf={shelf} />}
+			{section === "monitor.tab" && (
+				<Monitor
+					{...props}
+					mark={(watch, item) =>
+						void props.run((s) =>
+							revise(s, (d) => acknowledge(d, watch, item.key, !item.read)),
+						)
+					}
+				/>
+			)}
 			{section === "team.title" && (
 				<KnowledgeService {...props} shelf={shelf} />
 			)}

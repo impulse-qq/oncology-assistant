@@ -9,6 +9,7 @@ import { type Article, abstractOf, type Shelf } from "../dialogue/shelf.ts";
 import { type Reader, verifySources } from "../dialogue/sources.ts";
 import { trialNumbers } from "../trials.ts";
 import type { RegistryRole } from "./directory.ts";
+import { lineage } from "./modeling/lineage.ts";
 import { acronymContext, type Relation, type ReportRole } from "./relations.ts";
 import type { Research } from "./state.ts";
 
@@ -257,6 +258,7 @@ export async function verifyRelations(
 	read: Reader,
 	signal: AbortSignal,
 	ocr: boolean,
+	data?: Research,
 ) {
 	const current = new Set<string>();
 	const sources = new Map<string, Source>();
@@ -266,8 +268,15 @@ export async function verifyRelations(
 			shelf.byRef.has(refKey(link.from)) &&
 			(!link.to || shelf.byRef.has(refKey(link.to))),
 	);
-	for (const r of live)
-		for (const s of r.evidence) if (!s.ocr || ocr) sources.set(sourceKey(s), s);
+	const proof =
+		live.some((r) => r.candidate) && data ? lineage(data) : undefined;
+	const material = new Map<string, Source[]>();
+	for (const r of live) {
+		const rows = r.candidate ? proof?.evidence(r) : r.evidence;
+		if (!rows || rows.some((s) => s.ocr && !ocr)) continue;
+		material.set(r.id, rows);
+		for (const s of rows) sources.set(sourceKey(s), s);
+	}
 	const checked = await verifySources(
 		shelf,
 		[...sources.values()],
@@ -276,12 +285,16 @@ export async function verifyRelations(
 	);
 	const valid = new Set(
 		checked
-			.filter((c) => c.status === "current")
+			.filter(
+				(c) =>
+					c.status === "current" && !c.inReferences && c.offset !== undefined,
+			)
 			.map((c) => sourceKey(c.source)),
 	);
 	if (!signal.aborted)
 		for (const r of live)
-			if (r.evidence.every((s) => valid.has(sourceKey(s)))) current.add(r.id);
+			if (material.get(r.id)?.every((s) => valid.has(sourceKey(s))))
+				current.add(r.id);
 	return current;
 }
 
@@ -297,7 +310,14 @@ export async function verifyConnections(
 	if (!used.size) return result;
 	const links = research.links?.filter((r) => used.has(r.id)) ?? [];
 	const batch = links.slice(0, 100);
-	const valid = await verifyRelations(shelf, batch, read, signal, ocr);
+	const valid = await verifyRelations(
+		shelf,
+		batch,
+		read,
+		signal,
+		ocr,
+		research,
+	);
 	const visible = (c: Clue) => !c.link || valid.has(c.link);
 	const items = result.items.flatMap((m) => {
 		const direct = m.direct.filter((r) => valid.has(r.id));

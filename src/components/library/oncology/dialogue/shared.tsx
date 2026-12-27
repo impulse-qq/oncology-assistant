@@ -30,6 +30,7 @@ export type Props = {
 	profile: Profile;
 	service?: Service;
 	modelSources?: (sources: Source[]) => void;
+	resume?: { id: string; paper?: PaperRef; consume: () => void };
 	today: string;
 	zh: boolean;
 	busy: boolean;

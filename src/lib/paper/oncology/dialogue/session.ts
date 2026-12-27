@@ -4,6 +4,7 @@ import type {
 	FileClue_Serialize as FileClue,
 } from "@/generated/bindings";
 import type { Connections } from "../knowledge/connections.ts";
+import type { Requirement, Tracking } from "../knowledge/tracking.ts";
 import { matches } from "../workspace.ts";
 import type { Answer, Request, Suggestion, Task } from "./model.ts";
 import {
@@ -39,7 +40,13 @@ export type Draft = Pick<
 	"text" | "asked" | "claim" | "reflection" | "next"
 >;
 export type Picked = Context & {
-	status: Checked["status"] | "checking" | "unchecked" | "ocrOff";
+	status:
+		| Checked["status"]
+		| "checking"
+		| "unchecked"
+		| "ocrOff"
+		| "dependency";
+	required?: Requirement;
 };
 export type Result = {
 	query: string;
@@ -56,6 +63,8 @@ type Related = Result &
 export type Thread = {
 	subject: PaperRef;
 	origin?: Question;
+	tracking?: Tracking;
+	watch?: boolean;
 	clue?: FileClue;
 	draft: Draft;
 	panel: Panel;
@@ -127,12 +136,15 @@ export function begin(
 	subject: PaperRef,
 	query: string,
 	saved?: Question,
+	tracking?: Tracking,
 ): Thread {
 	const { text, claim, asked, reflection, next } = saved ?? blank;
 	const keywords = query || (saved?.text ?? subject.title).slice(0, 500);
 	return {
 		subject,
 		origin: saved,
+		tracking,
+		watch: tracking?.watch ?? false,
 		draft: { text, claim, asked, reflection, next },
 		panel: "subject",
 		follow: "",
@@ -146,7 +158,9 @@ export function begin(
 			.join(" ")
 			.slice(0, 500),
 		picked:
-			saved?.sources.map((source) => ({
+			saved?.sources.map((source, index) => ({
+				required: tracking?.bindings.find((b) => b.index === index)
+					?.requirement,
 				source,
 				context: "",
 				status: "checking" as const,
@@ -237,12 +251,18 @@ export function edited(thread: Thread) {
 		)
 	)
 		return true;
-	if (thread.picked.length !== (saved?.sources.length ?? 0)) return true;
-	return thread.picked.some(({ source }, i) => {
+	if (
+		!!thread.watch !== !!thread.tracking?.watch ||
+		thread.picked.length !== (saved?.sources.length ?? 0)
+	)
+		return true;
+	return thread.picked.some(({ source, required }, i) => {
 		const old = saved?.sources[i];
 		return (
 			!old ||
 			sourceKey(old) !== sourceKey(source) ||
+			required !==
+				thread.tracking?.bindings.find((b) => b.index === i)?.requirement ||
 			old.review !== source.review
 		);
 	});
@@ -262,6 +282,8 @@ export function changeDraft(
 					confirmed: [],
 					picked: thread.picked.map((p) => ({
 						...p,
+						required: undefined,
+						status: p.status === "dependency" ? ("current" as const) : p.status,
 						source: { ...p.source, review: "pending" as const },
 					})),
 					answers: [],

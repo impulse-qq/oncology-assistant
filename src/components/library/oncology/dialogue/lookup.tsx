@@ -8,6 +8,7 @@ import {
 	type Article,
 	papersWithMemos,
 } from "@/lib/paper/oncology/dialogue/shelf";
+import { Monitor } from "../knowledge/monitor";
 import { ConnectionNote, Supplements } from "./connections";
 import { FileClues } from "./file-clues";
 import {
@@ -440,7 +441,16 @@ export function Results({
 }
 
 export function Lookup() {
-	const { controller, session, workspace, libraryTab } = useDialogue();
+	const {
+		controller,
+		session,
+		workspace,
+		libraryTab,
+		vault,
+		library,
+		today,
+		busy,
+	} = useDialogue();
 	const t = useLabels();
 	const { shelf } = controller;
 	const { input, result } = session;
@@ -471,6 +481,18 @@ export function Lookup() {
 					)}
 				</div>
 			</section>
+			{session.scope.personal && !result && (
+				<Monitor
+					compact
+					state={workspace}
+					vault={vault}
+					library={library}
+					today={today}
+					busy={busy}
+					resume={(id, paper) => void controller.resumeQuestion(id, paper)}
+					mark={(watch, item) => void controller.mark(watch, item)}
+				/>
+			)}
 			{session.scope.personal && <FileClues />}
 			{!shelf.articles.length && (
 				<div className="kb-box">

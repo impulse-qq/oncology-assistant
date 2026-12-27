@@ -35,7 +35,7 @@ export const changeSchema = z.strictObject({
 	reason: z.string().trim().min(1).max(1000),
 });
 
-export const analysisSchema = z.strictObject({
+export const extractedAnalysis = z.strictObject({
 	arm: z.string().trim().max(240),
 	comparison: z.string().trim().max(240),
 	population: z.string().trim().max(240),
@@ -43,6 +43,9 @@ export const analysisSchema = z.strictObject({
 	unit: z.string().trim().max(60),
 	timepoint: z.string().trim().max(120),
 	endpoint: z.string().trim().max(240),
+});
+export const analysisSchema = extractedAnalysis.extend({
+	analysisSet: z.string().trim().max(240).optional(),
 });
 export type Analysis = z.infer<typeof analysisSchema>;
 

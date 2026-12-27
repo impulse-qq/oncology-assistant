@@ -140,6 +140,7 @@ function Outbox({
 				(path, ocr) => readPages(vault, path, ocr),
 				signal,
 				true,
+				data,
 			);
 			if (signal.aborted || !current()) return;
 			if (!valid.has(link.id)) {
@@ -295,7 +296,14 @@ export function KnowledgeService(desk: ViewProps) {
 		if (await run((s) => revise(s, (d) => observeRelease(d, next)))) show(next);
 	}
 	async function install(snapshot: Snapshot) {
-		if (await run((s) => revise(s, (d) => installCatalog(d, snapshot))))
+		if (
+			await run((s) =>
+				revise(s, (d) => ({
+					...installCatalog(d, snapshot),
+					restored: snapshot.signature ? undefined : d.restored,
+				})),
+			)
+		)
 			show(undefined);
 	}
 	return (

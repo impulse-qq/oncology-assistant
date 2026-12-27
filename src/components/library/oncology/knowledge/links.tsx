@@ -18,6 +18,8 @@ import { notifyError } from "@/lib/platform/notify";
 import { AnalysisFields } from "../dialogue/association";
 import { useLinks, type ViewProps } from "./common";
 
+import { Impact } from "./impact";
+
 function Edit({ link, desk }: { link: Relation; desk: ViewProps }) {
 	const t = useLinks();
 	const [mode, setMode] = useState<"revision" | "revoke">();
@@ -100,6 +102,7 @@ function Edit({ link, desk }: { link: Relation; desk: ViewProps }) {
 		);
 	return (
 		<fieldset disabled={pending || desk.busy} className="oa-stack">
+			<Impact state={state} ids={[link.id]} />
 			{mode === "revision" && (
 				<>
 					<label>

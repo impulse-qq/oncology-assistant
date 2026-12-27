@@ -22,6 +22,7 @@ import {
 import type { Analysis } from "@/lib/paper/oncology/knowledge/relations";
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
 import { useLinks } from "../common";
+import { Impact } from "../impact";
 import { access, Label, type Panel, useModel } from "./shared";
 
 export function Highlight({ text, span }: { text: string; span: string }) {
@@ -271,7 +272,10 @@ export function CandidateCard({
 					)}
 					{!decision && !canApprove(c) && <p>{t("locked")}</p>}
 					{impact && (
-						<p>{t("impacts", { n: impact.runs, m: impact.decisions })}</p>
+						<>
+							<p>{t("impacts", { n: impact.runs, m: impact.decisions })}</p>
+							<Impact state={desk.state} ids={impact.links} />
+						</>
 					)}
 					{(!decision || impact) && (
 						<>

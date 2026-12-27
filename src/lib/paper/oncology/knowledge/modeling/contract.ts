@@ -5,7 +5,10 @@ import {
 	sourceSchema,
 } from "../../dialogue/notebook.ts";
 import { digestSchema } from "../directory.ts";
-import { analysisSchema, reportRole } from "../relations.ts";
+import {
+	extractedAnalysis as analysisSchema,
+	reportRole,
+} from "../relations.ts";
 
 // The release is part of each immutable run. Changing a validator, source
 // normalizer or demonstration requires a new version, even for local runs.

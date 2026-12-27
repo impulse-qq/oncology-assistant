@@ -175,3 +175,110 @@
 	color: light-dark(#931720, #ffc6be);
 	background: light-dark(#ffebe9, #541b1d);
 }
+
+.oa-impact,
+.kb-dependency,
+.oa-monitor,
+.oa-notice {
+	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	font-size: 13px;
+	line-height: 1.6;
+}
+.oa-impact summary,
+.kb-dependency summary,
+.oa-notice summary {
+	cursor: pointer;
+	color: var(--oa-accent);
+	font-weight: 600;
+	padding-block: 6px;
+}
+.oa-notice {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 6px;
+	padding: 12px 14px;
+	border: 1px solid var(--oa-border);
+	border-inline-start: 3px solid var(--oa-accent);
+	border-radius: 8px;
+}
+.oa-notice[data-read="true"] {
+	border-inline-start-color: var(--oa-border);
+}
+.oa-monitor h3,
+.oa-monitor .oa-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.oa-monitor fieldset {
+	min-width: 0;
+}
+.oa-monitor small {
+	color: var(--muted-foreground);
+	font-size: 12px;
+}
+.oa-notice blockquote,
+.oa-impact blockquote {
+	margin-block: 6px;
+	padding-inline-start: 12px;
+	border-inline-start: 2px solid var(--oa-border);
+	white-space: pre-wrap;
+}
+.oa-monitor .oa-line input[type="checkbox"] {
+	flex: none;
+}
+.oa-monitor .oa-notice p {
+	margin: 0;
+}
+.oa-monitor button {
+	white-space: normal;
+	height: auto;
+	min-height: 30px;
+}
+
+.oa-comparison {
+	margin-block: 4px;
+	overflow-wrap: anywhere;
+}
+.oa-comparison > summary {
+	color: var(--oa-accent);
+	font-weight: 600;
+	cursor: pointer;
+}
+.oa-comparison table {
+	width: 100%;
+	table-layout: fixed;
+	margin-block: 10px;
+	font-size: 13px;
+}
+.oa-comparison :is(th, td) {
+	border: 1px solid var(--oa-border);
+	padding: 6px 8px;
+	vertical-align: top;
+	text-align: start;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.oa-comparison th:first-child {
+	width: 26%;
+}
+.oa-comparison select {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+}
+.oa-comparison tbody small {
+	display: block;
+	font-size: 12px;
+	font-weight: 400;
+}
+.oa-comparison tr[data-result="partial"] {
+	color: var(--muted-foreground);
+}
+.oa-comparison tr[data-result="different"] {
+	background: var(--oa-fill);
+	font-weight: 600;
+}

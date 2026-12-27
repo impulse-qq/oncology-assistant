@@ -9,6 +9,7 @@ import {
 	registeredResult,
 } from "@/lib/paper/oncology/knowledge/connections";
 import { useLinks } from "../knowledge/common";
+import { Comparisons } from "../knowledge/comparison";
 import { Identity, More, useDialogue } from "./shared";
 
 function Evidence({
@@ -48,6 +49,13 @@ function Evidence({
 
 export function ConnectionNote({ item }: { item: Connection }) {
 	const t = useLinks();
+	const { workspace, session } = useDialogue();
+	const ids = new Set(
+		item.paths.flatMap((p) =>
+			[...p.primary, ...p.other].map((c) => c.link).filter(Boolean),
+		),
+	);
+	const primary = session.thread?.subject;
 	return (
 		<div className="oa-connection">
 			<div className="kb-meta">
@@ -68,6 +76,13 @@ export function ConnectionNote({ item }: { item: Connection }) {
 					</div>
 				</div>
 			))}
+			{primary && ids.size > 0 && (
+				<Comparisons
+					subject={primary}
+					related={item.article.ref}
+					links={workspace.research?.links?.filter((r) => ids.has(r.id)) ?? []}
+				/>
+			)}
 		</div>
 	);
 }
