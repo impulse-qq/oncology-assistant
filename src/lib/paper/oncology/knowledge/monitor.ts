@@ -124,44 +124,66 @@ export async function scanChanges(
 	for (const [study, id, role] of directory?.directory.registry ?? [])
 		if (role === "RESULT") add(registry, id, study);
 	const records = new Map((data.links ?? []).map((l) => [l.id, l]));
-	const relevant = new Set<string>();
-	const studies = new Set<string>();
-	const needs = new Set<string>();
-	const missing = new Set<string>();
+
+	// Index questions by their own evidence. A PDF-only link must not make
+	// every other question on its page appear incompletely checked.
+	type Index = Map<string, Set<string>>;
+	const origins: Index = new Map(),
+		cited: Index = new Map(),
+		studies: Index = new Map(),
+		needs: Index = new Map();
+	function index(map: Index, key: string, id: string) {
+		const values = map.get(key) ?? new Set<string>();
+		values.add(id);
+		map.set(key, values);
+	}
+	const missing = new Set<string>(),
+		limited = new Set<string>();
 	const originals = new Map<string, Source>();
 	for (const { question: q, record } of batch) {
 		const target = refKey(q.subject);
-		relevant.add(target);
+		index(cited, target, q.id);
 		const origin = shelf.byRef.get(target);
-		if (origin && !ambiguous.has(origin))
-			for (const id of registry.get(pmid(origin)) ?? []) studies.add(id);
+		if (origin && !ambiguous.has(origin) && q.asked && q.asked <= today) {
+			index(origins, target, q.id);
+			for (const id of registry.get(pmid(origin)) ?? [])
+				index(studies, id, q.id);
+		}
 		for (const s of q.sources) {
-			relevant.add(refKey(s.ref));
+			index(cited, refKey(s.ref), q.id);
 			if (allowed(s, options)) originals.set(sourceKey(s), s);
 			else missing.add(q.id);
 		}
+		// Explicit dependencies go first if the verification cap is reached.
 		for (const b of record.bindings)
-			for (const ref of b.requirement.links) needs.add(ref.id);
+			for (const ref of b.requirement.links) index(needs, ref.id, q.id);
 	}
 	for (const link of records.values()) {
 		if (!canDependOn(link)) continue;
-		if (
-			relevant.has(refKey(link.from)) ||
-			(link.to && relevant.has(refKey(link.to)))
-		) {
-			needs.add(link.id);
-			if (link.study) studies.add(link.study);
+		const from = refKey(link.from);
+		if (link.kind === "REPORTS" && link.study) {
+			for (const id of origins.get(from) ?? []) index(studies, link.study, id);
+		} else if (link.to) {
+			const to = refKey(link.to);
+			if (link.kind === "SAME_STUDY") {
+				for (const endpoint of [from, to])
+					for (const id of origins.get(endpoint) ?? [])
+						index(needs, link.id, id);
+			} else if (link.kind === "CORRECTS" || link.kind === "SUPPLEMENTS") {
+				for (const id of cited.get(to) ?? []) index(needs, link.id, id);
+			}
 		}
 	}
-	for (const link of records.values())
-		if (link.study && studies.has(link.study) && canDependOn(link))
-			needs.add(link.id);
+	for (const link of records.values()) {
+		if (link.kind === "REPORTS" && link.study && canDependOn(link))
+			for (const id of studies.get(link.study) ?? []) index(needs, link.id, id);
+	}
 	const proof = lineage(data);
 	const skipped = new Set<string>(),
 		verify: Relation[] = [];
 	const related = new Map<string, Relation[]>();
 	const cap = 500;
-	for (const id of needs) {
+	for (const [id, questions] of needs) {
 		const link = records.get(id);
 		if (!link || !canDependOn(link)) continue;
 		if (
@@ -169,6 +191,10 @@ export async function scanChanges(
 			verify.length >= cap
 		) {
 			skipped.add(id);
+			for (const q of questions) {
+				missing.add(q);
+				if (verify.length >= cap) limited.add(q);
+			}
 			continue;
 		}
 		verify.push(link);
@@ -264,10 +290,17 @@ export async function scanChanges(
 		for (const { source, required } of bindings) {
 			const key = sourceKey(source);
 			if (!blocked.has(key) || !required) continue;
-			if (required.links.some((l) => skipped.has(l.id))) {
-				missing.add(q.id);
+			// A known failure (e.g. withdrawal) is actionable even if another
+			// dependency is waiting for permission to read the source.
+			if (
+				required.links.some((l) => skipped.has(l.id)) &&
+				!required.links.some(
+					(l) =>
+						!skipped.has(l.id) &&
+						(!live.has(l.id) || stamps.get(l.id) !== l.stamp),
+				)
+			)
 				continue;
-			}
 			invalid.push(source);
 			for (const { id } of required.links) {
 				const link = records.get(id);
@@ -364,8 +397,8 @@ export async function scanChanges(
 			question: q,
 			record,
 			items,
-			skipped: missing.has(q.id) || skipped.size > 0,
-			incomplete: verify.length >= cap && skipped.size > 0,
+			skipped: missing.has(q.id),
+			incomplete: limited.has(q.id),
 		});
 	}
 	return result;

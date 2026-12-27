@@ -128,6 +128,11 @@ function Entry({
 		<section className="oa-term">
 			<div className="oa-line">
 				{q.asked && <time dateTime={q.asked}>{q.asked}</time>}
+				{update.skipped && (
+					<span className="oa-badge">
+						{t(update.incomplete ? "limitHint" : "pageHint")}
+					</span>
+				)}
 				{resume && (
 					<Button variant="outline" size="sm" onClick={() => resume(q.id)}>
 						{t("open")}
@@ -240,6 +245,7 @@ export function Monitor({
 	const count =
 		rows?.reduce((n, r) => n + r.items.filter((i) => !i.read).length, 0) ?? 0;
 	const [expanded, expand] = useState(!compact);
+	const skipped = rows?.filter((r) => r.skipped).length ?? 0;
 	if (!watches.length)
 		return compact ? null : (
 			<section className="oa-card">
@@ -255,6 +261,9 @@ export function Monitor({
 					{t("title", { n: watches.length })}
 				</h3>
 				{rows && <span className="oa-badge">{t("count", { n: count })}</span>}
+				{skipped > 0 && (
+					<small role="status">{t("partial", { n: skipped })}</small>
+				)}
 				{pending && <small role="status">{t("loading")}</small>}
 				{!pending && result.status && (
 					<small role="status">{t(result.status)}</small>
@@ -340,14 +349,17 @@ export function Monitor({
 					{rows?.some((r) => r.skipped) && (
 						<p>{t(rows.some((r) => r.incomplete) ? "cap" : "skipped")}</p>
 					)}
-					{rows && !count && !show && <p>{t("noNew")}</p>}
+					{rows && !count && !show && !skipped && <p>{t("noNew")}</p>}
 					{pages > 1 && (
 						<div className="oa-line">
 							<Button
 								size="sm"
 								variant="outline"
 								disabled={!at}
-								onClick={() => page(at - 1)}
+								onClick={() => {
+									allow(false);
+									page(at - 1);
+								}}
 							>
 								{t("first")}
 							</Button>
@@ -356,7 +368,10 @@ export function Monitor({
 								size="sm"
 								variant="outline"
 								disabled={at + 1 >= pages}
-								onClick={() => page(at + 1)}
+								onClick={() => {
+									allow(false);
+									page(at + 1);
+								}}
 							>
 								{t("next")}
 							</Button>

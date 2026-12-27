@@ -1017,13 +1017,15 @@
 		"cancel": "停止检查",
 		"compare": "对照分析条件",
 		"comparisonNote": "仅对照个人核对过的字段。写法相同也不能证明样本重叠、单位一致或结果可合并。",
-		"partial": "缺项",
+		"partial": "本页有 {{n}} 条疑问只完成部分核查",
 		"same": "相同写法",
 		"different": "不同",
 		"mismatch": "有 {{n}} 项记录不同，{{m}} 项信息不全",
 		"missingValue": "未记录",
 		"reportNumber": "{{role}} · 第 {{i}} 条",
-		"conditions": "分析条件"
+		"conditions": "分析条件",
+		"limitHint": "未查完所有关系",
+		"pageHint": "尚有 PDF 或 OCR 待复核"
 	},
 	"restoreTeam": "这次操作不会删除服务上的数据。本库保留共享编号、待处理的撤回和已见目录版本。请重新连接知识服务核对，确认以前的模型请求状态再提交。"
 }

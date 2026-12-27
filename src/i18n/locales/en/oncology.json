@@ -1017,13 +1017,15 @@
 		"cancel": "Stop checking",
 		"compare": "Compare report details",
 		"comparisonNote": "Compares fields you reviewed. Matching entries do not establish sample overlap, consistent units or whether results can be pooled.",
-		"partial": "Missing",
+		"partial": "Partially checked questions on this page · {{n}}",
 		"same": "Same entry",
 		"different": "Different",
 		"mismatch": "{{n}} differences · {{m}} incomplete fields",
 		"missingValue": "Not recorded",
 		"reportNumber": "{{role}} · Record {{i}}",
-		"conditions": "Analysis details"
+		"conditions": "Analysis details",
+		"limitHint": "Not all links checked",
+		"pageHint": "PDF or OCR check pending"
 	},
 	"restoreTeam": "Restoring does not delete server data. This library keeps publication IDs, pending withdrawals and observed directory versions. Reconnect to check records and previous model requests before submitting again."
 }
