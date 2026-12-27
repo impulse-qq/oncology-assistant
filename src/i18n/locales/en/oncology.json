@@ -290,7 +290,7 @@
 		"bodySearch": "Look inside local PDFs",
 		"scan": "Search first 10",
 		"scanMore": "Search next 10",
-		"scanHint": "One passage per matching PDF in this batch. Recognized reference sections are skipped. Coverage is limited to the files checked.",
+		"scanHint": "Start with the search results, then check the remaining PDFs. Ranking uses matches in the first three passages per paper and updates with each batch. One passage is shown. Recognized reference lists are skipped.",
 		"scanned": "PDFs checked · {{n}}/{{total}} · Matches {{hits}} · Failed {{failed}} · Without text {{empty}}",
 		"browse": "Browse papers in scope · {{n}}",
 		"matches": "Matches · {{n}} of {{total}} papers",
@@ -515,6 +515,7 @@
 		"myReviews": "My passage reviews",
 		"skippedReviews": "Passages excluded because their sources could not be verified · {{n}}",
 		"mixedReviews": "You marked passages both for and against this claim. Compare the samples, time periods and conditions.",
-		"reviewBasis": "Expand to see each passage. Several may come from one study. Counts cannot establish a conclusion."
+		"reviewBasis": "Expand to see each passage. Several may come from one study. Counts cannot establish a conclusion.",
+		"alsoMatched": "Also found in other passages from this paper · {{words}}"
 	}
 }

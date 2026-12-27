@@ -10,9 +10,14 @@ import {
 	segment,
 } from "../evidence.ts";
 import { refKey, type Source, sourceKey } from "./notebook.ts";
-import { requestedArticle, type Scope } from "./recall.ts";
+import {
+	type Match,
+	requestedArticle,
+	type Scope,
+	termWeights,
+} from "./recall.ts";
 import { type Article, abstractOf, type Shelf } from "./shelf.ts";
-import { comparisonNames, contains, terms } from "./terms.ts";
+import { comparisonNames, contains, type Terms, terms } from "./terms.ts";
 
 export type Reader = (path: string, includeOcr: boolean) => Promise<PageText[]>;
 export type Context = { source: Source; context: string; saved?: string };
@@ -386,13 +391,36 @@ export async function verifySources(
 	return checked;
 }
 
+type PdfMatch = {
+	article: Article;
+	quotes: [Context];
+	words: string[];
+	otherWords: string[];
+	position: number;
+};
+
 export type PdfScan = {
-	results: Pick<Reading, "article" | "quotes">[];
+	results: PdfMatch[];
 	scanned: number;
 	total: number;
 	failed: number;
 	noText: number;
 };
+
+function rankDocuments(scan: PdfScan, request: Terms) {
+	const df = new Map<string, number>();
+	for (const item of scan.results) {
+		for (const word of item.words) df.set(word, (df.get(word) ?? 0) + 1);
+	}
+	const weights = termWeights(request, df, scan.scanned);
+	return scan.results
+		.map((item) => ({
+			item,
+			score: item.words.reduce((n, w) => n + (weights.get(w) ?? 0), 0),
+		}))
+		.sort((a, b) => b.score - a.score || a.item.position - b.item.position)
+		.map((r) => r.item);
+}
 
 /** One small user-requested batch. Releasing the view or changing the
  * question cancels the remaining reads. Keep just one matching span per PDF. */
@@ -404,11 +432,20 @@ export async function scanDocuments(
 	read: Reader,
 	signal: AbortSignal,
 	previous?: PdfScan,
+	preferred: Pick<Match, "article">[] = [],
 ) {
 	const request = terms(query, expand);
+	const words = [...request.literal, ...request.hints];
+	// The current scope is authoritative, even if a stale hit from
+	// another date range has been supplied for ordering.
 	const rows = articles.filter(
 		(a) => a.row?.has_pdf && requestedArticle(a, request),
 	);
+	const order = new Map(preferred.map((m, i) => [m.article, i]));
+	if (order.size)
+		rows.sort(
+			(a, b) => (order.get(a) ?? order.size) - (order.get(b) ?? order.size),
+		);
 	const scan: PdfScan = previous
 		? { ...previous, results: previous.results.slice() }
 		: { results: [], scanned: 0, total: rows.length, failed: 0, noText: 0 };
@@ -424,8 +461,25 @@ export async function scanDocuments(
 		scan.scanned++;
 		if (item.problem === "unreadable") scan.failed++;
 		else if (item.kind !== "pdf") scan.noText++;
-		else if (item.quotes.length)
-			scan.results.push({ article, quotes: [item.quotes[0]] });
+		else if (item.quotes.length) {
+			const first = item.quotes[0];
+			const text = searchable(first.source.quote);
+			const shown = searchable(
+				item.quotes
+					.slice(0, 3)
+					.map((q) => q.source.quote)
+					.join("\n"),
+			);
+			const matched = words.filter((w) => contains(shown, w));
+			scan.results.push({
+				article,
+				quotes: [first],
+				words: matched,
+				otherWords: matched.filter((w) => !contains(text, w)),
+				position: scan.scanned,
+			});
+		}
 	}
+	scan.results = rankDocuments(scan, request);
 	return scan;
 }

@@ -237,11 +237,15 @@ function Scan({ data, articles }: { data: Result; articles: Article[] }) {
 									{r.quotes[0].source.ocr ? " · OCR" : ""}
 								</b>
 								<div className="kb-preserve">
-									{previewText(
-										r.quotes[0].source.quote,
-										data.search.terms.literal,
-									)}
+									{previewText(r.quotes[0].source.quote, r.words)}
 								</div>
+								{!!r.otherWords.length && (
+									<p>
+										{t("alsoMatched", {
+											words: r.otherWords.slice(0, 6).join(" · "),
+										})}
+									</p>
+								)}
 							</div>
 						</Candidate>
 					))}

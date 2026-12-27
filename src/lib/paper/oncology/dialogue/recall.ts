@@ -42,6 +42,25 @@ export type Search = {
 };
 export type Scope = { personal: boolean; expand: boolean };
 
+// A document contributes at most once to the frequency of each word.
+// Give literal wording and multi-word names more weight than related terms.
+export function termWeights(
+	query: Terms,
+	df: Map<string, number>,
+	total: number,
+) {
+	const direct = new Set(query.literal);
+	const values = new Map<string, number>();
+	for (const [word, n] of df) {
+		const rarity = Math.log(1 + (total + 1) / (n + 1));
+		values.set(
+			word,
+			rarity * (direct.has(word) ? 1 : 0.55) * (word.includes(" ") ? 1.4 : 1),
+		);
+	}
+	return values;
+}
+
 export function requestedArticle(article: Article, query: Terms) {
 	const { ref, paper } = article;
 	return (
@@ -134,15 +153,7 @@ function* search(
 		for (const term of candidate.found) df.set(term, (df.get(term) ?? 0) + 1);
 		candidates.push(candidate);
 	}
-	const direct = new Set(query.literal);
-	const values = new Map<string, number>();
-	for (const [word, n] of df) {
-		const rarity = Math.log(1 + (articles.length + 1) / (n + 1));
-		values.set(
-			word,
-			rarity * (direct.has(word) ? 1 : 0.55) * (word.includes(" ") ? 1.4 : 1),
-		);
-	}
+	const values = termWeights(query, df, articles.length);
 	for (const { article, signals } of candidates) {
 		if (++count % 128 === 0) yield;
 		const best = new Map<string, number>();

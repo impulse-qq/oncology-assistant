@@ -343,6 +343,7 @@ export class Dialogue {
 				this.ports.read,
 				signal,
 				data.scan,
+				data.search.hits,
 			);
 			if (!scan || !this.available(signal)) return;
 			if (thread?.later) this.modify({ later: { ...thread.later, scan } });
