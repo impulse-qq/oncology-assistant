@@ -26,6 +26,11 @@ report.json retrieval.csv review.csv review.json rss.json startup.json startup-0
 startup-014.json static.json sufficiency.json upstream.json variants.csv variants.json
 windows.json wording.json
 """.split()
+DIALOGUE_RECORDS = """
+narrow-names.csv phrasing.csv recall-personal.csv desktop-jumps.csv
+batches-stable.csv answers.csv ranked-answers.csv
+""".split()
+DIALOGUE_SCREENSHOTS = ("oncology-practice-recall.png", "oncology-dialogue.png")
 
 
 class Links(HTMLParser):
@@ -76,11 +81,20 @@ def handbook(folder, screens):
     (docs / "holdout").mkdir()
     for name in OBSERVATIONS:
         shutil.copyfile(STUDY / "observations" / name, docs / "observations" / name)
+    records = Path("dialogue/records")
+    (docs / records).mkdir(parents=True)
+    for name in DIALOGUE_RECORDS:
+        shutil.copyfile(STUDY / records / name, docs / records / name)
     for name in ("cases.json", "corpus.json", "transfer.json", "sufficiency.json",
                  "holdout/cases.json", "holdout/corpus.json", "holdout/rephrased.json",
                  "holdout/pdf.json", "holdout/PDF.md"):
         shutil.copyfile(STUDY / name, docs / name)
     manual = (ROOT / "ONCOLOGY.md").read_text()
+    for name in DIALOGUE_SCREENSHOTS:
+        source = Path("docs/public/assets/screenshots") / name
+        shutil.copyfile(ROOT / source, docs / name)
+        manual = manual.replace(f"]({source.as_posix()})", f"]({name})")
+    manual = manual.replace("](docs/oncology-dialogue-evaluation.md)", "](检索评测.md#知识库对话)")
     manual = manual.replace("](src-tauri/practice/scanned-reading.pdf)", "](扫描演练.pdf)")
     manual = manual.replace("](src-tauri/practice/reading-practice.pdf)", "](阅读演练.pdf)")
     (docs / "ONCOLOGY.md").write_text(manual)

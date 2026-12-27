@@ -1,6 +1,6 @@
 # Linux 预览版维护说明
 
-安装与阅读流程见 [ONCOLOGY.md](ONCOLOGY.md)。GitHub 上的 Windows 与 Linux 双平台发布见[发布说明](RELEASING.md)。下文记录 0.1.4 本地 Linux 环境、离线指南和测试签名，供维护人员复现。
+安装与阅读流程见 [ONCOLOGY.md](ONCOLOGY.md)。GitHub 上的 Windows 与 Linux 双平台发布见[发布说明](RELEASING.md)。代码入口和离线指南适用于 0.2.1。历史 Linux 环境、安装实测和测试签名对应 0.1.4。
 
 ## 代码位置
 
@@ -8,6 +8,7 @@
 | --- | --- |
 | 追踪、去重、快照、检索、引文验证、CSV | [前端无界面模块](src/lib/paper/oncology) |
 | 阅读、复习、检索、服务设置与恢复界面 | [工作台](src/components/library/oncology) |
+| 知识库对话、个人核查与疑问记录 | [交互界面](src/components/library/oncology/dialogue)、[检索、选段与发送](src/lib/paper/oncology/dialogue)、[文件和批注查找](crates/agentero-core/src/features/oncology/clues.rs)、[试验口径](evaluation/oncology/dialogue/protocol.md) |
 | 从论文卡片回查批注 | [仅展开时读取](src/components/library/oncology/reader-marks.tsx)、[按主文件筛选](src/lib/pdf/annotation-ref.ts)、[返回原页或图表区域](src/lib/workspace/actions/citation-actions.ts) |
 | PDF 选区交接 | [阅读器](src/components/viewer/pdf/pdf-viewer.tsx)、[会话 UI 状态](src/lib/shell/ui-store.ts) |
 | 扫描页与语言文件 | [阅读器本地识别](crates/agentero-core/src/features/paper/analyze/parse/scan.rs)、[扫描页索引](crates/agentero-core/src/features/pdf/ocr_index.rs)、[资源校验与暂存](scripts/prepare-tessdata.mjs) |
@@ -15,7 +16,7 @@
 | 打包标识与资源 | [Tauri 配置](src-tauri/tauri.conf.json)、[演练 PDF](src-tauri/practice/reading-practice.pdf) |
 | 评测定义、脚本与汇总 | [评测说明](evaluation/oncology/README.md) |
 
-上游起点为 `poco-ai/Agentero@bbd017fb74911d36c0332e57856c1c6944460c1b`。本地产品分支为 `feat/oncology-desktop`。应用版本以 Tauri 配置和本分支版本说明为准。保留上游内部 crate、包名、版本与知识库元数据目录，以减少跨模块改动。主程序名为 `oncology-assistant`，内置的 `agentero-cli` 位于应用资源目录。首次运行无需注册到用户 PATH。合并上游前复查标识、凭据、远程更新、账号、安装钩子和发布工作流的隔离。
+上游起点为 `poco-ai/Agentero@bbd017fb74911d36c0332e57856c1c6944460c1b`。产品在 `main` 上维护。应用版本以 Tauri 配置和本分支版本说明为准。保留上游内部 crate、包名、版本与知识库元数据目录，以减少跨模块改动。主程序名为 `oncology-assistant`，内置的 `agentero-cli` 位于应用资源目录。首次运行无需注册到用户 PATH。合并上游前复查标识、凭据、远程更新、账号、安装钩子和发布工作流的隔离。
 
 ### 怎样读这份 fork
 
@@ -81,6 +82,8 @@ scripts/limited-linux-job.sh python3 scripts/assemble-linux-preview.py \
   "$WORK/Oncology-Assistant-$version-x86_64.AppImage" "$WORK/screens" "$WORK/releases/$version"
 ```
 
-脚本先复算公开评测，核对三个安装文件，生成「开始使用」和「检索评测」两份离线网页，放入两份演练 PDF，再检查本地链接及文件校验值。评测资料按文件清单复制，禁止整目录复制本机数据。完成这些步骤后才会出现目标目录。只更新图文说明时可单独调用 `node scripts/package-linux-guide.mjs <screens> <guide.html> [<report.html>]`，两份演练放在报告旁，省略报告时放在指南旁。
+脚本先复算公开评测，核对三个安装文件，生成「开始使用」和「检索评测」两份离线网页，放入两份演练 PDF，再检查本地链接及文件校验值。知识库对话使用仓库内的[重启后续查截图](docs/public/assets/screenshots/oncology-practice-recall.png)和[跨篇对照截图](docs/public/assets/screenshots/oncology-dialogue.png)。评测资料按清单复制，包含对话摘要引用的七张公开记录表，禁止整目录复制本机数据。完成这些步骤后才会出现目标目录。
+
+只更新图文说明时可单独调用 `node scripts/package-linux-guide.mjs <screens> <guide.html> [<report.html>]`。指定报告时，先按[交付脚本](scripts/assemble-linux-preview.py)准备报告旁的公开评测资料，两份演练也会放在报告旁。省略报告时，指南内嵌对话评测摘要，省去逐项记录链接，两份演练放在指南旁。
 
 交付前还需核查界面、版本说明和签名。校验清单用相对路径，签名和公钥放在「校验与签名」中。对清单和三个程序文件分别做分离签名，验证每份签名及清单内的文件。签名材料另行管理，脚本不读取密钥。正式发行前重新复核授权、发布者身份、更新源与回滚路径。本次测试密钥只用于本机预览。

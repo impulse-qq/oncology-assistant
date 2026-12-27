@@ -15,7 +15,9 @@ const report = process.argv[4] ? resolve(process.argv[4]) : null;
 if (output === report) throw new Error("Choose distinct output files");
 const link = (from, to) =>
 	encodeURI(relative(dirname(from), to).split(sep).join("/"));
-const reportLink = report ? link(output, report) : "说明与评测/检索评测.md";
+const reportLink = report ? link(output, report) : "#dialogue";
+const dialogueLink = report ? `${reportLink}#dialogue` : reportLink;
+const dialogueShots = ["oncology-practice-recall", "oncology-dialogue"];
 const exercises = [
 	["reading-practice.pdf", "阅读演练.pdf"],
 	["scanned-reading.pdf", "扫描演练.pdf"],
@@ -90,17 +92,39 @@ ${bars.join("")}
 <p class="hint">每行都满足上一行的条件。分母是同一批 ${counts.raw} 条陈述。定位由程序检查，支持与切题由 AI 初评。此图只统计四路对照中的工作台一组。</p></figure>`;
 }
 
-const shot = (filename, label) =>
+const shot = (filename, label, path = join(screens, `${filename}.png`)) =>
 	`<figure id="${filename}"><figcaption id="caption-${filename}">${label}
 <a class="zoom" href="#${filename}">放大截图</a>
 <a class="shrink" href="#caption-${filename}">适合页面宽度</a></figcaption>
-<div class="shot" role="region" aria-label="${label}" tabindex="0"><img src="${png(join(screens, `${filename}.png`))}" alt="${label}"></div></figure>`;
+<div class="shot" role="region" aria-label="${label}" tabindex="0"><img src="${png(path)}" alt="${label}"></div></figure>`;
+const studies = read("evaluation/oncology/README.md")
+	.split("\n## ")
+	.slice(1)
+	.map((part, index) => {
+		const [heading, ...lines] = part.split("\n");
+		const id = heading === "知识库对话" ? "dialogue" : `report-${index}`;
+		return { id, heading, body: lines.join("\n") };
+	});
+const dialogue = studies.find((section) => section.id === "dialogue");
+if (!dialogue) throw new Error("Missing Library chat evaluation");
 const guide = read("ONCOLOGY.md").split("\n## ").slice(1);
 const sections = guide.map((part, index) => {
 	const [heading, ...lines] = part.split("\n");
 	let body = lines
 		.join("\n")
-		.replace("[预览记录](PREVIEW.md)", "[版本与验证说明](#preview)");
+		.replace("[预览记录](PREVIEW.md)", "[版本与验证说明](#preview)")
+		.replace("](docs/oncology-dialogue-evaluation.md)", `](${dialogueLink})`)
+		.replace(
+			/^!\[([^\]"<>]+)\]\(docs\/public\/assets\/screenshots\/([\w-]+)\.png\)$/gm,
+			(original, label, name) =>
+				dialogueShots.includes(name)
+					? shot(
+							name,
+							label,
+							join(repo, "docs/public/assets/screenshots", `${name}.png`),
+						)
+					: original,
+		);
 	for (const [source, name] of exercises) {
 		body = body.replaceAll(
 			`](src-tauri/practice/${source})`,
@@ -210,6 +234,19 @@ const sections = guide.map((part, index) => {
 	const html = index === 0 ? localPackages() + content : content;
 	return { heading, id: `guide-${index}`, html };
 });
+if (!report) {
+	// Standalone guides do not ship the report's CSV files.
+	sections.push({
+		id: dialogue.id,
+		heading: "知识库对话评测",
+		html: marked.parse(
+			dialogue.body.replace(
+				/\[([^\]]+)\]\(dialogue\/records\/[^)]+\.csv\)/g,
+				"$1",
+			),
+		),
+	});
+}
 const notice = marked.parse(
 	read("PREVIEW.md")
 		.replace(/^# .*\n/, "")
@@ -285,6 +322,13 @@ header{padding:24px 0 20px}.id{display:grid;grid-template-columns:48px 1fr;gap:0
 .id img{grid-row:1/3}.id small{grid-column:2;margin:0}h1{margin-top:20px}
 nav{margin-bottom:20px}nav a.step{display:none}nav a.related{margin-top:0}
 .packages{gap:8px}.packages a{padding:11px 14px}
+th,td{min-width:6em;padding:10px}
+#dialogue thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#dialogue tbody,#dialogue tr,#dialogue td{display:block}
+#dialogue tr{margin-bottom:14px}
+#dialogue td:first-child{background:#e5efeb;font-weight:600}
+#dialogue td+td{border-top:0}
+#dialogue td:last-child{color:#425e63}
 }
 @media print{body{background:white}main{display:block}aside{display:none}header{padding:10px;background:white;color:#173243}header p,.id small{color:inherit}figure,tr{break-inside:avoid}h2,h3{break-after:avoid}}
 </style></head>
@@ -310,27 +354,23 @@ writeFileSync(
 		title: "开始使用",
 		heading: "从第一篇论文开始",
 		intro:
-			"在文件夹中选择一种安装包，创建知识库，再用随附的三页演练 PDF 试一次检索和原文回查。装好系统依赖后，演练可以离线完成，无需配置模型。",
+			"打开本地知识库，用三页演练 PDF 试一次检索和原文回查。写下疑问，再开新对话继续。演练可以离线完成，无需配置模型。部分旧版示意图中的工作台以弹窗显示，0.2.1 打开本地知识库后直接进入工作台。",
 		items: [
 			...sections,
 			{ id: "preview", heading: "版本与验证说明", html: notice },
 		],
-		other: { href: reportLink, label: "查看检索评测" },
+		other: {
+			href: reportLink,
+			label: report ? "查看检索评测" : "查看对话评测",
+		},
 	}),
 );
 if (report) {
-	const items = read("evaluation/oncology/README.md")
-		.split("\n## ")
-		.slice(1)
-		.map((part, index) => {
-			const [heading, ...lines] = part.split("\n");
-			return {
-				id: `report-${index}`,
-				heading,
-				html:
-					(index === 0 ? evidenceChart() : "") + marked.parse(lines.join("\n")),
-			};
-		});
+	const items = studies.map(({ id, heading, body }, index) => ({
+		id,
+		heading,
+		html: (index === 0 ? evidenceChart() : "") + marked.parse(body),
+	}));
 	writeFileSync(
 		report,
 		page({
