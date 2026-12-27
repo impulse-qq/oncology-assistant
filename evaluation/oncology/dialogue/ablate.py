@@ -90,10 +90,10 @@ def jobs():
                     yield key, payload
 
 
-def run(directory, dry):
+def run(directory, dry, tasks=None):
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for key, request in jobs():
+    for key, request in (jobs() if tasks is None else tasks):
         data = json.dumps(request, ensure_ascii=False).encode()
         signature = hashlib.sha256(data).hexdigest()
         out = directory / f"{key}.json"

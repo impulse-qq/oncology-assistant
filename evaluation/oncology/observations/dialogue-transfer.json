@@ -1,0 +1,1162 @@
+[
+  {
+    "id": "F01",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 2,
+      "related": 4,
+      "alternate": 3,
+      "rrf": 2
+    }
+  },
+  {
+    "id": "F01",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F01",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F01",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F01",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F01",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F01",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 4,
+      "alternate": 4,
+      "rrf": 4
+    }
+  },
+  {
+    "id": "F01",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 4,
+      "alternate": 4,
+      "rrf": 4
+    }
+  },
+  {
+    "id": "F02",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F02",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F02",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F02",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F02",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F02",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F02",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F02",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F03",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 2,
+      "related": 2,
+      "alternate": 2,
+      "rrf": 2
+    }
+  },
+  {
+    "id": "F03",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [
+      "PICOS"
+    ],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F03",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [
+      "PICOS"
+    ],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F03",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F03",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [
+      "PICOS"
+    ],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F03",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [
+      "PICOS"
+    ],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F03",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F03",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F04",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F04",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F04",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F04",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F04",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F04",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F04",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F04",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F05",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 4,
+      "alternate": 8,
+      "rrf": 8
+    }
+  },
+  {
+    "id": "F05",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F05",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F05",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F05",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F05",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F05",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F05",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F06",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F06",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 6,
+      "related": 6,
+      "alternate": 6,
+      "rrf": 6
+    }
+  },
+  {
+    "id": "F06",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 6,
+      "related": 6,
+      "alternate": 6,
+      "rrf": 6
+    }
+  },
+  {
+    "id": "F06",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F06",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F06",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F06",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F06",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F07",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F07",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 4,
+      "alternate": 4,
+      "rrf": 4
+    }
+  },
+  {
+    "id": "F07",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 4,
+      "alternate": 4,
+      "rrf": 4
+    }
+  },
+  {
+    "id": "F07",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F07",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 2,
+      "related": 2,
+      "alternate": 2,
+      "rrf": 2
+    }
+  },
+  {
+    "id": "F07",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 2,
+      "related": 2,
+      "alternate": 2,
+      "rrf": 2
+    }
+  },
+  {
+    "id": "F07",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F07",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F08",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F08",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F08",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F08",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 2,
+      "related": 2,
+      "alternate": 2,
+      "rrf": 2
+    }
+  },
+  {
+    "id": "F08",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F08",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F08",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F08",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F09",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F09",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 2,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F09",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 2,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F09",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F09",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F09",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F09",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F09",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F10",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F10",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F10",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F10",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F10",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F10",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F10",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F10",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F11",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 3,
+      "related": null,
+      "alternate": 5,
+      "rrf": 5
+    }
+  },
+  {
+    "id": "F11",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 7,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F11",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 7,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F11",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F11",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": 4,
+      "related": 4,
+      "alternate": 4,
+      "rrf": 4
+    }
+  },
+  {
+    "id": "F11",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": 4,
+      "related": 4,
+      "alternate": 4,
+      "rrf": 4
+    }
+  },
+  {
+    "id": "F11",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F11",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F12",
+    "wording": "zh",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F12",
+    "wording": "zh",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F12",
+    "wording": "zh",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F12",
+    "wording": "en",
+    "scope": "passage",
+    "missing": [],
+    "ranks": {
+      "original": 1,
+      "related": 1,
+      "alternate": 1,
+      "rrf": 1
+    }
+  },
+  {
+    "id": "F12",
+    "wording": "en",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F12",
+    "wording": "en",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F12",
+    "wording": "personal",
+    "scope": "metadata",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  },
+  {
+    "id": "F12",
+    "wording": "personal",
+    "scope": "personal",
+    "missing": [],
+    "ranks": {
+      "original": null,
+      "related": null,
+      "alternate": null,
+      "rrf": null
+    }
+  }
+]

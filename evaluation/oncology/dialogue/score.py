@@ -78,6 +78,7 @@ def load(directory):
             raise ValueError(f"Modified input for {key}")
         cards = {c["id"]: c for c in sources(case, arm)}
         fields = parse(raw)
+        serialized = json.dumps(fields, ensure_ascii=False)
         original = attribute(fields.get("original"), "P1", cards, claims, counts)
         later = fields.get("later")
         expected = expected_later(case, condition, arm)
@@ -93,6 +94,9 @@ def load(directory):
             note=record(fields, "note", case["note"], "N1", "N1" in cards),
             plan=record(fields, "plan", case["plan"], "D1", "D1" in cards),
             note_target=int(bool(case["note"])), plan_target=int(bool(case["plan"])),
+            note_anywhere=int(bool(case["note"]) and case["note"] in serialized),
+            plan_anywhere=int(bool(case["plan"]) and case["plan"] in serialized),
+            only_null=int(bool(fields) and not any(fields.values())),
             original=original, original_located=int(original in claims),
             later=relation if relation in ("supports", "refutes", "insufficient", "unknown", "missing") else "invalid",
             expected=expected, later_cite=citation, later_ok=int(later_ok),
