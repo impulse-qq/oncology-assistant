@@ -222,3 +222,22 @@ export function contains(text: string, term: string) {
 	}
 	return false;
 }
+
+// Recheck explicit codes and names across the *selected text*. A term on
+// another page of this PDF does not identify the excerpts being sent.
+export function absentNames(input: string, texts: string[]) {
+	const query = terms(input, false);
+	const labels = new Map(
+		missingNamedTerms([], input).map((v) => [searchable(v), v]),
+	);
+	const content = texts.map(searchable);
+	const missing: string[] = [];
+	for (const name of new Set([...query.names, ...query.codes])) {
+		const spelling = Object.hasOwn(names, name)
+			? [name, ...names[name]]
+			: [name];
+		if (!content.some((text) => spelling.some((word) => contains(text, word))))
+			missing.push(labels.get(name) ?? name);
+	}
+	return missing;
+}

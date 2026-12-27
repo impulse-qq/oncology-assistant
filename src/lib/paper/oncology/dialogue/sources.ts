@@ -73,7 +73,13 @@ function surrounding(text: string, quote: string) {
 
 // Ranking windows can start inside a word. Repair both ends against this
 // same page. PDFium can leave spaces inside decimals, e.g. "6. 4".
-function widen(text: string, start: number, length: number, query: string) {
+function widen(
+	text: string,
+	start: number,
+	length: number,
+	query: string,
+	names: string[],
+) {
 	const end = start + length;
 	const breaks = [0];
 	for (const split of text.matchAll(/(?:[.?!]\s+(?=[A-Z0-9])|[。！？]\s*)/gu)) {
@@ -98,9 +104,10 @@ function widen(text: string, start: number, length: number, query: string) {
 		last = to;
 	const numbers = query.match(/\b\d+\b/g) ?? [];
 	for (let i = a - 1; i >= Math.max(0, a - 2); i--) {
-		if (from !== breaks[a] || to - breaks[i] > 420) break;
+		if (from !== breaks[a] || to - breaks[i] > 500) break;
 		const previous = text.slice(breaks[i], from);
 		if (
+			names.some((word) => contains(searchable(previous), word)) ||
 			numbers.some((n) => new RegExp(`\\b${n}\\b`).test(previous)) ||
 			(i === a - 1 &&
 				/^(?:this|these|those|such|they|we also)\b/i.test(
@@ -121,7 +128,7 @@ function widen(text: string, start: number, length: number, query: string) {
 
 /** Give the reader a complete short passage when possible, keeping adjacent
  * qualifications visible. A selection is always an exact continuous span. */
-function excerpt(hit: Passage, query: string, page: Page) {
+function excerpt(hit: Passage, query: string, page: Page, names: string[]) {
 	let focus = focusedExcerpt(hit, query, false);
 	const pos = page.text.indexOf(hit.text);
 	if (pos !== -1 && pos === page.text.lastIndexOf(hit.text))
@@ -130,6 +137,7 @@ function excerpt(hit: Passage, query: string, page: Page) {
 			pos + hit.text.indexOf(focus),
 			focus.length,
 			query,
+			names,
 		);
 	if (page.raw && page.text.startsWith(focus)) {
 		// A block of short headings can precede the first sentence without
@@ -273,7 +281,10 @@ export async function readEvidence(
 	for (const hit of hits) {
 		const page = byPage.get(hit.page);
 		if (page)
-			await add(page, query.trim() ? excerpt(hit, search, page) : hit.text);
+			await add(
+				page,
+				query.trim() ? excerpt(hit, search, page, local.names) : hit.text,
+			);
 	}
 	return result;
 }
