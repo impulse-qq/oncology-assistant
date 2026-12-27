@@ -7,7 +7,10 @@
 1. 在 [Actions → Desktop release](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml) 点 **Run workflow**，选择分支。默认只构建。希望先验证待合并的代码时，选择该分支即可。
 2. 打开运行记录。Windows 和 Linux 分别编译，安装验收在另外两台运行器上进行。构建后 **Artifacts** 就会出现 `installers-windows-x64` 和 `installers-linux-x64`。等两端验收都通过、生成含校验清单及发布文案的 `release-metadata` 再下载。测试用的 ZIP 保存 7 天，解压后再安装。
 3. 正式向用户提供某个版本时，先核对下文的版本准备步骤，在 **main** 上运行并勾选 **发布到 GitHub Releases**。工作流会重新构建和验收，给通过的提交创建版本标签，并在同一条 Release 中发布全部安装文件。默认分支在构建期间有新提交时，请从新提交重新运行。
-4. 点开 [Releases](https://github.com/impulse-qq/oncology-assistant/releases)，检查下载链接和四份安装包。版本号以 `0.` 开头时标记为 **Pre-release**。提供给用户的链接应指向该版本或 Releases 列表，预览版可能不在 GitHub 的 Latest 链接下显示。
+4. 等待[公开下载检查](scripts/release/check-downloads.sh)通过。它会在独立运行器上以未登录用户的身份打开发布页，从正文检查四个安装包及校验清单的直链，下载文件并与构建清单核对。
+5. 向用户提供[最新版本](https://github.com/impulse-qq/oncology-assistant/releases/latest)或对应版本的链接。发布较新版本后，更新[中文首页](README.md)与[英文首页](README.en.md)顶部的版本号、文件大小、安装包及校验清单直链，在未登录的浏览器中复查。
+
+公开发布的 `0.x` 版本在标题和说明中注明“桌面预览版”。[GitHub 的 Latest 入口会排除标为 Pre-release 的版本](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)，因此按版本号将最新公开版本设为 **Latest**。补发较低版本时只检查该版本的下载页，保留原来较新的下载入口。内部试用请使用默认的只构建模式。
 
 也可向本仓库推送 `vX.Y.Z` 标签来发布。标签必须与桌面版本完全相同，提交必须已进入默认分支。选择一种入口即可。推送到 `build/desktop` 会自动试打包，后来的推送会取消该分支仍在运行的旧构建。普通 `main` 推送只触发日常 CI。
 
@@ -40,4 +43,5 @@
 
 - 任一平台构建或验收失败，发布任务跳过。先查第一个出错步骤。外部服务临时故障可在原记录点 **Re-run failed jobs**。改动代码后应从新提交重新构建。
 - [发布脚本](scripts/release/publish.sh)先核对标签和清单，创建草稿并上传，最后比对 GitHub 返回的五个文件名和散列。若上传或比对失败，请查看草稿和日志。确认是本次失败产生的草稿后，在 GitHub 中单独清理该草稿再重试。脚本不覆盖已存在的版本或强制移动标签。
+- 公开下载检查失败时，版本已经发布。先核对 Latest 跳转、正文直链、附件和 `SHA256SUMS`。网络故障恢复后可以单独重跑失败的检查。若文件校验不符，暂停分发并排查原因。
 - 已发布的版本发现问题时，保留原版本记录，使用新版本号发行修复包。预览版手动升级，提醒用户导出工作台并备份整个知识库。

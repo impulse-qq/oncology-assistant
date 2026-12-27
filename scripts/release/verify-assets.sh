@@ -24,16 +24,25 @@ if [[ ${2:-} == --check ]]; then
   exit
 fi
 sha256sum "${packages[@]}" > SHA256SUMS
+size_mib() {
+  LC_ALL=C awk -v bytes="$(stat -c %s "$1")" 'BEGIN { printf "%.1f MiB", bytes / 1048576 }'
+}
 cat > RELEASE.md <<EOF
-**[下载 Windows 64 位安装包（.exe）]($url/$win)**
+## [下载 Windows 64 位安装包（.exe，$(size_mib "$win")）]($url/$win)
 
-双击安装，选择简体中文或英文。在开始菜单打开 **Oncology Assistant**。无需命令行。安装包未使用 Windows 代码签名证书，系统可能提示未知发布者。请核对来源和[文件校验值]($url/SHA256SUMS)。
+直接点击上方链接下载 **[$win]($url/$win)**。无需展开 **Assets**，也不需要下载 **Source code**。
 
-| Linux 64 位桌面 | 选择一个下载 |
-| --- | --- |
-| Ubuntu 24.04、Debian 12 | [Debian 安装包]($url/$deb) |
-| Arch、CachyOS | [Arch 安装包]($url/$arch) |
-| 已具备 WebKitGTK 4.1、GTK 3、libsecret、glibc 2.36 和 FUSE | [AppImage]($url/$app) |
+双击安装，选择简体中文或英文。在开始菜单打开 **Oncology Assistant**。安装包内含 WebView2 离线安装程序。此版尚无 Windows 代码签名，系统可能提示未知发布者。请核对下载来源和 [SHA256SUMS 文件校验值]($url/SHA256SUMS)。
+
+## Linux 64 位安装包
+
+| 系统 | 点击下载 | 大小 |
+| --- | --- | --- |
+| Ubuntu 24.04、Debian 12 | [下载 .deb]($url/$deb) | $(size_mib "$deb") |
+| Arch、CachyOS | [下载 .pkg.tar.zst]($url/$arch) | $(size_mib "$arch") |
+| Linux 便携版 | [下载 AppImage]($url/$app) | $(size_mib "$app") |
+
+AppImage 需要系统提供 WebKitGTK 4.1、GTK 3、libsecret、glibc 2.36 或更新版本及 FUSE。
 
 $summary
 

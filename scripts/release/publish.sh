@@ -33,10 +33,12 @@ check_tag() {
   }
 }
 check_tag
-flags=()
-if [[ "$tag" == v0.* ]]; then flags+=(--prerelease --latest=false); fi
-gh release create "$tag" --repo "$repo" --draft --verify-tag "${flags[@]}" \
-  --title "Oncology Assistant $tag · Windows & Linux" --notes-file RELEASE.md
+# GitHub excludes prereleases from /releases/latest. Keep the preview notice
+# visible in the title for 0.x, including when the release is marked Latest.
+title="Oncology Assistant $tag · Windows & Linux"
+if [[ "$tag" == v0.* ]]; then title+=" 桌面预览版"; fi
+gh release create "$tag" --repo "$repo" --draft --verify-tag \
+  --title "$title" --notes-file RELEASE.md
 gh release upload "$tag" --repo "$repo" ./*.exe ./*.deb ./*.AppImage ./*.pkg.tar.zst SHA256SUMS
 draft=$(gh api "repos/$repo/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\" and .draft) | .id")
 [[ "$draft" =~ ^[0-9]+$ ]] || { echo 'Expected exactly one draft' >&2; exit 1; }
@@ -46,4 +48,10 @@ remote=$(gh api "repos/$repo/releases/$draft" --jq '.assets[] | [.digest, .name]
 diff -u <(sha256sum ./*.exe ./*.deb ./*.AppImage ./*.pkg.tar.zst SHA256SUMS | sed -e 's|  \./|  |' -e 's/^/sha256:/' | sort) \
         <(sort <<< "$remote")
 check_tag
-gh release edit "$tag" --repo "$repo" --verify-tag --draft=false "${flags[@]}"
+# Backfilling an older release must not displace a newer installer.
+published=$(gh api "repos/$repo/releases" --paginate --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+newest=$(printf '%s\n' "$published" "$tag" | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)
+latest=false
+if [[ "$tag" == "$newest" ]]; then latest=true; fi
+gh release edit "$tag" --repo "$repo" --verify-tag --draft=false --latest="$latest"
+if [[ -n ${GITHUB_OUTPUT:-} ]]; then echo "latest=$latest" >> "$GITHUB_OUTPUT"; fi
