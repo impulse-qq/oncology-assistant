@@ -1,0 +1,396 @@
+import {
+	ArrowUpRight,
+	CheckCheck,
+	CircleX,
+	RefreshCw,
+	ShieldCheck,
+} from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { type Answer, SYSTEM } from "@/lib/paper/oncology/dialogue/model";
+import {
+	MAX_MODEL_SOURCES,
+	MAX_QUESTION,
+	type Review,
+	refKey,
+	reviews,
+	sourceKey,
+} from "@/lib/paper/oncology/dialogue/notebook";
+import {
+	currentTask,
+	type Picked,
+	type Thread,
+} from "@/lib/paper/oncology/dialogue/session";
+import { ContextText, Location, Tag } from "./excerpts";
+import { useDialogue, useLabels } from "./shared";
+
+export function ClaimField({ thread }: { thread: Thread }) {
+	const { controller } = useDialogue();
+	const t = useLabels();
+	return (
+		<label className="kb-field">
+			<b>{t("claim")}</b>
+			<textarea
+				rows={2}
+				maxLength={MAX_QUESTION}
+				value={thread.draft.claim}
+				placeholder={t("claimExample")}
+				onChange={(e) => controller.edit({ claim: e.currentTarget.value })}
+			/>
+			<span>{t("claimRule")}</span>
+		</label>
+	);
+}
+
+function Judge({ thread, item }: { thread: Thread; item: Picked }) {
+	const { controller } = useDialogue();
+	const t = useLabels();
+	const { source } = item;
+	const same = refKey(thread.subject) === refKey(source.ref);
+	const confirmed = same || thread.confirmed.includes(sourceKey(source));
+	const canReview = !!thread.draft.claim.trim() && item.status === "current";
+	return (
+		<div className="kb-judge">
+			{!same && canReview && (
+				<label>
+					<input
+						type="checkbox"
+						checked={confirmed}
+						onChange={(e) => controller.confirmSample(source, e.target.checked)}
+					/>
+					{t("sameSample")}
+				</label>
+			)}
+			<label>
+				{t("myCheck")}
+				<select
+					disabled={!canReview}
+					value={source.review}
+					onChange={(e) => controller.review(source, e.target.value as Review)}
+				>
+					{reviews.map((value) => (
+						<option
+							key={value}
+							value={value}
+							disabled={
+								!confirmed && (value === "supports" || value === "refutes")
+							}
+						>
+							{t(`direction.${value}`)}
+						</option>
+					))}
+				</select>
+			</label>
+		</div>
+	);
+}
+
+function Chosen({
+	item,
+	thread,
+	review,
+}: {
+	item: Picked;
+	thread: Thread;
+	review: boolean;
+}) {
+	const { controller } = useDialogue();
+	const t = useLabels();
+	const { source, status } = item;
+	const selected = thread.send.includes(sourceKey(source));
+	const live = status === "current";
+	return (
+		<div className="kb-selected">
+			<div className="kb-row">
+				<Tag source={source} thread={thread} />
+				<Button
+					size="sm"
+					variant="ghost"
+					onClick={() => controller.select(item)}
+				>
+					<CircleX />
+					{t("drop")}
+				</Button>
+			</div>
+			<h4>{source.ref.title}</h4>
+			<div className="oa-line">
+				<Location source={source} active={live} />
+				<span className={live ? "kb-meta" : "kb-warning"}>
+					{t(`status.${status}`)}
+				</span>
+			</div>
+			<blockquote>{source.quote}</blockquote>
+			<ContextText item={item} />
+			{source.ocr && <p>{t("ocrHint")}</p>}
+			{(!!thread.draft.claim.trim() || (review && thread.mode === "check")) && (
+				<Judge item={item} thread={thread} />
+			)}
+			{review && (
+				<label className="kb-choose-ai">
+					<input
+						type="checkbox"
+						disabled={!live}
+						checked={selected}
+						onChange={() => controller.toggle(source)}
+					/>
+					{t("include")}
+				</label>
+			)}
+		</div>
+	);
+}
+
+export function Selected({
+	thread,
+	review = false,
+}: {
+	thread: Thread;
+	review?: boolean;
+}) {
+	const { controller } = useDialogue();
+	const t = useLabels();
+	const { picked } = thread;
+	return (
+		<section className="kb-section">
+			<div className="kb-row">
+				<h3>
+					<CheckCheck size={16} />
+					{t("chosen", { n: picked.length })}
+				</h3>
+				{!!picked.length && (
+					<Button
+						size="sm"
+						variant="ghost"
+						onClick={() => void controller.recheck()}
+					>
+						<RefreshCw />
+						{t("recheck")}
+					</Button>
+				)}
+			</div>
+			{!picked.length && <p>{t("nothingSelected")}</p>}
+			{picked.map((item) => (
+				<Chosen
+					key={sourceKey(item.source)}
+					item={item}
+					thread={thread}
+					review={review}
+				/>
+			))}
+		</section>
+	);
+}
+
+function Preview({ thread }: { thread: Thread }) {
+	const t = useLabels();
+	const { controller, profile, session } = useDialogue();
+	const ref = useRef<HTMLElement>(null);
+	const { preview } = thread;
+	useLayoutEffect(() => {
+		if (preview) ref.current?.focus();
+	}, [preview]);
+	if (!preview) return null;
+	return (
+		<section tabIndex={-1} ref={ref} className="kb-box kb-preview">
+			<h3>
+				<ShieldCheck size={16} />
+				{t("previewTitle")}
+			</h3>
+			<div className="kb-preserve">
+				{t("service")} · {profile.base.trim()}
+				<br />
+				{t("model")} · {profile.model.trim()}
+			</div>
+			<p>{t("sending", { n: preview.sources.length })}</p>
+			{preview.missing.length > 0 && (
+				<p className="kb-warning">
+					{t("needs", { words: preview.missing.join(" · ") })}
+				</p>
+			)}
+			<p>{t("dataNotice")}</p>
+			<div className="kb-prompts agentero-scroll">
+				<b>{t("system")}</b>
+				<pre>{SYSTEM}</pre>
+				<b>{t("message")}</b>
+				<pre>{preview.input}</pre>
+			</div>
+			<div className="oa-line">
+				<Button
+					type="button"
+					variant="outline"
+					onClick={() => controller.cancelPreview()}
+				>
+					{t("backEdit")}
+				</Button>
+				<Button
+					type="button"
+					disabled={!!session.pending || preview.missing.length > 0}
+					onClick={() => void controller.send()}
+				>
+					{t("send")}
+					<ArrowUpRight />
+				</Button>
+			</div>
+		</section>
+	);
+}
+
+function AIAnswer({ answer, thread }: { answer: Answer; thread: Thread }) {
+	const { controller } = useDialogue();
+	const t = useLabels();
+	return (
+		<div className="kb-answer">
+			<div className="kb-me">{answer.request.task.text}</div>
+			<h3>{t("response")}</h3>
+			<p>{t("aiHint")}</p>
+			{answer.rejected > 0 && (
+				<p className="kb-warning">{t("badItems", { n: answer.rejected })}</p>
+			)}
+			{answer.items.map(({ id, source, suggestion }) => {
+				const item = thread.picked.find(
+					(p) => sourceKey(p.source) === sourceKey(source),
+				);
+				const same =
+					refKey(source.ref) === refKey(thread.subject) ||
+					thread.confirmed.includes(sourceKey(source));
+				return (
+					<article className="kb-advice" key={id}>
+						<div className="kb-row">
+							<b>
+								{id} · {source.ref.title}
+							</b>
+							<Location source={source} active={item?.status === "current"} />
+						</div>
+						<blockquote>{source.quote}</blockquote>
+						{suggestion ? (
+							<div>
+								<span className="kb-ai-label">
+									{t(`direction.${suggestion.relation}`)}
+								</span>
+								{!same && answer.request.task.mode === "check" && (
+									<div className="kb-warning">{t("checkScope")}</div>
+								)}
+								{suggestion.reason && (
+									<div className="kb-preserve">{suggestion.reason}</div>
+								)}
+							</div>
+						) : (
+							<span className="kb-warning">{t("missingItem")}</span>
+						)}
+						{item && answer.request.task.mode === "check" && (
+							<Judge thread={thread} item={item} />
+						)}
+					</article>
+				);
+			})}
+			<Button
+				variant="outline"
+				size="sm"
+				onClick={() => void controller.follow(t("phrase.record"), "record")}
+			>
+				{t("record")}
+			</Button>
+		</div>
+	);
+}
+
+export function ReviewPanel({ thread }: { thread: Thread }) {
+	const t = useLabels();
+	const { controller, profile, settings } = useDialogue();
+	const configured = !!profile.base.trim() && !!profile.model.trim();
+	const { ask, mode, draft, send, preview, answers } = thread;
+	const last = answers[0];
+	const result = useRef<HTMLElement>(null);
+	useLayoutEffect(() => {
+		if (last) result.current?.focus();
+	}, [last]);
+	return (
+		<div className="oa-stack">
+			<div className="kb-box">
+				<div className="oa-line">
+					{(["ask", "check"] as const).map((tab) => (
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							key={tab}
+							aria-pressed={tab === mode}
+							onClick={() => controller.mode(tab)}
+						>
+							{t(tab)}
+						</Button>
+					))}
+				</div>
+				{mode === "check" ? (
+					<ClaimField thread={thread} />
+				) : (
+					<>
+						<label className="kb-field">
+							<b>{t("questionForAI")}</b>
+							<textarea
+								rows={2}
+								maxLength={MAX_QUESTION}
+								placeholder={t("askExample")}
+								value={ask}
+								onChange={(e) =>
+									controller.change({ ask: e.currentTarget.value })
+								}
+							/>
+						</label>
+						{draft.text && (
+							<button
+								type="button"
+								className="kb-link"
+								onClick={() => controller.change({ ask: draft.text })}
+							>
+								{t("copyQuestion")}
+							</button>
+						)}
+					</>
+				)}
+				<p>{t("aiScope")}</p>
+			</div>
+			<Selected thread={thread} review />
+			{!preview && (
+				<div className="kb-box">
+					<div className="kb-row">
+						<b>{t("forAI", { n: send.length, max: MAX_MODEL_SOURCES })}</b>
+						{configured ? (
+							<Button
+								type="button"
+								disabled={!send.length || !currentTask(thread).text.trim()}
+								onClick={() => controller.preview()}
+							>
+								<ShieldCheck />
+								{t("preview")}
+							</Button>
+						) : (
+							<Button variant="outline" size="sm" onClick={settings}>
+								{t("configure")}
+							</Button>
+						)}
+					</div>
+					<p>{t(configured ? "private" : "withoutModel")}</p>
+				</div>
+			)}
+			<Preview thread={thread} />
+			{last && (
+				<section ref={result} tabIndex={-1} className="oa-stack">
+					<AIAnswer thread={thread} answer={last} />
+					{answers.length > 1 && (
+						<details>
+							<summary>{t("previous", { n: answers.length - 1 })}</summary>
+							{answers.slice(1).map((answer, i) => (
+								<AIAnswer
+									key={answer.request.input + String(i)}
+									thread={thread}
+									answer={answer}
+								/>
+							))}
+						</details>
+					)}
+				</section>
+			)}
+		</div>
+	);
+}

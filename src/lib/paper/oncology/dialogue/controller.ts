@@ -1,0 +1,608 @@
+import { createStore } from "zustand/vanilla";
+import type { PaperLibraryRow } from "../../types";
+import type { Profile } from "../api";
+import type { Workspace } from "../workspace";
+import { decodeReply, prepareRequest, type Task } from "./model.ts";
+import {
+	forgetQuestion,
+	type PaperRef,
+	putQuestion,
+	type Question,
+	questionSchema,
+	type Review,
+	refKey,
+	type Source,
+	sourceKey,
+} from "./notebook.ts";
+import { searchLibrary } from "./recall.ts";
+import {
+	begin,
+	changeDraft,
+	chosenTexts,
+	currentTask,
+	type Draft,
+	intent,
+	type Notice,
+	type Pending,
+	type Picked,
+	questionSnapshot,
+	recordReview,
+	type Session,
+	type Step,
+	selectQuote,
+	start,
+	type Thread,
+	toggleModel,
+} from "./session.ts";
+import { buildShelf, laterPapers, type Shelf } from "./shelf.ts";
+import {
+	type Context,
+	type Reader,
+	readEvidence,
+	scanDocuments,
+	verifySources,
+} from "./sources.ts";
+
+type Environment = {
+	state: Workspace;
+	library: PaperLibraryRow[];
+	today: string;
+	profile: Profile;
+	zh: boolean;
+};
+export type Ports = {
+	read: Reader;
+	current: (rows: PaperLibraryRow[]) => boolean;
+	complete: (profile: Profile, input: string) => Promise<string>;
+	commit: (change: (s: Workspace) => Workspace) => Promise<boolean>;
+	report: (error: unknown) => void;
+};
+type Operation = (
+	shelf: Shelf,
+	env: Environment,
+	signal: AbortSignal,
+) => Promise<void>;
+
+// No module-level session or Vault cache. The main reading window owns one
+// instance and retains it when the user opens the reader to check a page.
+export class Dialogue {
+	readonly store = createStore<Session>(() => start());
+	private ports: Ports;
+	private env?: Environment;
+	private active = false;
+	private work?: AbortController;
+	shelf: Shelf = { articles: [], byRef: new Map(), detached: [] };
+
+	constructor(ports: Ports) {
+		this.ports = ports;
+	}
+
+	get state() {
+		return this.store.getState();
+	}
+	private set = (patch: Partial<Session>) => this.store.setState(patch);
+
+	private modify(patch: Partial<Thread>, notice?: Notice) {
+		const { thread } = this.state;
+		if (thread) this.set({ thread: { ...thread, ...patch }, notice });
+	}
+
+	/** Reconcile live snapshots when returning from Settings or the reader.
+	 * A library change invalidates search results, never the person's draft. */
+	attach(env: Environment) {
+		const prev = this.env;
+		const returning = !this.active;
+		this.active = true;
+		this.env = env;
+		const changed =
+			prev?.library !== env.library ||
+			prev?.state !== env.state ||
+			prev.today !== env.today;
+		const service = prev?.profile !== env.profile || prev.zh !== env.zh;
+		if (changed) this.shelf = buildShelf(env.state, env.library);
+		const { thread, pending } = this.state;
+		if (pending === "writing") return;
+		if (changed || service || returning) {
+			this.cancel(false);
+			if (changed) this.set({ result: undefined });
+			if (thread) {
+				this.modify(
+					{
+						preview: undefined,
+						...(changed ? { reading: undefined, later: undefined } : {}),
+						...(service ? { send: [] } : {}),
+					},
+					changed && !returning ? "updated" : undefined,
+				);
+				if (changed || returning) void this.checkSaved();
+			}
+		}
+	}
+
+	detach() {
+		this.active = false;
+		this.cancel(false);
+		if (this.state.thread) this.modify({ preview: undefined });
+	}
+
+	clear(notice?: Notice) {
+		if (this.state.pending === "writing") return;
+		this.cancel(false);
+		this.store.setState({ ...start(), notice }, true);
+	}
+
+	cancel(report = true) {
+		if (this.state.pending === "writing") return;
+		this.work?.abort();
+		this.work = undefined;
+		this.set({
+			pending: undefined,
+			...(report ? { notice: "cancelled" as const } : {}),
+		});
+	}
+
+	private available(signal: AbortSignal) {
+		return (
+			this.active &&
+			!signal.aborted &&
+			!!this.env &&
+			this.ports.current(this.env.library)
+		);
+	}
+
+	private async run(kind: Pending, execute: Operation) {
+		if (
+			this.state.pending ||
+			!this.active ||
+			!this.env ||
+			!this.ports.current(this.env.library)
+		)
+			return;
+		const job = new AbortController();
+		this.work = job;
+		this.set({ pending: kind, notice: undefined });
+		try {
+			await execute(this.shelf, this.env, job.signal);
+		} catch (error) {
+			if (this.available(job.signal)) {
+				this.ports.report(error);
+				this.set({
+					notice: this.state.pending === "model" ? "modelFailed" : "failed",
+				});
+			}
+		} finally {
+			if (this.work === job) {
+				this.work = undefined;
+				this.set({ pending: undefined });
+			}
+		}
+	}
+
+	input(value: string) {
+		if (this.state.pending) return;
+		this.set({ input: value, notice: undefined });
+	}
+
+	scope(values: Partial<Session["scope"]>) {
+		if (this.state.pending) return;
+		const { scope, thread } = this.state;
+		this.set({
+			scope: { ...scope, ...values },
+			result: undefined,
+			notice: undefined,
+		});
+		if (thread) {
+			this.modify({ reading: undefined, later: undefined, preview: undefined });
+			if (scope.ocr !== this.state.scope.ocr) void this.checkSaved();
+		}
+	}
+
+	lookup() {
+		const { input, scope } = this.state;
+		const query = input.trim();
+		if (!query || this.state.thread) return;
+		return this.run("lookup", async (shelf, _, signal) => {
+			const search = await searchLibrary(shelf.articles, query, scope, signal);
+			if (search && this.available(signal))
+				this.set({ result: { query, search } });
+		});
+	}
+
+	scan() {
+		const { thread, scope, result } = this.state;
+		const data = thread ? thread.later : result;
+		if (!data?.query) return;
+		return this.run("scan", async (shelf, _, signal) => {
+			const scan = await scanDocuments(
+				thread?.later?.eligible ?? shelf.articles,
+				data.query,
+				scope.expand,
+				scope.ocr,
+				this.ports.read,
+				signal,
+				data.scan,
+			);
+			if (!scan || !this.available(signal)) return;
+			if (thread?.later) this.modify({ later: { ...thread.later, scan } });
+			else this.set({ result: { ...data, scan } });
+		});
+	}
+
+	choose(subject: PaperRef, saved?: Question) {
+		if (this.state.pending) return;
+		const article = this.shelf.byRef.get(refKey(subject));
+		if (!article && !saved) return;
+		const thread = begin(
+			subject,
+			saved ? "" : (this.state.result?.query ?? ""),
+			saved,
+		);
+		this.set({ thread, notice: article ? undefined : "missingSubject" });
+		return this.checkSaved();
+	}
+
+	back() {
+		if (this.state.pending) return;
+		this.set({ thread: undefined, notice: undefined });
+	}
+
+	change(
+		values: Partial<Pick<Thread, "follow" | "ask" | "keywords" | "laterQuery">>,
+	) {
+		if (this.state.pending) return;
+		this.modify({ ...values, preview: undefined });
+	}
+
+	edit(values: Partial<Draft>) {
+		const { thread, pending } = this.state;
+		if (!thread || pending) return;
+		this.modify(changeDraft(thread, values));
+	}
+
+	async follow(input?: string, step?: Step) {
+		const { thread, pending } = this.state;
+		if (!thread || pending) return;
+		const text = (input ?? thread.follow).trim();
+		if (!text && !step) return;
+		const action = step ?? intent(text);
+		const panel = action === "query" ? "read" : action;
+		this.modify({
+			panel,
+			lastTurn: { panel, text },
+			follow: "",
+			preview: undefined,
+		});
+		if (panel === "later") return this.findLater();
+		if (panel === "read")
+			return this.read(
+				thread.subject,
+				action === "query" ? text : thread.keywords,
+			);
+	}
+
+	findLater() {
+		const { thread, scope } = this.state;
+		if (!thread) return;
+		const query = thread.laterQuery.trim();
+		const day = thread.draft.asked;
+		if (!day) return this.modify({ later: undefined }, "needDate");
+		return this.run("lookup", async (shelf, env, signal) => {
+			const set = laterPapers(shelf, thread.subject, day, env.today);
+			if (!set) return this.modify({ later: undefined }, "badDate");
+			const search = await searchLibrary(
+				set.eligible,
+				query,
+				{ ...scope, personal: false },
+				signal,
+			);
+			if (search && this.available(signal))
+				this.modify({ later: { ...set, search, query }, reading: undefined });
+		});
+	}
+
+	read(
+		ref: PaperRef,
+		query: string,
+		abstractOnly = false,
+		includeReferences = false,
+	) {
+		const { scope, thread } = this.state;
+		if (!thread) return;
+		const key = refKey(ref);
+		const article = this.shelf.byRef.get(key);
+		if (!article) return this.modify({ reading: undefined }, "missingSubject");
+		return this.run("reading", async (_, __, signal) => {
+			this.modify({
+				keywords: query,
+				reading: undefined,
+				panel: "read",
+				preview: undefined,
+			});
+			const reading = await readEvidence(
+				article,
+				query,
+				{ ...scope, abstractOnly, includeReferences },
+				this.ports.read,
+			);
+			if (this.available(signal)) this.modify({ reading });
+		});
+	}
+
+	select(item: Context) {
+		const { thread, pending } = this.state;
+		if (!thread || pending) return;
+		const next = selectQuote(thread, item);
+		this.modify(next ?? {}, next ? undefined : "limit");
+	}
+
+	review(source: Source, value: Review) {
+		const { thread, pending } = this.state;
+		if (!thread || pending) return;
+		const patch = recordReview(thread, source, value);
+		if (patch) this.modify(patch);
+	}
+
+	confirmSample(source: Source, checked: boolean) {
+		const { thread, pending } = this.state;
+		if (!thread || pending) return;
+		const key = sourceKey(source);
+		this.modify({
+			...(!checked ? recordReview(thread, source, "pending") : {}),
+			confirmed: checked
+				? [...new Set([...thread.confirmed, key])]
+				: thread.confirmed.filter((s) => s !== key),
+			preview: undefined,
+		});
+	}
+
+	mode(mode: Task["mode"]) {
+		if (!this.state.pending) this.modify({ mode, preview: undefined });
+	}
+
+	toggle(source: Source) {
+		const { thread, pending } = this.state;
+		if (!thread || pending) return;
+		const patch = toggleModel(thread, source);
+		this.modify(patch ?? {}, patch ? undefined : "modelLimit");
+	}
+
+	private async validate(
+		thread: Thread,
+		signal: AbortSignal,
+		subset?: Source[],
+	) {
+		const ocr = this.state.scope.ocr;
+		const targets = subset ?? thread.picked.map((p) => p.source);
+		const rows = await verifySources(
+			this.shelf,
+			targets.filter((s) => !s.ocr || ocr),
+			this.ports.read,
+			signal,
+		);
+		if (!this.available(signal)) return;
+		const checked = new Map<string, Picked>(
+			rows.map((p) => [sourceKey(p.source), p]),
+		);
+		for (const source of targets) {
+			if (source.ocr && !ocr)
+				checked.set(sourceKey(source), {
+					source,
+					status: "ocrOff",
+					context: "",
+				});
+		}
+		const picked = thread.picked.map(
+			(p) => checked.get(sourceKey(p.source)) ?? p,
+		);
+		const current = new Set(
+			picked
+				.filter((p) => p.status === "current")
+				.map((p) => sourceKey(p.source)),
+		);
+		const valid = targets.every((s) => current.has(sourceKey(s)));
+		this.modify(
+			{
+				picked,
+				send: thread.send.filter((k) => current.has(k)),
+				preview: undefined,
+				...(!valid ? { answers: [], reading: undefined } : {}),
+			},
+			valid ? undefined : "unverified",
+		);
+		return { valid, picked };
+	}
+
+	private checkSaved() {
+		const { thread } = this.state;
+		if (!thread?.picked.length) return;
+		return this.run("checking", async (_, __, signal) => {
+			this.modify({
+				picked: thread.picked.map((p) => ({
+					...p,
+					status: "checking",
+					context: "",
+				})),
+			});
+			await this.validate(thread, signal);
+		});
+	}
+
+	recheck() {
+		return this.checkSaved();
+	}
+
+	open(
+		source: Source,
+		after: (ref: PaperRef, quote: string, page: number) => void,
+	) {
+		if (!source.page || (source.ocr && !this.state.scope.ocr)) return;
+		const page = source.page;
+		return this.run("checking", async (shelf, _, signal) => {
+			const [entry] = await verifySources(
+				shelf,
+				[source],
+				this.ports.read,
+				signal,
+			);
+			if (!this.available(signal)) return;
+			if (entry?.status === "current") after(source.ref, source.quote, page);
+			else {
+				const key = sourceKey(source);
+				this.modify(
+					{
+						reading: undefined,
+						preview: undefined,
+						answers: [],
+						picked: this.state.thread?.picked.map((p) =>
+							sourceKey(p.source) === key ? entry : p,
+						),
+						send: this.state.thread?.send.filter((k) => k !== key),
+					},
+					"changed",
+				);
+			}
+		});
+	}
+
+	cancelPreview() {
+		if (!this.state.pending) this.modify({ preview: undefined });
+	}
+
+	preview() {
+		const { thread, pending } = this.state;
+		if (
+			!thread ||
+			pending ||
+			!this.active ||
+			!this.env ||
+			!this.ports.current(this.env.library)
+		)
+			return;
+		if (!this.shelf.byRef.has(refKey(thread.subject)))
+			return this.modify({ preview: undefined }, "missingSubject");
+		const preview = prepareRequest(
+			thread.subject,
+			currentTask(thread),
+			chosenTexts(thread),
+			this.env.zh,
+		);
+		this.modify({ preview }, preview ? undefined : "missingSelection");
+	}
+
+	send() {
+		const { thread } = this.state;
+		const request = thread?.preview;
+		if (
+			!thread ||
+			!request ||
+			request.missing.length ||
+			!this.env?.profile.base.trim() ||
+			!this.env.profile.model.trim()
+		)
+			return;
+		return this.run("checking", async (shelf, env, signal) => {
+			this.modify({ preview: undefined });
+			if (!shelf.byRef.has(refKey(thread.subject)))
+				return this.modify({}, "missingSubject");
+			const verified = await this.validate(thread, signal, request.sources);
+			if (!verified?.valid || !this.available(signal)) return;
+			const live = this.state.thread;
+			if (
+				!live ||
+				this.env?.profile !== env.profile ||
+				this.env?.zh !== request.zh
+			)
+				return;
+			const now = prepareRequest(
+				live.subject,
+				currentTask(live),
+				chosenTexts(live),
+				request.zh,
+			);
+			if (now?.input !== request.input) return;
+			this.set({ pending: "model" });
+			const raw = await this.ports.complete(env.profile, request.input);
+			if (!this.available(signal)) return;
+			let answer: ReturnType<typeof decodeReply>;
+			try {
+				answer = decodeReply(request, raw);
+			} catch {
+				return this.modify({}, "badReply");
+			}
+			this.set({ pending: "checking" });
+			const after = await this.validate(live, signal, request.sources);
+			if (this.available(signal) && after?.valid)
+				this.modify({ answers: [answer, ...thread.answers].slice(0, 4) });
+		});
+	}
+
+	save() {
+		const { thread } = this.state;
+		if (thread?.panel !== "record") return;
+		return this.run("checking", async (shelf, env, signal) => {
+			if (!thread.origin && !shelf.byRef.has(refKey(thread.subject)))
+				return this.modify({}, "missingSubject");
+			const parsed = questionSchema.safeParse(
+				questionSnapshot(thread, env.today),
+			);
+			if (!parsed.success) return this.modify({}, "saveFailed");
+			const question = parsed.data;
+			if (question.asked && question.asked > env.today)
+				return this.modify({}, "badDate");
+			// Old unavailable excerpts remain editable as historical records.
+			// Never add a stale source or assign it a new review result.
+			const required = thread.picked.filter(
+				(p) =>
+					p.status === "current" ||
+					!thread.origin?.sources.some(
+						(s) =>
+							sourceKey(s) === sourceKey(p.source) &&
+							(s.review === p.source.review || p.source.review === "pending"),
+					),
+			);
+			const verified = await this.validate(
+				thread,
+				signal,
+				required.map((p) => p.source),
+			);
+			if (!this.available(signal) || !verified?.valid) return;
+			this.set({ pending: "writing" });
+			let committed = question;
+			const saved = await this.ports.commit((state) => {
+				const previous = state.notebook?.questions.find(
+					(q) => q.id === question.id,
+				);
+				if (previous !== thread.origin)
+					throw new Error("Workspace changed in another window");
+				const notebook = putQuestion(state.notebook, question);
+				committed = notebook.questions[0];
+				return { ...state, notebook };
+			});
+			if (!saved) return this.set({ notice: "saveFailed" });
+			this.set({
+				result: undefined,
+				input: "",
+				notice: "savedQuestion",
+				thread: {
+					...begin(committed.subject, "", committed),
+					picked: verified.picked,
+				},
+			});
+		});
+	}
+
+	remove() {
+		const saved = this.state.thread?.origin;
+		if (!saved) return;
+		return this.run("writing", async () => {
+			const ok = await this.ports.commit((state) => {
+				if (state.notebook?.questions.find((q) => q.id === saved.id) !== saved)
+					throw new Error("Workspace changed in another window");
+				return { ...state, notebook: forgetQuestion(state.notebook, saved.id) };
+			});
+			if (ok)
+				this.store.setState({ ...start(), notice: "removedQuestion" }, true);
+			else this.set({ notice: "saveFailed" });
+		});
+	}
+}

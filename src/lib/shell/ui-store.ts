@@ -61,6 +61,7 @@ type UiStore = {
 	lookupOpenSignal: number;
 	oncologyOpen: boolean;
 	oncologySelection: OncologySelection | null;
+	oncologyDialogue: string | null;
 	/** Zotero one-click migration dialog. */
 	zoteroOpen: boolean;
 	/**
@@ -116,6 +117,7 @@ export const uiStore = createStore<UiStore>(() => ({
 	lookupOpenSignal: 0,
 	oncologyOpen: true,
 	oncologySelection: null,
+	oncologyDialogue: null,
 	zoteroOpen: false,
 	zoteroParentDir: null,
 	alphaxivOpen: false,
@@ -216,12 +218,29 @@ export function setAgentPanelMounted(mounted: boolean): void {
 }
 
 export function setOncologyOpen(open: boolean) {
-	uiStore.setState({ oncologyOpen: open, oncologySelection: null });
+	uiStore.setState({
+		oncologyOpen: open,
+		oncologySelection: null,
+		oncologyDialogue: null,
+	});
+}
+
+/** Change the visible workspace only. No agent request or context transfer. */
+export function openOncologyDialogue(vault: string) {
+	uiStore.setState({
+		oncologyOpen: true,
+		oncologySelection: null,
+		oncologyDialogue: vault,
+	});
 }
 
 /** In-memory handoff from the local reader. Never persist or send on selection. */
 export function inspectOncologySelection(selection: OncologySelection) {
-	uiStore.setState({ oncologyOpen: true, oncologySelection: selection });
+	uiStore.setState({
+		oncologyOpen: true,
+		oncologySelection: selection,
+		oncologyDialogue: null,
+	});
 }
 
 export function bumpLookupOpenSignal(): void {
@@ -340,6 +359,7 @@ export function clearUiVaultState(opts?: { keepAgentWindow?: boolean }): void {
 		hoveredPaperPath: null,
 		oncologyOpen: true,
 		oncologySelection: null,
+		oncologyDialogue: null,
 		zoteroOpen: false,
 		zoteroParentDir: null,
 		alphaxivOpen: false,

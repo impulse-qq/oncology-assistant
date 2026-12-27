@@ -68,6 +68,7 @@ import {
 	useTranscriptVirtualizer,
 } from "@/components/agent/hooks/use-transcript-virtualizer";
 import { InlineChipText } from "@/components/agent/inline-chip-text";
+import { LibraryChatLink } from "@/components/agent/library-chat-link";
 import {
 	Message,
 	MessageAction,
@@ -1555,6 +1556,7 @@ export const ChatTranscript = memo(function ChatTranscript({
 								>
 									{activeTabId === "draft" || activeTabIsRunning ? (
 										<div className="mt-4 flex w-full max-w-sm flex-col items-stretch gap-2">
+											{!activeTabIsRunning && <LibraryChatLink />}
 											{activeTabIsRunning ? (
 												<Shimmer className="text-center text-sm">
 													{t("empty.waiting")}

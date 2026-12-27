@@ -8,12 +8,13 @@ import {
 	CircleHelp,
 	FileText,
 	Library,
+	MessagesSquare,
 	Microscope,
 	Radio,
 	Settings2,
 	Table2,
 } from "lucide-react";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -21,8 +22,10 @@ import { useLibraryStore, useUiStore } from "@/hooks/use-app-stores";
 import { errorText } from "@/lib/core/error";
 import { matchesVault } from "@/lib/core/path";
 import { enqueueLookup, importLocalPdf } from "@/lib/paper/import-actions";
-import { refreshLibrary } from "@/lib/paper/library-store";
-import { exportText } from "@/lib/paper/oncology/api";
+import { libraryStore, refreshLibrary } from "@/lib/paper/library-store";
+import { complete, exportText, readPages } from "@/lib/paper/oncology/api";
+import { Dialogue } from "@/lib/paper/oncology/dialogue/controller";
+import { refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { type EvidenceEntry, normalize } from "@/lib/paper/oncology/evidence";
 import { loadProfile } from "@/lib/paper/oncology/profile";
 import {
@@ -39,7 +42,7 @@ import {
 	type Workspace,
 	weekly,
 } from "@/lib/paper/oncology/workspace";
-import { notifyWarning } from "@/lib/platform/notify";
+import { notifyError, notifyWarning } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { setOncologyOpen as setOpen } from "@/lib/shell/ui-store";
 import { joinVaultPath } from "@/lib/vault";
@@ -48,6 +51,7 @@ import { openPaper } from "@/lib/workspace/actions";
 import { openOncologyExcerpt } from "@/lib/workspace/actions/citation-actions";
 import { EvidencePanel, type ReviewSession } from "./analysis";
 import { Comparison, type TrialSession } from "./comparison";
+import { LibraryDialogue } from "./dialogue/library-dialogue";
 import { feedback } from "./feedback";
 import { LocalDictionary } from "./local-dictionary";
 import { type Draft, PaperCard } from "./papers";
@@ -59,6 +63,7 @@ import "./workspace.css";
 const sections = {
 	discover: Radio,
 	queue: BookMarked,
+	dialogue: MessagesSquare,
 	library: Library,
 	review: CalendarClock,
 	comparison: Table2,
@@ -71,6 +76,7 @@ const sections = {
 type Tab = keyof typeof sections;
 const walkthrough = [
 	["library", "guideLibrary"],
+	["dialogue", "guideDialogue"],
 	["evidence", "guideEvidence"],
 	["review", "guideReview"],
 	["discover", "guideDiscover"],
@@ -140,6 +146,25 @@ export function OncologyWorkspace({
 	const selection =
 		request && matchesVault(vault, request.vault) ? request : null;
 	const [section, setTab] = useState<Tab>("discover");
+	const target = useUiStore((s) => s.oncologyDialogue);
+	useLayoutEffect(() => {
+		if (target && matchesVault(vault, target)) {
+			setTab("dialogue");
+			setOpen(true);
+		}
+	}, [target, vault]);
+	const [dialogue] = useState(
+		() =>
+			new Dialogue({
+				read: (path, ocr) => readPages(vault, path, ocr),
+				complete,
+				commit: run,
+				current: (rows) =>
+					matchesVault(vault, getVaultPath()) &&
+					libraryStore.getState().papers === rows,
+				report: (err) => notifyError(feedback(errorText(err), t)),
+			}),
+	);
 	const tab = selection ? "excerpt" : section;
 	const [query, setQuery] = useState("");
 	const [days, setDays] = useState(7);
@@ -236,14 +261,18 @@ export function OncologyWorkspace({
 	function openSource(p: Paper, page?: number, location?: MarkLocation) {
 		const row = linked(p, library);
 		if (!row) return;
+		openRow(row.path, page, location);
+	}
+	function openRow(path: string, page?: number, location?: MarkLocation) {
+		if (!matchesVault(vault, getVaultPath())) return;
 		setOpen(false);
 		if (page && location !== undefined)
-			void openOncologyExcerpt(vault, row.path, page, location)
+			void openOncologyExcerpt(vault, path, page, location)
 				.then((exact) => {
 					if (exact === false) notifyWarning(t("pageOnly"));
 				})
 				.catch(() => notifyWarning(t("pageOnly")));
-		else openPaper(joinVaultPath(vault, row.path));
+		else openPaper(joinVaultPath(vault, path));
 	}
 	async function addTopic(subscribe: boolean) {
 		const value = query.trim();
@@ -381,6 +410,7 @@ export function OncologyWorkspace({
 		const ok = await run(() => next);
 		if (ok) {
 			setDrafts(new Map());
+			dialogue.clear("restored");
 			select([]);
 			setTopic("");
 			setBatch(undefined);
@@ -492,6 +522,25 @@ export function OncologyWorkspace({
 							)}
 							{state && (
 								<div key={tab} className="oa-main agentero-scroll">
+									{tab === "dialogue" && (
+										<LibraryDialogue
+											controller={dialogue}
+											vault={vault}
+											workspace={state}
+											busy={busy}
+											library={library}
+											today={today}
+											profile={profile}
+											zh={zh}
+											settings={() => go("settings")}
+											libraryTab={() => go("library")}
+											open={(ref, page, location) => {
+												const live = dialogue.shelf.byRef.get(refKey(ref))?.row;
+												if (live && library.includes(live))
+													openRow(live.path, page, location);
+											}}
+										/>
+									)}
 									{selection &&
 										(!source || !selectedRow?.has_pdf ? (
 											<p className="oa-empty">{t("selectionMissing")}</p>
@@ -1068,7 +1117,7 @@ export function OncologyWorkspace({
 									)}
 								</div>
 							)}
-							{!selection && chosen.length > 0 && (
+							{!selection && tab !== "dialogue" && chosen.length > 0 && (
 								<div className="oa-foot">
 									<div className="oa-line">
 										<span>

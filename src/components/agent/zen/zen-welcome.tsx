@@ -11,6 +11,7 @@ import { memo, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentLogo } from "@/components/agent/agent-logo";
 import { AgentSwitcher } from "@/components/agent/agent-switcher";
+import { LibraryChatLink } from "@/components/agent/library-chat-link";
 import { StarredConferenceCard } from "@/components/agent/zen/starred-conference-card";
 import {
 	ActivityHeatmap,
@@ -192,6 +193,7 @@ export const ZenWelcome = memo(function ZenWelcome({
 				/>
 				{tail}
 			</h2>
+			<LibraryChatLink />
 			<section
 				aria-label={tSettings("activity.title")}
 				className={cn(settingsCardClassName, "w-full p-4 sm:p-5")}

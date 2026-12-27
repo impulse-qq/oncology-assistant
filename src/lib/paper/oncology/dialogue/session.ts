@@ -1,0 +1,314 @@
+import type { Answer, Request, Task } from "./model.ts";
+import {
+	MAX_MODEL_SOURCES,
+	MAX_SOURCES,
+	type PaperRef,
+	type Question,
+	type Review,
+	refKey,
+	type Source,
+	sourceKey,
+} from "./notebook.ts";
+import type { Scope, Search } from "./recall.ts";
+import type { Article, laterPapers } from "./shelf.ts";
+import type { Checked, Context, PdfScan, Reading } from "./sources.ts";
+
+export type Panel = "subject" | "read" | "later" | "review" | "record";
+export type Step = Exclude<Panel, "subject">;
+export type Draft = Pick<
+	Question,
+	"text" | "asked" | "claim" | "reflection" | "next"
+>;
+export type Picked = Context & {
+	status: Checked["status"] | "checking" | "ocrOff";
+};
+export type Result = { query: string; search: Search; scan?: PdfScan };
+export type Later = NonNullable<ReturnType<typeof laterPapers>> & Result;
+export type Thread = {
+	subject: PaperRef;
+	origin?: Question;
+	draft: Draft;
+	panel: Panel;
+	follow: string;
+	keywords: string;
+	laterQuery: string;
+	lastTurn?: { panel: Step; text: string };
+	reading?: Reading;
+	later?: Later;
+	picked: Picked[];
+	confirmed: string[];
+	send: string[];
+	mode: Task["mode"];
+	ask: string;
+	preview?: Request;
+	answers: Answer[];
+};
+export type Pending =
+	| "lookup"
+	| "scan"
+	| "reading"
+	| "checking"
+	| "model"
+	| "writing";
+export type Notice =
+	| "missingSubject"
+	| "needDate"
+	| "badDate"
+	| "unverified"
+	| "limit"
+	| "modelLimit"
+	| "badReply"
+	| "changed"
+	| "restored"
+	| "savedQuestion"
+	| "removedQuestion"
+	| "cancelled"
+	| "updated"
+	| "saveFailed"
+	| "missingSelection"
+	| "modelFailed"
+	| "failed";
+export type Session = {
+	scope: Scope & { ocr: boolean };
+	input: string;
+	result?: Result;
+	thread?: Thread;
+	pending?: Pending;
+	notice?: Notice;
+};
+
+export function start(): Session {
+	return { input: "", scope: { personal: true, expand: true, ocr: false } };
+}
+
+const blank: Draft = { text: "", claim: "", reflection: "", next: "" };
+
+export function begin(
+	subject: PaperRef,
+	query: string,
+	saved?: Question,
+): Thread {
+	const { text, claim, asked, reflection, next } = saved ?? blank;
+	return {
+		subject,
+		origin: saved,
+		draft: { text, claim, asked, reflection, next },
+		panel: "subject",
+		follow: "",
+		keywords: query || (saved?.text ?? subject.title).slice(0, 500),
+		laterQuery: [query || saved?.text, subject.title]
+			.filter(Boolean)
+			.join(" ")
+			.slice(0, 500),
+		picked:
+			saved?.sources.map((source) => ({
+				source,
+				context: "",
+				status: "checking" as const,
+			})) ?? [],
+		confirmed:
+			saved?.sources
+				.filter((s) => s.review === "supports" || s.review === "refutes")
+				.map(sourceKey) ?? [],
+		send: [],
+		mode: claim ? "check" : "ask",
+		ask: "",
+		answers: [],
+	};
+}
+
+export function sourceRole(
+	thread: Thread,
+	ref: PaperRef,
+	added?: string,
+	today?: string,
+) {
+	if (refKey(ref) === refKey(thread.subject)) return "primary";
+	if (
+		thread.draft.asked &&
+		added &&
+		today &&
+		added > thread.draft.asked &&
+		added <= today
+	)
+		return "later";
+	return "other";
+}
+
+export function edited(thread: Thread) {
+	const saved = thread.origin;
+	const from = saved ?? blank;
+	if (
+		(["text", "claim", "reflection", "next", "asked"] as const).some(
+			(k) => from[k] !== thread.draft[k],
+		)
+	)
+		return true;
+	if (thread.picked.length !== (saved?.sources.length ?? 0)) return true;
+	return thread.picked.some(({ source }, i) => {
+		const old = saved?.sources[i];
+		return (
+			!old ||
+			sourceKey(old) !== sourceKey(source) ||
+			old.review !== source.review
+		);
+	});
+}
+
+export function changeDraft(
+	thread: Thread,
+	values: Partial<Draft>,
+): Partial<Thread> {
+	const draft = { ...thread.draft, ...values };
+	const reset = draft.claim !== thread.draft.claim;
+	return {
+		draft,
+		preview: undefined,
+		...(reset
+			? {
+					confirmed: [],
+					picked: thread.picked.map((p) => ({
+						...p,
+						source: { ...p.source, review: "pending" as const },
+					})),
+					answers: [],
+				}
+			: {}),
+		...(draft.asked !== thread.draft.asked ? { later: undefined } : {}),
+	};
+}
+
+export function questionSnapshot(thread: Thread, today: string): Question {
+	return {
+		id: thread.origin?.id ?? crypto.randomUUID(),
+		subject: thread.subject,
+		...thread.draft,
+		updated: today,
+		sources: thread.picked.map(({ source }) => source),
+	};
+}
+
+export function selectQuote(
+	thread: Thread,
+	item: Context,
+): Partial<Thread> | undefined {
+	const key = sourceKey(item.source);
+	const selected = thread.picked.some((p) => sourceKey(p.source) === key);
+	if (!selected && thread.picked.length >= MAX_SOURCES) return;
+	return {
+		preview: undefined,
+		answers: [],
+		picked: selected
+			? thread.picked.filter((p) => sourceKey(p.source) !== key)
+			: [
+					...thread.picked,
+					{
+						...item,
+						status: "current",
+						source: { ...item.source, review: "pending" },
+					},
+				],
+		send: thread.send.filter((k) => k !== key),
+		confirmed: thread.confirmed.filter((k) => k !== key),
+	};
+}
+
+export function toggleModel(
+	thread: Thread,
+	source: Source,
+): Partial<Thread> | undefined {
+	const key = sourceKey(source);
+	const selected = thread.send.includes(key);
+	if (
+		!selected &&
+		(thread.send.length >= MAX_MODEL_SOURCES ||
+			!thread.picked.some(
+				(p) => sourceKey(p.source) === key && p.status === "current",
+			))
+	)
+		return;
+	return {
+		send: selected
+			? thread.send.filter((k) => k !== key)
+			: [...thread.send, key],
+		preview: undefined,
+	};
+}
+
+export function recordReview(thread: Thread, source: Source, review: Review) {
+	const key = sourceKey(source);
+	if (review !== "pending" && !thread.draft.claim.trim()) return;
+	if (
+		(review === "supports" || review === "refutes") &&
+		refKey(source.ref) !== refKey(thread.subject) &&
+		!thread.confirmed.includes(key)
+	)
+		return;
+	return {
+		picked: thread.picked.map((p) =>
+			sourceKey(p.source) === key && p.status === "current"
+				? { ...p, source: { ...p.source, review } }
+				: p,
+		),
+		preview: undefined,
+	};
+}
+
+export function currentTask(thread: Thread): Task {
+	return {
+		mode: thread.mode,
+		text: thread.mode === "check" ? thread.draft.claim : thread.ask,
+	};
+}
+
+export function chosenTexts(thread: Thread) {
+	return thread.picked.flatMap(({ source, status }) =>
+		status === "current" && thread.send.includes(sourceKey(source))
+			? [source]
+			: [],
+	);
+}
+
+// Short, explicit local actions. Free text otherwise searches the selected
+// paper. No verb or prompt can confirm a write or a model request.
+export function intent(text: string): Step | "query" {
+	const input = text.trim().replace(/[.。?？！!]+$/g, "");
+	if (
+		/留到下次|下次继续|保存.*(?:出处|疑问|认识|问题|记录|讨论)|记住.*(?:疑问|出处|问题)|^(?:保存|记下来|留给下次)$|\b(?:save|remember|keep)\b.*\b(?:this|question|next time|sources?)\b/i.test(
+			input,
+		)
+	)
+		return "record";
+	if (
+		/后来|之后入库|新入库|新增论文|后续文献|\b(?:added later|newer (?:papers?|studies)|since then|later (?:papers?|studies)|added since)\b/i.test(
+			input,
+		)
+	)
+		return "later";
+	if (
+		/问\s*AI|请\s*AI|核查命题|逐条核查|\b(?:ask (?:the )?(?:ai|model)|check (?:my|this) claim)\b/i.test(
+			input,
+		)
+	)
+		return "review";
+	if (
+		input.length <= 64 &&
+		/(?:原文|原句|出处|正文|论文|作者)/.test(input) &&
+		!input.replace(
+			/这篇论文|打开|回到|帮我|查看|一下|什么|哪里|在哪|原文|原句|出处|正文|作者|论文|到底|究竟|当时|具体|怎么|如何|哪一页|依据|证据|这篇|[那它请我想看查找读核对是里说写讲了的呢吗呀啊有给\s]/g,
+			"",
+		)
+	)
+		return "read";
+	if (
+		/\b(?:what did (?:it|the paper|the authors?) (?:actually )?(?:say|report)|show (?:me )?(?:the )?(?:source|original|quote|text)|read the original)\b/i.test(
+			input,
+		)
+	)
+		return "read";
+	return "query";
+}
+
+export function sameArticle(a: Article, b: PaperRef) {
+	return refKey(a.ref) === refKey(b);
+}
