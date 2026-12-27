@@ -952,7 +952,8 @@
 		"graphPartial": "Only the first 200 relationships were checked. Select a study or report to narrow the scope.",
 		"pathCount": "{{n}} direct connections",
 		"graphFrom": "Through this study",
-		"historicalRun": "This batch used older rules ({{version}}). Reviews are retained. To adopt new proposals, run the original excerpts again."
+		"historicalRun": "This batch used older rules ({{version}}). Reviews are retained. To adopt new proposals, run the original excerpts again.",
+		"onlyIssues": "Unresolved batches only"
 	},
 	"monitor": {
 		"watch": "Track new material and corrections for this question",
@@ -1027,5 +1028,25 @@
 		"limitHint": "Not all links checked",
 		"pageHint": "PDF or OCR check pending"
 	},
-	"restoreTeam": "Restoring does not delete server data. This library keeps publication IDs, pending withdrawals and observed directory versions. Reconnect to check records and previous model requests before submitting again."
+	"restoreTeam": "Restoring does not delete server data. This library keeps publication IDs, pending withdrawals and observed directory versions. Reconnect to check records and previous model requests before submitting again.",
+	"agenda": {
+		"title": "Resume research · {{n}} saved",
+		"start": "Start with a question",
+		"guide": "Choose a paper in Library chat, read the source and save your question and next step.",
+		"chat": "Find a source",
+		"list": "Find saved questions",
+		"collapse": "Latest only",
+		"withdrawals": "Withdrawals to confirm · {{n}}",
+		"receipts": "Sharing to check · {{n}}",
+		"unresolved": "Unresolved batches · {{n}}",
+		"unchecked": "Candidates to review · {{n}}",
+		"tracked": "Tracked · {{n}}",
+		"filter": "Search questions, next steps, titles, PMID or DOI",
+		"empty": "No matching questions.",
+		"updated": "Updated {{day}}",
+		"watch": "Tracked",
+		"next": "Next · {{next}}",
+		"resume": "Continue reading",
+		"more": "Show 10 more"
+	}
 }

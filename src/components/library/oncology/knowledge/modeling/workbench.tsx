@@ -2,6 +2,7 @@ import { ClipboardCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Source, sourceKey } from "@/lib/paper/oncology/dialogue/notebook";
+import { reviewQueue } from "@/lib/paper/oncology/knowledge/agenda";
 import { request } from "@/lib/paper/oncology/knowledge/client";
 import {
 	accepted,
@@ -9,7 +10,6 @@ import {
 	type Run,
 } from "@/lib/paper/oncology/knowledge/modeling/contract";
 import { policySchema } from "@/lib/paper/oncology/knowledge/modeling/remote";
-import { previousDecisions } from "@/lib/paper/oncology/knowledge/modeling/repeats";
 import { summary } from "@/lib/paper/oncology/knowledge/modeling/review";
 import { closeAttempt } from "@/lib/paper/oncology/knowledge/modeling/workflow";
 import { configured, serviceKey } from "@/lib/paper/oncology/knowledge/sharing";
@@ -77,6 +77,7 @@ function Attempt({ record, panel }: { record: Run; panel: Panel }) {
 }
 
 function History({
+	initial,
 	panel,
 	picked,
 	duplicate,
@@ -84,6 +85,7 @@ function History({
 	start,
 }: {
 	panel: Panel;
+	initial?: "unchecked" | "unresolved";
 	picked?: string;
 	duplicate: boolean;
 	select: (id?: string) => void;
@@ -91,20 +93,18 @@ function History({
 }) {
 	const t = useModel(),
 		l = useLinks();
-	const [only, filter] = useState(false);
+	const [only, filter] = useState(initial === "unchecked");
+	const [issues, unresolved] = useState(initial === "unresolved");
 	const [query, search] = useState("");
 	const [limit, more] = useState(10);
 	const rows = panel.desk.state.research?.extractions ?? [];
-	const prior = useMemo(() => previousDecisions(rows), [rows]);
-	const pending = (record: Run) =>
-		!currentPolicy(record.plan)
-			? 0
-			: record.candidates.filter((c) => !c.reviews.length && !prior(record, c))
-					.length;
+	const { prior, pending } = useMemo(() => reviewQueue(rows), [rows]);
 	const text = query.trim().toLowerCase();
 	const filtered = rows.filter(
 		(run) =>
 			(!only || pending(run)) &&
+			(!issues ||
+				(!run.closed && run.status !== "complete" && run.status !== "empty")) &&
 			(!text ||
 				run.plan.sources.some((s) =>
 					s.ref.title.toLowerCase().includes(text),
@@ -128,9 +128,23 @@ function History({
 					<input
 						type="checkbox"
 						checked={only}
-						onChange={(e) => filter(e.target.checked)}
+						onChange={(e) => {
+							filter(e.target.checked);
+							unresolved(false);
+						}}
 					/>
 					{t("pending")}
+				</label>
+				<label className="oa-line">
+					<input
+						type="checkbox"
+						checked={issues}
+						onChange={(e) => {
+							unresolved(e.target.checked);
+							filter(false);
+						}}
+					/>
+					{t("onlyIssues")}
 				</label>
 			</div>
 			{rows.length > 0 && (
@@ -301,7 +315,9 @@ function Vocabulary({ panel }: { panel: Panel }) {
 	);
 }
 
-export function Modeling(desk: ViewProps) {
+export function Modeling(
+	desk: ViewProps & { inbox?: "unchecked" | "unresolved" },
+) {
 	const t = useModel();
 	const owner = useMemo(
 		() => [desk.library, desk.service, desk.profile],
@@ -319,7 +335,9 @@ export function Modeling(desk: ViewProps) {
 		data: Panel["team"];
 	}>();
 	const team = policy?.owner === owner ? policy.data : undefined;
-	const [tab, go] = useState<(typeof tabs)[number]>("new");
+	const [tab, go] = useState<(typeof tabs)[number]>(
+		desk.inbox ? "inbox" : "new",
+	);
 	function loadPolicy() {
 		if (!configured(desk.service)) return;
 		setPolicy(undefined);
@@ -388,6 +406,7 @@ export function Modeling(desk: ViewProps) {
 				)}
 				{tab === "inbox" && (
 					<History
+						initial={picked ? undefined : desk.inbox}
 						panel={panel}
 						picked={picked}
 						duplicate={duplicate}

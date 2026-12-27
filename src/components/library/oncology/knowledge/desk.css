@@ -282,3 +282,50 @@
 	background: var(--oa-fill);
 	font-weight: 600;
 }
+
+.oa-agenda > .oa-line > h3 {
+	margin: 0;
+}
+.oa-agenda-actions > button {
+	white-space: normal;
+	height: auto;
+	min-height: 32px;
+	text-align: start;
+}
+.oa-agenda-entry {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	border-block-start: 1px solid var(--oa-border);
+	padding-block-start: 12px;
+	user-select: text;
+}
+.oa-agenda-entry > div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 5px;
+}
+.oa-agenda-entry :is(strong, p) {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.oa-agenda .oa-agenda-entry p {
+	color: var(--oa-accent);
+}
+.oa-agenda-entry > div > small,
+.oa-agenda-entry :is(strong, p) {
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow-wrap: anywhere;
+}
+@container (max-width: 520px) {
+	.oa-agenda-entry {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.oa-agenda-entry > button {
+		justify-self: start;
+	}
+}

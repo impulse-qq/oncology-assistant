@@ -274,7 +274,8 @@ export function OncologyWorkspace({
 		review: due.length,
 		library: library.length,
 	};
-	function go(target: Tab) {
+	function go(target: Tab, sources?: Source[]) {
+		setModelSources(sources);
 		if (selection) setOpen(true);
 		setTab(target);
 		setFilter("");
@@ -584,10 +585,7 @@ export function OncologyWorkspace({
 									{tab === "dialogue" && (
 										<LibraryDialogue
 											resume={resume}
-											modelSources={(sources) => {
-												setModelSources(sources);
-												go("research");
-											}}
+											modelSources={(sources) => go("research", sources)}
 											service={service}
 											controller={dialogue}
 											vault={vault}

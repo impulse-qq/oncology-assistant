@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { buildShelf } from "@/lib/paper/oncology/dialogue/shelf";
 import { acknowledge } from "@/lib/paper/oncology/knowledge/monitor";
 import { revise } from "@/lib/paper/oncology/knowledge/state";
+import { Agenda } from "./agenda";
 import type { DeskProps } from "./common";
 import { Directory } from "./directory";
 import { PersonalLinks } from "./links";
@@ -27,6 +28,7 @@ export function ResearchDesk(props: DeskProps) {
 	const [section, choose] = useState<(typeof sections)[number]>(
 		props.modelSources?.length ? "modeling.title" : "links.tab",
 	);
+	const [inbox, review] = useState<"unchecked" | "unresolved">();
 	const shelf = useMemo(() => buildShelf(state, library), [state, library]);
 	return (
 		<div className="oa-research oa-stack">
@@ -38,14 +40,21 @@ export function ResearchDesk(props: DeskProps) {
 						key={tab}
 						variant={tab === section ? "default" : "outline"}
 						aria-pressed={section === tab}
-						onClick={() => choose(tab)}
+						onClick={() => {
+							if (section !== tab) {
+								review(undefined);
+								choose(tab);
+							}
+						}}
 					>
 						{t(tab)}
 					</Button>
 				))}
 			</div>
 			{state.research?.restored && <p>{t("links.restored")}</p>}
-			{section === "modeling.title" && <Modeling {...props} shelf={shelf} />}
+			{section === "modeling.title" && (
+				<Modeling {...props} shelf={shelf} inbox={inbox} />
+			)}
 			{section === "monitor.tab" && (
 				<Monitor
 					{...props}
@@ -61,6 +70,19 @@ export function ResearchDesk(props: DeskProps) {
 			)}
 			{section === "terms.tab" && <TermLibrary {...props} />}
 			{section === "links.directory" && <Directory {...props} shelf={shelf} />}
+			{section === "links.tab" && (
+				<Agenda
+					{...props}
+					open={(next) => {
+						if (next === "team") choose("team.title");
+						else if (next === "monitor") choose("monitor.tab");
+						else {
+							review(next);
+							choose("modeling.title");
+						}
+					}}
+				/>
+			)}
 			{section === "links.tab" && <PersonalLinks {...props} shelf={shelf} />}
 		</div>
 	);
