@@ -60,6 +60,7 @@ fn cjk_font_candidates() -> Vec<PathBuf> {
             PathBuf::from("/usr/share/fonts/opentype/noto/NotoSansSC-Regular.otf"),
             PathBuf::from("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
             PathBuf::from("/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc"),
+            PathBuf::from("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc"),
             PathBuf::from("/usr/share/fonts/truetype/wqy/wqy-microhei.ttc"),
             PathBuf::from("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"),
             PathBuf::from("/usr/share/fonts/truetype/arphic/uming.ttc"),
