@@ -1556,7 +1556,9 @@ export const ChatTranscript = memo(function ChatTranscript({
 								>
 									{activeTabId === "draft" || activeTabIsRunning ? (
 										<div className="mt-4 flex w-full max-w-sm flex-col items-stretch gap-2">
-											{!activeTabIsRunning && <LibraryChatLink />}
+											{!activeTabIsRunning && (
+												<LibraryChatLink beforeSuggestions />
+											)}
 											{activeTabIsRunning ? (
 												<Shimmer className="text-center text-sm">
 													{t("empty.waiting")}

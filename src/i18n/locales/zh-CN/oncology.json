@@ -248,7 +248,7 @@
 	"dialogue": "知识库对话",
 	"guideDialogue": "忘了篇名时，在知识库对话里写下一个线索。确认论文后查原文，按日期找后来入库的文章，把核对后的疑问和下一步留到下次。",
 	"kb": {
-		"launch": "知识库对话 · 先在本机找资料",
+		"launch": "在本机查笔记和论文",
 		"launchHint": "打开工作台查笔记和论文，暂不发送给 AI",
 		"showMore": "查看更多，剩余 {{n}} 条",
 		"abstract": "摘要",
@@ -529,6 +529,7 @@
 		"copyLocal": "填入刚才的本机提问",
 		"useAsk": "填入我写给 AI 的问题",
 		"personalPrompt": "原文无法还原你当时的想法。可先看本机笔记，或把问题改为作者实际报告了什么。",
-		"dismissNotice": "关闭提示"
+		"dismissNotice": "关闭提示",
+		"agentChoices": "点击下方操作会提交给 Agent"
 	}
 }
