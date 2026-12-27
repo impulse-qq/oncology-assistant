@@ -1,0 +1,372 @@
+import type { PageText } from "@/generated/bindings";
+import {
+	focusedExcerpt,
+	missingNamedTerms,
+	normalize,
+	type Passage,
+	rank,
+	type Segment,
+	searchable,
+	segment,
+} from "../evidence.ts";
+import { refKey, type Source, sourceKey } from "./notebook.ts";
+import { requestedArticle, type Scope } from "./recall.ts";
+import { type Article, abstractOf, type Shelf } from "./shelf.ts";
+import { comparisonNames, contains, terms } from "./terms.ts";
+
+export type Reader = (path: string, includeOcr: boolean) => Promise<PageText[]>;
+export type Context = { source: Source; context: string; saved?: string };
+export type Checked = Context & { status: "current" | "missing" | "changed" };
+export type Reading = {
+	article: Article;
+	kind: "pdf" | "abstract" | "metadata";
+	problem?: "unreadable" | "emptyPdf";
+	query: string;
+	missing: string[];
+	quotes: Context[];
+	unverified: number;
+};
+type Page = Omit<Segment, "paper"> & { raw?: string };
+
+async function fingerprint(text: string) {
+	const bytes = new TextEncoder().encode(text);
+	const hash = await crypto.subtle.digest("SHA-256", bytes);
+	return [...new Uint8Array(hash)]
+		.map((byte) => byte.toString(16).padStart(2, "0"))
+		.join("");
+}
+
+function abstract(item: Article): Page[] {
+	const text = normalize(abstractOf(item));
+	return text ? [{ page: null, text }] : [];
+}
+
+// Always resolve a live row first. Never let a saved path drive a file read.
+async function pages(
+	item: Article,
+	read: Reader,
+	ocr: boolean,
+): Promise<Page[]> {
+	if (!item.row?.has_pdf) return [];
+	const values = await read(item.row.path, ocr);
+	return values.flatMap((page) => {
+		const text = normalize(page.text);
+		return text && (!page.ocr || ocr)
+			? [
+					{
+						page: page.page,
+						text,
+						raw: page.text,
+						...(page.ocr ? { ocr: true as const } : {}),
+					},
+				]
+			: [];
+	});
+}
+
+function surrounding(text: string, quote: string) {
+	const index = text.indexOf(quote);
+	if (index < 0) return "";
+	const start = Math.max(0, index - 320);
+	return text.slice(start, index + quote.length + 320).trim();
+}
+
+// Ranking windows can start inside a word. Repair both ends against this
+// same page. PDFium can leave spaces inside decimals, e.g. "6. 4".
+function widen(text: string, start: number, length: number, query: string) {
+	const end = start + length;
+	const breaks = [0];
+	for (const split of text.matchAll(/(?:[.?!]\s+(?=[A-Z0-9])|[。！？]\s*)/gu)) {
+		const pos = split.index + split[0].length;
+		const prior = text.slice(Math.max(0, pos - 8), pos);
+		if (
+			/\b(?:Fig|al|No|Dr|vs|e\.g|i\.e)\.\s*$/i.test(prior) ||
+			(/\d\.\s*$/.test(prior) && /\d/.test(text[pos]))
+		)
+			continue;
+		breaks.push(pos);
+		if (pos > end + 450) break;
+	}
+	if (breaks.at(-1) !== text.length) breaks.push(text.length);
+	const a = breaks.findIndex((i) => i > start) - 1;
+	const b = breaks.findIndex((i) => i >= end);
+	const from = start - breaks[a] <= 240 ? breaks[a] : start;
+	const to = breaks[b] - end <= 240 ? breaks[b] : end;
+	if (to - from > 850) return text.slice(start, end);
+	// Keep a small window for a missing antecedent or adjacent qualification.
+	let first = from,
+		last = to;
+	const numbers = query.match(/\b\d+\b/g) ?? [];
+	for (let i = a - 1; i >= Math.max(0, a - 2); i--) {
+		if (from !== breaks[a] || to - breaks[i] > 420) break;
+		const previous = text.slice(breaks[i], from);
+		if (
+			numbers.some((n) => new RegExp(`\\b${n}\\b`).test(previous)) ||
+			(i === a - 1 &&
+				/^(?:this|these|those|such|they|we also)\b/i.test(
+					text.slice(from, from + 12),
+				))
+		)
+			first = breaks[i];
+	}
+	if (
+		b + 1 < breaks.length &&
+		to === breaks[b] &&
+		breaks[b + 1] - first <= 420 &&
+		!/^\s*(?:\d+[. ]|[A-Z]{3,}\s+[A-Z]{3,})/.test(text.slice(to, to + 36))
+	)
+		last = breaks[b + 1];
+	return text.slice(first, last).trim();
+}
+
+/** Give the reader a complete short passage when possible, keeping adjacent
+ * qualifications visible. A selection is always an exact continuous span. */
+function excerpt(hit: Passage, query: string, page: Page) {
+	let focus = focusedExcerpt(hit, query, false);
+	const pos = page.text.indexOf(hit.text);
+	if (pos !== -1 && pos === page.text.lastIndexOf(hit.text))
+		focus = widen(
+			page.text,
+			pos + hit.text.indexOf(focus),
+			focus.length,
+			query,
+		);
+	if (page.raw && page.text.startsWith(focus)) {
+		// A block of short headings can precede the first sentence without
+		// punctuation. Keep the original page around it for verification.
+		const lines = page.raw.split(/\r?\n/).slice(0, 10).map(normalize);
+		const body = lines.findIndex((line) => line.length >= 42);
+		if (body >= 2 && !/[.?!。！？]/u.test(lines.slice(0, body).join(""))) {
+			const start = focus.indexOf(lines[body]);
+			if (
+				start > 0 &&
+				/^[A-Z\p{Script=Han}]/u.test(lines[body]) &&
+				rank([{ ...hit, text: focus.slice(start) }], query, false, 1, false)
+					.length
+			)
+				focus = focus.slice(start);
+		}
+	}
+	return focus;
+}
+
+export function selectSpan(
+	item: Context,
+	selected: string,
+): Context | undefined {
+	const quote = normalize(selected);
+	if (quote.length < 4 || quote.length > 850 || !item.context.includes(quote))
+		return;
+	return {
+		source: { ...item.source, quote, review: "pending" },
+		context: item.context,
+	};
+}
+
+function passages(parts: Segment[], search: string) {
+	const candidates = rank(parts, search, false, 16, false);
+	const pages = new Set<number | null>();
+	const first: Passage[] = [],
+		other: Passage[] = [];
+	for (const p of candidates) {
+		if (pages.has(p.page) || first.length >= 3) other.push(p);
+		else {
+			first.push(p);
+			pages.add(p.page);
+		}
+	}
+	return [...first, ...other].slice(0, 6);
+}
+
+export async function readEvidence(
+	article: Article,
+	query: string,
+	scope: Scope & { ocr: boolean; abstractOnly?: boolean },
+	read: Reader,
+): Promise<Reading> {
+	let problem: Reading["problem"];
+	let material: Page[] = [];
+	if (!scope.abstractOnly && article.row?.has_pdf) {
+		try {
+			material = await pages(article, read, scope.ocr);
+			if (!material.length) problem = "emptyPdf";
+		} catch {
+			problem = "unreadable";
+		}
+	}
+	const pdf = material.length > 0;
+	if (!pdf) material = abstract(article);
+	const byPage = new Map(material.map((p) => [p.page, p]));
+	const result: Reading = {
+		article,
+		query,
+		problem,
+		kind: pdf ? "pdf" : material.length ? "abstract" : "metadata",
+		missing: [],
+		quotes: [],
+		unverified: 0,
+	};
+	const hashes = new Map<number | null, string>();
+	const seen = new Set<string>();
+	async function add(page: Page, quote: string, saved?: string) {
+		if (quote.length < 4 || quote.length > 850 || !page.text.includes(quote))
+			return;
+		const hash = hashes.get(page.page) ?? (await fingerprint(page.text));
+		hashes.set(page.page, hash);
+		const source: Source = {
+			ref: article.ref,
+			page: page.page,
+			ocr: page.ocr,
+			quote,
+			pageHash: hash,
+			review: "pending",
+		};
+		const key = sourceKey(source);
+		if (seen.has(key)) return;
+		seen.add(key);
+		result.quotes.push({
+			source,
+			context: surrounding(page.text, quote),
+			saved,
+		});
+	}
+	if (scope.personal) {
+		for (const saved of article.paper?.evidence ?? []) {
+			if (pdf !== (saved.page !== null)) continue;
+			const page = byPage.get(saved.page);
+			const quote = normalize(saved.quote);
+			if (
+				!page ||
+				(saved.libraryId && saved.libraryId !== article.row?.id) ||
+				!!saved.ocr !== !!page.ocr ||
+				!page.text.includes(quote) ||
+				quote.length < 4
+			) {
+				result.unverified++;
+				continue;
+			}
+			await add(page, quote, saved.saved);
+		}
+	}
+	const parts = material.flatMap((p) =>
+		segment(article.ref.id, p.page, p.text, !!p.ocr),
+	);
+	if (!parts.length) return result;
+	const local = terms(query, scope.expand);
+	result.missing = missingNamedTerms(parts, query);
+	if (result.missing.length) {
+		const sides = comparisonNames(query);
+		if (
+			!sides.length ||
+			!parts.some((p) =>
+				sides.some((word) => contains(searchable(p.text), word)),
+			)
+		)
+			return result;
+	}
+	const search = [...local.hints, ...local.literal].join(" ");
+	const hits = query.trim()
+		? passages(parts, search)
+		: parts
+				.slice(0, 6)
+				.map((s) => ({ ...s, id: "", expanded: false, counter: false }));
+	for (const hit of hits) {
+		const page = byPage.get(hit.page);
+		if (page)
+			await add(page, query.trim() ? excerpt(hit, search, page) : hit.text);
+	}
+	return result;
+}
+
+/** Re-read each required file at most once, keeping no page cache between
+ * operations. An unchanged sentence on a changed page needs fresh review. */
+export async function verifySources(
+	shelf: Shelf,
+	sources: Source[],
+	read: Reader,
+	signal: AbortSignal,
+): Promise<Checked[]> {
+	const checked: Checked[] = sources.map((source) => ({
+		source,
+		status: "missing",
+		context: "",
+	}));
+	const groups = new Map<string, Checked[]>();
+	for (const entry of checked) {
+		const key = refKey(entry.source.ref);
+		const group = groups.get(key) ?? [];
+		group.push(entry);
+		groups.set(key, group);
+	}
+	for (const [key, items] of groups) {
+		if (signal.aborted) break;
+		const article = shelf.byRef.get(key);
+		if (!article) continue;
+		const material = abstract(article);
+		if (items.some(({ source: s }) => s.page !== null)) {
+			const includeOcr = items.some(({ source: s }) => s.ocr);
+			const current = await pages(article, read, includeOcr).catch(() => []);
+			material.push(...current);
+		}
+		for (const entry of items) {
+			const s = entry.source;
+			const page = material.find((p) => p.page === s.page);
+			if (!page) continue;
+			if (
+				!!page.ocr !== !!s.ocr ||
+				!page.text.includes(s.quote) ||
+				s.pageHash !== (await fingerprint(page.text))
+			) {
+				entry.status = "changed";
+				continue;
+			}
+			entry.status = "current";
+			entry.context = surrounding(page.text, s.quote);
+		}
+	}
+	return checked;
+}
+
+export type PdfScan = {
+	results: Pick<Reading, "article" | "quotes">[];
+	scanned: number;
+	total: number;
+	failed: number;
+	noText: number;
+};
+
+/** One small user-requested batch. Releasing the view or changing the
+ * question cancels the remaining reads. Keep just one matching span per PDF. */
+export async function scanDocuments(
+	articles: Article[],
+	query: string,
+	expand: boolean,
+	ocr: boolean,
+	read: Reader,
+	signal: AbortSignal,
+	previous?: PdfScan,
+) {
+	const request = terms(query, expand);
+	const rows = articles.filter(
+		(a) => a.row?.has_pdf && requestedArticle(a, request),
+	);
+	const scan: PdfScan = previous
+		? { ...previous, results: previous.results.slice() }
+		: { results: [], scanned: 0, total: rows.length, failed: 0, noText: 0 };
+	for (const article of rows.slice(scan.scanned, scan.scanned + 10)) {
+		if (signal.aborted) return;
+		const item = await readEvidence(
+			article,
+			query,
+			{ personal: false, expand, ocr },
+			read,
+		);
+		if (signal.aborted) return;
+		scan.scanned++;
+		if (item.problem === "unreadable") scan.failed++;
+		else if (item.kind !== "pdf") scan.noText++;
+		else if (item.quotes.length)
+			scan.results.push({ article, quotes: [item.quotes[0]] });
+	}
+	return scan;
+}

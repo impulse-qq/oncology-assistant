@@ -43,6 +43,8 @@ const aliases: [string, string][] = [
 	["预测|预测模型", "prediction|predictive"],
 	["外部验证", "external validation"],
 	["年龄", "age"],
+	["优点|优势|长处", "strength|strengths|advantages"],
+	["局限性|不足|局限", "limitations|limitation"],
 	["复发恐惧", "fear of cancer recurrence|FCR"],
 	["时间负担", "time burden|time toxicity"],
 ];
@@ -142,6 +144,23 @@ export function medicalHints(input: string) {
 	return [...extra].slice(0, 40);
 }
 
+// Comparisons may name several disjoint samples. Capitalised names inside
+// the question are useful here even when they aren't all-caps study codes.
+export function comparisonNames(input: string) {
+	if (
+		!/比较|对比|各如何|各自|分别|两篇|\b(?:compare|contrast|versus|vs|differ|compared)\b/i.test(
+			input,
+		)
+	)
+		return [];
+	const names = new Set(missingNamedTerms([], input).map(searchable));
+	for (const m of input.matchAll(/\b[A-Z][a-z]{2,}\b/g)) {
+		const word = searchable(m[0]);
+		if (m.index && !common.has(word)) names.add(word);
+	}
+	return names.size > 1 ? [...names] : [];
+}
+
 export function terms(input: string, expand = true): Terms {
 	const query = searchable(input.trim())
 		.replace(/\b(?:(?:last|that|this) time|(?:i|we|you) mean)\b/g, " ")
@@ -157,6 +176,7 @@ export function terms(input: string, expand = true): Terms {
 	const codes =
 		query.match(/\b(?:nct\d{8}|[a-z]{2,}[0-9]*-\d{3,}[a-z]?)\b/g) ?? [];
 	const named = new Set(missingNamedTerms([], input).map(searchable));
+	if (named.size) for (const name of comparisonNames(input)) named.add(name);
 	for (const term of query.match(
 		/\b(?:egfr|nsclc|her2|brca[12]?|braf|kras|pd-l1|pd-1)\b/g,
 	) ?? [])

@@ -222,11 +222,14 @@ export function rank(
 	question: string,
 	expand = true,
 	limit = 10,
+	translate = true,
 ): Passage[] {
-	const translated = Object.entries(glossary)
-		.filter(([cn]) => question.includes(cn))
-		.map(([, en]) => en)
-		.join(" ");
+	const translated = translate
+		? Object.entries(glossary)
+				.filter(([cn]) => question.includes(cn))
+				.map(([, en]) => en)
+				.join(" ")
+		: "";
 	const terms = tokens(`${question} ${translated}`);
 	// A named trial or study code is a hard constraint. Common words must not
 	// turn a missing identifier into seemingly relevant study evidence.
@@ -328,14 +331,18 @@ export function rank(
 
 // Keep the complete passage visible as context. Use a shorter, verbatim
 // selection for pinning and locating, so a short PDF page is not one big hit.
-export function focusedExcerpt(passage: Passage, question: string) {
+export function focusedExcerpt(
+	passage: Passage,
+	question: string,
+	translate = true,
+) {
 	if (passage.expanded || passage.text.length < 120) return passage.text;
 	const sentences = passage.text
 		.split(/(?<=[.?!])\s+(?=[A-Z0-9])|(?<=[。！？])\s*/u)
 		.map((text) => text.trim())
 		.filter((text) => text.length >= 8)
 		.map((text) => ({ paper: passage.paper, page: passage.page, text }));
-	const hit = rank(sentences, question, false, 1)[0]?.text;
+	const hit = rank(sentences, question, false, 1, translate)[0]?.text;
 	if (!hit || passage.text.indexOf(hit) !== passage.text.lastIndexOf(hit))
 		return passage.text;
 	return hit;

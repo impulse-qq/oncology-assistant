@@ -93,7 +93,7 @@ export function complete(profile: Profile, input: string) {
 		),
 	);
 }
-function readPages(vault: string, path: string, includeOcr: boolean) {
+export function readPages(vault: string, path: string, includeOcr: boolean) {
 	return callCommand(() => commands.oncologyPages(vault, path, includeOcr));
 }
 

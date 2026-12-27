@@ -49,6 +49,7 @@ const sourceSchema = z
 		page: z.number().int().positive().nullable(),
 		ocr: z.literal(true).optional(),
 		quote: z.string().trim().min(4).max(850),
+		pageHash: z.string().regex(/^[a-f0-9]{64}$/),
 		review: z.enum(reviews),
 	})
 	.strict()
@@ -66,8 +67,8 @@ export function refKey(ref: PaperRef) {
 		ref.doi,
 	]);
 }
-export function sourceKey(s: Pick<Source, "ref" | "page" | "quote" | "ocr">) {
-	return JSON.stringify([refKey(s.ref), s.page, !!s.ocr, s.quote]);
+export function sourceKey(s: Source) {
+	return JSON.stringify([refKey(s.ref), s.page, !!s.ocr, s.quote, s.pageHash]);
 }
 
 const day = z.iso.date();

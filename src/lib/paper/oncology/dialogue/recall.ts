@@ -36,6 +36,16 @@ export type Search = {
 };
 export type Scope = { personal: boolean; expand: boolean };
 
+export function requestedArticle(article: Article, query: Terms) {
+	const { ref, paper } = article;
+	return (
+		(!query.pmids.length ||
+			query.pmids.some((p) => p === ref.pmid || p === paper?.pmid)) &&
+		(!query.dois.length ||
+			query.dois.some((d) => d === ref.doi || d === paper?.doi))
+	);
+}
+
 function matches(article: Article, query: Terms, personal: boolean) {
 	const { ref, paper, row } = article;
 	const signals: Signal[] = [];
@@ -51,16 +61,7 @@ function matches(article: Article, query: Terms, personal: boolean) {
 	}
 	// An explicit reference cannot be satisfied by a similar ID, nor by
 	// an incidental mention of a different paper number in a note.
-	if (
-		query.pmids.length &&
-		!query.pmids.some((p) => p === ref.pmid || p === paper?.pmid)
-	)
-		return;
-	if (
-		query.dois.length &&
-		!query.dois.some((d) => d === ref.doi || d === paper?.doi)
-	)
-		return;
+	if (!requestedArticle(article, query)) return;
 	inspect(
 		"identifier",
 		[ref.pmid, ref.doi, paper?.pmid, paper?.doi].filter(Boolean).join(" "),
