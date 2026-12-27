@@ -7,12 +7,15 @@ from ablate import CASES, MODEL, SYSTEM, run, sources
 SHAPES = ("copy", "cite", "label")
 RELATIONS = ("supports", "refutes", "insufficient")
 CURRENT = {"K03": "refutes", "K07": "refutes"}
+# K05 is excluded in the time-aware ablation (same day), but the text by
+# itself supports equal counts. This controls scoring, never the request.
+LATER = {"K05": "supports"}
 
 
 def materials(case, size):
     current, later, other = sources(case, "B")
     annotated = [(current, CURRENT.get(case["id"], "insufficient")),
-                 (later, case["relation"]), (other, "insufficient")]
+                 (later, LATER.get(case["id"], case["relation"])), (other, "insufficient")]
     if size == "single":
         annotated = annotated[1:2]
     else:
