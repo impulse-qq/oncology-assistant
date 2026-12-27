@@ -6,6 +6,13 @@ use serde::Serialize;
 use specta::Type;
 
 const LIMIT: usize = 100;
+static GATE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+#[derive(Debug, Serialize, Type)]
+pub struct TrialIndex {
+    pub pmid: String,
+    pub ncts: Vec<String>,
+}
 #[derive(Debug, Serialize, Type)]
 pub struct Article {
     pub pmid: String,
@@ -18,6 +25,7 @@ pub struct Article {
 #[derive(Debug, Serialize, Type)]
 pub struct Discovery {
     pub total: u32,
+    pub indexes: Vec<TrialIndex>,
     pub articles: Vec<Article>,
     pub translated: Option<String>,
     pub warnings: Vec<String>,
@@ -99,8 +107,91 @@ fn plain_text(mut text: String) -> String {
     crate::features::paper::discovery::coolpapers::decode_entities(&text)
 }
 
+fn valid_pmid(id: &str) -> bool {
+    (1..=12).contains(&id.len()) && !id.starts_with('0') && id.bytes().all(|b| b.is_ascii_digit())
+}
+
+// Restrict the path to MedlineCitation/Article. A number in an abstract,
+// author affiliation or a cited paper is not a PubMed secondary source ID.
+// Strip the NLM document type before parsing, without enabling DTDs.
+fn trial_indexes(xml: &str, requested: &[String]) -> Option<Vec<TrialIndex>> {
+    let start = xml.find("<PubmedArticleSet")?;
+    let doc = roxmltree::Document::parse(&xml[start..]).ok()?;
+    let mut result = Vec::new();
+    for item in doc
+        .root_element()
+        .children()
+        .filter(|n| n.has_tag_name("PubmedArticle"))
+    {
+        let Some(citation) = item.children().find(|n| n.has_tag_name("MedlineCitation")) else {
+            continue;
+        };
+        let Some(id) = citation
+            .children()
+            .find(|n| n.has_tag_name("PMID"))
+            .and_then(|n| n.text())
+            .map(str::trim)
+        else {
+            continue;
+        };
+        if !valid_pmid(id) || !requested.iter().any(|s| s == id) {
+            continue;
+        }
+        let Some(article) = citation.children().find(|n| n.has_tag_name("Article")) else {
+            continue;
+        };
+        let mut ncts = Vec::new();
+        for bank in article
+            .children()
+            .filter(|n| n.has_tag_name("DataBankList"))
+            .flat_map(|n| n.children())
+            .filter(|n| n.has_tag_name("DataBank"))
+        {
+            if !bank.children().any(|n| {
+                n.has_tag_name("DataBankName")
+                    && n.text()
+                        .is_some_and(|v| v.trim().eq_ignore_ascii_case("ClinicalTrials.gov"))
+            }) {
+                continue;
+            }
+            for value in bank
+                .children()
+                .filter(|n| n.has_tag_name("AccessionNumberList"))
+                .flat_map(|n| n.children())
+                .filter(|n| n.has_tag_name("AccessionNumber"))
+                .filter_map(|n| n.text())
+                .map(str::trim)
+            {
+                if value
+                    .strip_prefix("NCT")
+                    .is_some_and(|s| s.len() == 8 && s.bytes().all(|b| b.is_ascii_digit()))
+                {
+                    ncts.push(value.to_owned());
+                }
+            }
+        }
+        ncts.sort_unstable();
+        ncts.dedup();
+        result.push(TrialIndex {
+            pmid: id.to_owned(),
+            ncts,
+        });
+    }
+    Some(result)
+}
+
+pub async fn indexes(pmids: Vec<String>) -> Result<Vec<TrialIndex>, AppError> {
+    if !(1..=LIMIT).contains(&pmids.len()) || !pmids.iter().all(|p| valid_pmid(p)) {
+        return Err(AppError::message("Select 1–100 valid PMIDs"));
+    }
+    let _permit = GATE.lock().await;
+    let xml = fetch_xml_by_pmids(&pmids)
+        .await
+        .map_err(|_| AppError::message("PubMed request failed. Check network or retry later."))?;
+    trial_indexes(&xml, &pmids).ok_or_else(|| AppError::message("PubMed trial index unavailable"))
+}
+
 pub async fn search(query: &str, start: &str, end: &str) -> Result<Discovery, AppError> {
-    static GATE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
     let url = search_url(query, start, end)?;
     let _permit = GATE.lock().await;
     // Avoid leaking NCBI_API_KEY from transport error URLs.
@@ -117,9 +208,11 @@ pub async fn search(query: &str, start: &str, end: &str) -> Result<Discovery, Ap
         .filter_map(|v| v.as_str().map(str::to_owned))
         .collect();
     let mut articles = Vec::new();
+    let mut indexes = Vec::new();
     if !ids.is_empty() {
-        let records = fetch_by_pmids(&ids).await.map_err(failed)?;
-        for p in records {
+        let xml = fetch_xml_by_pmids(&ids).await.map_err(failed)?;
+        indexes = trial_indexes(&xml, &ids).unwrap_or_default();
+        for p in parse_articles(&xml) {
             if let Some(pmid) = p.identifiers.pmid.filter(|s| ids.contains(s)) {
                 articles.push(Article {
                     pmid,
@@ -141,6 +234,7 @@ pub async fn search(query: &str, start: &str, end: &str) -> Result<Discovery, Ap
     }
     Ok(Discovery {
         total,
+        indexes,
         articles,
         translated: r["querytranslation"].as_str().map(str::to_owned),
         warnings,

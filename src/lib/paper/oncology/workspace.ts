@@ -5,7 +5,8 @@ import {
 	notebookSchema,
 	noteEdited,
 } from "./dialogue/notebook.ts";
-import { type Research, researchSchema } from "./knowledge/state.ts";
+import { type TrialIndex, updateIndexes } from "./knowledge/directory.ts";
+import { type Research, researchSchema, revise } from "./knowledge/state.ts";
 import { inlineText, noteText } from "./markdown.ts";
 
 const day = z.iso.date();
@@ -134,6 +135,7 @@ export type Article = Pick<
 >;
 export type DiscoveryResult = {
 	articles: Article[];
+	indexes?: TrialIndex[];
 	total: number;
 	translated: string | null;
 	warnings: string[];
@@ -345,8 +347,16 @@ export function collect(
 		added: added.length,
 		ids: [...ids],
 	};
+	const observed = new Set(result.articles.map((a) => a.pmid));
+	const indexes = result.indexes?.filter((row) => observed.has(row.pmid)) ?? [];
+	const next = indexes.length
+		? revise(s, (d) => ({
+				...d,
+				indexes: updateIndexes(d.indexes, indexes, end),
+			}))
+		: s;
 	return {
-		...s,
+		...next,
 		topics: s.topics.map((t) =>
 			t.id === topic.id && ids.size === result.total ? { ...t, last: end } : t,
 		),

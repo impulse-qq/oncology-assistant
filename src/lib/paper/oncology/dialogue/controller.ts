@@ -6,11 +6,22 @@ import type {
 } from "@/generated/bindings";
 import type { PaperLibraryRow } from "../../types";
 import type { Profile } from "../api";
+import {
+	connected,
+	verifyConnections,
+	verifyRelations,
+} from "../knowledge/connections.ts";
 import { choices, type Occurrence, vocabulary } from "../knowledge/lexicon.ts";
+import {
+	type Association,
+	addRelation,
+	relation,
+} from "../knowledge/relations.ts";
 import {
 	addTerm,
 	checkTerm,
 	personalTerm,
+	researchOf,
 	revise,
 } from "../knowledge/state.ts";
 import type { Workspace } from "../workspace";
@@ -488,8 +499,27 @@ export class Dialogue {
 				{ ...this.retrieval(), personal: false },
 				signal,
 			);
-			if (search && this.available(signal))
-				this.modify({ related: { ...set, search, query }, reading: undefined });
+			if (!search || !this.available(signal)) return;
+			const related = { ...set, search, query };
+			this.modify({ related, reading: undefined });
+			const records = researchOf(env.state);
+			const candidates = connected(
+				shelf,
+				records,
+				thread.subject,
+				set.eligible,
+				search.hits,
+			);
+			const connections = await verifyConnections(
+				shelf,
+				records,
+				candidates,
+				this.ports.read,
+				signal,
+				this.state.scope.ocr,
+			);
+			if (this.available(signal))
+				this.modify({ related: { ...related, connections } });
 		});
 	}
 
@@ -525,6 +555,43 @@ export class Dialogue {
 				this.ports.read,
 			);
 			if (this.available(signal)) this.modify({ reading });
+		});
+	}
+
+	saveLink(draft: Association) {
+		const { thread, scope } = this.state;
+		if (!thread) return;
+		return this.run("checking", async (shelf, env, signal) => {
+			const link = relation(draft);
+			const available = new Set(
+				thread.picked
+					.filter((p) => p.status === "current")
+					.map((p) => sourceKey(p.source)),
+			);
+			if (!link.evidence.every((s) => available.has(sourceKey(s))))
+				return this.modify({}, "unverified");
+			const valid = await verifyRelations(
+				shelf,
+				[link],
+				this.ports.read,
+				signal,
+				scope.ocr,
+			);
+			if (!this.available(signal)) return;
+			if (!valid.has(link.id)) return this.modify({}, "unverified");
+			this.set({ pending: "writing" });
+			const ok = await this.ports.commit((state) => {
+				if (state !== env.state)
+					throw Error("Workspace changed in another window");
+				return revise(state, (data) => ({
+					...data,
+					links: addRelation(data.links, link),
+				}));
+			});
+			this.modify(
+				{ preview: undefined, related: undefined },
+				ok ? "linked" : "saveFailed",
+			);
 		});
 	}
 

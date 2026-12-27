@@ -105,17 +105,20 @@ pub(crate) async fn fetch_by_pmids(pmids: &[String]) -> Result<Vec<ApiPaper>, Ap
     if pmids.is_empty() {
         return Ok(Vec::new());
     }
+    Ok(parse_articles(&fetch_xml_by_pmids(pmids).await?))
+}
+
+pub(crate) async fn fetch_xml_by_pmids(pmids: &[String]) -> Result<String, ApiError> {
     let ids = pmids.join(",");
     let fetch_url = format!(
         "{EUTILS_BASE}/efetch.fcgi?db=pubmed&id={ids}&rettype=xml&retmode=xml&email={}&tool={TOOL}{}",
         ncbi_contact(),
         env_api_key_suffix()
     );
-    let xml = client::get_text(&fetch_url).await?;
-    Ok(parse_articles(&xml))
+    client::get_text(&fetch_url).await
 }
 
-fn parse_articles(xml: &str) -> Vec<ApiPaper> {
+pub(crate) fn parse_articles(xml: &str) -> Vec<ApiPaper> {
     let mut out = Vec::new();
     for article in xml.split("<PubmedArticle>").skip(1) {
         let article = article.split("</PubmedArticle>").next().unwrap_or(article);

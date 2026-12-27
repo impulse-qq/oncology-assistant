@@ -24,6 +24,7 @@ import {
 	reviewWarning,
 	type Thread,
 } from "@/lib/paper/oncology/dialogue/session";
+import { AssociationForm } from "./association";
 import { ContextText, Location, Tag } from "./excerpts";
 import { useDialogue, useLabels } from "./shared";
 import { CheckedTerms } from "./terminology";
@@ -405,7 +406,7 @@ function AIAnswer({ answer, thread }: { answer: Answer; thread: Thread }) {
 
 export function ReviewPanel({ thread }: { thread: Thread }) {
 	const t = useLabels();
-	const { controller, profile, settings } = useDialogue();
+	const { controller, profile, settings, workspace } = useDialogue();
 	const configured = !!profile.base.trim() && !!profile.model.trim();
 	const { ask, mode, draft, send, preview, answers } = thread;
 	const local = thread.follow.trim() || thread.localQuestion;
@@ -478,6 +479,10 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 				<p>{t("aiScope")}</p>
 			</div>
 			<Selected thread={thread} review />
+			<AssociationForm
+				key={workspace.research?.links?.length ?? 0}
+				thread={thread}
+			/>
 			{!preview && (
 				<div className="kb-box">
 					<div className="kb-row">

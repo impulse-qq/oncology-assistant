@@ -1,5 +1,5 @@
 import { ArrowRight, FileSearch, LibraryBig, NotebookPen } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Question, refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { type Match, previewText } from "@/lib/paper/oncology/dialogue/recall";
@@ -8,6 +8,7 @@ import {
 	type Article,
 	papersWithMemos,
 } from "@/lib/paper/oncology/dialogue/shelf";
+import { ConnectionNote, Supplements } from "./connections";
 import { FileClues } from "./file-clues";
 import {
 	Identity,
@@ -344,8 +345,22 @@ export function Results({
 	const t = useLabels();
 	const [limit, setLimit] = useState(5);
 	const hint = search.terms.hints;
+	const links = new Map(data.connections?.items.map((i) => [i.rank, i]));
+	const body = useRef<HTMLDivElement>(null);
+	const [target, setTarget] = useState<number>();
+	useLayoutEffect(() => {
+		if (target && target <= limit) {
+			const row =
+				body.current?.querySelectorAll<HTMLElement>(":scope > .kb-match")[
+					target - 1
+				];
+			row?.scrollIntoView({ block: "center" });
+			row?.querySelector("button")?.focus({ preventScroll: true });
+			setTarget(undefined);
+		}
+	}, [limit, target]);
 	return (
-		<div className="oa-stack">
+		<div className="oa-stack" ref={body}>
 			<div className="kb-result-head" role="status">
 				{query && <span className="kb-me">{query}</span>}
 				{query && (
@@ -392,13 +407,28 @@ export function Results({
 					<Previous unmatched={search.terms.literal.length > 0} />
 				)}
 			<Scan data={data} articles={articles} />
-			{search.hits.slice(0, limit).map((hit) => (
-				<Candidate
-					key={refKey(hit.article.ref)}
-					article={hit.article}
-					match={hit}
+			{search.hits.slice(0, limit).map((hit, i) => {
+				const connection = links.get(i + 1);
+				return (
+					<Candidate
+						key={refKey(hit.article.ref)}
+						article={hit.article}
+						match={hit}
+					>
+						{connection && <ConnectionNote item={connection} />}
+					</Candidate>
+				);
+			})}
+			{data.connections && (
+				<Supplements
+					data={data.connections}
+					visible={limit}
+					reveal={(rank) => {
+						setLimit(Math.max(limit, rank));
+						setTarget(rank);
+					}}
 				/>
-			))}
+			)}
 			<More
 				limit={limit}
 				total={search.hits.length}

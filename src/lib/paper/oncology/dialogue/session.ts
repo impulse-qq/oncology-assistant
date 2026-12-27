@@ -3,6 +3,7 @@ import type {
 	ClueScope,
 	FileClue_Serialize as FileClue,
 } from "@/generated/bindings";
+import type { Connections } from "../knowledge/connections.ts";
 import { matches } from "../workspace.ts";
 import type { Answer, Request, Suggestion, Task } from "./model.ts";
 import {
@@ -45,6 +46,7 @@ export type Result = {
 	search: Search;
 	scan?: PdfScan;
 	unlinked?: Question[];
+	connections?: Connections;
 };
 type Related = Result &
 	(
@@ -95,6 +97,7 @@ export type Notice =
 	| "badReply"
 	| "changed"
 	| "restored"
+	| "linked"
 	| "savedQuestion"
 	| "removedQuestion"
 	| "cancelled"

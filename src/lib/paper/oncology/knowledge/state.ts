@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { indexSchema, snapshotSchema } from "./directory.ts";
 import {
 	type Anchor,
 	checkSchema,
@@ -8,6 +9,7 @@ import {
 	termSchema,
 	vocabulary,
 } from "./lexicon.ts";
+import { relationSchema } from "./relations.ts";
 
 export function distinct<T extends { id: string }>(rows: T[]) {
 	return new Set(rows.map((row) => row.id)).size === rows.length;
@@ -18,6 +20,13 @@ export function distinct<T extends { id: string }>(rows: T[]) {
 export const researchSchema = z.strictObject({
 	version: z.literal(1),
 	restored: z.literal(true).optional(),
+	catalog: snapshotSchema.optional(),
+	indexes: z
+		.array(indexSchema)
+		.max(20000)
+		.refine((rows) => new Set(rows.map((r) => r.pmid)).size === rows.length)
+		.optional(),
+	links: z.array(relationSchema).max(15000).refine(distinct).optional(),
 	terms: z.array(termSchema).max(2000).refine(distinct),
 	checks: z.array(checkSchema).max(30000).refine(distinct),
 });

@@ -62,6 +62,13 @@ pub async fn oncology_pubmed(
 }
 
 #[tauri::command]
+pub async fn oncology_indexes(
+    pmids: Vec<String>,
+) -> Result<Vec<discovery::TrialIndex>, CommandError> {
+    Ok(discovery::indexes(pmids).await?)
+}
+
+#[tauri::command]
 pub async fn oncology_pages(
     vault_path: String,
     path: String,

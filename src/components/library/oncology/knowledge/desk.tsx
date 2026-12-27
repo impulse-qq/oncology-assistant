@@ -1,0 +1,39 @@
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { buildShelf } from "@/lib/paper/oncology/dialogue/shelf";
+import type { DeskProps } from "./common";
+import { Directory } from "./directory";
+import { PersonalLinks } from "./links";
+import { TermLibrary } from "./terms";
+import "./desk.css";
+
+const sections = ["links.tab", "links.directory", "terms.tab"] as const;
+export function ResearchDesk(props: DeskProps) {
+	const { t } = useTranslation("oncology");
+	const { state, library } = props;
+	const [section, choose] = useState<(typeof sections)[number]>("links.tab");
+	const shelf = useMemo(() => buildShelf(state, library), [state, library]);
+	return (
+		<div className="oa-research oa-stack">
+			<div className="oa-line">
+				{sections.map((tab) => (
+					<Button
+						type="button"
+						size="sm"
+						key={tab}
+						variant={tab === section ? "default" : "outline"}
+						aria-pressed={section === tab}
+						onClick={() => choose(tab)}
+					>
+						{t(tab)}
+					</Button>
+				))}
+			</div>
+			{state.research?.restored && <p>{t("links.restored")}</p>}
+			{section === "terms.tab" && <TermLibrary {...props} />}
+			{section === "links.directory" && <Directory {...props} shelf={shelf} />}
+			{section === "links.tab" && <PersonalLinks {...props} shelf={shelf} />}
+		</div>
+	);
+}

@@ -59,8 +59,7 @@ import { EvidencePanel, type ReviewSession } from "./analysis";
 import { Comparison, type TrialSession } from "./comparison";
 import { LibraryDialogue } from "./dialogue/library-dialogue";
 import { feedback } from "./feedback";
-import { TermLibrary } from "./knowledge/terms";
-import "./knowledge/desk.css";
+import { ResearchDesk } from "./knowledge/desk";
 import { LocalDictionary } from "./local-dictionary";
 import { type Draft, PaperCard } from "./papers";
 import type { MarkLocation } from "./reader-marks";
@@ -535,9 +534,19 @@ export function OncologyWorkspace({
 							{state && (
 								<div key={tab} className="oa-main agentero-scroll">
 									{tab === "research" && (
-										<div className="oa-research">
-											<TermLibrary state={state} busy={busy} run={run} />
-										</div>
+										<ResearchDesk
+											state={state}
+											busy={busy}
+											run={run}
+											library={library}
+											vault={vault}
+											today={today}
+											profile={profile}
+											current={() =>
+												matchesVault(vault, getVaultPath()) &&
+												libraryStore.getState().papers === library
+											}
+										/>
 									)}
 									{tab === "dialogue" && (
 										<LibraryDialogue

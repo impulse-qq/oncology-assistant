@@ -19,14 +19,8 @@ import {
 	revise,
 	withdrawTerm,
 } from "@/lib/paper/oncology/knowledge/state";
-import type { Workspace } from "@/lib/paper/oncology/workspace";
 import { senseName, useTerms } from "../dialogue/terminology";
-
-export type WorkProps = {
-	state: Workspace;
-	busy: boolean;
-	run: (change: (s: Workspace) => Workspace) => Promise<boolean>;
-};
+import type { WorkProps } from "./common";
 
 const blank = { short: "", zh: "", en: "" };
 

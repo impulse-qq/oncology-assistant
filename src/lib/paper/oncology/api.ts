@@ -4,6 +4,7 @@ import { type ClueScope, commands } from "@/generated/bindings";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { callCommand } from "@/lib/platform/ipc";
 import { type Segment, segment } from "./evidence";
+import { directoryLimit, localSnapshot } from "./knowledge/directory";
 import { trialNumbers } from "./trials";
 import {
 	collect,
@@ -57,6 +58,23 @@ export async function exportText(
 	await writeTextFile(path, content);
 	return true;
 }
+export function lookupIndexes(pmids: string[]) {
+	return callCommand(() => commands.oncologyIndexes(pmids));
+}
+
+export async function selectDirectory() {
+	const path = await open({
+		multiple: false,
+		directory: false,
+		filters: [{ name: "JSON", extensions: ["json"] }],
+	});
+	if (!path) return;
+	const info = await stat(path);
+	if (!info.isFile || info.size > directoryLimit)
+		throw Error("Select a directory up to 4 MiB");
+	return localSnapshot(await readTextFile(path));
+}
+
 export async function selectBackup() {
 	const file = await open({
 		multiple: false,
@@ -74,7 +92,16 @@ export async function selectBackup() {
 	return {
 		...data,
 		...(data.research
-			? { research: { ...data.research, restored: true as const } }
+			? {
+					research: {
+						...data.research,
+						// A backup cannot establish the current status of a signed release.
+						catalog: data.research.catalog?.signature
+							? undefined
+							: data.research.catalog,
+						restored: true as const,
+					},
+				}
 			: {}),
 		topics: data.topics.map((t) => ({ ...t, enabled: false })),
 	};

@@ -81,6 +81,7 @@ export const commands = {
 	oncologyClues: (vaultPath: string, scope: ClueScope, phrase: string, options?: InvokeOptions) => typedError<ClueList_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_clues", { vaultPath, scope, phrase }, options)),
 	oncologySave: (vaultPath: string, revision: number, content: string, options?: InvokeOptions) => typedError<number, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_save", { vaultPath, revision, content }, options)),
 	oncologyPubmed: (query: string, start: string, end: string, options?: InvokeOptions) => typedError<Discovery_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pubmed", { query, start, end }, options)),
+	oncologyIndexes: (pmids: string[], options?: InvokeOptions) => typedError<TrialIndex[], ErrorBody_Serialize>(__TAURI_INVOKE("oncology_indexes", { pmids }, options)),
 	oncologyPages: (vaultPath: string, path: string, includeOcr: boolean, options?: InvokeOptions) => typedError<PageText[], ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pages", { vaultPath, path, includeOcr }, options)),
 	oncologyLocate: (vaultPath: string, path: string, page: number, quote: string, options?: InvokeOptions) => typedError<NormRect | null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_locate", { vaultPath, path, page, quote }, options)),
 	oncologyKey: (base: string, secret: string | null, options?: InvokeOptions) => typedError<null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_key", { base, secret }, options)),
@@ -4252,6 +4253,7 @@ export type Discovery = Discovery_Serialize | Discovery_Deserialize;
 
 export type Discovery_Deserialize = {
 	total: number,
+	indexes: TrialIndex[],
 	articles: Article_Deserialize[],
 	translated?: string | null,
 	warnings: string[],
@@ -4259,6 +4261,7 @@ export type Discovery_Deserialize = {
 
 export type Discovery_Serialize = {
 	total: number,
+	indexes: TrialIndex[],
 	articles: Article_Serialize[],
 	translated: string | null,
 	warnings: string[],
@@ -9696,6 +9699,11 @@ export type TrashResult = {
 
 export type TrashVaultArgs = {
 	vaultPath: string,
+};
+
+export type TrialIndex = {
+	pmid: string,
+	ncts: string[],
 };
 
 export type UiRequestEvent = UiRequestEvent_Serialize | UiRequestEvent_Deserialize;
