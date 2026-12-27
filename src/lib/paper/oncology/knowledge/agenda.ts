@@ -41,7 +41,8 @@ export function workload(data?: Research) {
 export function recalled(questions: Question[], query: string) {
 	const text = query.trim().normalize("NFKC").toLowerCase();
 	if (!text) return questions;
-	const hit = (v?: string | null) => v?.normalize("NFKC").toLowerCase().includes(text);
+	const hit = (v?: string | null) =>
+		v?.normalize("NFKC").toLowerCase().includes(text);
 	return questions.filter(
 		(q) =>
 			[q.text, q.next, q.claim, q.reflection, q.asked, q.updated].some(hit) ||
