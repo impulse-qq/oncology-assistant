@@ -7,6 +7,7 @@ import { verifyRelations } from "@/lib/paper/oncology/knowledge/connections";
 import {
 	type Analysis,
 	addRelation,
+	analysisSchema,
 	type Relation,
 	relation,
 	reportRoles,
@@ -19,6 +20,7 @@ import { AnalysisFields } from "../dialogue/association";
 import { useLinks, type ViewProps } from "./common";
 
 import { Impact } from "./impact";
+import { useRequest } from "./request";
 
 function Edit({ link, desk }: { link: Relation; desk: ViewProps }) {
 	const t = useLinks();
@@ -36,53 +38,55 @@ function Edit({ link, desk }: { link: Relation; desk: ViewProps }) {
 			comparison: "",
 		},
 	);
-	const [pending, setPending] = useState(false);
+	const [ocr, allow] = useState(false);
+	const needsOcr = mode === "revision" && link.evidence.some((s) => s.ocr);
+	const { loading: pending, perform, cancel } = useRequest(link);
 	const { state, shelf, current, run, vault } = desk;
-	async function commit() {
-		if (!mode || !current() || pending) return;
-		setPending(true);
-		try {
-			const id = link.id;
-			let replacement: Relation | undefined;
-			if (mode === "revision") {
-				replacement = relation({
-					from: link.from,
-					kind: link.kind,
-					role,
-					reason: reason.trim(),
-					study: study.trim().toUpperCase(),
-					replaces: id,
-					analysis: link.kind === "REPORTS" ? analysis : undefined,
-					evidence: link.evidence,
-				});
-				const valid = await verifyRelations(
-					shelf,
-					[replacement],
-					(path, ocr) => readPages(vault, path, ocr),
-					new AbortController().signal,
-					true,
-				);
-				if (!current()) return;
-				if (!valid.size) {
-					notifyError(t("outdated", { n: 1 }));
-					return;
-				}
-			}
-			const ok = await run((s) => {
-				if (s.research !== state.research)
-					throw Error("Reopen the changed link");
-				return revise(s, (d) => ({
-					...d,
-					links: replacement
-						? addRelation(d.links, replacement)
-						: withdraw(d.links ?? [], id, reason),
-				}));
+	async function commit(signal: AbortSignal) {
+		if (!mode || !current() || pending || (needsOcr && !ocr)) return;
+		const id = link.id;
+		let replacement: Relation | undefined;
+		if (mode === "revision") {
+			replacement = relation({
+				from: link.from,
+				kind: link.kind,
+				role,
+				reason: reason.trim(),
+				study: study.trim().toUpperCase(),
+				replaces: id,
+				analysis: link.kind === "REPORTS" ? analysis : undefined,
+				evidence: link.evidence,
 			});
-			if (ok) setMode(undefined);
-		} finally {
-			setPending(false);
+			const valid = await verifyRelations(
+				shelf,
+				[replacement],
+				(path, ocr) => readPages(vault, path, ocr),
+				signal,
+				ocr,
+			);
+			if (signal.aborted || !current()) return;
+			if (!valid.size) {
+				notifyError(t("outdated", { n: 1 }));
+				return;
+			}
 		}
+		const ok = await run((s) => {
+			if (s.research !== state.research) throw Error("Reopen the changed link");
+			return revise(s, (d) => ({
+				...d,
+				links: replacement
+					? addRelation(d.links, replacement)
+					: withdraw(d.links ?? [], id, reason),
+			}));
+		});
+		if (ok) setMode(undefined);
 	}
+	if (pending)
+		return (
+			<Button variant="ghost" size="sm" onClick={cancel}>
+				{t("cancel")}
+			</Button>
+		);
 	if (!mode)
 		return (
 			<div className="oa-line">
@@ -90,7 +94,10 @@ function Edit({ link, desk }: { link: Relation; desk: ViewProps }) {
 					<Button
 						variant="outline"
 						size="sm"
-						onClick={() => setMode("revision")}
+						onClick={() => {
+							allow(false);
+							setMode("revision");
+						}}
 					>
 						{t("revision")}
 					</Button>
@@ -103,6 +110,16 @@ function Edit({ link, desk }: { link: Relation; desk: ViewProps }) {
 	return (
 		<fieldset disabled={pending || desk.busy} className="oa-stack">
 			<Impact state={state} ids={[link.id]} />
+			{needsOcr && (
+				<label className="oa-line">
+					<input
+						type="checkbox"
+						checked={ocr}
+						onChange={(e) => allow(e.target.checked)}
+					/>
+					{t("allowOcr")}
+				</label>
+			)}
 			{mode === "revision" && (
 				<>
 					<label>
@@ -148,10 +165,14 @@ function Edit({ link, desk }: { link: Relation; desk: ViewProps }) {
 					variant={mode === "revision" ? "default" : "destructive"}
 					disabled={
 						!reason.trim() ||
+						(needsOcr && !ocr) ||
+						(mode === "revision" &&
+							!!role &&
+							!analysisSchema.safeParse(analysis).success) ||
 						(mode === "revision" &&
 							!studyId.safeParse(study.trim().toUpperCase()).success)
 					}
-					onClick={() => void commit()}
+					onClick={() => void perform(commit, t("failedChange"))}
 				>
 					{t(mode === "revision" ? "save" : "confirm")}
 				</Button>

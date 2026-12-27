@@ -306,3 +306,52 @@ export function freeze<T extends Ledger>(d: T): T {
 		),
 	};
 }
+
+// A backup replaces local reading material, but cannot cancel an earlier
+// publication. Keep opaque receipts and pending withdrawals in this vault.
+// In particular, a pre-withdrawal backup can never override a tombstone.
+export function restoredShares(local: Share[] = [], backup: Share[] = []) {
+	const rows = new Map(backup.map((s) => [s.id, s]));
+	for (const s of local) {
+		rows.set(
+			s.id,
+			s.phase === "withdrawn" || s.phase === "retract"
+				? s
+				: { ...s, phase: "checking", seq: 0 },
+		);
+	}
+	return [...rows.values()];
+}
+
+type Delivery = { link?: Relation; s?: Share };
+export function deliveries(d: Ledger, scope: string, query: string) {
+	const shares = d.shares?.filter((s) => s.scope === scope) ?? [];
+	const active = shares.filter((s) => s.phase !== "withdrawn");
+	const posted = new Set(active.map((s) => s.link));
+	const links = new Map(d.links?.map((r) => [r.id, r]));
+	const rows: Delivery[] = active.map((s) => ({ s, link: links.get(s.link) }));
+	for (const link of links.values()) {
+		if (publicLink(link) && !posted.has(link.id)) rows.push({ link });
+	}
+	const term = query.toLowerCase().trim();
+	const priority = (r: Delivery) =>
+		r.s?.phase === "retract" ? 2 : !r.link || r.s?.phase === "checking" ? 1 : 0;
+	return {
+		pending: active.filter((s) => s.phase !== "sent").length,
+		completed: new Set(
+			shares.filter((s) => s.phase === "withdrawn").map((s) => s.link),
+		),
+		rows: rows
+			.filter(({ link, s }) =>
+				[s?.id, link?.from.title, link?.study, link?.from.pmid]
+					.join(" ")
+					.toLowerCase()
+					.includes(term),
+			)
+			.sort(
+				(a, b) =>
+					priority(b) - priority(a) ||
+					(b.link?.created ?? "").localeCompare(a.link?.created ?? ""),
+			),
+	};
+}

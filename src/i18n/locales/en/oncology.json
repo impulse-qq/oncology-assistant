@@ -544,11 +544,11 @@
 		"suggested": "AI suggestion · {{value}}"
 	},
 	"research": "Research desk",
-	"guideResearch": "Maintain your terminology and decisions. Open an abstract or PDF in Library chat to review individual uses.",
+	"guideResearch": "Choose passages in Library chat to review terms and record study links. Use the Research desk to check proposals, follow questions and inspect corrections.",
 	"researchBackup": "A full backup includes research records and excerpts. It requires a v3 reader. Compatibility copies omit research records.",
 	"oldCopy": "Export v1/v2 copy",
-	"replaceResearch": "Research records will also be replaced. Export your current records first.",
-	"withoutResearch": "This file has no research records. Restoring it will clear your current ones.",
+	"replaceResearch": "Your personal research records will be replaced. Export them first.",
+	"withoutResearch": "This backup has no research records. Replacing will remove local terms, links, reviews and question tracking.",
 	"terms": {
 		"tab": "Terminology",
 		"help": "Built-in and personal terms help local search. A review applies only to the occurrence you checked.",
@@ -704,7 +704,9 @@
 			"timepoint": "Time point",
 			"endpoint": "Endpoint definition",
 			"analysisSet": "Analysis set"
-		}
+		},
+		"allowOcr": "Allow this check to read existing OCR text on this device",
+		"failedChange": "Could not save this change. Check the fields and source availability."
 	},
 	"team": {
 		"title": "Knowledge service",
@@ -751,7 +753,9 @@
 		"sql_fallback": "Graph unavailable. Queried relational tables.",
 		"age": "Graph paths checked against source records.",
 		"sql": "Queried relational tables.",
-		"failed": "Team results unavailable or changed. Please run the lookup again."
+		"failed": "Team results unavailable or changed. Please run the lookup again.",
+		"orphan": "No corresponding local link. Check the server record and withdraw the publication if needed.",
+		"receipt": "Publication ID"
 	},
 	"modeling": {
 		"title": "Modeling & review",
@@ -1019,5 +1023,6 @@
 		"missingValue": "Not recorded",
 		"reportNumber": "{{role}} · Record {{i}}",
 		"conditions": "Analysis details"
-	}
+	},
+	"restoreTeam": "Restoring does not delete server data. This library keeps publication IDs, pending withdrawals and observed directory versions. Reconnect to check records and previous model requests before submitting again."
 }

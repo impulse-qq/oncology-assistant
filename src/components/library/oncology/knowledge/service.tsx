@@ -1,5 +1,5 @@
 import { CloudDownload, Network, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { readPages } from "@/lib/paper/oncology/api";
@@ -11,6 +11,7 @@ import {
 	publishedSnapshot,
 	type Snapshot,
 } from "@/lib/paper/oncology/knowledge/directory";
+import { lineage } from "@/lib/paper/oncology/knowledge/modeling/lineage";
 import type { Relation } from "@/lib/paper/oncology/knowledge/relations";
 import {
 	acknowledge,
@@ -18,6 +19,7 @@ import {
 	applyFeed,
 	configured,
 	cursor,
+	deliveries,
 	disconnected,
 	feedSchema,
 	publicLink,
@@ -42,17 +44,20 @@ function Preview({
 	service,
 	entry,
 	link,
+	needsOcr,
 	confirm,
 	cancel,
 }: {
 	service: Service;
 	entry: Share;
 	link?: Relation;
-	confirm: () => void;
+	needsOcr: boolean;
+	confirm: (ocr: boolean) => void;
 	cancel: () => void;
 }) {
 	const t = useTeam(),
 		l = useLinks();
+	const [ocr, allow] = useState(false);
 	const op = shareRequest(entry, link);
 	const body = op.kind === "publish" ? { ...op, expected: 0 } : op;
 	const { kind, ...fields } = body;
@@ -60,11 +65,22 @@ function Preview({
 		<div className="oa-connection oa-stack">
 			<b>{t("sendTo", { url: address(service.base), id: service.library })}</b>
 			<code>{JSON.stringify({ action: kind, ...fields })}</code>
+			{needsOcr && (
+				<label className="oa-line">
+					<input
+						type="checkbox"
+						checked={ocr}
+						onChange={(e) => allow(e.target.checked)}
+					/>
+					{l("allowOcr")}
+				</label>
+			)}
 			<div className="oa-line">
 				<Button
 					size="sm"
 					variant={kind === "publish" ? "default" : "destructive"}
-					onClick={confirm}
+					disabled={needsOcr && !ocr}
+					onClick={() => confirm(ocr)}
 				>
 					{t(kind === "publish" ? "confirm" : "withdraw")}
 				</Button>
@@ -93,29 +109,9 @@ function Outbox({
 	const [preview, show] = useState<Share>();
 	const [head, setHead] = useState<number>();
 	const data = researchOf(state);
-	const shares = (data.shares ?? []).filter((s) => s.scope === scope);
-	const byLink = new Map(
-		shares.filter((s) => s.phase !== "withdrawn").map((s) => [s.link, s]),
-	);
-	const completed = new Set(
-		shares.filter((s) => s.phase === "withdrawn").map((s) => s.link),
-	);
+	const { rows, completed, pending } = deliveries(data, scope, filter);
 	const after = cursor(data, scope);
-	const rows = (data.links ?? [])
-		.filter((r) => publicLink(r) || byLink.has(r.id) || completed.has(r.id))
-		.map((link) => ({ link, s: byLink.get(link.id) }))
-		.filter(({ link }) =>
-			[link.from.title, link.study, link.from.pmid]
-				.join(" ")
-				.toLowerCase()
-				.includes(filter.trim().toLowerCase()),
-		)
-		.sort(
-			(a, b) =>
-				Number(b.s?.phase === "retract") - Number(a.s?.phase === "retract") ||
-				b.link.created.localeCompare(a.link.created),
-		);
-
+	const proof = useMemo(() => lineage(data), [data]);
 	async function sync(signal: AbortSignal) {
 		const raw = await request(
 			vault,
@@ -130,16 +126,22 @@ function Outbox({
 			setHead(page.snapshot);
 		}
 	}
-	async function send(link: Relation, entry: Share, signal: AbortSignal) {
+	async function send(
+		link: Relation | undefined,
+		entry: Share,
+		signal: AbortSignal,
+		ocr: boolean,
+	) {
 		if (entry.scope !== scope || !current()) return;
 		const op = shareRequest(entry, link);
 		if (entry.phase === "waiting") {
+			if (!link) return;
 			const valid = await verifyRelations(
 				shelf,
 				[link],
 				(path, ocr) => readPages(vault, path, ocr),
 				signal,
-				true,
+				ocr,
 				data,
 			);
 			if (signal.aborted || !current()) return;
@@ -159,9 +161,6 @@ function Outbox({
 		if (!signal.aborted && current())
 			await run((s) => revise(s, (d) => acknowledge(d, entry, response)));
 	}
-	const pending = shares.filter(
-		(s) => s.phase !== "sent" && s.phase !== "withdrawn",
-	).length;
 	return (
 		<section className="oa-card">
 			<div className="oa-line">
@@ -192,55 +191,77 @@ function Outbox({
 				}}
 			/>
 			{!rows.length && <p>{filter ? l("empty") : t("none")}</p>}
-			{rows.slice(0, count).map(({ link, s }) => (
-				<article key={link.id} className="oa-term">
-					<strong>{link.from.title}</strong>
-					<div className="oa-line">
-						<span>
-							PMID {link.from.pmid} · {link.study} ·{" "}
-							{link.role && l(`roles.${link.role}`)}
-						</span>
-						{s ? (
-							<b className="oa-badge">{t(s.phase)}</b>
-						) : (
-							completed.has(link.id) && <small>{t("withdrawn")}</small>
-						)}
-					</div>
-					{preview?.link === link.id &&
-					(preview.phase !== "waiting" || publicLink(link)) ? (
-						<Preview
-							entry={preview}
-							service={service}
-							link={link}
-							confirm={() =>
-								void invoke((signal) => send(link, preview, signal), t("error"))
-							}
-							cancel={() => show(undefined)}
-						/>
-					) : (
+			{rows.slice(0, count).map(({ link, s }) => {
+				const shown =
+					preview &&
+					(s ? preview.id === s.id : preview.link === link?.id) &&
+					(preview.phase !== "waiting" || (link && publicLink(link)));
+				return (
+					<article key={s?.id ?? link?.id} className="oa-term">
+						<strong>{link?.from.title ?? t("orphan")}</strong>
 						<div className="oa-line">
-							{(!s || s.phase === "waiting") && publicLink(link) && (
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={() => show(s ?? shareIntent(scope, link))}
-								>
-									{t(s ? "retry" : "preview")}
-								</Button>
+							{link && (
+								<span>
+									PMID {link.from.pmid} · {link.study} ·{" "}
+									{link.role && l(`roles.${link.role}`)}
+								</span>
 							)}
-							{s && (
-								<Button
-									size="sm"
-									variant="ghost"
-									onClick={() => show({ ...s, phase: "retract" })}
-								>
-									{t(s.phase === "retract" ? "retry" : "previewPull")}
-								</Button>
+							{s ? (
+								<b className="oa-badge">{t(s.phase)}</b>
+							) : (
+								link &&
+								completed.has(link.id) && <small>{t("withdrawn")}</small>
 							)}
 						</div>
-					)}
-				</article>
-			))}
+						{s && (!link || s.phase === "checking") && (
+							<small>
+								{t("receipt")} · <code>{s.id}</code>
+							</small>
+						)}
+						{shown && preview ? (
+							<Preview
+								key={preview.id}
+								entry={preview}
+								service={service}
+								link={link}
+								needsOcr={
+									preview.phase === "waiting" &&
+									!!link &&
+									!!proof.evidence(link)?.some((source) => source.ocr)
+								}
+								confirm={(ocr) =>
+									void invoke(
+										(signal) => send(link, preview, signal, ocr),
+										t("error"),
+									)
+								}
+								cancel={() => show(undefined)}
+							/>
+						) : (
+							<div className="oa-line">
+								{link && (!s || s.phase === "waiting") && publicLink(link) && (
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() => show(s ?? shareIntent(scope, link))}
+									>
+										{t(s ? "retry" : "preview")}
+									</Button>
+								)}
+								{s && (
+									<Button
+										size="sm"
+										variant="ghost"
+										onClick={() => show({ ...s, phase: "retract" })}
+									>
+										{t(s.phase === "retract" ? "retry" : "previewPull")}
+									</Button>
+								)}
+							</div>
+						)}
+					</article>
+				);
+			})}
 			{rows.length > count && (
 				<Button variant="outline" size="sm" onClick={() => more(count + 15)}>
 					{l("browse")}

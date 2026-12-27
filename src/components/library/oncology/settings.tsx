@@ -266,6 +266,7 @@ export function Settings({
 								{t(backup.research ? "replaceResearch" : "withoutResearch")}
 							</p>
 						)}
+						{(state.research || backup.research) && <p>{t("restoreTeam")}</p>}
 						<strong>
 							{t("replace")} ({backup.papers.length})
 						</strong>

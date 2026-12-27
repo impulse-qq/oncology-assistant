@@ -5,7 +5,6 @@ import type { PaperLibraryRow } from "@/lib/paper/types";
 import { callCommand } from "@/lib/platform/ipc";
 import { type Segment, segment } from "./evidence";
 import { directoryLimit, localSnapshot } from "./knowledge/directory";
-import { freeze } from "./knowledge/sharing";
 import { trialNumbers } from "./trials";
 import {
 	collect,
@@ -88,25 +87,7 @@ export async function selectBackup() {
 	const info = await stat(file);
 	if (!info.isFile || info.size > 64 * 1024 * 1024)
 		throw new Error("Expected a workspace backup up to 64 MiB");
-	const data = decodeWorkspace(await readTextFile(file));
-	// An imported file must never initiate network requests on its own.
-	return {
-		...data,
-		...(data.research
-			? {
-					research: {
-						...freeze(data.research),
-						releases: undefined,
-						// A backup cannot establish the current status of a signed release.
-						catalog: data.research.catalog?.signature
-							? undefined
-							: data.research.catalog,
-						restored: true as const,
-					},
-				}
-			: {}),
-		topics: data.topics.map((t) => ({ ...t, enabled: false })),
-	};
+	return decodeWorkspace(await readTextFile(file));
 }
 export type Profile = {
 	base: string;

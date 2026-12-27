@@ -37,9 +37,8 @@ import {
 	type Source,
 } from "@/lib/paper/oncology/dialogue/notebook";
 import { type EvidenceEntry, normalize } from "@/lib/paper/oncology/evidence";
-import { installCatalog } from "@/lib/paper/oncology/knowledge/directory";
+import { restoreWorkspace } from "@/lib/paper/oncology/knowledge/restore";
 import { disconnected } from "@/lib/paper/oncology/knowledge/sharing";
-import { revise } from "@/lib/paper/oncology/knowledge/state";
 import { loadProfile } from "@/lib/paper/oncology/profile";
 import {
 	addEvidence,
@@ -432,12 +431,7 @@ export function OncologyWorkspace({
 		/>
 	);
 	async function restore(next: Workspace) {
-		const ok = await run((before) => {
-			const releases = before.research?.releases;
-			return releases?.length
-				? revise(next, (d) => installCatalog({ ...d, releases }, d.catalog))
-				: next;
-		});
+		const ok = await run((before) => restoreWorkspace(before, next));
 		if (ok) {
 			setDrafts(new Map());
 			dialogue.clear("restored");
