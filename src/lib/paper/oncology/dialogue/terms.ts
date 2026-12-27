@@ -1,5 +1,13 @@
 import { glossary, missingNamedTerms, searchable } from "../evidence.ts";
 import { relatedTerms } from "../related.ts";
+import {
+	contains,
+	type LexicalScope,
+	type PhrasePlan,
+	phrasePlan,
+} from "./phrases.ts";
+
+export { contains };
 
 // Retrieval cues only. The original question is never rewritten for the model.
 const aliases: [string, string][] = [
@@ -66,7 +74,7 @@ const common = new Set(
 const filler =
 	/为什么|哪些|哪个|怎么|什么|还是|那篇|这篇|文献|论文|文章|上回|上次|这次|当时|以前|之前|笔记|手记|手写|保存|记录|疑问|想起|想到|想要|觉得|自己|记号|标记|担心|怀疑|存疑|质疑|纠结|讨论|说过|原文|后来|记得|作者|提醒|帮忙|帮我|找到|记下|提到|写下|[我你它他的了过着吗呢哪啥那这给有请在么是]|[^\p{Script=Han}]/gu;
 
-export type Terms = {
+export type Terms = PhrasePlan & {
 	literal: string[];
 	hints: string[];
 	codes: string[];
@@ -161,7 +169,12 @@ export function comparisonNames(input: string) {
 	return names.size > 1 ? [...names] : [];
 }
 
-export function terms(input: string, expand = true): Terms {
+export function terms(
+	input: string,
+	expand = true,
+	scope: LexicalScope = {},
+): Terms {
+	const plan = phrasePlan(input, expand, scope);
 	const query = searchable(input.trim())
 		.replace(/\b(?:(?:last|that|this) time|(?:i|we|you) mean)\b/g, " ")
 		.replace(/我(?:当时|上次|上回|以前)?(?:在)?担心/g, " ");
@@ -182,24 +195,35 @@ export function terms(input: string, expand = true): Terms {
 	) ?? [])
 		named.add(term);
 	for (const id of codes) named.delete(id);
+	if (plan.selected) named.delete(plan.selected.short.toLowerCase());
+	const rest = plan.phrases.length ? plan.rest : query;
 	const literal = new Set([
 		...codes,
 		...named,
-		...words(query),
-		...chinese(query),
+		...plan.direct,
+		...words(rest),
+		...chinese(rest),
 	]);
 	const alternatives = expand
 		? [...named].flatMap((name) =>
-				Object.hasOwn(names, name) ? names[name] : [],
+				Object.hasOwn(names, name) && !plan.raw.includes(name.toUpperCase())
+					? names[name]
+					: [],
 			)
 		: [];
 	const hints =
 		expand && literal.size > 0
-			? [...new Set([...alternatives, ...medicalHints(query)])].filter(
-					(word) => !literal.has(word),
-				)
+			? [
+					...new Set([
+						...plan.phrases.flatMap((p) => p.forms),
+						...alternatives,
+						...medicalHints(rest),
+					]),
+				].filter((word) => !literal.has(word))
 			: [];
 	return {
+		phrases: plan.phrases,
+		raw: plan.raw,
 		literal: [...literal].slice(0, 64),
 		hints,
 		codes,
@@ -207,20 +231,6 @@ export function terms(input: string, expand = true): Terms {
 		dois,
 		pmids,
 	};
-}
-
-// Match names at word boundaries. "MET" alone must not match "methods".
-export function contains(text: string, term: string) {
-	if (!term) return false;
-	if (/\p{Script=Han}/u.test(term)) return text.includes(term);
-	for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
-		if (
-			!/[a-z0-9]/.test(text[i - 1] ?? "") &&
-			!/[a-z0-9]/.test(text[i + term.length] ?? "")
-		)
-			return true;
-	}
-	return false;
 }
 
 // Recheck explicit codes and names across the *selected text*. A term on

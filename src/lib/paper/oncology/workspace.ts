@@ -5,6 +5,7 @@ import {
 	notebookSchema,
 	noteEdited,
 } from "./dialogue/notebook.ts";
+import { type Research, researchSchema } from "./knowledge/state.ts";
 import { inlineText, noteText } from "./markdown.ts";
 
 const day = z.iso.date();
@@ -82,6 +83,7 @@ export const workspaceSchema = z
 	);
 export type Workspace = z.infer<typeof workspaceSchema> & {
 	notebook?: Notebook;
+	research?: Research;
 };
 const backupSchema = z
 	.object({
@@ -91,23 +93,37 @@ const backupSchema = z
 	})
 	.strict();
 
+const researchBackup = z.strictObject({
+	version: z.literal(3),
+	base: z.union([workspaceSchema, backupSchema]),
+	research: researchSchema,
+});
+
 export function decodeWorkspace(content: string): Workspace {
 	const value = JSON.parse(content);
+	if (value?.version === 3) {
+		const { base, research } = researchBackup.parse(value);
+		return base.version === 1
+			? { ...base, research }
+			: { ...base.workspace, notebook: base.notebook, research };
+	}
 	if (value?.version !== 2) return workspaceSchema.parse(value);
 	const { workspace, notebook } = backupSchema.parse(value);
 	return { ...workspace, notebook };
 }
 
 export function encodeWorkspace(state: Workspace, legacy = false): string {
-	const { notebook, ...workspace } = state;
-	if (
-		legacy ||
-		!notebook ||
-		!(notebook.questions.length || notebook.memoEdits.length)
-	)
-		return JSON.stringify(workspaceSchema.parse(workspace));
+	const { notebook, research, ...workspace } = state;
+	const base =
+		!legacy &&
+		notebook &&
+		(notebook.questions.length || notebook.memoEdits.length)
+			? backupSchema.parse({ version: 2, workspace, notebook })
+			: workspaceSchema.parse(workspace);
 	return JSON.stringify(
-		backupSchema.parse({ version: 2, workspace, notebook }),
+		research && !legacy
+			? { version: 3, base, research: researchSchema.parse(research) }
+			: base,
 	);
 }
 export type Paper = z.infer<typeof paperSchema>;

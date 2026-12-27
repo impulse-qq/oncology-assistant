@@ -9,7 +9,16 @@ import {
 	searchable,
 	segment,
 } from "../evidence.ts";
+import {
+	type Anchor,
+	builtins,
+	fold,
+	matchesAnchor,
+	scanTerms,
+	type TermScan,
+} from "../knowledge/lexicon.ts";
 import { refKey, type Source, sourceKey } from "./notebook.ts";
+import { type LexicalScope, phraseMatch } from "./phrases.ts";
 import {
 	type Match,
 	rankingScore,
@@ -21,7 +30,12 @@ import { type Article, abstractOf, type Shelf } from "./shelf.ts";
 import { comparisonNames, contains, type Terms, terms } from "./terms.ts";
 
 export type Reader = (path: string, includeOcr: boolean) => Promise<PageText[]>;
-export type Context = { source: Source; context: string; saved?: string };
+export type Context = {
+	source: Source;
+	context: string;
+	offset?: number;
+	saved?: string;
+};
 export type Checked = Context & { status: "current" | "missing" | "changed" };
 export type Reading = {
 	article: Article;
@@ -33,10 +47,11 @@ export type Reading = {
 	unverified: number;
 	references?: number;
 	includeReferences?: boolean;
+	terminology?: TermScan;
 };
 type Page = Omit<Segment, "paper"> & { raw?: string };
 
-async function fingerprint(text: string) {
+export async function fingerprint(text: string) {
 	const bytes = new TextEncoder().encode(text);
 	const hash = await crypto.subtle.digest("SHA-256", bytes);
 	return [...new Uint8Array(hash)]
@@ -70,6 +85,12 @@ async function pages(
 				]
 			: [];
 	});
+}
+
+function offset(text: string, quote: string) {
+	const pos = text.indexOf(quote);
+	if (pos >= 0 && text.lastIndexOf(quote) === pos)
+		return fold(text.slice(0, pos)).length;
 }
 
 function surrounding(text: string, quote: string) {
@@ -179,8 +200,21 @@ export function selectSpan(
 	};
 }
 
-function passages(parts: Segment[], search: string) {
-	const candidates = rank(parts, search, false, 16, false);
+function passages(parts: Segment[], search: string, plan: Terms) {
+	const filtered = plan.phrases.length || plan.raw.length;
+	const matches = filtered
+		? parts.filter((p) => phraseMatch(p.text, plan).allowed)
+		: parts;
+	const candidates = rank(matches, search, false, 16, false);
+	// The tokenizer treats HR-positive as a single token. Display the
+	// untouched window when the positional match is the only clue.
+	if (filtered && !plan.codes.length && candidates.length < 6) {
+		for (const p of matches) {
+			if (!candidates.some((c) => c.page === p.page && c.text === p.text))
+				candidates.push({ ...p, id: "", counter: false, expanded: false });
+			if (candidates.length >= 6) break;
+		}
+	}
 	const pages = new Set<number | null>();
 	const first: Passage[] = [],
 		other: Passage[] = [];
@@ -221,6 +255,7 @@ export async function readEvidence(
 	scope: Scope & {
 		ocr: boolean;
 		abstractOnly?: boolean;
+		terminology?: boolean;
 		includeReferences?: boolean;
 	},
 	read: Reader,
@@ -269,6 +304,7 @@ export async function readEvidence(
 		result.quotes.push({
 			source,
 			context: surrounding(page.text, quote),
+			offset: offset(page.text, quote),
 			saved,
 		});
 	}
@@ -291,13 +327,36 @@ export async function readEvidence(
 		}
 	}
 	const body = mainText(material, result);
+	if (scope.terminology) {
+		result.terminology = await scanTerms(
+			article.ref,
+			body,
+			scope.senses ?? builtins,
+			async (page) => {
+				const hash =
+					hashes.get(page.page) ??
+					(await fingerprint(byPage.get(page.page)?.text ?? page.text));
+				hashes.set(page.page, hash);
+				return hash;
+			},
+		);
+	}
 	const clipped = new Map(body.map((p) => [p.page, p]));
 	const parts = body.flatMap((p) =>
 		segment(article.ref.id, p.page, p.text, !!p.ocr),
 	);
 	if (!parts.length) return result;
-	const local = terms(query, scope.expand);
-	result.missing = missingNamedTerms(parts, query);
+	const local = terms(query, scope.expand, scope);
+	result.missing = missingNamedTerms(parts, query).filter(
+		(name) =>
+			!local.phrases.some(
+				(p) =>
+					p.sense.short === name &&
+					parts.some(
+						(s) => phraseMatch(s.text, { phrases: [p], raw: [] }).allowed,
+					),
+			),
+	);
 	if (result.missing.length) {
 		const sides = comparisonNames(query);
 		if (
@@ -310,7 +369,7 @@ export async function readEvidence(
 	}
 	const search = [...local.hints, ...local.literal].join(" ");
 	const hits = query.trim()
-		? passages(parts, search)
+		? passages(parts, search, local)
 		: parts
 				.slice(0, 6)
 				.map((s) => ({ ...s, id: "", expanded: false, counter: false }));
@@ -318,11 +377,18 @@ export async function readEvidence(
 	for (const hit of hits) {
 		const page = byPage.get(hit.page);
 		const view = clipped.get(hit.page);
-		if (page && view)
+		if (page && view) {
+			const quote = query.trim()
+				? excerpt(hit, search, view, local.names)
+				: hit.text;
 			await add(
 				page,
-				query.trim() ? excerpt(hit, search, view, local.names) : hit.text,
+				(local.phrases.length || local.raw.length) &&
+					!phraseMatch(quote, local).allowed
+					? hit.text
+					: quote,
 			);
+		}
 	}
 	// Keep an explicit identification near the most relevant observation,
 	// even when both sentences occur on the same physical page.
@@ -387,6 +453,7 @@ export async function verifySources(
 			}
 			entry.status = "current";
 			entry.context = surrounding(page.text, s.quote);
+			entry.offset = offset(page.text, s.quote);
 		}
 	}
 	return checked;
@@ -436,8 +503,9 @@ export async function scanDocuments(
 	signal: AbortSignal,
 	previous?: PdfScan,
 	preferred: Pick<Match, "article">[] = [],
+	lexicon: LexicalScope = {},
 ) {
-	const request = terms(query, expand);
+	const request = terms(query, expand, lexicon);
 	const words = [...request.literal, ...request.hints];
 	// The current scope is authoritative, even if a stale hit from
 	// another date range has been supplied for ordering.
@@ -457,7 +525,7 @@ export async function scanDocuments(
 		const item = await readEvidence(
 			article,
 			query,
-			{ personal: false, expand, ocr },
+			{ personal: false, expand, ocr, ...lexicon },
 			read,
 		);
 		if (signal.aborted) return;
@@ -473,7 +541,12 @@ export async function scanDocuments(
 					.map((q) => q.source.quote)
 					.join("\n"),
 			);
-			const matched = words.filter((w) => contains(shown, w));
+			const matched = [
+				...new Set([
+					...words.filter((w) => contains(shown, w)),
+					...phraseMatch(first.source.quote, request).short,
+				]),
+			];
 			scan.results.push({
 				article,
 				quotes: [first],
@@ -485,4 +558,21 @@ export async function scanDocuments(
 	}
 	scan.results = rankDocuments(scan, request);
 	return scan;
+}
+
+export async function verifyAnchor(shelf: Shelf, anchor: Anchor, read: Reader) {
+	const article = shelf.byRef.get(refKey(anchor.ref));
+	if (!article) return false;
+	const text =
+		anchor.page === null
+			? abstract(article)
+			: await pages(article, read, !!anchor.ocr);
+	const page = text.find(
+		(p) => p.page === anchor.page && !!p.ocr === !!anchor.ocr,
+	);
+	return (
+		!!page &&
+		matchesAnchor(page.text, anchor) &&
+		(await fingerprint(page.text)) === anchor.pageHash
+	);
 }

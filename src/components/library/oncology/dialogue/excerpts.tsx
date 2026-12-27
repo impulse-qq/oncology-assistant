@@ -19,6 +19,7 @@ import {
 import { joinVaultPath } from "@/lib/vault";
 import { ReaderMarks } from "../reader-marks";
 import { Identity, More, QueryLine, useDialogue, useLabels } from "./shared";
+import { CheckedTerms, SensePicker, Terminology } from "./terminology";
 
 export function Location({
 	source,
@@ -177,6 +178,7 @@ function Passage({ item, thread }: { item: Context; thread: Thread }) {
 			</div>
 			{source.ocr && <span className="kb-warning">{t("ocrHint")}</span>}
 			<blockquote>{source.quote}</blockquote>
+			<CheckedTerms item={item} />
 			<ContextText item={item} selectable />
 		</article>
 	);
@@ -244,6 +246,7 @@ export function Reading({ thread }: { thread: Thread }) {
 					submit={() => search(keywords)}
 				/>
 				<div className="oa-line">
+					<SensePicker input={keywords} />
 					<button type="button" className="kb-link" onClick={() => search("")}>
 						{t("beginning")}
 					</button>
@@ -288,6 +291,7 @@ export function Reading({ thread }: { thread: Thread }) {
 			</div>
 			{reading && (
 				<>
+					{reading.terminology && <Terminology scan={reading.terminology} />}
 					{reading.problem && (
 						<p className="kb-warning">{t(reading.problem)}</p>
 					)}

@@ -26,6 +26,7 @@ import {
 } from "@/lib/paper/oncology/dialogue/session";
 import { ContextText, Location, Tag } from "./excerpts";
 import { useDialogue, useLabels } from "./shared";
+import { CheckedTerms } from "./terminology";
 
 export function ClaimField({ thread }: { thread: Thread }) {
 	const { controller } = useDialogue();
@@ -188,6 +189,7 @@ function Chosen({
 				</span>
 			</div>
 			<blockquote>{source.quote}</blockquote>
+			{item.status === "current" && <CheckedTerms item={item} />}
 			<ContextText item={item} />
 			{source.ocr && <p>{t("ocrHint")}</p>}
 			{(!!thread.draft.claim.trim() || (review && thread.mode === "check")) && (
@@ -290,6 +292,17 @@ function Preview({
 					{t("needs", { words: preview.missing.join(" · ") })}
 				</p>
 			)}
+			{thread.picked
+				.filter(
+					(item) =>
+						item.status === "current" &&
+						preview.sources.some(
+							(s) => sourceKey(s) === sourceKey(item.source),
+						),
+				)
+				.map((item) => (
+					<CheckedTerms preview key={sourceKey(item.source)} item={item} />
+				))}
 			<p>{t("dataNotice")}</p>
 			<div className="kb-prompts agentero-scroll">
 				<b>{t("system")}</b>

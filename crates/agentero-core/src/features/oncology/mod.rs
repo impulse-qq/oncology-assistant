@@ -17,24 +17,33 @@ fn open() -> Result<Connection, AppError> {
     std::fs::create_dir_all(&dir)?;
     let db = Connection::open(dir.join("oncology.sqlite"))?;
     db.busy_timeout(std::time::Duration::from_secs(5))?;
+    initialize(&db)?;
+    Ok(db)
+}
+
+fn initialize(db: &Connection) -> Result<(), AppError> {
     db.execute_batch(
         "CREATE TABLE IF NOT EXISTS workspaces (
+        vault TEXT PRIMARY KEY, revision INTEGER NOT NULL, content TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS research_records (
         vault TEXT PRIMARY KEY, revision INTEGER NOT NULL, content TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS dialogue_notebooks (
         vault TEXT PRIMARY KEY, revision INTEGER NOT NULL, content TEXT NOT NULL
     )",
     )?;
-    Ok(db)
+    Ok(())
 }
 
 fn current(db: &Connection, vault: &str) -> Result<Snapshot, AppError> {
     // The installed v1 desktop reads workspaces.content with a strict schema.
-    // Keep it intact and reconstruct a v2 backup from both rows in one read.
-    let Some((revision, workspace, notebook_revision, notebook)) = db
+    // Materialize the optional notebook and research log in one snapshot.
+    let Some((revision, workspace, notebook_revision, notebook, research_revision, research)) = db
         .query_row(
-            "SELECT w.revision,w.content,n.revision,n.content FROM workspaces w
-             LEFT JOIN dialogue_notebooks n ON w.vault=n.vault WHERE w.vault=?1",
+            "SELECT w.revision,w.content,n.revision,n.content,k.revision,k.content FROM workspaces w
+             LEFT JOIN dialogue_notebooks n ON w.vault=n.vault
+             LEFT JOIN research_records k ON w.vault=k.vault WHERE w.vault=?1",
             [vault],
             |r| {
                 Ok((
@@ -42,6 +51,8 @@ fn current(db: &Connection, vault: &str) -> Result<Snapshot, AppError> {
                     r.get::<_, String>(1)?,
                     r.get::<_, Option<u32>>(2)?,
                     r.get::<_, Option<String>>(3)?,
+                    r.get::<_, Option<u32>>(4)?,
+                    r.get::<_, Option<String>>(5)?,
                 ))
             },
         )
@@ -64,6 +75,20 @@ fn current(db: &Connection, vault: &str) -> Result<Snapshot, AppError> {
     } else {
         workspace
     };
+    let content = if let Some(mut research) = research {
+        if research_revision != Some(revision) {
+            // An older client edited the base without the research records.
+            let mut value: serde_json::Value = serde_json::from_str(&research)?;
+            value
+                .as_object_mut()
+                .ok_or_else(|| AppError::message("Invalid research log"))?
+                .insert("restored".into(), serde_json::Value::Bool(true));
+            research = serde_json::to_string(&value)?;
+        }
+        format!(r#"{{"version":3,"base":{content},"research":{research}}}"#)
+    } else {
+        content
+    };
     Ok(Snapshot {
         revision,
         content: Some(content),
@@ -77,6 +102,18 @@ fn commit(db: &mut Connection, vault: &str, revision: u32, content: &str) -> Res
         ));
     }
     let doc: serde_json::Value = serde_json::from_str(content)?;
+    let (doc, research) = if doc["version"].as_u64() == Some(3) {
+        let data = &doc["research"];
+        if data["version"].as_u64() != Some(1)
+            || !data["terms"].is_array()
+            || !data["checks"].is_array()
+        {
+            return Err(AppError::message("Unsupported research log"));
+        }
+        (&doc["base"], Some(serde_json::to_string(data)?))
+    } else {
+        (&doc, None)
+    };
     let (workspace, notebook) = if doc["version"].as_u64() == Some(2) {
         let notebook = &doc["notebook"];
         if !notebook["questions"].is_array() || !notebook["memoEdits"].is_array() {
@@ -84,7 +121,7 @@ fn commit(db: &mut Connection, vault: &str, revision: u32, content: &str) -> Res
         }
         (&doc["workspace"], Some(serde_json::to_string(notebook)?))
     } else {
-        (&doc, None)
+        (doc, None)
     };
     if workspace["version"].as_u64() != Some(1)
         || !workspace["papers"].is_array()
@@ -92,7 +129,7 @@ fn commit(db: &mut Connection, vault: &str, revision: u32, content: &str) -> Res
     {
         return Err(AppError::message("Unsupported workspace format"));
     }
-    let legacy = if notebook.is_some() {
+    let legacy = if notebook.is_some() || research.is_some() {
         Some(serde_json::to_string(workspace)?)
     } else {
         None
@@ -128,6 +165,15 @@ fn commit(db: &mut Connection, vault: &str, revision: u32, content: &str) -> Res
     } else {
         // Explicit replacement by a v1 backup or deletion of the last record.
         tx.execute("DELETE FROM dialogue_notebooks WHERE vault=?1", [vault])?;
+    }
+    if let Some(body) = research {
+        tx.execute(
+            "INSERT INTO research_records(vault,revision,content) VALUES (?1,?2,?3)
+             ON CONFLICT(vault) DO UPDATE SET revision=excluded.revision,content=excluded.content",
+            params![vault, next, body],
+        )?;
+    } else {
+        tx.execute("DELETE FROM research_records WHERE vault=?1", [vault])?;
     }
     tx.commit()?;
     Ok(next)

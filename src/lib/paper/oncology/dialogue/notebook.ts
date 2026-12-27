@@ -7,7 +7,7 @@ const identity = {
 	pmid: z.string().max(128).nullable(),
 	doi: z.string().max(2048).nullable(),
 };
-const paperRef = z.discriminatedUnion("kind", [
+export const paperRef = z.discriminatedUnion("kind", [
 	z
 		.object({
 			kind: z.literal("local"),
@@ -43,7 +43,7 @@ export const MAX_SOURCES = 8;
 export const MAX_MODEL_SOURCES = 4;
 export const MAX_QUESTION = 2000;
 
-const sourceSchema = z
+export const sourceSchema = z
 	.object({
 		ref: paperRef,
 		page: z.number().int().positive().nullable(),

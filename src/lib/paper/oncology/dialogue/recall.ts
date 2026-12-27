@@ -1,5 +1,6 @@
 import { normalize, searchable } from "../evidence.ts";
 import type { Question, Source } from "./notebook";
+import { type LexicalScope, phraseMatch } from "./phrases.ts";
 import { type Article, abstractOf } from "./shelf.ts";
 import { contains, type Terms, terms } from "./terms.ts";
 
@@ -31,6 +32,7 @@ export type Match = {
 	question?: Question;
 	score: number;
 	hasRecord: boolean;
+	possible?: boolean;
 };
 
 export type Search = {
@@ -40,7 +42,7 @@ export type Search = {
 	recordCount: number;
 	personalQuery: boolean;
 };
-export type Scope = { personal: boolean; expand: boolean };
+export type Scope = LexicalScope & { personal: boolean; expand: boolean };
 
 // The same term weights summed in a different order can differ by a few
 // ulps between WebKit and V8. Round once so tie-breaks follow the same
@@ -83,6 +85,9 @@ function matches(article: Article, query: Terms, personal: boolean) {
 	const signals: Signal[] = [];
 	const found = new Set<string>();
 	const all = [...query.literal, ...query.hints];
+	let direct = false,
+		cue = false,
+		raw = false;
 	function inspect(
 		field: Field,
 		text?: string,
@@ -91,7 +96,14 @@ function matches(article: Article, query: Terms, personal: boolean) {
 	) {
 		if (!text) return;
 		const value = searchable(text);
-		const words = all.filter((w) => value.includes(w) && contains(value, w));
+		let words = all.filter((w) => value.includes(w) && contains(value, w));
+		if (query.phrases.length || query.raw.length) {
+			const match = phraseMatch(text, query);
+			if (match.exact.length) direct = true;
+			if (match.short.length) cue = true;
+			if (match.raw.length) raw = true;
+			if (match.short.length) words = [...new Set([...words, ...match.short])];
+		}
 		if (!words.length) return;
 		for (const word of words) found.add(word);
 		signals.push({ field, text, words, question, source });
@@ -125,7 +137,9 @@ function matches(article: Article, query: Terms, personal: boolean) {
 	if (!found.size || query.codes.some((id) => !found.has(id))) return;
 	if (query.names.length && !query.names.some((name) => found.has(name)))
 		return;
-	return { article, signals, found };
+	if ((query.phrases.length && !direct && !cue) || (query.raw.length && !raw))
+		return;
+	return { article, signals, found, possible: !direct && cue };
 }
 
 /** Search short fields once per submitted question. One term counts at
@@ -135,7 +149,7 @@ function* search(
 	input: string,
 	scope: Scope,
 ): Generator<void, Search> {
-	const query = terms(input, scope.expand);
+	const query = terms(input, scope.expand, scope);
 	const hits: Match[] = [];
 	const df = new Map<string, number>();
 	const personalQuery =
@@ -161,7 +175,7 @@ function* search(
 		candidates.push(candidate);
 	}
 	const values = termWeights(query, df, articles.length);
-	for (const { article, signals } of candidates) {
+	for (const { article, signals, possible } of candidates) {
 		if (++count % 128 === 0) yield;
 		const best = new Map<string, number>();
 		let lead = signals[0],
@@ -197,12 +211,14 @@ function* search(
 			question,
 			score: rankingScore(score),
 			hasRecord,
+			...(possible ? { possible: true } : {}),
 		});
 	}
 	// A matching paper with an attached note is useful for "why did I…".
 	// Break ties only. Never turn an unrelated note into a search hit.
 	hits.sort(
 		(a, b) =>
+			Number(!!a.possible) - Number(!!b.possible) ||
 			b.score - a.score ||
 			(personalQuery ? Number(b.hasRecord) - Number(a.hasRecord) : 0),
 	);

@@ -10,6 +10,7 @@ import {
 	Library,
 	MessagesSquare,
 	Microscope,
+	Network,
 	Radio,
 	Settings2,
 	Table2,
@@ -58,6 +59,8 @@ import { EvidencePanel, type ReviewSession } from "./analysis";
 import { Comparison, type TrialSession } from "./comparison";
 import { LibraryDialogue } from "./dialogue/library-dialogue";
 import { feedback } from "./feedback";
+import { TermLibrary } from "./knowledge/terms";
+import "./knowledge/desk.css";
 import { LocalDictionary } from "./local-dictionary";
 import { type Draft, PaperCard } from "./papers";
 import type { MarkLocation } from "./reader-marks";
@@ -69,6 +72,7 @@ const sections = {
 	discover: Radio,
 	queue: BookMarked,
 	dialogue: MessagesSquare,
+	research: Network,
 	library: Library,
 	review: CalendarClock,
 	comparison: Table2,
@@ -82,6 +86,7 @@ type Tab = keyof typeof sections;
 const walkthrough = [
 	["library", "guideLibrary"],
 	["dialogue", "guideDialogue"],
+	["research", "guideResearch"],
 	["evidence", "guideEvidence"],
 	["review", "guideReview"],
 	["discover", "guideDiscover"],
@@ -275,7 +280,8 @@ export function OncologyWorkspace({
 		if (page && location !== undefined)
 			void openOncologyExcerpt(vault, path, page, location)
 				.then((exact) => {
-					if (exact === false && location !== null) notifyWarning(t("pageOnly"));
+					if (exact === false && location !== null)
+						notifyWarning(t("pageOnly"));
 				})
 				.catch(() => notifyWarning(t("pageOnly")));
 		else openPaper(joinVaultPath(vault, path));
@@ -528,6 +534,11 @@ export function OncologyWorkspace({
 							)}
 							{state && (
 								<div key={tab} className="oa-main agentero-scroll">
+									{tab === "research" && (
+										<div className="oa-research">
+											<TermLibrary state={state} busy={busy} run={run} />
+										</div>
+									)}
 									{tab === "dialogue" && (
 										<LibraryDialogue
 											controller={dialogue}

@@ -6,6 +6,13 @@ import type {
 } from "@/generated/bindings";
 import type { PaperLibraryRow } from "../../types";
 import type { Profile } from "../api";
+import { choices, type Occurrence, vocabulary } from "../knowledge/lexicon.ts";
+import {
+	addTerm,
+	checkTerm,
+	personalTerm,
+	revise,
+} from "../knowledge/state.ts";
 import type { Workspace } from "../workspace";
 import { decodeReply, prepareRequest, type Task } from "./model.ts";
 import {
@@ -45,6 +52,7 @@ import {
 	type Reader,
 	readEvidence,
 	scanDocuments,
+	verifyAnchor,
 	verifySources,
 } from "./sources.ts";
 
@@ -102,15 +110,18 @@ export class Dialogue {
 		this.env = env;
 		const changed =
 			prev?.library !== env.library ||
-			prev?.state !== env.state ||
+			prev?.state.papers !== env.state.papers ||
+			prev?.state.notebook !== env.state.notebook ||
 			prev.today !== env.today;
+		const researched = prev?.state.research !== env.state.research;
 		const service = prev?.profile !== env.profile || prev.zh !== env.zh;
 		if (changed) this.shelf = buildShelf(env.state, env.library);
 		const { thread, pending } = this.state;
 		if (pending === "writing") return;
-		if (changed || service || returning) {
+		if (changed || researched || service || returning) {
 			this.cancel(false);
-			if (changed) this.set({ result: undefined, files: undefined });
+			if (changed || researched)
+				this.set({ result: undefined, files: undefined });
 			if (thread) {
 				this.modify(
 					{
@@ -118,6 +129,7 @@ export class Dialogue {
 						...(changed
 							? { reading: undefined, related: undefined, clue: undefined }
 							: {}),
+						...(researched ? { related: undefined } : {}),
 						...(service ? { send: [] } : {}),
 					},
 					changed && !returning ? "updated" : undefined,
@@ -206,9 +218,25 @@ export class Dialogue {
 		}
 	}
 
+	private retrieval() {
+		return {
+			...this.state.scope,
+			senses: vocabulary(this.env?.state.research?.terms),
+		};
+	}
 	input(value: string) {
 		if (this.state.pending) return;
-		this.set({ input: value, notice: undefined });
+		const { scope } = this.state;
+		const clear =
+			scope.sense &&
+			!choices(value, this.retrieval().senses).some(
+				(s) => s.id === scope.sense,
+			);
+		this.set({
+			input: value,
+			notice: undefined,
+			...(clear ? { scope: { ...scope, sense: undefined } } : {}),
+		});
 	}
 
 	dismissNotice() {
@@ -219,8 +247,11 @@ export class Dialogue {
 		if (this.state.pending) return;
 		const { scope, thread, result, input } = this.state;
 		const next = { ...scope, ...values };
+		if (!next.expand) next.sense = undefined;
 		const catalog =
-			scope.personal !== next.personal || scope.expand !== next.expand;
+			scope.sense !== next.sense ||
+			scope.personal !== next.personal ||
+			scope.expand !== next.expand;
 		const ocr = scope.ocr !== next.ocr;
 		if (!catalog && !ocr) return;
 		this.set({
@@ -244,7 +275,8 @@ export class Dialogue {
 	}
 
 	lookup() {
-		const { input, scope } = this.state;
+		const { input } = this.state;
+		const scope = this.retrieval();
 		const query = input.trim();
 		if (!query || this.state.thread) return;
 		return this.run("lookup", async (shelf, _, signal) => {
@@ -348,6 +380,7 @@ export class Dialogue {
 				signal,
 				data.scan,
 				data.search.hits,
+				this.retrieval(),
 			);
 			if (!scan || !this.available(signal)) return;
 			if (thread?.related)
@@ -429,7 +462,7 @@ export class Dialogue {
 	}
 
 	findRelated() {
-		const { thread, scope } = this.state;
+		const { thread } = this.state;
 		if (!thread || (thread.panel !== "later" && thread.panel !== "other"))
 			return;
 		const anyTime = thread.panel === "other";
@@ -452,7 +485,7 @@ export class Dialogue {
 			const search = await searchLibrary(
 				set.eligible,
 				query,
-				{ ...scope, personal: false },
+				{ ...this.retrieval(), personal: false },
 				signal,
 			);
 			if (search && this.available(signal))
@@ -466,7 +499,7 @@ export class Dialogue {
 		abstractOnly = false,
 		includeReferences = false,
 	) {
-		const { scope, thread } = this.state;
+		const { thread } = this.state;
 		if (!thread) return;
 		const key = refKey(ref);
 		const article = this.shelf.byRef.get(key);
@@ -483,10 +516,55 @@ export class Dialogue {
 			const reading = await readEvidence(
 				article,
 				query,
-				{ ...scope, abstractOnly, includeReferences },
+				{
+					...this.retrieval(),
+					abstractOnly,
+					includeReferences,
+					terminology: true,
+				},
 				this.ports.read,
 			);
 			if (this.available(signal)) this.modify({ reading });
+		});
+	}
+
+	reviewWord(item: Occurrence, choice: string | null, translation?: string) {
+		const { thread, scope } = this.state;
+		if (
+			!thread?.reading?.terminology?.items.includes(item) ||
+			(item.anchor.ocr && !scope.ocr)
+		)
+			return;
+		return this.run("checking", async (shelf, env, signal) => {
+			const current = await verifyAnchor(shelf, item.anchor, this.ports.read);
+			if (!this.available(signal)) return;
+			if (!current) return this.modify({ reading: undefined }, "unverified");
+			const newWord =
+				translation !== undefined && item.definition
+					? personalTerm(
+							{
+								en: item.definition,
+								zh: translation,
+								short: item.anchor.short,
+							},
+							item.anchor,
+						)
+					: undefined;
+			this.set({ pending: "writing" });
+			const ok = await this.ports.commit((state) => {
+				if (state !== env.state)
+					throw Error("Workspace changed in another window");
+				return revise(state, (data) =>
+					checkTerm(
+						newWord ? addTerm(data, newWord) : data,
+						item.anchor,
+						newWord?.id ?? choice,
+					),
+				);
+			});
+			if (!ok) return this.set({ notice: "saveFailed" });
+			this.set({ result: undefined });
+			this.modify({ preview: undefined, related: undefined });
 		});
 	}
 

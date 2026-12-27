@@ -1,0 +1,76 @@
+.oa-research {
+	width: min(100%, 980px);
+	margin-inline: auto;
+	container-type: inline-size;
+}
+.oa-research :is(h3, .oa-line) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.oa-research :is(small, time, summary) {
+	color: var(--muted-foreground);
+	font-size: 12px;
+	font-weight: 400;
+}
+.oa-term {
+	border-block-start: 1px solid var(--oa-border);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 8px;
+	padding-block: 12px;
+	overflow-wrap: anywhere;
+	line-height: 1.6;
+	user-select: text;
+}
+.oa-term-row,
+.oa-term-new {
+	display: grid;
+	gap: 12px;
+	align-items: center;
+	grid-template-columns: minmax(52px, 1fr) minmax(0, 4fr) minmax(52px, 0.8fr) minmax(
+			72px,
+			0.8fr
+		);
+}
+.oa-term-row strong,
+.oa-terms summary {
+	color: var(--oa-accent);
+	font-weight: 600;
+}
+.oa-term-new {
+	grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr) minmax(0, 1.5fr) auto;
+	align-items: end;
+}
+.oa-term-new label {
+	font-size: 13px;
+	display: grid;
+	gap: 6px;
+}
+.oa-term :is(select, input),
+.oa-meaning select {
+	max-width: 100%;
+	flex: 1 1 190px;
+}
+.oa-term mark {
+	padding-inline: 3px;
+	color: var(--oa-accent);
+	background: var(--oa-fill);
+}
+.oa-meaning {
+	max-width: 100%;
+}
+.oa-research button {
+	white-space: normal;
+	min-height: 30px;
+	height: auto;
+}
+@container (width < 620px) {
+	.oa-term-new {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+	}
+	.oa-term-row {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+	}
+}

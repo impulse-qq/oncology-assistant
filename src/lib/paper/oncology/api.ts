@@ -73,6 +73,9 @@ export async function selectBackup() {
 	// An imported file must never initiate network requests on its own.
 	return {
 		...data,
+		...(data.research
+			? { research: { ...data.research, restored: true as const } }
+			: {}),
 		topics: data.topics.map((t) => ({ ...t, enabled: false })),
 	};
 }

@@ -187,6 +187,7 @@ export function Settings({
 				<h3>{t("backup")}</h3>
 				<p>{t("scope")}</p>
 				{hasNotebook && <p>{t("notebookBackup")}</p>}
+				{state.research && <p>{t("researchBackup")}</p>}
 				<div className="oa-line">
 					<Button
 						variant="outline"
@@ -204,6 +205,24 @@ export function Settings({
 					>
 						{t("backup")}
 					</Button>
+					{state.research && (
+						<Button
+							variant="outline"
+							size="sm"
+							disabled={busy || waiting}
+							onClick={() =>
+								void perform(async () => {
+									await exportText(
+										"oncology-workspace-compatible",
+										"json",
+										encodeWorkspace({ ...state, research: undefined }),
+									);
+								})
+							}
+						>
+							{t("oldCopy")}
+						</Button>
+					)}
 					{hasNotebook && (
 						<Button
 							variant="outline"
@@ -242,6 +261,11 @@ export function Settings({
 				</div>
 				{backup && (
 					<div className="oa-line">
+						{(state.research || backup.research) && (
+							<p>
+								{t(backup.research ? "replaceResearch" : "withoutResearch")}
+							</p>
+						)}
 						<strong>
 							{t("replace")} ({backup.papers.length})
 						</strong>

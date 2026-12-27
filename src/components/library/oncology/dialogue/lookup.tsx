@@ -17,6 +17,7 @@ import {
 	useDialogue,
 	useLabels,
 } from "./shared";
+import { SensePicker, senseName, useTerms } from "./terminology";
 
 export function ScopeOptions({ thread = false }: { thread?: boolean }) {
 	const { session, controller } = useDialogue();
@@ -105,6 +106,7 @@ function Candidate({
 	const { thread } = session;
 	const t = useLabels();
 	const { lead } = match ?? {};
+	const terms = useTerms();
 	const page =
 		match?.question ??
 		(article.questions.length === 1 ? article.questions[0] : undefined);
@@ -139,6 +141,7 @@ function Candidate({
 					</Button>
 				)}
 			</div>
+			{match?.possible && <div className="kb-warning">{terms("possible")}</div>}
 			{lead && (
 				<div className="kb-lead">
 					<div className="kb-meta">
@@ -358,6 +361,15 @@ export function Results({
 						)}
 					</div>
 				)}
+				{search.terms.phrases.length > 0 && session.scope.expand && (
+					<div className="kb-meta">
+						{search.terms.phrases.map((p) => (
+							<span key={p.sense.id}>
+								{p.sense.short} · {senseName(p.sense)}
+							</span>
+						))}
+					</div>
+				)}
 				{query && !search.hits.length ? (
 					<p>{t(search.terms.literal.length ? "noMatch" : "needClue")}</p>
 				) : query && search.personalQuery ? (
@@ -417,6 +429,7 @@ export function Lookup() {
 				/>
 				<div className="kb-row">
 					<ScopeOptions />
+					<SensePicker input={input} />
 					{!result && (
 						<button
 							className="kb-link"
