@@ -1,0 +1,7 @@
+-r requirements.in
+ontocast[server,openai,shacl]==0.9.4
+pyshacl==0.40.2
+pyoxigraph==0.5.14
+rdflib==7.6.0
+httpx2==2.18.2
+httpx==0.29.0

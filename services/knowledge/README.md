@@ -136,3 +136,20 @@ python -m knowledge.admin worker "$LIBRARY" oa_worker --remove
 ```
 
 清理逻辑针对在线表。数据库备份、WAL、模型平台、已查看资料和本机备份各有独立生命周期。不保留检查点内的正文也无法代替对这些存储的权限和保留期管理。
+
+## 可选的离线对照
+
+[虚构的单片段案例](examples/synthetic-unit.json)包含工作台格式的词表、片段和五条有意混入错误的候选。用第三个独立环境运行，API 和工作进程均无需安装此项。
+
+```sh
+python3.12 -m venv .venv-lab
+.venv-lab/bin/python -m pip install -r requirements-lab.txt
+.venv-lab/bin/python -m study_lab.replay examples/synthetic-unit.json
+```
+
+支持 Linux 下的 Python 3.12，允许回环通信。建议使用禁止外网的临时环境，限用获准的评测材料。工具不会读取服务配置、调用付费端点或写入知识库。结果包含符号、偏移和摘要，仍应视为研究数据。不要向公众暴露 [OntoCast HTTP 接口](https://growgraph.github.io/ontocast/reference/http_api/)。
+
+- `directGate` 用服务端规则检查原候选。进程另把同一组主谓宾、类型与标签转为 Turtle，在独立临时目录固定 OntoCast 0.9.4 的词表、SHACL 约束、单元和一次本机模拟响应。禁用合并、推理、缓存和额外评议。
+- 读取处理前后的目录及该版本的完整定义，检查单元完成度、校验覆盖和修复记录。用支持 RDF 三元组项的解析器保留每个来源，核对文本摘要、块号和完整图，另对显式类型执行 SHACL。仅接受单个有界 `facts` 单元。无候选返回 `empty`。丢失来源、修改类型或验证失败以非零状态退出。
+- 原句及分析字段单独保留。还原主谓宾后按原记录逐处关联，再次执行同一服务端校验，见 `afterRDFGate`。偏移从片段起点计 UTF-16 单元，含起点、不含终点。示例中三条待专家核查，CX-002 因原文明示排除而拒绝，项目终止因缺少直接依据搁置。通过 SHACL 仍可能与原文相反。
+- `/process_unit` 本次没有给出内置的版本读取回执，结果标注 `unitVersionReceipt: false`。`observedCatalog` 只证明两次独立读取一致。只做回放，不能据此发布结果或判断真实模型的准确率、成本和节省的工时。更换依赖版本前须重新核对接口行为。
