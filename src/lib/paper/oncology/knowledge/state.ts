@@ -9,6 +9,7 @@ import {
 	termSchema,
 	vocabulary,
 } from "./lexicon.ts";
+import { runsSchema } from "./modeling/contract.ts";
 import { relationSchema } from "./relations.ts";
 import { cursorSchema, reconcile, shareSchema } from "./sharing.ts";
 
@@ -22,6 +23,7 @@ export const researchSchema = z.strictObject({
 	version: z.literal(1),
 	restored: z.literal(true).optional(),
 	catalog: snapshotSchema.optional(),
+	extractions: runsSchema.optional(),
 	releases: z
 		.array(releaseSchema)
 		.max(64)

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { Profile } from "@/lib/paper/oncology/api";
+import type { Source } from "@/lib/paper/oncology/dialogue/notebook";
 import type { Shelf } from "@/lib/paper/oncology/dialogue/shelf";
 import type { Service } from "@/lib/paper/oncology/knowledge/sharing";
 import type { Workspace } from "@/lib/paper/oncology/workspace";
@@ -19,6 +20,14 @@ export type DeskProps = WorkProps & {
 	service: Service;
 	setService: (value: Service) => void;
 	current: () => boolean;
+	modelSources?: Source[];
+	back?: () => void;
+	settings?: () => void;
+	openSource?: (
+		row: PaperLibraryRow,
+		page: number,
+		quote: string | null,
+	) => void;
 };
 export type ViewProps = DeskProps & { shelf: Shelf };
 

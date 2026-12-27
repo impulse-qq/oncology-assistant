@@ -138,7 +138,7 @@ export type Occurrence = {
 
 // This is a narrow candidate generator. It does not learn a library alias
 // from a paper or transfer the first definition to its other occurrences.
-function definitionAt(text: string, offset: number, short: string) {
+export function definitionAt(text: string, offset: number, short: string) {
 	const left = text.slice(Math.max(0, offset - 170), offset);
 	const right = text[offset + short.length];
 	if (

@@ -87,6 +87,7 @@ export const commands = {
 	oncologyLocate: (vaultPath: string, path: string, page: number, quote: string, options?: InvokeOptions) => typedError<NormRect | null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_locate", { vaultPath, path, page, quote }, options)),
 	oncologyKey: (base: string, secret: string | null, options?: InvokeOptions) => typedError<null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_key", { base, secret }, options)),
 	oncologyComplete: (base: string, modelName: string, sessionKey: string, useKeyring: boolean, input: string, options?: InvokeOptions) => typedError<string, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_complete", { base, modelName, sessionKey, useKeyring, input }, options)),
+	oncologyExtract: (vaultPath: string, request: Extraction, onStarted: Channel<string>, options?: InvokeOptions) => typedError<string | null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_extract", { vaultPath, request, onStarted }, options)),
 	decisionGatewayDecide: (request: DecisionGatewayRequest, options?: InvokeOptions) => typedError<DecisionGatewayResponse_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("decision_gateway_decide", { request }, options)),
 	/**
 	 * Prepare all six pinned fonts in the application cache. Concurrent windows
@@ -4535,6 +4536,14 @@ export type ExtraFieldSummary = {
 	paperCount: number,
 	duplicateCount: number,
 	sample: string,
+};
+
+export type Extraction = {
+	base: string,
+	model: string,
+	sessionKey: string,
+	useKeyring: boolean,
+	input: string,
 };
 
 export type FeedbackSubmitArgs = FeedbackSubmitArgs_Serialize | FeedbackSubmitArgs_Deserialize;

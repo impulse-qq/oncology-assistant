@@ -1,0 +1,259 @@
+import { z } from "zod";
+import {
+	MAX_MODEL_SOURCES,
+	sourceKey,
+	sourceSchema,
+} from "../../dialogue/notebook.ts";
+import { digestSchema } from "../directory.ts";
+import { analysisSchema, reportRole } from "../relations.ts";
+
+// The release is part of each immutable run. Changing a validator, source
+// normalizer or demonstration requires a new version, even for local runs.
+export const policy = "oa-research/1";
+export const parser = "page-utf16/1";
+export const instructions = "extract/1";
+export const maxRows = 48;
+export const maxNodes = 64;
+export const maxShapes = 16;
+export const modes = ["catalog", "facts"] as const;
+const mode = z.enum(modes);
+export type Mode = z.infer<typeof mode>;
+export const categories = [
+	"Project",
+	"Study",
+	"Intervention",
+	"Endpoint",
+	"Population",
+	"Term",
+] as const;
+export const category = z.enum(categories);
+export type Category = z.infer<typeof category>;
+export const nodeType = z.enum([...categories, "Report", "Result", "Status"]);
+export type NodeType = z.infer<typeof nodeType>;
+const label = z
+	.string()
+	.trim()
+	.min(1)
+	.max(100)
+	.regex(/^[^\p{Cc}\p{Cf}]+$/u);
+const nodeId = z.string().regex(/^(?:D[1-4]|E[1-9]\d?|MISSED|TERMINATED)$/);
+const predicate = z
+	.string()
+	.regex(
+		/^(?:REPORTS|MENTIONS|INCLUDES|EVALUATED|PRIMARY_RESULT|PROJECT_STATUS|R[1-9]\d?)$/,
+	);
+export const node = z.strictObject({ id: nodeId, type: nodeType, name: label });
+export type Node = z.infer<typeof node>;
+export const shape = z.strictObject({
+	id: predicate,
+	from: nodeType,
+	to: nodeType,
+	name: label,
+});
+export type Shape = z.infer<typeof shape>;
+export const unitId = z.string().regex(/^S[1-4]$/);
+export type Unit = {
+	id: string;
+	doc: string;
+	kind: "abstract" | "pdf" | "ocr";
+	text: string;
+};
+export type Packet = {
+	version: 1;
+	task: Mode;
+	release: string;
+	units: Unit[];
+	nodes: Node[];
+	shapes: Shape[];
+};
+
+const span = z
+	.string()
+	.min(2)
+	.max(850)
+	.refine((s) => s.trim() === s);
+const proposal = z.discriminatedUnion("kind", [
+	z.strictObject({
+		kind: z.literal("concept"),
+		type: category,
+		name: label,
+		alias: z.string().trim().min(2).max(160).optional(),
+		span,
+	}),
+	z.strictObject({
+		kind: z.literal("predicate"),
+		name: label,
+		from: category,
+		to: category,
+		span,
+	}),
+	z.strictObject({
+		kind: z.literal("fact"),
+		subject: nodeId,
+		predicate,
+		object: nodeId,
+		span,
+		role: reportRole.optional(),
+		analysis: analysisSchema.optional(),
+	}),
+]);
+export type Proposal = z.infer<typeof proposal>;
+export type Fact = Extract<Proposal, { kind: "fact" }>;
+export type Definition = Exclude<Proposal, Fact>;
+
+// All units, including empty ones, have to be acknowledged. No model field
+// can address a vault, specify permissions, or set a review status.
+export const resultSchema = z.strictObject({
+	version: z.literal(1),
+	task: mode,
+	release: digestSchema,
+	units: z
+		.array(
+			z.strictObject({
+				id: unitId,
+				complete: z.literal(true),
+				rows: z.array(proposal).max(maxRows),
+			}),
+		)
+		.min(1)
+		.max(MAX_MODEL_SOURCES),
+});
+export type Reply = z.infer<typeof resultSchema>;
+
+export const reasons = [
+	"unlocated",
+	"ambiguous",
+	"wrongDocument",
+	"missingName",
+	"exclusion",
+	"conflict",
+	"background",
+	"planned",
+	"indirect",
+	"qualifiers",
+	"ocr",
+	"definition",
+	"custom",
+	"report",
+	"identified",
+	"human",
+	"historical",
+] as const;
+export type Reason = (typeof reasons)[number];
+const gate = z.enum(["READY", "EXPERT", "HOLD", "REJECT"]);
+export type Gate = z.infer<typeof gate>;
+export type Decision = {
+	gate: Gate;
+	reason: Reason;
+	start?: number;
+	end?: number;
+};
+const review = z.strictObject({
+	at: z.iso.datetime(),
+	action: z.enum(["approve", "dismiss", "retire"]),
+	reason: z.string().trim().min(1).max(1000),
+	scope: z.literal("personal"),
+	term: z.uuid().optional(),
+	link: z.uuid().optional(),
+});
+export type Review = z.infer<typeof review>;
+const candidate = z
+	.strictObject({
+		id: z.uuid(),
+		unit: unitId,
+		row: proposal,
+		gate,
+		reason: z.enum(reasons),
+		start: z.number().int().nonnegative().optional(),
+		end: z.number().int().positive().optional(),
+		reviews: z.array(review).max(2),
+	})
+	.refine(
+		(c) =>
+			c.reviews.length < 2 ||
+			(c.reviews[0].action === "approve" && c.reviews[1].action === "retire"),
+	);
+export type Candidate = z.infer<typeof candidate>;
+export const planSchema = z.strictObject({
+	version: z.literal(1),
+	task: mode,
+	release: digestSchema,
+	policy: z.string().max(80),
+	parser: z.string().max(80),
+	prompt: z.string().max(80),
+	nodes: z.array(node).max(maxNodes),
+	shapes: z.array(shape).max(maxShapes),
+	// A local key never enters a prompt. It binds a symbol to the exact
+	// approved definition that introduced it, even across later revisions.
+	bindings: z
+		.array(z.strictObject({ symbol: z.string().max(32), candidate: z.uuid() }))
+		.max(maxNodes + maxShapes),
+	sources: z
+		.array(sourceSchema)
+		.min(1)
+		.max(MAX_MODEL_SOURCES)
+		.refine((rows) => new Set(rows.map(sourceKey)).size === rows.length),
+});
+export type Plan = z.infer<typeof planSchema>;
+export const runStatus = z.enum([
+	"reserved",
+	"unknown",
+	"quarantined",
+	"stale",
+	"complete",
+	"empty",
+]);
+const engine = z.enum(["rules", "direct", "worker", "ontocast"]);
+export type Engine = z.infer<typeof engine>;
+const uuid = z.uuid();
+export const runSchema = z
+	.strictObject({
+		id: uuid,
+		created: z.iso.datetime(),
+		plan: planSchema,
+		key: digestSchema,
+		input: digestSchema,
+		engine,
+		model: z.string().max(200),
+		status: runStatus,
+		completed: z.iso.datetime().optional(),
+		candidates: z.array(candidate).max(maxRows),
+		// Only a job ID and a fingerprint of the service/library are persisted.
+		remote: z.strictObject({ scope: digestSchema, id: uuid }).optional(),
+		closed: z
+			.strictObject({
+				at: z.iso.datetime(),
+				reason: z.string().trim().min(1).max(1000),
+			})
+			.optional(),
+	})
+	.refine(
+		(r) =>
+			(r.status === "complete") === r.candidates.length > 0 &&
+			new Set(r.candidates.map((c) => c.id)).size === r.candidates.length &&
+			r.candidates.every(
+				(c) =>
+					Number(c.unit.slice(1)) <= r.plan.sources.length &&
+					(r.plan.task === "facts") === (c.row.kind === "fact"),
+			),
+	);
+export type Run = z.infer<typeof runSchema>;
+export const runsSchema = z
+	.array(runSchema)
+	.max(3000)
+	.refine((rows) => {
+		const ids = rows.flatMap((row) => [
+			row.id,
+			...row.candidates.map((c) => c.id),
+		]);
+		return new Set(ids).size === ids.length;
+	});
+
+export function accepted(c: Candidate) {
+	return (
+		c.reviews.at(-1)?.action === "approve" &&
+		(c.gate === "READY" || c.gate === "EXPERT")
+	);
+}
+export const sourceAt = (plan: Plan, id: string) =>
+	plan.sources[Number(id.slice(1)) - 1];

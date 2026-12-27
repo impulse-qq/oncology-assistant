@@ -41,6 +41,8 @@ macro_rules! command_list {
             crate::features::oncology::oncology_key,
             $($desktop_only)*
             crate::features::oncology::oncology_complete,
+            $($desktop_only)*
+            crate::features::oncology::oncology_extract,
             crate::features::decision::commands::decision_gateway_decide,
             crate::features::paper::analyze::layout::reflow_fonts::ensure_reflow_fonts,
             crate::features::paper::analyze::layout::sidecar::layout_paper_identity,

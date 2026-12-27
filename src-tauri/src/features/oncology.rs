@@ -184,8 +184,17 @@ pub async fn oncology_complete(
     input: String,
 ) -> Result<String, CommandError> {
     let url = model::endpoint(&base)?;
+    let key = read_model_key(&base, session_key, use_keyring).await?;
+    Ok(model::complete(url, &model_name, &key, &input).await?)
+}
+
+async fn read_model_key(
+    base: &str,
+    session_key: String,
+    use_keyring: bool,
+) -> Result<String, CommandError> {
     let key = if use_keyring {
-        let id = account(&base)?;
+        let id = account(base)?;
         run_blocking(move || {
             Ok(entry(&id)?
                 .get_password()
@@ -195,5 +204,35 @@ pub async fn oncology_complete(
     } else {
         session_key
     };
-    Ok(model::complete(url, &model_name, &key, &input).await?)
+    Ok(key)
+}
+
+#[tauri::command]
+pub async fn oncology_extract(
+    app: tauri::AppHandle,
+    vault_path: String,
+    request: model::Extraction,
+    on_started: tauri::ipc::Channel<String>,
+) -> Result<Option<String>, CommandError> {
+    use crate::features::jobs::{JobCenter, JobKind, RunOutcome};
+    let url = model::endpoint(&request.base)?;
+    let key = read_model_key(&request.base, request.session_key, request.use_keyring).await?;
+    JobCenter::run_command(
+        app,
+        JobKind::KnowledgeRequest,
+        vault_path,
+        move |_, _, started| async move {
+            if on_started.send(started.snapshot.id.clone()).is_err() {
+                return Ok((None, RunOutcome::Cancelled));
+            }
+            tokio::select! {
+                biased;
+                _ = started.cancel_token.cancelled() => Ok((None, RunOutcome::Cancelled)),
+                response = model::extract(url, &request.model, &key, &request.input) => {
+                    Ok((Some(response?), RunOutcome::Succeeded))
+                }
+            }
+        },
+    )
+    .await
 }

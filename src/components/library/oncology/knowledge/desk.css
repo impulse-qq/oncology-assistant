@@ -144,3 +144,34 @@
 	font-weight: 600;
 	color: var(--oa-accent);
 }
+
+.oa-modeling :is(select, input:not([type="checkbox"])) {
+	width: 100%;
+}
+.oa-modeling,
+.oa-modeling pre,
+.oa-modeling blockquote {
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+	user-select: text;
+}
+.oa-modeling pre {
+	font-size: 12px;
+	max-height: 310px;
+	overflow: auto;
+	background: var(--oa-card);
+	padding: 12px;
+}
+.oa-review blockquote {
+	border-inline-start: 2px solid var(--oa-border);
+	padding: 3px 12px;
+}
+.oa-review[data-gate="EXPERT"] .oa-badge,
+.oa-review[data-gate="HOLD"] .oa-badge {
+	background: light-dark(#fff2d7, #452f13);
+	color: light-dark(#673900, #ffdfab);
+}
+.oa-review[data-gate="REJECT"] .oa-badge {
+	color: light-dark(#931720, #ffc6be);
+	background: light-dark(#ffebe9, #541b1d);
+}

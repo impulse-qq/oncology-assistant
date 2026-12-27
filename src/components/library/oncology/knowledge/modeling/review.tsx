@@ -1,0 +1,325 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { refKey, type Source } from "@/lib/paper/oncology/dialogue/notebook";
+import {
+	type Checked,
+	verifySources,
+} from "@/lib/paper/oncology/dialogue/sources";
+import { definitions } from "@/lib/paper/oncology/knowledge/modeling/catalog";
+import {
+	accepted,
+	type Candidate,
+	type Run,
+	sourceAt,
+} from "@/lib/paper/oncology/knowledge/modeling/contract";
+import {
+	canApprove,
+	canIndex,
+	effects,
+	reviewCandidate,
+	type Vote,
+} from "@/lib/paper/oncology/knowledge/modeling/review";
+import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
+import { useLinks } from "../common";
+import { access, Label, type Panel, useModel } from "./shared";
+
+function Highlight({ text, span }: { text: string; span: string }) {
+	const pos = text.indexOf(span);
+	if (pos < 0 || text.lastIndexOf(span) !== pos) return <>{text}</>;
+	return (
+		<>
+			{text.slice(0, pos)}
+			<mark>{span}</mark>
+			{text.slice(pos + span.length)}
+		</>
+	);
+}
+
+function SourceCheck({
+	panel,
+	source,
+	span,
+	check,
+	set,
+}: {
+	panel: Panel;
+	source: Source;
+	span: string;
+	check?: Checked;
+	set: (c: Checked) => void;
+}) {
+	const { desk, ocr, perform } = panel;
+	const t = useModel();
+	async function load(signal: AbortSignal) {
+		const ctx = access(desk, ocr, signal);
+		const [row] = await verifySources(ctx.shelf, [source], ctx.read, signal);
+		if (!signal.aborted && desk.current()) set(row);
+	}
+	const live = check?.status === "current";
+	const row = desk.shelf.byRef.get(refKey(source.ref))?.row;
+	return (
+		<div className="oa-connection oa-stack">
+			<b>{source.ref.title}</b>
+			<div className="oa-line">
+				<small>
+					{source.page ? t("page", { n: source.page }) : t("abstract")}{" "}
+					{source.ocr && "· OCR"}
+				</small>
+				<Button
+					size="sm"
+					variant="outline"
+					disabled={!!source.ocr && !ocr}
+					onClick={() => void perform(load, t("changed"))}
+				>
+					{t("evidence")}
+				</Button>
+				{live && source.page && row?.has_pdf && desk.openSource && (
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => {
+							if (desk.current() && source.page)
+								desk.openSource?.(
+									row,
+									source.page,
+									check.offset === undefined ? null : source.quote,
+								);
+						}}
+					>
+						{t("openPage")}
+					</Button>
+				)}
+			</div>
+			<blockquote>
+				<Highlight text={live ? check.context : source.quote} span={span} />
+			</blockquote>
+			<small>{t(live ? "checked" : check ? "changed" : "unverified")}</small>
+		</div>
+	);
+}
+
+export function CandidateCard({
+	panel,
+	record,
+	c,
+}: {
+	panel: Panel;
+	record: Run;
+	c: Candidate;
+}) {
+	const { desk, perform, ocr } = panel;
+	const t = useModel(),
+		l = useLinks();
+	const [reason, explain] = useState("");
+	const [translation, translate] = useState("");
+	const [index, enable] = useState(false);
+	const [manual, confirm] = useState(false);
+	const [expanded, expand] = useState(false);
+	const [checked, recordCheck] = useState<{
+		row: Checked;
+		source: Source;
+		library: typeof desk.library;
+	}>();
+	const data = researchOf(desk.state);
+	const source = sourceAt(record.plan, c.unit);
+	const check =
+		checked?.source === source &&
+		checked.library === desk.library &&
+		(!source.ocr || ocr)
+			? checked.row
+			: undefined;
+	const r = c.row,
+		decision = c.reviews.at(-1);
+	const linked = c.reviews[0]?.link;
+	const term = c.reviews[0]?.term;
+	const duplicate =
+		r.kind !== "fact" &&
+		definitions(data).some(
+			(d) => d.row.name === r.name && d.candidate.id !== c.id,
+		);
+	const impact = accepted(c) ? effects(data, c) : undefined;
+	const analysis = r.kind === "fact" ? r.analysis : undefined;
+	const blocked = !!(source.ocr && !ocr);
+	const current =
+		check?.status === "current" &&
+		check.offset !== undefined &&
+		!check.inReferences;
+	function save(action: Vote["action"]) {
+		void perform(async (signal) => {
+			const next = await reviewCandidate(
+				access(desk, ocr, signal),
+				data,
+				record.id,
+				c.id,
+				{
+					action,
+					reviewed: manual && current,
+					reason,
+					translation: index ? translation : undefined,
+				},
+			);
+			if (signal.aborted || !desk.current()) return;
+			const ok = await desk.run((s) => {
+				if (s.research !== desk.state.research) throw Error("Review changed");
+				return revise(s, () => next);
+			});
+			if (ok) {
+				confirm(false);
+				explain("");
+				expand(false);
+			}
+		}, t("unavailable"));
+	}
+	return (
+		<article className="oa-term oa-review" data-gate={c.gate}>
+			<div className="oa-line">
+				<span className="oa-badge">
+					{t(`status.${decision?.action ?? c.gate}`)}
+				</span>
+				<small>
+					{c.unit} · {t(`reasons.${c.reason}`)}
+				</small>
+				{r.kind === "fact" && r.role && <b>{l(`roles.${r.role}`)}</b>}
+				{linked &&
+					desk.state.research?.links?.find((row) => row.id === linked)
+						?.retired && <small>{l("retired")}</small>}
+				{term && data.terms.find((row) => row.id === term)?.withdrawn && (
+					<small>{t("status.retire")}</small>
+				)}
+			</div>
+			<strong>
+				<Label record={record} c={c} />
+			</strong>
+			{analysis && (
+				<div className="oa-line">
+					{(
+						[
+							"arm",
+							"comparison",
+							"population",
+							"denominator",
+							"unit",
+							"timepoint",
+							"endpoint",
+						] as const
+					).map((k) =>
+						analysis[k] ? (
+							<span key={k}>
+								{l(`analysisField.${k}`)} · {analysis[k]}
+							</span>
+						) : null,
+					)}
+				</div>
+			)}
+			<blockquote>{r.span}</blockquote>
+			{c.reviews.map((v) => (
+				<p key={v.at}>
+					<time>{v.at.slice(0, 10)}</time> · {t(`status.${v.action}`)} ·{" "}
+					{v.reason}
+				</p>
+			))}
+			<div className="oa-line">
+				<Button
+					variant="outline"
+					size="sm"
+					aria-expanded={expanded}
+					onClick={() => expand(!expanded)}
+				>
+					{expanded ? l("less") : t(decision ? "details" : "review")}
+				</Button>
+				{c.start !== undefined && (
+					<small>{t("range", { start: c.start, end: c.end })}</small>
+				)}
+			</div>
+			{expanded && (
+				<>
+					<SourceCheck
+						panel={panel}
+						source={source}
+						span={r.span}
+						check={check}
+						set={(row) => {
+							confirm(false);
+							recordCheck({ row, source, library: desk.library });
+						}}
+					/>
+					{canApprove(c) && (
+						<>
+							{c.gate === "EXPERT" && (
+								<p className="oa-coverage" data-partial>
+									{t("expert")}
+								</p>
+							)}
+							{duplicate && <p>{t("equality")}</p>}
+							{canIndex(c) && (
+								<label className="oa-pick">
+									<input
+										type="checkbox"
+										checked={index}
+										onChange={(e) => enable(e.target.checked)}
+									/>
+									{t("addTerm")}
+								</label>
+							)}
+							{index && (
+								<label>
+									{t("translation")}
+									<input
+										maxLength={80}
+										value={translation}
+										onChange={(e) => translate(e.target.value)}
+									/>
+								</label>
+							)}
+							<label className="oa-pick">
+								<input
+									type="checkbox"
+									disabled={!current}
+									checked={manual && current}
+									onChange={(e) => confirm(e.target.checked)}
+								/>
+								{t("checkedInput")}
+							</label>
+						</>
+					)}
+					{!decision && !canApprove(c) && <p>{t("locked")}</p>}
+					{impact && (
+						<p>{t("impacts", { n: impact.runs, m: impact.decisions })}</p>
+					)}
+					{(!decision || impact) && (
+						<>
+							<label>
+								{t("reason")}
+								<textarea
+									rows={2}
+									maxLength={1000}
+									value={reason}
+									onChange={(e) => explain(e.target.value)}
+								/>
+							</label>
+							<div className="oa-line">
+								{canApprove(c) && (
+									<Button
+										size="sm"
+										disabled={!reason.trim() || !current || !manual || blocked}
+										onClick={() => save("approve")}
+									>
+										{t("takePersonal")}
+									</Button>
+								)}
+								<Button
+									size="sm"
+									variant={impact ? "destructive" : "outline"}
+									disabled={!reason.trim()}
+									onClick={() => save(impact ? "retire" : "dismiss")}
+								>
+									{t(impact ? "retire" : "reject")}
+								</Button>
+							</div>
+						</>
+					)}
+				</>
+			)}
+		</article>
+	);
+}

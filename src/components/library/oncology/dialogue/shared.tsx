@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useImeGuard } from "@/hooks/use-ime-guard";
 import type { Profile } from "@/lib/paper/oncology/api";
 import type { Dialogue } from "@/lib/paper/oncology/dialogue/controller";
-import type { PaperRef } from "@/lib/paper/oncology/dialogue/notebook";
+import type { PaperRef, Source } from "@/lib/paper/oncology/dialogue/notebook";
 import { previewText } from "@/lib/paper/oncology/dialogue/recall";
 import type { Session } from "@/lib/paper/oncology/dialogue/session";
 import {
@@ -29,6 +29,7 @@ export type Props = {
 	library: PaperLibraryRow[];
 	profile: Profile;
 	service?: Service;
+	modelSources?: (sources: Source[]) => void;
 	today: string;
 	zh: boolean;
 	busy: boolean;

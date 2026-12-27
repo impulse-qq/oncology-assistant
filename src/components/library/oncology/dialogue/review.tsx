@@ -6,6 +6,7 @@ import {
 	ShieldCheck,
 } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { type Answer, SYSTEM } from "@/lib/paper/oncology/dialogue/model";
 import {
@@ -406,7 +407,12 @@ function AIAnswer({ answer, thread }: { answer: Answer; thread: Thread }) {
 
 export function ReviewPanel({ thread }: { thread: Thread }) {
 	const t = useLabels();
-	const { controller, profile, settings, workspace } = useDialogue();
+	const { controller, profile, settings, workspace, modelSources } =
+		useDialogue();
+	const { t: model } = useTranslation("oncology", { keyPrefix: "modeling" });
+	const eligible = thread.picked
+		.filter((c) => c.status === "current")
+		.map((c) => c.source);
 	const configured = !!profile.base.trim() && !!profile.model.trim();
 	const { ask, mode, draft, send, preview, answers } = thread;
 	const local = thread.follow.trim() || thread.localQuestion;
@@ -479,6 +485,18 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 				<p>{t("aiScope")}</p>
 			</div>
 			<Selected thread={thread} review />
+			{modelSources && !!eligible.length && (
+				<div className="oa-line">
+					<Button
+						size="sm"
+						variant="outline"
+						onClick={() => modelSources(eligible)}
+					>
+						{model("take")}
+					</Button>
+					<small>{model("evidenceNote")}</small>
+				</div>
+			)}
 			<AssociationForm
 				key={workspace.research?.links?.length ?? 0}
 				thread={thread}

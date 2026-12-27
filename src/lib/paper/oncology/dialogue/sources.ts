@@ -36,7 +36,10 @@ export type Context = {
 	offset?: number;
 	saved?: string;
 };
-export type Checked = Context & { status: "current" | "missing" | "changed" };
+export type Checked = Context & {
+	inReferences?: true;
+	status: "current" | "missing" | "changed";
+};
 export type Reading = {
 	article: Article;
 	kind: "pdf" | "abstract" | "metadata";
@@ -231,7 +234,10 @@ function passages(parts: Segment[], search: string, plan: Terms) {
 // A cited paper's title can sound like an answer by this paper. Stop at
 // an explicit late bibliography heading, never an in-text "References:".
 // The user can opt back in, e.g. to find a citation or a trailing appendix.
-function mainText(material: Page[], result: Reading) {
+function mainText(
+	material: Page[],
+	result: Pick<Reading, "includeReferences" | "references">,
+) {
 	for (let i = Math.floor(material.length / 2); i < material.length; i++) {
 		const page = material[i];
 		if (!page.raw || !page.page) continue;
@@ -434,10 +440,12 @@ export async function verifySources(
 		const article = shelf.byRef.get(key);
 		if (!article) continue;
 		const material = abstract(article);
+		let body: Page[] = [];
 		if (items.some(({ source: s }) => s.page !== null)) {
 			const includeOcr = items.some(({ source: s }) => s.ocr);
 			const current = await pages(article, read, includeOcr).catch(() => []);
 			material.push(...current);
+			body = mainText(current, {});
 		}
 		for (const entry of items) {
 			const s = entry.source;
@@ -454,6 +462,11 @@ export async function verifySources(
 			entry.status = "current";
 			entry.context = surrounding(page.text, s.quote);
 			entry.offset = offset(page.text, s.quote);
+			if (
+				s.page !== null &&
+				!body.find((p) => p.page === s.page)?.text.includes(s.quote)
+			)
+				entry.inReferences = true;
 		}
 	}
 	return checked;

@@ -5,6 +5,7 @@ import {
 } from "@/generated/bindings";
 import { requestJobCancel } from "@/lib/jobs/job-center";
 import { callCommand } from "@/lib/platform/ipc";
+import type { Profile } from "../api";
 import { address, configured, type Service } from "./sharing";
 
 export async function request(
@@ -16,6 +17,49 @@ export async function request(
 	const base = address(service.base);
 	if (!base || (op.kind !== "catalog" && !configured(service)))
 		throw Error("Invalid knowledge service");
+	return JSON.parse(
+		await job(signal, (channel) =>
+			callCommand(() =>
+				commands.oncologyKnowledge(
+					vault,
+					base,
+					op.kind === "catalog" ? "" : service.library.trim(),
+					op.kind === "catalog" ? "" : service.token.trim(),
+					op,
+					channel,
+				),
+			),
+		),
+	);
+}
+
+export function extract(
+	vault: string,
+	profile: Profile,
+	input: string,
+	signal: AbortSignal,
+) {
+	return job(signal, (channel) =>
+		callCommand(() =>
+			commands.oncologyExtract(
+				vault,
+				{
+					base: profile.base,
+					model: profile.model,
+					sessionKey: profile.key,
+					useKeyring: profile.stored,
+					input,
+				},
+				channel,
+			),
+		),
+	);
+}
+
+async function job(
+	signal: AbortSignal,
+	start: (channel: Channel<string>) => Promise<string | null>,
+) {
 	const channel = new Channel<string>();
 	let id: string | undefined;
 	const cancel = () => {
@@ -28,19 +72,10 @@ export async function request(
 	signal.throwIfAborted();
 	signal.addEventListener("abort", cancel, { once: true });
 	try {
-		const result = await callCommand(() =>
-			commands.oncologyKnowledge(
-				vault,
-				base,
-				op.kind === "catalog" ? "" : service.library.trim(),
-				op.kind === "catalog" ? "" : service.token.trim(),
-				op,
-				channel,
-			),
-		);
+		const result = await start(channel);
 		signal.throwIfAborted();
 		if (result === null) throw new DOMException("Cancelled", "AbortError");
-		return JSON.parse(result);
+		return result;
 	} finally {
 		signal.removeEventListener("abort", cancel);
 	}

@@ -5,12 +5,14 @@ import { buildShelf } from "@/lib/paper/oncology/dialogue/shelf";
 import type { DeskProps } from "./common";
 import { Directory } from "./directory";
 import { PersonalLinks } from "./links";
+import { Modeling } from "./modeling/workbench";
 import { KnowledgeService } from "./service";
 import { TermLibrary } from "./terms";
 import "./desk.css";
 
 const sections = [
 	"links.tab",
+	"modeling.title",
 	"links.directory",
 	"terms.tab",
 	"team.title",
@@ -18,7 +20,9 @@ const sections = [
 export function ResearchDesk(props: DeskProps) {
 	const { t } = useTranslation("oncology");
 	const { state, library } = props;
-	const [section, choose] = useState<(typeof sections)[number]>("links.tab");
+	const [section, choose] = useState<(typeof sections)[number]>(
+		props.modelSources?.length ? "modeling.title" : "links.tab",
+	);
 	const shelf = useMemo(() => buildShelf(state, library), [state, library]);
 	return (
 		<div className="oa-research oa-stack">
@@ -37,6 +41,7 @@ export function ResearchDesk(props: DeskProps) {
 				))}
 			</div>
 			{state.research?.restored && <p>{t("links.restored")}</p>}
+			{section === "modeling.title" && <Modeling {...props} shelf={shelf} />}
 			{section === "team.title" && (
 				<KnowledgeService {...props} shelf={shelf} />
 			)}

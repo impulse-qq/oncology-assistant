@@ -31,7 +31,7 @@ import {
 	searchFiles,
 } from "@/lib/paper/oncology/api";
 import { Dialogue } from "@/lib/paper/oncology/dialogue/controller";
-import { refKey } from "@/lib/paper/oncology/dialogue/notebook";
+import { refKey, type Source } from "@/lib/paper/oncology/dialogue/notebook";
 import { type EvidenceEntry, normalize } from "@/lib/paper/oncology/evidence";
 import { installCatalog } from "@/lib/paper/oncology/knowledge/directory";
 import { disconnected } from "@/lib/paper/oncology/knowledge/sharing";
@@ -199,6 +199,7 @@ export function OncologyWorkspace({
 	const [message, setMessage] = useState("");
 	const [profile, setProfile] = useState(loadProfile);
 	const [service, setService] = useState(disconnected);
+	const [modelSources, setModelSources] = useState<Source[]>();
 	const [imports, setImports] = useState<Set<string>>(new Set());
 	const [confirmRemove, setConfirmRemove] = useState("");
 	const [drafts, setDrafts] = useState(new Map<string, Draft>());
@@ -432,6 +433,7 @@ export function OncologyWorkspace({
 			setDrafts(new Map());
 			dialogue.clear("restored");
 			setService(disconnected());
+			setModelSources(undefined);
 			select([]);
 			setTopic("");
 			setBatch(undefined);
@@ -545,6 +547,13 @@ export function OncologyWorkspace({
 								<div key={tab} className="oa-main agentero-scroll">
 									{tab === "research" && (
 										<ResearchDesk
+											modelSources={modelSources}
+											back={() => go("dialogue")}
+											settings={() => go("settings")}
+											openSource={(row, page, quote) => {
+												if (library.includes(row))
+													openRow(row.path, page, quote);
+											}}
 											service={service}
 											setService={setService}
 											state={state}
@@ -562,6 +571,10 @@ export function OncologyWorkspace({
 									)}
 									{tab === "dialogue" && (
 										<LibraryDialogue
+											modelSources={(sources) => {
+												setModelSources(sources);
+												go("research");
+											}}
 											service={service}
 											controller={dialogue}
 											vault={vault}

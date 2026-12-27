@@ -1,0 +1,331 @@
+import { ClipboardCheck } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { type Source, sourceKey } from "@/lib/paper/oncology/dialogue/notebook";
+import {
+	accepted,
+	type Run,
+} from "@/lib/paper/oncology/knowledge/modeling/contract";
+import { summary } from "@/lib/paper/oncology/knowledge/modeling/review";
+import { closeAttempt } from "@/lib/paper/oncology/knowledge/modeling/workflow";
+import { revise } from "@/lib/paper/oncology/knowledge/state";
+import { useLinks, type ViewProps } from "../common";
+import { useRequest } from "../request";
+import { CandidateCard } from "./review";
+import { type Panel, useModel } from "./shared";
+import { Start } from "./start";
+
+function Attempt({ record, panel }: { record: Run; panel: Panel }) {
+	const t = useModel();
+	const [reason, explain] = useState("");
+	if (record.closed)
+		return (
+			<p>
+				{t("closed")} · {record.closed.reason}
+			</p>
+		);
+	if (record.status === "empty" || record.status === "complete") return null;
+	return (
+		<div className="oa-stack">
+			<p>{t("alert")}</p>
+			<label>
+				{t("reason")}
+				<input
+					maxLength={1000}
+					value={reason}
+					onChange={(e) => explain(e.target.value)}
+				/>
+			</label>
+			<div className="oa-line">
+				<Button
+					variant="outline"
+					size="sm"
+					disabled={!reason.trim()}
+					onClick={() =>
+						void panel.desk.run((s) =>
+							revise(s, (d) => closeAttempt(d, record.id, reason)),
+						)
+					}
+				>
+					{t("close")}
+				</Button>
+			</div>
+		</div>
+	);
+}
+
+function pending(record: Run) {
+	return record.candidates.filter((c) => !c.reviews.length).length;
+}
+
+function History({
+	panel,
+	picked,
+	duplicate,
+	select,
+	start,
+}: {
+	panel: Panel;
+	picked?: string;
+	duplicate: boolean;
+	select: (id?: string) => void;
+	start: (sources: Source[]) => void;
+}) {
+	const t = useModel(),
+		l = useLinks();
+	const [only, filter] = useState(false);
+	const [query, search] = useState("");
+	const [limit, more] = useState(10);
+	const rows = panel.desk.state.research?.extractions ?? [];
+	const text = query.trim().toLowerCase();
+	const filtered = rows.filter(
+		(run) =>
+			(!only || pending(run)) &&
+			(!text ||
+				run.plan.sources.some((s) =>
+					s.ref.title.toLowerCase().includes(text),
+				) ||
+				run.candidates.some((c) =>
+					summary(run, c).toLowerCase().includes(text),
+				)),
+	);
+	const active = filtered.find((r) => r.id === picked);
+	const visible = active
+		? [active, ...filtered.filter((r) => r !== active)]
+		: filtered;
+	return (
+		<section className="oa-card">
+			<div className="oa-line">
+				<h3>
+					<ClipboardCheck size={16} />
+					{t("inbox")} · {rows.length}
+				</h3>
+				<label className="oa-line">
+					<input
+						type="checkbox"
+						checked={only}
+						onChange={(e) => filter(e.target.checked)}
+					/>
+					{t("pending")}
+				</label>
+			</div>
+			{rows.length > 0 && (
+				<input
+					type="search"
+					value={query}
+					onChange={(e) => {
+						search(e.target.value);
+						more(10);
+					}}
+					placeholder={t("filter")}
+					aria-label={t("filter")}
+				/>
+			)}
+			{duplicate && <p role="status">{t("duplicate")}</p>}
+			{!filtered.length && <p>{t(rows.length ? "unknown" : "empty")}</p>}
+			{visible.slice(0, limit).map((run) => {
+				const open = run.id === picked;
+				return (
+					<section key={run.id} className="oa-term">
+						<div className="oa-line">
+							<span className="oa-badge">
+								{t(run.plan.task === "catalog" ? "build" : "extract")}
+							</span>
+							<time dateTime={run.created}>
+								{new Date(run.created).toLocaleString()}
+							</time>
+							<small>
+								{t(run.engine)} {run.model}
+							</small>
+							<b>{t(`status.${run.status}`)}</b>
+						</div>
+						<b>{run.plan.sources[0].ref.title}</b>
+						<div className="oa-line">
+							<Button
+								size="sm"
+								variant="outline"
+								aria-expanded={open}
+								onClick={() => select(open ? undefined : run.id)}
+							>
+								{open ? l("less") : t("details")}
+							</Button>
+							<small>
+								{t("count", {
+									n: run.candidates.length,
+									pending: pending(run),
+								})}
+							</small>
+						</div>
+						{open && (
+							<>
+								<details>
+									<summary>{t("release")}</summary>
+									<div>
+										{run.plan.policy} · {run.plan.parser} · {run.plan.prompt}
+									</div>
+									<code>{run.plan.release}</code>
+									<div>
+										SHA-256 · <code>{run.input}</code>
+									</div>
+									{run.plan.sources.map((s, i) => (
+										<p key={sourceKey(s)}>
+											S{i + 1} · {s.ref.title} ·{" "}
+											{s.page ? t("page", { n: s.page }) : t("abstract")} ·{" "}
+											{s.quote}
+										</p>
+									))}
+								</details>
+								<Attempt record={run} panel={panel} />
+								<div className="oa-line">
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() => start(run.plan.sources)}
+									>
+										{t("previous")}
+									</Button>
+								</div>
+								{run.candidates.length > 0 && <p>{t("evidenceNote")}</p>}
+								{run.candidates
+									.filter((c) => !only || !c.reviews.length)
+									.map((c) => (
+										<CandidateCard
+											key={c.id}
+											panel={panel}
+											record={run}
+											c={c}
+										/>
+									))}
+							</>
+						)}
+					</section>
+				);
+			})}
+			{filtered.length > limit && (
+				<Button variant="outline" size="sm" onClick={() => more(limit + 10)}>
+					{l("browse")}
+				</Button>
+			)}
+		</section>
+	);
+}
+
+function Vocabulary({ panel }: { panel: Panel }) {
+	const t = useModel(),
+		l = useLinks();
+	const [query, filter] = useState("");
+	const [limit, more] = useState(25);
+	const entries = (panel.desk.state.research?.extractions ?? [])
+		.filter((r) => r.plan.task === "catalog")
+		.flatMap((r) => r.candidates.filter(accepted).map((c) => ({ r, c })))
+		.filter(({ r, c }) =>
+			summary(r, c).toLowerCase().includes(query.toLowerCase().trim()),
+		);
+	return (
+		<section className="oa-card">
+			<h3>
+				{t("catalog")} · {entries.length}
+			</h3>
+			<input
+				type="search"
+				value={query}
+				onChange={(e) => filter(e.target.value)}
+				placeholder={t("filter")}
+				aria-label={t("filter")}
+			/>
+			{!entries.length && <p>{t("noCatalog")}</p>}
+			{entries.slice(0, limit).map(({ r, c }) => (
+				<CandidateCard key={c.id} record={r} c={c} panel={panel} />
+			))}
+			{entries.length > limit && (
+				<Button variant="outline" size="sm" onClick={() => more(limit + 25)}>
+					{l("browse")}
+				</Button>
+			)}
+		</section>
+	);
+}
+
+export function Modeling(desk: ViewProps) {
+	const t = useModel();
+	const owner = useMemo(
+		() => [desk.library, desk.service, desk.profile],
+		[desk.library, desk.service, desk.profile],
+	);
+	const { loading, perform, cancel } = useRequest(owner);
+	const [ocr, permit] = useState(false);
+	const [picked, select] = useState<string>();
+	const [duplicate, repeat] = useState(false);
+	const [previous, setPrevious] = useState<Source[]>();
+	const tabs = ["new", "inbox", "catalog"] as const;
+	const [tab, go] = useState<(typeof tabs)[number]>("new");
+	const panel = { desk, ocr, perform };
+	return (
+		<div className="oa-stack oa-modeling">
+			{loading && (
+				<Button
+					size="sm"
+					variant="outline"
+					className="self-start"
+					onClick={cancel}
+				>
+					{t("stop")}
+				</Button>
+			)}
+			<fieldset className="oa-stack" disabled={desk.busy || loading}>
+				<div className="oa-line">
+					{tabs.map((key) => (
+						<Button
+							variant={tab === key ? "secondary" : "ghost"}
+							key={key}
+							aria-pressed={tab === key}
+							size="sm"
+							onClick={() => {
+								go(key);
+								repeat(false);
+							}}
+						>
+							{t(key)}
+						</Button>
+					))}
+				</div>
+				<label className="oa-line">
+					<input
+						type="checkbox"
+						checked={ocr}
+						onChange={(e) => permit(e.target.checked)}
+					/>
+					{t("allowOcr")}
+				</label>
+				{tab === "new" && (
+					<Start
+						{...panel}
+						previous={previous}
+						show={(id, prior) => {
+							select(id);
+							repeat(!!prior);
+							go("inbox");
+						}}
+					/>
+				)}
+				{tab === "inbox" && (
+					<History
+						panel={panel}
+						picked={picked}
+						duplicate={duplicate}
+						select={(id) => {
+							select(id);
+							repeat(false);
+						}}
+						start={(sources) => {
+							setPrevious(sources);
+							repeat(false);
+							go("new");
+						}}
+					/>
+				)}
+				{tab === "catalog" && <Vocabulary panel={panel} />}
+			</fieldset>
+		</div>
+	);
+}
