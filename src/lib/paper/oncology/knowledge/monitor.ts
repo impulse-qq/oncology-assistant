@@ -226,6 +226,19 @@ export async function scanChanges(
 		signal.throwIfAborted();
 		stamps.set(r.id, await linkSignature(r));
 	}
+	// Date and identity still depend on each question. First narrow the
+	// search once, in shelf order, to endpoints that can provide a live
+	// link or a registry result in one of the watched studies.
+	const candidates = {
+		articles:
+			related.size || studies.size
+				? shelf.articles.filter(
+						(a) =>
+							related.has(refKey(a.ref)) ||
+							registry.get(pmid(a))?.some((id) => studies.has(id)),
+					)
+				: [],
+	};
 	const result: Update[] = [];
 	for (const { question: q, record } of batch) {
 		signal.throwIfAborted();
@@ -363,7 +376,7 @@ export async function scanChanges(
 		}
 		const eligible =
 			origin && q.asked
-				? laterPapers(shelf, q.subject, q.asked, today)?.eligible
+				? laterPapers(candidates, q.subject, q.asked, today)?.eligible
 				: undefined;
 		if (origin && eligible && !ambiguous.has(origin)) {
 			const reports = (key: string) =>

@@ -146,14 +146,16 @@ const timestamp = z.iso.datetime({ offset: true });
 const day = z.iso.date();
 
 export function catalogDay(value: string) {
-	if (day.safeParse(value).success) return value;
+	if (typeof value !== "string") return;
+	if (value.length === 10)
+		return day.safeParse(value).success ? value : undefined;
 	if (!timestamp.safeParse(value).success) return;
 	const instant = new Date(value);
 	if (Number.isFinite(instant.getTime())) return dateKey(instant);
 }
 
 export function otherPapers(
-	shelf: Shelf,
+	shelf: Pick<Shelf, "articles">,
 	subject: PaperRef,
 	registeredOnly = false,
 ) {
@@ -176,7 +178,7 @@ export function otherPapers(
 /** Only the local registration calendar day counts. A title or publication
  * date cannot establish when the user first had access to this paper. */
 export function laterPapers(
-	shelf: Shelf,
+	shelf: Pick<Shelf, "articles">,
 	subject: PaperRef,
 	cutoff: string,
 	today: string,
