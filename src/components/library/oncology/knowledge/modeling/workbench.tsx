@@ -8,6 +8,7 @@ import {
 	type Run,
 } from "@/lib/paper/oncology/knowledge/modeling/contract";
 import { policySchema } from "@/lib/paper/oncology/knowledge/modeling/remote";
+import { previousDecisions } from "@/lib/paper/oncology/knowledge/modeling/repeats";
 import { summary } from "@/lib/paper/oncology/knowledge/modeling/review";
 import { closeAttempt } from "@/lib/paper/oncology/knowledge/modeling/workflow";
 import { configured, serviceKey } from "@/lib/paper/oncology/knowledge/sharing";
@@ -15,6 +16,7 @@ import { revise } from "@/lib/paper/oncology/knowledge/state";
 import { useLinks, type ViewProps } from "../common";
 import { useRequest } from "../request";
 import { Jobs } from "./jobs";
+import { Paths } from "./paths";
 import { CandidateCard } from "./review";
 import { type Panel, useModel } from "./shared";
 import { Start } from "./start";
@@ -73,10 +75,6 @@ function Attempt({ record, panel }: { record: Run; panel: Panel }) {
 	);
 }
 
-function pending(record: Run) {
-	return record.candidates.filter((c) => !c.reviews.length).length;
-}
-
 function History({
 	panel,
 	picked,
@@ -96,6 +94,10 @@ function History({
 	const [query, search] = useState("");
 	const [limit, more] = useState(10);
 	const rows = panel.desk.state.research?.extractions ?? [];
+	const prior = useMemo(() => previousDecisions(rows), [rows]);
+	const pending = (record: Run) =>
+		record.candidates.filter((c) => !c.reviews.length && !prior(record, c))
+			.length;
 	const text = query.trim().toLowerCase();
 	const filtered = rows.filter(
 		(run) =>
@@ -207,14 +209,40 @@ function History({
 								{run.candidates.length > 0 && <p>{t("evidenceNote")}</p>}
 								{run.candidates
 									.filter((c) => !only || !c.reviews.length)
-									.map((c) => (
-										<CandidateCard
-											key={c.id}
-											panel={panel}
-											record={run}
-											c={c}
-										/>
-									))}
+									.map((c) => {
+										const match = prior(run, c);
+										if (match) {
+											const { record, prior: other } = match;
+											const last = other.reviews.at(-1);
+											return only || !last ? null : (
+												<details className="oa-term" key={c.id}>
+													<summary>
+														{t("repeat")} · {t(`status.${last.action}`)}
+													</summary>
+													<b>{summary(record, other)}</b>
+													<p>{last.reason}</p>
+													<Button
+														variant="outline"
+														size="sm"
+														onClick={() => {
+															search("");
+															select(record.id);
+														}}
+													>
+														{t("original")}
+													</Button>
+												</details>
+											);
+										}
+										return (
+											<CandidateCard
+												key={c.id}
+												panel={panel}
+												record={run}
+												c={c}
+											/>
+										);
+									})}
 							</>
 						)}
 					</section>
@@ -276,7 +304,7 @@ export function Modeling(desk: ViewProps) {
 	const [picked, select] = useState<string>();
 	const [duplicate, repeat] = useState(false);
 	const [previous, setPrevious] = useState<Source[]>();
-	const tabs = ["new", "inbox", "catalog", "jobs"] as const;
+	const tabs = ["new", "inbox", "catalog", "graph", "jobs"] as const;
 	const [focus, focusJob] = useState<string>();
 	const [policy, setPolicy] = useState<{
 		owner: typeof owner;
@@ -367,6 +395,16 @@ export function Modeling(desk: ViewProps) {
 					/>
 				)}
 				{tab === "catalog" && <Vocabulary panel={panel} />}
+				{tab === "graph" && (
+					<Paths
+						panel={panel}
+						show={(id) => {
+							select(id);
+							repeat(false);
+							go("inbox");
+						}}
+					/>
+				)}
 				{tab === "jobs" && (
 					<Jobs
 						panel={panel}

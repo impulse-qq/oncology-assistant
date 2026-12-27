@@ -16,6 +16,7 @@ import {
 } from "./contract.ts";
 import { decide, validate } from "./decide.ts";
 import { uses } from "./lineage.ts";
+import { previousDecisions } from "./repeats.ts";
 import { checkPlan, type LibraryAccess, replaceRun } from "./workflow.ts";
 
 export type Vote = {
@@ -209,7 +210,11 @@ export async function reviewCandidate(
 			next = { ...next, links };
 		}
 	} else {
-		if (candidate.reviews.length) throw Error("Candidate already reviewed");
+		if (
+			candidate.reviews.length ||
+			previousDecisions(data.extractions ?? [])(run, candidate)
+		)
+			throw Error("Candidate already reviewed");
 		if (v.action === "approve") {
 			if (
 				!canApprove(candidate) ||

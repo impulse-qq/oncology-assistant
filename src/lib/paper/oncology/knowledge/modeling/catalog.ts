@@ -83,6 +83,7 @@ export function definitions(data: Research) {
 	for (const run of data.extractions ?? []) {
 		if (
 			run.status !== "complete" ||
+			run.closed ||
 			run.plan.task !== "catalog" ||
 			run.plan.policy !== policy ||
 			run.plan.parser !== parser ||
@@ -91,7 +92,12 @@ export function definitions(data: Research) {
 			continue;
 		for (const candidate of run.candidates) {
 			const row = candidate.row;
-			if (row.kind === "fact" || !accepted(candidate)) continue;
+			if (
+				row.kind === "fact" ||
+				!accepted(candidate) ||
+				(run.engine === "worker" && !candidate.team?.approved)
+			)
+				continue;
 			const term = candidate.reviews[0]?.term;
 			if (term && !data.terms.some((t) => t.id === term && !t.withdrawn))
 				continue;

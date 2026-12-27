@@ -97,5 +97,5 @@ export function lineage(data: Research) {
 			return;
 		return [source, ...required];
 	}
-	return { evidence, supporting };
+	return { evidence, supporting, facts };
 }
