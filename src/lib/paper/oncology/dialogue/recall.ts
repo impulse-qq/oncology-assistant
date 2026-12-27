@@ -1,5 +1,5 @@
 import { normalize, searchable } from "../evidence.ts";
-import type { Question } from "./notebook";
+import type { Question, Source } from "./notebook";
 import { type Article, abstractOf } from "./shelf.ts";
 import { contains, type Terms, terms } from "./terms.ts";
 
@@ -10,6 +10,7 @@ const weights = {
 	abstract: 1,
 	memo: 2.1,
 	excerpt: 1.2,
+	quotation: 1.2,
 	question: 2.1,
 	reflection: 1.9,
 	next: 2.1,
@@ -21,6 +22,7 @@ type Signal = {
 	text: string;
 	words: string[];
 	question?: Question;
+	source?: Source;
 };
 
 export type Match = {
@@ -55,13 +57,18 @@ function matches(article: Article, query: Terms, personal: boolean) {
 	const signals: Signal[] = [];
 	const found = new Set<string>();
 	const all = [...query.literal, ...query.hints];
-	function inspect(field: Field, text?: string, question?: Question) {
+	function inspect(
+		field: Field,
+		text?: string,
+		question?: Question,
+		source?: Source,
+	) {
 		if (!text) return;
 		const value = searchable(text);
 		const words = all.filter((w) => value.includes(w) && contains(value, w));
 		if (!words.length) return;
 		for (const word of words) found.add(word);
-		signals.push({ field, text, words, question });
+		signals.push({ field, text, words, question, source });
 	}
 	// An explicit reference cannot be satisfied by a similar ID, nor by
 	// an incidental mention of a different paper number in a note.
@@ -83,6 +90,10 @@ function matches(article: Article, query: Terms, personal: boolean) {
 			inspect("question", q.claim, q);
 			inspect("reflection", q.reflection, q);
 			inspect("next", q.next, q);
+			// A quotation may be from a second paper. Attribute it to the
+			// saved question, never to the primary paper's contents.
+			for (const source of q.sources)
+				inspect("quotation", source.quote, q, source);
 		}
 	}
 	if (!found.size || query.codes.some((id) => !found.has(id))) return;

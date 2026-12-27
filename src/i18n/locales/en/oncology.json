@@ -282,7 +282,8 @@
 			"memo": "Reading note match",
 			"next": "Next step match",
 			"reflection": "Your review",
-			"excerpt": "Saved excerpt match"
+			"excerpt": "Saved excerpt match",
+			"quotation": "Matched a quote saved with a question"
 		},
 		"savedClue": "This is a saved excerpt. Choose the paper to recheck its current text.",
 		"hasQuestions": "Other questions about this paper · {{n}}",
@@ -509,6 +510,7 @@
 			"total": "Files searched {{n}} · Matches {{hits}} · Skipped {{skipped}}. First match per file.",
 			"limited": "A read or display limit was reached. Results may be incomplete.",
 			"none": "No exact phrase found in the files checked. Try a shorter phrase or a different scope."
-		}
+		},
+		"questionClue": "The quote may come from another paper. Resume the question to check the source again."
 	}
 }

@@ -142,6 +142,14 @@ function Candidate({
 						<b>{t(`field.${lead.field}`)}</b>
 						<span>{lead.words.slice(0, 6).join(" · ")}</span>
 					</div>
+					{lead.source && (
+						<div className="kb-meta">
+							{lead.source.ref.title} ·{" "}
+							{lead.source.page
+								? t("openPage", { page: lead.source.page })
+								: t("abstract")}
+						</div>
+					)}
 					{lead.field !== "memo" &&
 						lead.field !== "title" &&
 						lead.field !== "identifier" && (
@@ -150,6 +158,7 @@ function Candidate({
 							</div>
 						)}
 					{lead.field === "excerpt" && <p>{t("savedClue")}</p>}
+					{lead.field === "quotation" && <p>{t("questionClue")}</p>}
 				</div>
 			)}
 			{children}
