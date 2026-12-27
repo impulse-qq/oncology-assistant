@@ -18,7 +18,7 @@ import type {
 // These propose reviewable hypotheses. A mention of a registration number
 // is always weaker than an analysis of a study.
 export const exclude =
-	/未(?:被)?(?:纳入|入组|研究|采用|评价|评估|使用|包含)|排除在|没有(?:评估|纳入)|不(?:包含|包括|纳入)|\b(?:excluded|not (?:included|studied|evaluated|administered|given|tested)|did not (?:include|evaluate|test))\b/i;
+	/未(?:被|实际|正式|直接)?(?:纳入|入组|研究|采用|评价|评估|使用|包含)|(?:未|没有)对[^，。！？；\n]{1,44}(?:进行)?(?:评估|评价|研究|测试)|排除在|没有(?:实际|正式)?(?:评估|纳入|研究|测试|使用)|不(?:包含|包括|纳入)|\b(?:excluded|(?:not|never|(?:did|is|was|were|has|have)n['’]t) (?:(?:actually|formally|directly|been) ){0,2}(?:include[ds]?|studied|evaluate[ds]?|assess(?:ed)?|administer(?:ed)?|given|receive[ds]?|test(?:ed)?|compare[ds]?))\b/i;
 export const background =
 	/背景|既往(?:文献|研究)|参考文献|\b(?:background|references?|previous(?:ly)?|prior studies|cited)\b/i;
 export const planned =

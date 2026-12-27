@@ -951,7 +951,8 @@
 		"graphBlocked": "Excluded {{n}} relationships whose sources could not be verified. Check originals and OCR settings.",
 		"graphPartial": "Only the first 200 relationships were checked. Select a study or report to narrow the scope.",
 		"pathCount": "{{n}} direct connections",
-		"graphFrom": "Through this study"
+		"graphFrom": "Through this study",
+		"historicalRun": "This batch used older rules ({{version}}). Reviews are retained. To adopt new proposals, run the original excerpts again."
 	},
 	"monitor": {
 		"watch": "Track new material and corrections for this question",

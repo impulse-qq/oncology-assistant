@@ -951,7 +951,8 @@
 		"graphBlocked": "{{n}} 条未能回到有效原文，已排除。请检查材料及 OCR 设置。",
 		"graphPartial": "此处只核查前 200 条候选关系。改选研究或报告可缩小范围。",
 		"pathCount": "与起点直接相连 {{n}} 条",
-		"graphFrom": "经此研究查到"
+		"graphFrom": "经此研究查到",
+		"historicalRun": "此批使用旧规则 {{version}}。保留审核历史，旧候选不能直接采纳。可用原片段重新提议。"
 	},
 	"monitor": {
 		"watch": "跟踪这条疑问的新资料与更正",

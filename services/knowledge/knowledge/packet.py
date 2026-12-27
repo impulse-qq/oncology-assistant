@@ -9,6 +9,7 @@ from pydantic import Field, StringConstraints, model_validator
 from .db import fingerprint
 from .directory import Record, Role
 
+POLICY = "oa-research/2"
 UUIDField = Annotated[UUID, Field(strict=False)]
 Digest = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
 Label = Annotated[
@@ -61,7 +62,7 @@ def recipe(nodes, shapes):
     return fingerprint(
         compact(
             [
-                "oa-research/1",
+                POLICY,
                 "page-utf16/1",
                 "extract/1",
                 "oncology-terms/1",

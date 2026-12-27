@@ -17,7 +17,6 @@ import {
 } from "./contract.ts";
 import {
 	background,
-	ended,
 	evaluated,
 	exclude,
 	includes,
@@ -26,6 +25,13 @@ import {
 	reporting,
 	sentences,
 } from "./rules.ts";
+import {
+	conflict,
+	countMatches,
+	explicitStatus,
+	tentative,
+	uncertain,
+} from "./scope.ts";
 
 function typed(p: Packet, row: Fact, u: Unit) {
 	const s = p.nodes.find((n) => n.id === row.subject);
@@ -92,15 +98,14 @@ function grounded(row: Fact, span: string) {
 	const a = row.analysis;
 	if (!a) return true;
 	if ((a.denominator !== undefined) !== !!a.unit) return false;
+	if (a.denominator !== undefined && !countMatches(span, a.denominator, a.unit))
+		return false;
 	for (const value of Object.values(a)) {
 		if (!value) continue;
 		if (!hasName(span, String(value))) return false;
 	}
 	return true;
 }
-const uncertain =
-	/未确认|无证据|并非|否认|尚未|可能|疑似|假设|未证实|未终止|未被终止|否定|\b(?:may|might|uncertain|hypothes\w+|not confirmed|no evidence|not terminated|has not been|never|cannot|could|not yet|wasn't|isn't)\b/i;
-
 function classify(
 	p: Packet,
 	row: Fact,
@@ -127,29 +132,15 @@ function classify(
 		if (!studyId.safeParse(object.name).success) return hold("qualifiers");
 		return { gate: "READY", reason: "identified" };
 	}
-	if (row.predicate === "EVALUATED") {
-		const pairs = p.units
-			.flatMap((u) => sentences(u.text))
-			.map((s) => s.span)
-			.filter(
-				(text) => hasName(text, subject.name) && hasName(text, object.name),
-			);
-		const negative = pairs.some((text) => exclude.test(text));
-		const positive = pairs.some(
-			(text) =>
-				evaluated.test(text) &&
-				!exclude.test(text) &&
-				!planned.test(text) &&
-				!background.test(text),
-		);
-		if (positive && negative) return hold("conflict");
-		if (exclude.test(sentence)) return { gate: "REJECT", reason: "exclusion" };
-		if (negative) return hold("conflict");
-	}
+	if (tentative.test(sentence)) return hold("indirect");
+	if (conflict(p, row, subject.name, object.name, sentence))
+		return hold("conflict");
+	if (row.predicate === "EVALUATED" && exclude.test(sentence))
+		return { gate: "REJECT", reason: "exclusion" };
 	if (exclude.test(sentence)) return hold("exclusion");
 	if (background.test(sentence)) return hold("background");
 	if (planned.test(sentence)) return hold("planned");
-	if (uncertain.test(sentence)) return hold("indirect");
+	if (uncertain(sentence, row.predicate)) return hold("indirect");
 	if (!grounded(row, row.span)) return hold("qualifiers");
 	switch (row.predicate) {
 		case "REPORTS":
@@ -170,7 +161,7 @@ function classify(
 				? { gate: "EXPERT", reason: "human" }
 				: hold("indirect");
 		case "PROJECT_STATUS":
-			return ended.test(row.span) && !missed.test(sentence)
+			return explicitStatus(row.span, subject.name) && !missed.test(sentence)
 				? { gate: "EXPERT", reason: "human" }
 				: hold("indirect");
 		default:

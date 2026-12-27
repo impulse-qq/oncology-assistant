@@ -9,6 +9,7 @@ import { definitions } from "@/lib/paper/oncology/knowledge/modeling/catalog";
 import {
 	accepted,
 	type Candidate,
+	currentPolicy,
 	type Run,
 	sourceAt,
 } from "@/lib/paper/oncology/knowledge/modeling/contract";
@@ -141,6 +142,7 @@ export function CandidateCard({
 		);
 	const impact = accepted(c) ? effects(data, c) : undefined;
 	const analysis = r.kind === "fact" ? r.analysis : undefined;
+	const historical = !currentPolicy(record.plan);
 	const blocked = !!(source.ocr && !ocr);
 	const current =
 		check?.status === "current" &&
@@ -213,7 +215,9 @@ export function CandidateCard({
 					aria-expanded={expanded}
 					onClick={() => expand(!expanded)}
 				>
-					{expanded ? l("less") : t(decision ? "details" : "review")}
+					{expanded
+						? l("less")
+						: t(decision || historical ? "details" : "review")}
 				</Button>
 				{c.start !== undefined && (
 					<small>{t("range", { start: c.start, end: c.end })}</small>
@@ -231,7 +235,7 @@ export function CandidateCard({
 							recordCheck({ row, source, library: desk.library });
 						}}
 					/>
-					{canApprove(c) && (
+					{!historical && canApprove(c) && (
 						<>
 							{c.gate === "EXPERT" && (
 								<p className="oa-coverage" data-partial>
@@ -277,7 +281,7 @@ export function CandidateCard({
 							<Impact state={desk.state} ids={impact.links} />
 						</>
 					)}
-					{(!decision || impact) && (
+					{((!decision && !historical) || impact) && (
 						<>
 							<label>
 								{t("reason")}
@@ -289,7 +293,7 @@ export function CandidateCard({
 								/>
 							</label>
 							<div className="oa-line">
-								{canApprove(c) && (
+								{!historical && canApprove(c) && (
 									<Button
 										size="sm"
 										disabled={!reason.trim() || !current || !manual || blocked}

@@ -12,7 +12,7 @@ import {
 
 // The release is part of each immutable run. Changing a validator, source
 // normalizer or demonstration requires a new version, even for local runs.
-export const policy = "oa-research/1";
+export const policy = "oa-research/2";
 export const parser = "page-utf16/1";
 export const instructions = "extract/1";
 export const maxRows = 48;
@@ -204,6 +204,13 @@ export const planSchema = z.strictObject({
 		.refine((rows) => new Set(rows.map(sourceKey)).size === rows.length),
 });
 export type Plan = z.infer<typeof planSchema>;
+export function currentPolicy(plan: Plan) {
+	return (
+		plan.policy === policy &&
+		plan.parser === parser &&
+		plan.prompt === instructions
+	);
+}
 export const runStatus = z.enum([
 	"reserved",
 	"unknown",

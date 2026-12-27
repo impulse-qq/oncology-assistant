@@ -5,28 +5,104 @@ from uuid import uuid5
 
 from .packet import Concept, Fact, Packet, Response
 
-DENY = r"未(?:被)?(?:纳入|研究|入组|采用|评估|评价|使用|包含)|没有(?:评估|纳入)|不(?:包含|包括|纳入)|排除在|\b(?:excluded|not (?:included|studied|evaluated|tested|given)|did not (?:include|evaluate|test))\b"
-DIRECT = r"评估了?|比较了|接受了|使用了|评价了?|测试了|\b(?:compared|received|evaluated|tested|administered|assigned to)\b"
-LIMIT = r"计划|方案|拟(?:将|用|对)|将(?:在|于|对)|预计|背景|文献|可能|假设|否认|未确认|尚未|未终止|\b(?:background|reference[s]?|planned|protocol|previously|prior studies|will|would|may|might|intends?|possible|uncertain|hypothes\w+|not terminated|has not been|could|never|not yet)\b"
+# Keep literal cues synchronized with the desktop decision policy. A worker
+# only sees permitted excerpts and cannot verify the surrounding PDF.
+DENY = r"未(?:被|实际|正式|直接)?(?:纳入|入组|研究|采用|评价|评估|使用|包含)|(?:未|没有)对[^，。！？；\n]{1,44}(?:进行)?(?:评估|评价|研究|测试)|排除在|没有(?:实际|正式)?(?:评估|纳入|研究|测试|使用)|不(?:包含|包括|纳入)|\b(?:excluded|(?:not|never|(?:did|is|was|were|has|have)n['’]t) (?:(?:actually|formally|directly|been) ){0,2}(?:include[ds]?|studied|evaluate[ds]?|assess(?:ed)?|administer(?:ed)?|given|receive[ds]?|test(?:ed)?|compare[ds]?))\b"
+DIRECT = r"(?:实际)?(?:比较了|评估了?|评价了?|使用了|测试了|接受了)|\b(?:evaluated|tested|compared|received|administered|assigned to)\b"
+CONDITIONAL = r"[?？]|是否|能否|如果|假如|若|并非|否认|尚未|疑似|可能|假设|尚不清楚|不能|无法|未(?:确认|证实|证明|明确)|没有证据|无证据|不一定|据称|不代表|\b(?:if|whether|unless|may|might|possible|potentially|unknown|uncertain|unclear|hypothes\w+|unconfirmed|unverified|no evidence|cannot|could|not yet|not excluded)\b"
+NEGATIVE = r"并未|没有|不是|不含|未被|未能|未终止|未达到|未纳入|不包括|不包含|并不|\b(?:no|not|neither|nor|never|without|(?:is|are|was|were|did|does|do|has|have|had|ca|could|would|should)n['’]t)\b"
+PLANNED = r"计划|拟(?:将|用|对|纳入|进行)|将(?:在|对|于|进行|评估)|预计|方案设计|\b(?:protocol|proposed|planned|will|would|intends?|aims? to|is designed to|ongoing)\b"
+BACKGROUND = r"背景|既往(?:文献|研究)|参考文献|\b(?:background|references?|previous(?:ly)?|prior studies|cited)\b"
+ACHIEVED = r"(?:达到|达成|满足)了?(?:预设(?:的)?)?(?:主要|首要|主)(?:研究)?终点|(?:主要|首要|主)终点.{0,5}已(?:达|满足)|\bmet (?:its |the |our )?(?:prespecified )?primary (?:end ?point|objective)\b|\bprimary end ?point was met\b"
+ONGOING = r"(?:未|没有|否认|尚未)(?:被|宣布|正式)?终止|仍在(?:进行|继续)|\b(?:not (?:been )?terminated|is ongoing|still active|continues)\b"
+ABSENT = r"不(?:包含|包括|纳入)|未(?:纳入|包含)|\b(?:not (?:include[ds]?|part of|in)|excluded)\b"
+
 CUES = {
     "EVALUATED": DIRECT,
-    "INCLUDES": r"包含|包括|纳入研究|\b(?:included|includes|comprises|comprised)\b",
-    "REPORTS": r"结果|报告|二次分析|亚组分析|\b(?:we (?:report|analy[sz]ed|present)|(?:primary|secondary|subgroup|final) (?:analysis|results)|results (?:from|of)|follow.up analysis)\b",
-    "PRIMARY_RESULT": r"未(?:能)?(?:达到|达成|满足)(?:预设(?:的)?)?(?:主要|首要|主)终点|\b(?:did not meet|failed to meet|missed) (?:its |the )?primary (?:end ?point|objective)|primary end ?point (?:was )?not met\b",
-    "PROJECT_STATUS": r"项目.{0,32}(?:已(?:经)?(?:正式)?终止|宣布终止)|(?:终止了|已终止)项目|\b(?:project|program)\b.{0,30}\b(?:was |has been )terminated\b",
+    "INCLUDES": r"包括|包含|纳入研究|\b(?:included?|includes|comprises|comprised)\b",
+    "REPORTS": r"(?:本|该)(?:文|研究|试验|分析).{0,32}(?:报告|分析|结果)|(?:亚组分析|二次分析|随访结果|主要结果)|\b(?:we (?:report|analyzed|analysed|present)|(?:primary|secondary|subgroup|interim|final) (?:analysis|results)|results (?:from|of)|follow.up analysis)\b",
+    "PRIMARY_RESULT": r"未(?:能)?(?:达到|达成|满足)(?:预设(?:的)?)?(?:主要|首要|主)(?:研究)?终点|(?:主要|首要|主)终点.{0,10}未(?:达|满足)|\b(?:did not meet|failed to meet|missed) (?:its |the |our )?(?:prespecified )?primary (?:end ?point|objective)|primary end ?point (?:was )?not met\b",
+    "PROJECT_STATUS": r"项目.{0,32}(?:已(?:经)?(?:正式)?终止|宣布终止)|(?:已终止|终止了)项目|\b(?:project|program)\b.{0,30}\b(?:was |has been )terminated\b",
 }
 
 
-def contains(text, name):
+def name_pattern(name):
     left = r"(?<![a-zA-Z0-9_-])" if name[0].isascii() and name[0].isalnum() else ""
     right = r"(?![a-zA-Z0-9_-])" if name[-1].isascii() and name[-1].isalnum() else ""
-    return re.search(left + re.escape(name) + right, text) is not None
+    return left + re.escape(name) + right
+
+
+def contains(text, name):
+    return re.search(name_pattern(name), text) is not None
 
 
 def sentences(text):
     return [
         s.strip() for s in re.split(r"(?<=[。！？!?])|(?<=\.)\s+|\n", text) if s.strip()
     ]
+
+
+def match(pattern, text):
+    return re.search(pattern, text, re.IGNORECASE) is not None
+
+
+def uncertain(text, predicate):
+    if match(CONDITIONAL, text):
+        return True
+    if predicate == "PRIMARY_RESULT":
+        text = re.sub(CUES["PRIMARY_RESULT"], "", text, count=1, flags=re.IGNORECASE)
+    return match(NEGATIVE, text)
+
+
+def conflict(packet, predicate, source, target, sentence):
+    if predicate not in ("INCLUDES", "EVALUATED", "PROJECT_STATUS", "PRIMARY_RESULT"):
+        return False
+    paired = predicate in ("INCLUDES", "EVALUATED")
+    parts = [
+        s
+        for u in packet.units
+        for s in sentences(u.text)
+        if contains(s, source) and (not paired or contains(s, target))
+    ]
+    if predicate == "PRIMARY_RESULT":
+        return any(
+            match(ACHIEVED, s) and not match(CUES["PRIMARY_RESULT"], s) for s in parts
+        )
+    if predicate == "PROJECT_STATUS":
+        return any(match(ONGOING, s) for s in parts)
+    if predicate == "INCLUDES":
+        return any(match(ABSENT, s) for s in parts)
+    no = match(DENY, sentence) or any(match(DENY, s) for s in parts)
+    yes = any(
+        match(DIRECT, s)
+        and not any(match(x, s) for x in (DENY, PLANNED, BACKGROUND))
+        and not uncertain(s, predicate)
+        for s in parts
+    )
+    return no and (yes or not match(DENY, sentence))
+
+
+def count_matches(text, number, unit):
+    if not unit or not contains(text, unit):
+        return False
+    marked = re.sub(name_pattern(unit), "\x00", text)
+    for m in re.finditer(r"[0-9]+", marked):
+        if m[0] != str(number):
+            continue
+        before = marked[: m.start()]
+        if re.search(r"[\w.+–−-]$|[0-9][,，]\s*$|[<>≤≥~≈] *$", before, re.ASCII):
+            continue
+        after = marked[m.end() :]
+        if match(
+            r"^\s*(?:(?:eligible|enrolled|evaluable|treated|randomi[sz]ed|assessable|participating)\s+|[名例位份个只人]\s*)?\x00",
+            after,
+        ):
+            return True
+        if match(r"\x00\s*\(?\s*n\s*=\s*$", before) and not match(
+            r"^(?:[0-9a-z%]|[.,，][0-9])", after
+        ):
+            return True
+    return False
 
 
 def gate(packet: Packet, unit, row):
@@ -62,27 +138,30 @@ def gate(packet: Packet, unit, row):
             return "HOLD", "ambiguous"
     if row.predicate == "MENTIONS":
         return "EXPERT", "identified"
-    if row.predicate == "EVALUATED":
-        candidates = [
-            part
-            for u in packet.units
-            for part in sentences(u.text)
-            if contains(part, s.name) and contains(part, t.name)
-        ]
-        no = any(re.search(DENY, c, re.IGNORECASE) for c in candidates)
-        yes = any(
-            re.search(DIRECT, c, re.IGNORECASE)
-            and not re.search(DENY + "|" + LIMIT, c, re.IGNORECASE)
-            for c in candidates
-        )
-        if no and yes:
-            return "HOLD", "conflict"
-        if re.search(DENY, sentence, re.IGNORECASE):
-            return "REJECT", "exclusion"
-        if no:
-            return "HOLD", "conflict"
-    if re.search(DENY + "|" + LIMIT, sentence, re.IGNORECASE):
+    if match(CONDITIONAL, sentence):
         return "HOLD", "indirect"
+    if conflict(packet, row.predicate, s.name, t.name, sentence):
+        return "HOLD", "conflict"
+    if row.predicate == "EVALUATED" and match(DENY, sentence):
+        return "REJECT", "exclusion"
+    if any(match(x, sentence) for x in (DENY, PLANNED, BACKGROUND)) or uncertain(
+        sentence, row.predicate
+    ):
+        return "HOLD", "indirect"
+    if row.predicate == "PROJECT_STATUS":
+        status = re.sub(name_pattern(s.name), "\x00", span)
+        if not match(
+            r"(?:项目\s*\x00|\x00\s*项目)\s*(?:已(?:经)?(?:正式)?终止|宣布终止)|(?:终止了|已终止)\s*项目\s*\x00|(?:\b(?:project|program)\s+\x00|\x00\s+(?:project|program))\s+(?:was|has been)\s+(?:officially )?terminated\b",
+            status,
+        ) or match(CUES["PRIMARY_RESULT"], sentence):
+            return "HOLD", "indirect"
+        return "EXPERT", "human"
+    if (
+        row.analysis
+        and row.analysis.denominator
+        and not count_matches(span, row.analysis.denominator, row.analysis.unit)
+    ):
+        return "HOLD", "qualifiers"
     if row.analysis:
         fields = row.analysis.model_dump()
         if bool(row.analysis.denominator) != bool(row.analysis.unit) or any(

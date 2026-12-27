@@ -5,6 +5,7 @@ import { type Source, sourceKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { request } from "@/lib/paper/oncology/knowledge/client";
 import {
 	accepted,
+	currentPolicy,
 	type Run,
 } from "@/lib/paper/oncology/knowledge/modeling/contract";
 import { policySchema } from "@/lib/paper/oncology/knowledge/modeling/remote";
@@ -96,8 +97,10 @@ function History({
 	const rows = panel.desk.state.research?.extractions ?? [];
 	const prior = useMemo(() => previousDecisions(rows), [rows]);
 	const pending = (record: Run) =>
-		record.candidates.filter((c) => !c.reviews.length && !prior(record, c))
-			.length;
+		!currentPolicy(record.plan)
+			? 0
+			: record.candidates.filter((c) => !c.reviews.length && !prior(record, c))
+					.length;
 	const text = query.trim().toLowerCase();
 	const filtered = rows.filter(
 		(run) =>
@@ -161,6 +164,11 @@ function History({
 							<b>{t(`status.${run.status}`)}</b>
 						</div>
 						<b>{run.plan.sources[0].ref.title}</b>
+						{!currentPolicy(run.plan) && (
+							<p className="oa-coverage" data-partial>
+								{t("historicalRun", { version: run.plan.policy })}
+							</p>
+						)}
 						<div className="oa-line">
 							<Button
 								size="sm"

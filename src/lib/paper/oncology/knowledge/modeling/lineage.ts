@@ -5,9 +5,7 @@ import { definitions } from "./catalog.ts";
 import {
 	accepted,
 	type Candidate,
-	instructions,
-	parser,
-	policy,
+	currentPolicy,
 	type Run,
 	sourceAt,
 } from "./contract.ts";
@@ -25,13 +23,7 @@ export function lineage(data: Research) {
 	const facts = new Map<string, { run: Run; candidate: Candidate }>();
 	for (const run of data.extractions ?? []) {
 		const { plan } = run;
-		if (
-			run.status !== "complete" ||
-			run.closed ||
-			plan.policy !== policy ||
-			plan.parser !== parser ||
-			plan.prompt !== instructions
-		)
+		if (run.status !== "complete" || run.closed || !currentPolicy(plan))
 			continue;
 		for (const candidate of run.candidates)
 			if (

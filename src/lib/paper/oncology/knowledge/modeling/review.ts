@@ -10,6 +10,7 @@ import { definitions, packet, signature } from "./catalog.ts";
 import {
 	accepted,
 	type Candidate,
+	currentPolicy,
 	type Review,
 	type Run,
 	sourceAt,
@@ -183,6 +184,7 @@ export async function reviewCandidate(
 		!candidate ||
 		run.closed ||
 		run.status !== "complete" ||
+		(v.action !== "retire" && !currentPolicy(run.plan)) ||
 		!v.reason.trim()
 	)
 		throw Error("Invalid review");

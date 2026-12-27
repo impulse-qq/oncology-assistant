@@ -5,6 +5,7 @@ import type { Research } from "../state.ts";
 import {
 	accepted,
 	type Candidate,
+	currentPolicy,
 	type Definition,
 	instructions,
 	type Mode,
@@ -61,20 +62,32 @@ const shapes: Shape[] = [
 	},
 ];
 
+function boundary(text: string, word: string, start: number) {
+	const stop = start + word.length;
+	return (
+		!(/^[A-Za-z0-9]/.test(word) && /[\w-]/.test(text[start - 1] ?? "")) &&
+		!(/[A-Za-z0-9]$/.test(word) && /[\w-]/.test(text[stop] ?? ""))
+	);
+}
+
 export function hasName(text: string, word: string) {
 	// No expansion, case folding or substring match inside a longer code.
+	if (!word) return false;
 	for (
 		let start = text.indexOf(word);
 		start !== -1;
 		start = text.indexOf(word, start + 1)
 	) {
-		const stop = start + word.length;
-		if (/^[A-Za-z0-9]/.test(word) && /[\w-]/.test(text[start - 1] ?? ""))
-			continue;
-		if (/[A-Za-z0-9]$/.test(word) && /[\w-]/.test(text[stop] ?? "")) continue;
-		return true;
+		if (boundary(text, word, start)) return true;
 	}
 	return false;
+}
+
+export function markName(text: string, word: string) {
+	if (!word || text.includes("\uE000")) return "";
+	return text.replaceAll(word, (_, at) =>
+		boundary(text, word, at) ? "\uE000" : word,
+	);
 }
 
 export function definitions(data: Research) {
@@ -85,9 +98,7 @@ export function definitions(data: Research) {
 			run.status !== "complete" ||
 			run.closed ||
 			run.plan.task !== "catalog" ||
-			run.plan.policy !== policy ||
-			run.plan.parser !== parser ||
-			run.plan.prompt !== instructions
+			!currentPolicy(run.plan)
 		)
 			continue;
 		for (const candidate of run.candidates) {
