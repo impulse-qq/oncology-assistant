@@ -5,6 +5,7 @@ import { type Question, refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { type Match, previewText } from "@/lib/paper/oncology/dialogue/recall";
 import type { Result } from "@/lib/paper/oncology/dialogue/session";
 import type { Article } from "@/lib/paper/oncology/dialogue/shelf";
+import { FileClues } from "./file-clues";
 import {
 	Identity,
 	Mine,
@@ -359,6 +360,7 @@ export function Lookup() {
 					)}
 				</div>
 			</section>
+			{session.scope.personal && <FileClues />}
 			{!shelf.articles.length && (
 				<div className="kb-box">
 					<p>{t("empty")}</p>

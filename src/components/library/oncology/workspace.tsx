@@ -23,7 +23,12 @@ import { errorText } from "@/lib/core/error";
 import { matchesVault } from "@/lib/core/path";
 import { enqueueLookup, importLocalPdf } from "@/lib/paper/import-actions";
 import { libraryStore, refreshLibrary } from "@/lib/paper/library-store";
-import { complete, exportText, readPages } from "@/lib/paper/oncology/api";
+import {
+	complete,
+	exportText,
+	readPages,
+	searchFiles,
+} from "@/lib/paper/oncology/api";
 import { Dialogue } from "@/lib/paper/oncology/dialogue/controller";
 import { refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { type EvidenceEntry, normalize } from "@/lib/paper/oncology/evidence";
@@ -47,7 +52,7 @@ import { openExternalUrl } from "@/lib/platform/open-external";
 import { setOncologyOpen as setOpen } from "@/lib/shell/ui-store";
 import { joinVaultPath } from "@/lib/vault";
 import { getVaultPath } from "@/lib/vault/store";
-import { openPaper } from "@/lib/workspace/actions";
+import { openPaper, openPath } from "@/lib/workspace/actions";
 import { openOncologyExcerpt } from "@/lib/workspace/actions/citation-actions";
 import { EvidencePanel, type ReviewSession } from "./analysis";
 import { Comparison, type TrialSession } from "./comparison";
@@ -157,6 +162,7 @@ export function OncologyWorkspace({
 		() =>
 			new Dialogue({
 				read: (path, ocr) => readPages(vault, path, ocr),
+				files: (scope, phrase) => searchFiles(vault, scope, phrase),
 				complete,
 				commit: run,
 				current: (rows) =>
@@ -269,7 +275,7 @@ export function OncologyWorkspace({
 		if (page && location !== undefined)
 			void openOncologyExcerpt(vault, path, page, location)
 				.then((exact) => {
-					if (exact === false) notifyWarning(t("pageOnly"));
+					if (exact === false && location !== null) notifyWarning(t("pageOnly"));
 				})
 				.catch(() => notifyWarning(t("pageOnly")));
 		else openPaper(joinVaultPath(vault, path));
@@ -534,6 +540,11 @@ export function OncologyWorkspace({
 											zh={zh}
 											settings={() => go("settings")}
 											libraryTab={() => go("library")}
+											openNote={(path) => {
+												if (!matchesVault(vault, getVaultPath())) return;
+												setOpen(false);
+												openPath(joinVaultPath(vault, path));
+											}}
 											open={(ref, page, location) => {
 												const live = dialogue.shelf.byRef.get(refKey(ref))?.row;
 												if (live && library.includes(live))

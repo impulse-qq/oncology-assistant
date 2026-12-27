@@ -1,6 +1,6 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile, stat, writeTextFile } from "@tauri-apps/plugin-fs";
-import { commands } from "@/generated/bindings";
+import { type ClueScope, commands } from "@/generated/bindings";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { callCommand } from "@/lib/platform/ipc";
 import { type Segment, segment } from "./evidence";
@@ -24,6 +24,9 @@ export async function load(vault: string) {
 		revision: data.revision,
 		state: data.content === null ? empty() : decodeWorkspace(data.content),
 	};
+}
+export function searchFiles(vault: string, scope: ClueScope, phrase: string) {
+	return callCommand(() => commands.oncologyClues(vault, scope, phrase));
 }
 export async function persist(
 	vault: string,

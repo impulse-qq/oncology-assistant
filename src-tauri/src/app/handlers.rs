@@ -24,6 +24,8 @@ macro_rules! command_list {
             $($desktop_only)*
             crate::features::oncology::oncology_load,
             $($desktop_only)*
+            crate::features::oncology::oncology_clues,
+            $($desktop_only)*
             crate::features::oncology::oncology_save,
             $($desktop_only)*
             crate::features::oncology::oncology_pubmed,

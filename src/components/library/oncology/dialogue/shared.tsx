@@ -32,6 +32,7 @@ export type Props = {
 	busy: boolean;
 	settings: () => void;
 	libraryTab: () => void;
+	openNote: (relative: string) => void;
 	open: (ref: PaperRef, page?: number, location?: MarkLocation) => void;
 };
 type Ui = Props & {
@@ -162,6 +163,7 @@ export function QueryLine({
 	submit,
 	action,
 	empty = false,
+	maxLength = 500,
 }: {
 	value: string;
 	placeholder: string;
@@ -169,6 +171,7 @@ export function QueryLine({
 	submit: () => void;
 	action: string;
 	empty?: boolean;
+	maxLength?: number;
 }) {
 	const { session } = useDialogue();
 	const form = useSubmit(submit);
@@ -179,7 +182,7 @@ export function QueryLine({
 				value={value}
 				placeholder={placeholder}
 				aria-label={placeholder}
-				maxLength={500}
+				maxLength={maxLength}
 				onChange={(e) => onChange(e.currentTarget.value)}
 			/>
 			<Button

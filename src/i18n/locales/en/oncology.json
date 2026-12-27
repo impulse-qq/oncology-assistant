@@ -260,7 +260,7 @@
 		"memo": "My reading note",
 		"lastEdit": "Edited {{day}} · Question date separate",
 		"unknownDate": "Edit date unknown",
-		"noNote": "No reading note or saved question here. Your earlier view is unknown.",
+		"noNote": "No workspace note or saved question for this paper. There is no record here of your earlier reasoning.",
 		"personal": "Include personal workspace records",
 		"expand": "Chinese and English terms",
 		"ocr": "Use existing OCR",
@@ -457,7 +457,8 @@
 			"reading": "Looking for the original text…",
 			"checking": "Rechecking sources…",
 			"model": "Request sent. Stopping cannot recall it.",
-			"writing": "Saving in this library…"
+			"writing": "Saving in this library…",
+			"clues": "Checking file clues on this device…"
 		},
 		"notice": {
 			"missingSubject": "Original paper unavailable. You can still read, edit or delete this question.",
@@ -476,12 +477,38 @@
 			"saveFailed": "Could not save. Check your entries and workspace status.",
 			"missingSelection": "Enter a question or claim and choose the excerpts for AI.",
 			"modelFailed": "The request failed. You can still review the text and save your work.",
-			"failed": "This action did not finish. Check the materials and try again."
+			"failed": "This action did not finish. Check the materials and try again.",
+			"clueChanged": "File clue changed or the paper is unavailable. Search again."
 		},
 		"records": "{{n}} have notes or saved questions. These come first in a tie. Please confirm the paper.",
 		"noRecords": "None of these matches has a workspace note or saved question. Your earlier reasoning is unknown.",
 		"lost": "Related questions without a confirmed paper",
 		"toPrimary": "Return to the main paper",
-		"runAgain": "Search this paper again using the current options."
+		"runAgain": "Search this paper again using the current options.",
+		"files": {
+			"title": "Remember a phrase from a note or PDF comment?",
+			"rule": "Search one set of files locally. Templates, copied text and AI replies may appear. These are clues only, rechecked before use.",
+			"scope": {
+				"notes": "Notes",
+				"paperNotes": "Paper notes",
+				"comments": "PDF comments"
+			},
+			"hint": {
+				"notes": "Search Markdown body text saved under notes, including exported conversations.",
+				"paperNotes": "Search NOTES.md for catalog papers. Skip recognized import headings and abstracts.",
+				"comments": "Search comments on main PDF highlights and underlines. Check the recorded page against the current PDF."
+			},
+			"placeholder": "Enter an exact phrase, such as identifier check",
+			"search": "Search files",
+			"copy": "Use the phrase above",
+			"clue": "File clue · verify against the paper",
+			"line": "Line {{n}}",
+			"page": "Comment on PDF page {{page}}",
+			"viewPage": "Open page",
+			"viewNote": "Open note",
+			"total": "Read {{n}} files. Matched {{hits}}. Skipped {{skipped}} entries. First match per file.",
+			"limited": "A read or display limit was reached. Results may be incomplete.",
+			"none": "No exact phrase found in the files checked. Try a shorter phrase or a different scope."
+		}
 	}
 }

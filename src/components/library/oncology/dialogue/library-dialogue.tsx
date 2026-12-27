@@ -21,6 +21,7 @@ import {
 import { refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { edited, type Thread } from "@/lib/paper/oncology/dialogue/session";
 import { Reading } from "./excerpts";
+import { FileResult } from "./file-clues";
 import { Lookup, SavedQuestions, ScopeOptions } from "./lookup";
 import { LaterPanel, RecordPanel } from "./record";
 import { ReviewPanel } from "./review";
@@ -59,6 +60,7 @@ function Subject({ thread }: { thread: Thread }) {
 				</button>
 			</div>
 			<h2>{thread.subject.title}</h2>
+			{show && thread.clue && <FileResult item={thread.clue} />}
 			{!article && (
 				<div className="kb-warning">{t("notice.missingSubject")}</div>
 			)}

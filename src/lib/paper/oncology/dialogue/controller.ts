@@ -1,4 +1,9 @@
 import { createStore } from "zustand/vanilla";
+import type {
+	ClueList_Serialize as ClueList,
+	ClueScope,
+	FileClue_Serialize as FileClue,
+} from "@/generated/bindings";
 import type { PaperLibraryRow } from "../../types";
 import type { Profile } from "../api";
 import type { Workspace } from "../workspace";
@@ -52,6 +57,7 @@ type Environment = {
 };
 export type Ports = {
 	read: Reader;
+	files: (scope: ClueScope, phrase: string) => Promise<ClueList>;
 	current: (rows: PaperLibraryRow[]) => boolean;
 	complete: (profile: Profile, input: string) => Promise<string>;
 	commit: (change: (s: Workspace) => Workspace) => Promise<boolean>;
@@ -104,12 +110,14 @@ export class Dialogue {
 		if (pending === "writing") return;
 		if (changed || service || returning) {
 			this.cancel(false);
-			if (changed) this.set({ result: undefined });
+			if (changed) this.set({ result: undefined, files: undefined });
 			if (thread) {
 				this.modify(
 					{
 						preview: undefined,
-						...(changed ? { reading: undefined, later: undefined } : {}),
+						...(changed
+							? { reading: undefined, later: undefined, clue: undefined }
+							: {}),
 						...(service ? { send: [] } : {}),
 					},
 					changed && !returning ? "updated" : undefined,
@@ -122,7 +130,8 @@ export class Dialogue {
 	detach() {
 		this.active = false;
 		this.cancel(false);
-		if (this.state.thread) this.modify({ preview: undefined });
+		this.set({ files: undefined });
+		if (this.state.thread) this.modify({ preview: undefined, clue: undefined });
 	}
 
 	clear(notice?: Notice) {
@@ -212,6 +221,7 @@ export class Dialogue {
 		if (!catalog && !ocr) return;
 		this.set({
 			scope: next,
+			...(!next.personal ? { files: undefined } : {}),
 			result: !catalog && result ? { ...result, scan: undefined } : undefined,
 			notice: undefined,
 		});
@@ -234,6 +244,7 @@ export class Dialogue {
 		const query = input.trim();
 		if (!query || this.state.thread) return;
 		return this.run("lookup", async (shelf, _, signal) => {
+			this.set({ files: undefined });
 			const search = await searchLibrary(shelf.articles, query, scope, signal);
 			const unlinked =
 				scope.personal && shelf.detached.length && search
@@ -251,6 +262,71 @@ export class Dialogue {
 					: undefined;
 			if (search && this.available(signal))
 				this.set({ result: { query, search, unlinked } });
+		});
+	}
+
+	dismissFiles() {
+		if (!this.state.pending) this.set({ files: undefined });
+	}
+
+	findFiles(scope: ClueScope, input: string) {
+		const phrase = input.trim();
+		if (
+			this.state.thread ||
+			!this.state.scope.personal ||
+			!phrase ||
+			phrase.length > 100
+		)
+			return;
+		return this.run("clues", async (_, __, signal) => {
+			this.set({ files: undefined });
+			const result = await this.ports.files(scope, phrase);
+			if (this.available(signal))
+				this.set({ files: { scope, phrase, result } });
+		});
+	}
+
+	// A file clue is never a Source. Check the live file before opening it
+	// or associating its paper with this discussion. No path comes from text.
+	followClue(item: FileClue, visit?: (ref?: PaperRef) => void) {
+		const { files, scope, thread } = this.state;
+		if (
+			!files ||
+			!scope.personal ||
+			thread ||
+			!files.result.hits.includes(item)
+		)
+			return;
+		return this.run("clues", async (shelf, _, signal) => {
+			const live = await this.ports.files(files.scope, files.phrase);
+			if (!this.available(signal)) return;
+			const match = live.hits.find(
+				(h) =>
+					h.path === item.path &&
+					h.paperPath === item.paperPath &&
+					h.line === item.line &&
+					h.page === item.page &&
+					h.snippet === item.snippet,
+			);
+			const article = item.paperPath
+				? shelf.articles.find((a) => a.row?.path === item.paperPath)
+				: undefined;
+			if (
+				!match ||
+				(item.paperPath && !article) ||
+				(item.page && !article?.row?.has_pdf)
+			) {
+				this.set({ files: { ...files, result: live }, notice: "clueChanged" });
+				return;
+			}
+			if (visit) visit(article?.ref);
+			else if (article) {
+				const ref = article.ref;
+				this.set({
+					files: undefined,
+					thread: { ...begin(ref, ref.title.slice(0, 500)), clue: match },
+				});
+			}
 		});
 	}
 

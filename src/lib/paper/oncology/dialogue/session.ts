@@ -1,3 +1,8 @@
+import type {
+	ClueList_Serialize as ClueList,
+	ClueScope,
+	FileClue_Serialize as FileClue,
+} from "@/generated/bindings";
 import type { Answer, Request, Task } from "./model.ts";
 import {
 	MAX_MODEL_SOURCES,
@@ -32,6 +37,7 @@ export type Later = NonNullable<ReturnType<typeof laterPapers>> & Result;
 export type Thread = {
 	subject: PaperRef;
 	origin?: Question;
+	clue?: FileClue;
 	draft: Draft;
 	panel: Panel;
 	follow: string;
@@ -52,6 +58,7 @@ export type Thread = {
 };
 export type Pending =
 	| "lookup"
+	| "clues"
 	| "scan"
 	| "reading"
 	| "checking"
@@ -73,12 +80,14 @@ export type Notice =
 	| "updated"
 	| "saveFailed"
 	| "missingSelection"
+	| "clueChanged"
 	| "modelFailed"
 	| "failed";
 export type Session = {
 	scope: Scope & { ocr: boolean };
 	input: string;
 	result?: Result;
+	files?: { scope: ClueScope; phrase: string; result: ClueList };
 	thread?: Thread;
 	pending?: Pending;
 	notice?: Notice;

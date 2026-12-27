@@ -1,5 +1,6 @@
 //! Local oncology reading workspace. One revision per canonical vault.
 //! Never write the upstream catalog or the user's notes from this module.
+pub mod clues;
 pub mod discovery;
 use crate::error::AppError;
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};

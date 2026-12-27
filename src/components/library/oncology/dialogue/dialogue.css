@@ -80,6 +80,10 @@
 .kb-root .kb-link:hover {
 	text-decoration-color: currentColor;
 }
+.kb-root .kb-file-search {
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
 .kb-root
 	:is(
 		.kb-welcome,

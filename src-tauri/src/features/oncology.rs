@@ -7,7 +7,29 @@ use crate::core::{
 use agentero_core::features::oncology::{self, discovery, model};
 use sha2::{Digest, Sha256};
 
+static CLUES: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
 static PDF: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(1);
+
+#[tauri::command]
+pub async fn oncology_clues(
+    vault_path: String,
+    scope: oncology::clues::ClueScope,
+    phrase: String,
+) -> Result<oncology::clues::ClueList, CommandError> {
+    let permit = CLUES
+        .acquire()
+        .await
+        .map_err(|_| AppError::message("Note reader closed"))?;
+    run_blocking(move || {
+        let _permit = permit;
+        Ok(oncology::clues::search(
+            &resolve_vault(&vault_path)?,
+            scope,
+            &phrase,
+        )?)
+    })
+    .await
+}
 
 #[tauri::command]
 pub async fn oncology_load(vault_path: String) -> Result<oncology::Snapshot, CommandError> {

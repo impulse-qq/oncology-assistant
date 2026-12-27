@@ -78,6 +78,7 @@ export const commands = {
 	openreviewAccountExpiry: (options?: InvokeOptions) => __TAURI_INVOKE<number | null>("openreview_account_expiry", undefined, options),
 	builtinProviderStatus: (options?: InvokeOptions) => typedError<BuiltinProviderStatus, ErrorBody_Serialize>(__TAURI_INVOKE("builtin_provider_status", undefined, options)),
 	oncologyLoad: (vaultPath: string, options?: InvokeOptions) => typedError<Snapshot_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_load", { vaultPath }, options)),
+	oncologyClues: (vaultPath: string, scope: ClueScope, phrase: string, options?: InvokeOptions) => typedError<ClueList_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_clues", { vaultPath, scope, phrase }, options)),
 	oncologySave: (vaultPath: string, revision: number, content: string, options?: InvokeOptions) => typedError<number, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_save", { vaultPath, revision, content }, options)),
 	oncologyPubmed: (query: string, start: string, end: string, options?: InvokeOptions) => typedError<Discovery_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pubmed", { query, start, end }, options)),
 	oncologyPages: (vaultPath: string, path: string, includeOcr: boolean, options?: InvokeOptions) => typedError<PageText[], ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pages", { vaultPath, path, includeOcr }, options)),
@@ -3688,6 +3689,24 @@ export type CliInstallStatus_Serialize = {
 	message: string | null,
 };
 
+export type ClueList = ClueList_Serialize | ClueList_Deserialize;
+
+export type ClueList_Deserialize = {
+	hits: FileClue_Deserialize[],
+	scanned: number,
+	skipped: number,
+	limited: boolean,
+};
+
+export type ClueList_Serialize = {
+	hits: FileClue_Serialize[],
+	scanned: number,
+	skipped: number,
+	limited: boolean,
+};
+
+export type ClueScope = "notes" | "paperNotes" | "comments";
+
 export type CommitStatus =
 /**  New paper folder + catalog row were written. */
 "created" |
@@ -4555,6 +4574,24 @@ export type FileChangedPayload_Serialize = {
 	kind: string,
 	/**  Present only when the OS delivered one trustworthy old/new rename pair. */
 	rename?: FileRename,
+};
+
+export type FileClue = FileClue_Serialize | FileClue_Deserialize;
+
+export type FileClue_Deserialize = {
+	path: string,
+	paperPath?: string | null,
+	line?: number | null,
+	page?: number | null,
+	snippet: string,
+};
+
+export type FileClue_Serialize = {
+	path: string,
+	paperPath: string | null,
+	line: number | null,
+	page: number | null,
+	snippet: string,
 };
 
 /**
