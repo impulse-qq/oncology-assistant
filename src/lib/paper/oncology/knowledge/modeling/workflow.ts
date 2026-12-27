@@ -30,7 +30,8 @@ export type Destination =
 	| { engine: "rules" }
 	| { engine: "direct"; base: string; model: string }
 	| {
-			engine: "worker" | "ontocast";
+			engine: "worker";
+			instruction: string;
 			base: string;
 			model: string;
 			scope: string;
@@ -103,7 +104,12 @@ export async function prepare(
 	const provider = receiver(target);
 	const { plan } = await checkPlan(access, data, task, sources);
 	const body = packet(plan);
-	const input = target.engine === "rules" ? JSON.stringify(body) : prompt(body);
+	const input =
+		target.engine === "rules"
+			? JSON.stringify(body)
+			: target.engine === "worker"
+				? target.instruction + JSON.stringify(body)
+				: prompt(body);
 	if (input.length > 48000) throw Error("Request too large");
 	const fingerprint = await digest(input);
 	const key = await digest(
@@ -126,6 +132,14 @@ export async function prepare(
 		engine: target.engine,
 		model: target.engine === "rules" ? "" : target.model.trim(),
 		status: "reserved",
+		remote:
+			target.engine === "worker"
+				? {
+						scope: target.scope,
+						policy: target.revision,
+						id: crypto.randomUUID(),
+					}
+				: undefined,
 		candidates: [],
 	});
 	return { run, input, destination: target };

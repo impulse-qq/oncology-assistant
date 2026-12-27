@@ -77,3 +77,62 @@ python -m knowledge.admin project "$LIBRARY" --runtime oa_runtime
 ```
 
 投影对单个文库加写锁，在同一事务重建并逐边核对版本和端点。适合试点规模。每次关系变化后可再执行，未重建期间 `sql_lag` 表示直接查表。查询只使用固定模板，返回前重新按普通表的库、状态、角色和版本校验。`sql_fallback` 表示图查询不可用。即使有行安全，AGE 内部表也只应授权给受信进程。停用时去掉 `OA_GRAPH` 并重启 API 即可。禁止将图当作备份恢复来源。
+
+## 可选的受控抽取与专家审核
+
+默认关闭。同步公开关系与授权发送原文是独立操作。也可以仅在桌面使用本机规则，或自行预览并直连模型。团队处理需要管理员启用、指定执行账号、配置收件方及留存说明。部署前在本组织核对全文许可、保密范围、个人信息处理和模型合同。不要用真实患者资料试运行。
+
+### 分离账号和进程
+
+先用管理账号重新运行 `init` 应用迁移。在数据库主机为执行进程创建单独的登录账号，权限与 API 登录账号分开。可以给不同文库配置不同登录账号、数据库和进程。
+
+```sql
+CREATE ROLE oa_worker LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+```
+
+```sh
+# 管理终端
+export OA_DATABASE_URL="service=oa_admin"
+python -m knowledge.admin init --runtime oa_runtime
+python -m knowledge.admin worker "$LIBRARY" oa_worker
+python -m knowledge.admin ai "$LIBRARY" enable
+```
+
+每次执行 `ai enable` 或 `ai disable` 都会更新授权版本，并在同一事务内清除该库原有任务的正文、结果与审核理由。更换供应商、模型或保留策略时，先停发，清点在途任务，再切换。示例的 `MODEL_BASE` 是包含版本路径的 OpenAI 兼容地址，如 `https://models.example.org/v1`。只允许 HTTPS 或本机回环 HTTP。向 API 和执行进程提供完全相同的三项配置，服务将它们与提示、预算、文库和授权版本一起计算摘要。
+
+```sh
+export OA_AI_BASE="$MODEL_BASE"
+export OA_AI_MODEL="$MODEL_ID"
+export OA_AI_RETENTION_NOTE="$APPROVED_PROVIDER_NOTICE"
+```
+
+API 仍以上述 `oa_runtime` 账号启动，不需要模型凭据。单独准备执行环境。执行进程只需要访问数据库和批准的模型地址。避免让数据库、检查点、密钥或应用日志出现在公共目录，限制出站地址。可用 `--once` 试跑一个排队步骤。
+
+```sh
+python3.12 -m venv .worker
+. .worker/bin/activate
+python -m pip install -r requirements-worker.txt
+umask 077
+export OA_DATABASE_URL="service=oa_worker"
+export OA_AI_KEY_FILE="$MODEL_SECRET_PATH"
+python -m knowledge.worker "$LIBRARY" --checkpoints "$PRIVATE_DIR/review.sqlite"
+```
+
+`OA_AI_KEY_FILE` 只给执行进程，文件内容是模型令牌，回环测试模型无需令牌时可省略。不要开启请求正文记录、外部跟踪、模型缓存或自动重试。每个文库用一个受保护的检查点文件。检查点仅用于 [LangGraph 审核中断与恢复](https://docs.langchain.com/oss/python/langgraph/interrupts)，内容只含文库、任务和版本指针及框架元数据。数据库负责记账。模型发送独立于可重放节点。若检查点缺失，待终审记录可从 PostgreSQL 重建审核步骤。数据库恢复需先核对服务商账单与已发送事件，避免重复调用。
+
+### 操作与故障处理
+
+1. 贡献者或专家在桌面输入本次团队连接。到「建模与审核」选择最多四段、任务类型和「服务端抽取」。读取政策、核对接收方和完整输入，分别允许本次共享与模型发送。抽取包包含片段、文档代号、获准使用的定义及版本。题名、路径和疑问不会单独上传。原文自身可能含有敏感信息。
+2. 以 `/v1/libraries/{library}/extractions` 为根。`GET /policy` 读取当前设置，`POST` 提交，`GET` 分页读状态，`GET /{job}` 读详情。只有提交者和同库专家可见该任务。每位成员每库滚动 24 小时最多提交 20 次。输入相同的活动任务去重。每个任务最多一次应用层请求，模型接收系统消息与用户消息，输出上限 6,144 token。额度指请求和输出上限，实际费用以供应商为准。
+3. 任务保留发送名额后才出网。执行中断超过五分钟且未收到结果的任务进入 `uncertain`。超时、异常状态、截断、未知字段、缺失片段或名称类型错误不会自动补发。先对照服务商记录，再决定是否手动停止、关闭本机尝试和提交新任务。关闭本机尝试不会停止服务器任务。
+4. 同库专家在「团队任务」主动读取列表与详情，按每个候选填写意见。`POST /{job}/reviews` 重新检查角色、任务版本、内容摘要、候选和许可。被拦截或待补证的条目只能退回。执行进程恢复后再次核对并完成审核。提交者主动取回时按当前原文及定义重新检查，审核意见和本人判断分开保存。该操作不会发布团队事实。
+5. `POST /{job}/stop` 停止并清除服务内的片段、候选和意见，保留任务号、摘要、调用标记、事件及时间。先到的停止请求会阻止后到的同编号提交。已发给模型的内容无法收回，读者已保存的本机副本与备份按各自策略管理。任务自提交起 24 小时后停止提供正文。执行进程会清理到期行，停机期间由管理员在受信环境执行下列清理。管理员还可撤销成员或移除执行账号。撤销提交者时清理其任务，撤销专家时清理尚未完成终审的相关任务。
+
+```sh
+# 管理终端，按需执行
+python -m knowledge.admin purge-expired
+python -m knowledge.admin ai "$LIBRARY" disable
+python -m knowledge.admin worker "$LIBRARY" oa_worker --remove
+```
+
+清理逻辑针对在线表。数据库备份、WAL、模型平台、已查看资料和本机备份各有独立生命周期。不保留检查点内的正文也无法代替对这些存储的权限和保留期管理。

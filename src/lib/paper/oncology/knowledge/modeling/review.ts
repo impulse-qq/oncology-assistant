@@ -197,7 +197,11 @@ export async function reviewCandidate(
 	} else {
 		if (candidate.reviews.length) throw Error("Candidate already reviewed");
 		if (v.action === "approve") {
-			if (!canApprove(candidate) || !v.reviewed)
+			if (
+				!canApprove(candidate) ||
+				!v.reviewed ||
+				(run.engine === "worker" && !candidate.team?.approved)
+			)
 				throw Error("Manual review required");
 			await recheck(access, data, run, candidate);
 			next = adopt(next, run, candidate, v, review);

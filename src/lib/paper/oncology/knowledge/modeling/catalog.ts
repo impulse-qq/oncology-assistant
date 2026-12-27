@@ -11,12 +11,14 @@ import {
 	maxNodes,
 	maxShapes,
 	type Node,
+	node,
 	type Packet,
 	type Plan,
 	parser,
 	planSchema,
 	policy,
 	type Shape,
+	shape,
 	sourceAt,
 } from "./contract.ts";
 
@@ -163,7 +165,12 @@ export function symbols(
 		});
 	if (nodes.length > maxNodes || predicates.length > maxShapes)
 		throw Error("Too many symbols in selection");
-	return { nodes, shapes: predicates, bindings };
+	// Use schema order before hashing, after SQLite restoration, and on the wire.
+	return {
+		nodes: nodes.map((n) => node.parse(n)),
+		shapes: predicates.map((s) => shape.parse(s)),
+		bindings,
+	};
 }
 
 export async function makePlan(

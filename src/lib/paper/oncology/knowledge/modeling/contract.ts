@@ -166,6 +166,12 @@ const candidate = z
 		reason: z.enum(reasons),
 		start: z.number().int().nonnegative().optional(),
 		end: z.number().int().positive().optional(),
+		team: z
+			.strictObject({
+				approved: z.boolean(),
+				reason: z.string().min(1).max(1000),
+			})
+			.optional(),
 		reviews: z.array(review).max(2),
 	})
 	.refine(
@@ -219,7 +225,9 @@ export const runSchema = z
 		completed: z.iso.datetime().optional(),
 		candidates: z.array(candidate).max(maxRows),
 		// Only a job ID and a fingerprint of the service/library are persisted.
-		remote: z.strictObject({ scope: digestSchema, id: uuid }).optional(),
+		remote: z
+			.strictObject({ scope: digestSchema, id: uuid, policy: digestSchema })
+			.optional(),
 		closed: z
 			.strictObject({
 				at: z.iso.datetime(),
@@ -229,6 +237,7 @@ export const runSchema = z
 	})
 	.refine(
 		(r) =>
+			(r.engine === "worker") === !!r.remote &&
 			(r.status === "complete") === r.candidates.length > 0 &&
 			new Set(r.candidates.map((c) => c.id)).size === r.candidates.length &&
 			r.candidates.every(

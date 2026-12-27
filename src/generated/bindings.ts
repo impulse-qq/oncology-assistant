@@ -5437,9 +5437,9 @@ Json[] |
 
 export type KnowledgeOp = KnowledgeOp_Serialize | KnowledgeOp_Deserialize;
 
-export type KnowledgeOp_Deserialize = { kind: "catalog" } | { kind: "changes"; after: number } | { kind: "publish"; event: string; id: string; pmid: string; study: string; role: string } | { kind: "withdraw"; event: string; id: string; expected: number } | { kind: "related"; pmid: string; after?: string | null; snapshot?: number | null };
+export type KnowledgeOp_Deserialize = { kind: "catalog" } | { kind: "policy" } | { kind: "submit"; id: string; policy: string; input: string; share_for_review: boolean; allow_model: boolean; packet: ResearchPacket } | { kind: "inbox"; after?: string | null; waiting: boolean } | { kind: "inspect"; job: string } | { kind: "erase"; job: string } | { kind: "decide"; job: string; event: string; revision: number; input: string; policy: string; votes: ResearchVote[] } | { kind: "changes"; after: number } | { kind: "publish"; event: string; id: string; pmid: string; study: string; role: string } | { kind: "withdraw"; event: string; id: string; expected: number } | { kind: "related"; pmid: string; after?: string | null; snapshot?: number | null };
 
-export type KnowledgeOp_Serialize = { kind: "catalog" } | { kind: "changes"; after: number } | { kind: "publish"; event: string; id: string; pmid: string; study: string; role: string } | { kind: "withdraw"; event: string; id: string; expected: number } | { kind: "related"; pmid: string; after: string | null; snapshot: number | null };
+export type KnowledgeOp_Serialize = { kind: "catalog" } | { kind: "policy" } | { kind: "submit"; id: string; policy: string; input: string; share_for_review: boolean; allow_model: boolean; packet: ResearchPacket } | { kind: "inbox"; after: string | null; waiting: boolean } | { kind: "inspect"; job: string } | { kind: "erase"; job: string } | { kind: "decide"; job: string; event: string; revision: number; input: string; policy: string; votes: ResearchVote[] } | { kind: "changes"; after: number } | { kind: "publish"; event: string; id: string; pmid: string; study: string; role: string } | { kind: "withdraw"; event: string; id: string; expected: number } | { kind: "related"; pmid: string; after: string | null; snapshot: number | null };
 
 export type LatexArtifacts = {
 	pdfPath: string,
@@ -8017,6 +8017,41 @@ export type RemoteWriteTextArgs = {
 };
 
 export type RendererJobKind = "layoutAnalyze" | "layoutTranslate" | "import" | "citingScan" | "libraryIo" | "metadataRefresh";
+
+export type ResearchNode = {
+	id: string,
+	type: string,
+	name: string,
+};
+
+export type ResearchPacket = {
+	version: number,
+	task: string,
+	release: string,
+	nodes: ResearchNode[],
+	shapes: ResearchShape[],
+	units: ResearchUnit[],
+};
+
+export type ResearchShape = {
+	id: string,
+	from: string,
+	to: string,
+	name: string,
+};
+
+export type ResearchUnit = {
+	id: string,
+	doc: string,
+	kind: string,
+	text: string,
+};
+
+export type ResearchVote = {
+	candidate: string,
+	approve: boolean,
+	reason: string,
+};
 
 /**  A parsed occurrence enriched with one deterministic resolution result. */
 export type ResolvedLink = ResolvedLink_Serialize | ResolvedLink_Deserialize;

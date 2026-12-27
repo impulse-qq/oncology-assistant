@@ -2,15 +2,19 @@ import { ClipboardCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Source, sourceKey } from "@/lib/paper/oncology/dialogue/notebook";
+import { request } from "@/lib/paper/oncology/knowledge/client";
 import {
 	accepted,
 	type Run,
 } from "@/lib/paper/oncology/knowledge/modeling/contract";
+import { policySchema } from "@/lib/paper/oncology/knowledge/modeling/remote";
 import { summary } from "@/lib/paper/oncology/knowledge/modeling/review";
 import { closeAttempt } from "@/lib/paper/oncology/knowledge/modeling/workflow";
+import { configured, serviceKey } from "@/lib/paper/oncology/knowledge/sharing";
 import { revise } from "@/lib/paper/oncology/knowledge/state";
 import { useLinks, type ViewProps } from "../common";
 import { useRequest } from "../request";
+import { Jobs } from "./jobs";
 import { CandidateCard } from "./review";
 import { type Panel, useModel } from "./shared";
 import { Start } from "./start";
@@ -27,6 +31,21 @@ function Attempt({ record, panel }: { record: Run; panel: Panel }) {
 	if (record.status === "empty" || record.status === "complete") return null;
 	return (
 		<div className="oa-stack">
+			{record.remote && (
+				<>
+					<p>{t("recovery")}</p>
+					<div className="oa-line">
+						<code>{record.remote.id}</code>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => record.remote && panel.findJob(record.remote.id)}
+						>
+							{t("toReview")}
+						</Button>
+					</div>
+				</>
+			)}
 			<p>{t("alert")}</p>
 			<label>
 				{t("reason")}
@@ -257,9 +276,31 @@ export function Modeling(desk: ViewProps) {
 	const [picked, select] = useState<string>();
 	const [duplicate, repeat] = useState(false);
 	const [previous, setPrevious] = useState<Source[]>();
-	const tabs = ["new", "inbox", "catalog"] as const;
+	const tabs = ["new", "inbox", "catalog", "jobs"] as const;
+	const [focus, focusJob] = useState<string>();
+	const [policy, setPolicy] = useState<{
+		owner: typeof owner;
+		data: Panel["team"];
+	}>();
+	const team = policy?.owner === owner ? policy.data : undefined;
 	const [tab, go] = useState<(typeof tabs)[number]>("new");
-	const panel = { desk, ocr, perform };
+	function loadPolicy() {
+		if (!configured(desk.service)) return;
+		setPolicy(undefined);
+		void perform(async (signal) => {
+			const scope = await serviceKey(desk.service);
+			const config = policySchema.parse(
+				await request(desk.vault, desk.service, { kind: "policy" }, signal),
+			);
+			if (!signal.aborted && desk.current())
+				setPolicy({ owner, data: { config, scope } });
+		}, t("disable"));
+	}
+	function findJob(id: string) {
+		focusJob(id);
+		go("jobs");
+	}
+	const panel: Panel = { desk, ocr, perform, team, loadPolicy, findJob };
 	return (
 		<div className="oa-stack oa-modeling">
 			{loading && (
@@ -282,6 +323,7 @@ export function Modeling(desk: ViewProps) {
 							size="sm"
 							onClick={() => {
 								go(key);
+								focusJob(undefined);
 								repeat(false);
 							}}
 						>
@@ -325,6 +367,17 @@ export function Modeling(desk: ViewProps) {
 					/>
 				)}
 				{tab === "catalog" && <Vocabulary panel={panel} />}
+				{tab === "jobs" && (
+					<Jobs
+						panel={panel}
+						focus={focus}
+						show={(id) => {
+							select(id);
+							repeat(false);
+							go("inbox");
+						}}
+					/>
+				)}
 			</fieldset>
 		</div>
 	);

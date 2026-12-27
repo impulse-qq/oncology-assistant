@@ -2,9 +2,12 @@ import { useTranslation } from "react-i18next";
 import { readPages } from "@/lib/paper/oncology/api";
 import {
 	type Candidate,
+	type Packet,
+	type Proposal,
 	type Run,
 	sourceAt,
 } from "@/lib/paper/oncology/knowledge/modeling/contract";
+import type { Policy } from "@/lib/paper/oncology/knowledge/modeling/remote";
 import type { ViewProps } from "../common";
 import type { useRequest } from "../request";
 
@@ -13,6 +16,9 @@ export function useModel() {
 }
 
 export type Panel = {
+	team?: { config: Policy; scope: string };
+	loadPolicy: () => void;
+	findJob: (id: string) => void;
 	desk: ViewProps;
 	ocr: boolean;
 	perform: ReturnType<typeof useRequest>["perform"];
@@ -36,8 +42,24 @@ const fixed = [
 	"PROJECT_STATUS",
 ] as const;
 export function Label({ record, c }: { record: Run; c: Candidate }) {
+	return (
+		<RowLabel
+			model={record.plan}
+			row={c.row}
+			doc={sourceAt(record.plan, c.unit).ref.title}
+		/>
+	);
+}
+export function RowLabel({
+	model,
+	row: r,
+	doc,
+}: {
+	model: Pick<Packet, "nodes" | "shapes">;
+	row: Proposal;
+	doc: string;
+}) {
 	const t = useModel();
-	const r = c.row;
 	if (r.kind === "concept")
 		return (
 			<>
@@ -53,13 +75,13 @@ export function Label({ record, c }: { record: Run; c: Candidate }) {
 		);
 	const shape = fixed.find((id) => id === r.predicate);
 	const title = (id: string) => {
-		if (/^D\d+$/.test(id)) return sourceAt(record.plan, c.unit).ref.title;
+		if (/^D\d+$/.test(id)) return doc;
 		if (id === "TERMINATED" || id === "MISSED") return t(`names.${id}`);
-		return record.plan.nodes.find((n) => n.id === id)?.name ?? id;
+		return model.nodes.find((n) => n.id === id)?.name ?? id;
 	};
 	const predicate = shape
 		? t(`names.${shape}`)
-		: record.plan.shapes.find((s) => s.id === r.predicate)?.name;
+		: model.shapes.find((s) => s.id === r.predicate)?.name;
 	return (
 		<>
 			{title(r.subject)} → {predicate} → {title(r.object)}

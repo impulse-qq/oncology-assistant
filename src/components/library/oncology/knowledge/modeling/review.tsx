@@ -19,11 +19,12 @@ import {
 	reviewCandidate,
 	type Vote,
 } from "@/lib/paper/oncology/knowledge/modeling/review";
+import type { Analysis } from "@/lib/paper/oncology/knowledge/relations";
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
 import { useLinks } from "../common";
 import { access, Label, type Panel, useModel } from "./shared";
 
-function Highlight({ text, span }: { text: string; span: string }) {
+export function Highlight({ text, span }: { text: string; span: string }) {
 	const pos = text.indexOf(span);
 	if (pos < 0 || text.lastIndexOf(span) !== pos) return <>{text}</>;
 	return (
@@ -190,28 +191,14 @@ export function CandidateCard({
 			<strong>
 				<Label record={record} c={c} />
 			</strong>
-			{analysis && (
-				<div className="oa-line">
-					{(
-						[
-							"arm",
-							"comparison",
-							"population",
-							"denominator",
-							"unit",
-							"timepoint",
-							"endpoint",
-						] as const
-					).map((k) =>
-						analysis[k] ? (
-							<span key={k}>
-								{l(`analysisField.${k}`)} · {analysis[k]}
-							</span>
-						) : null,
-					)}
-				</div>
-			)}
+			{analysis && <AnalysisFields analysis={analysis} />}
 			<blockquote>{r.span}</blockquote>
+			{c.team && (
+				<p>
+					{t("teamNote")} · {t(c.team.approved ? "teamAccept" : "teamNo")} ·{" "}
+					{c.team.reason}
+				</p>
+			)}
 			{c.reviews.map((v) => (
 				<p key={v.at}>
 					<time>{v.at.slice(0, 10)}</time> · {t(`status.${v.action}`)} ·{" "}
@@ -321,5 +308,30 @@ export function CandidateCard({
 				</>
 			)}
 		</article>
+	);
+}
+
+export function AnalysisFields({ analysis }: { analysis: Analysis }) {
+	const l = useLinks();
+	return (
+		<div className="oa-line">
+			{(
+				[
+					"arm",
+					"comparison",
+					"population",
+					"denominator",
+					"unit",
+					"timepoint",
+					"endpoint",
+				] as const
+			).map((k) =>
+				analysis[k] ? (
+					<span key={k}>
+						{l(`analysisField.${k}`)} · {analysis[k]}
+					</span>
+				) : null,
+			)}
+		</div>
 	);
 }

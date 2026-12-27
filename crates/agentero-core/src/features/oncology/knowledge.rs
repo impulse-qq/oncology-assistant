@@ -10,6 +10,33 @@ use std::time::Duration;
 #[serde(rename_all = "camelCase", tag = "kind", deny_unknown_fields)]
 pub enum KnowledgeOp {
     Catalog,
+    Policy,
+    Submit {
+        id: String,
+        policy: String,
+        input: String,
+        share_for_review: bool,
+        allow_model: bool,
+        packet: ResearchPacket,
+    },
+    Inbox {
+        after: Option<String>,
+        waiting: bool,
+    },
+    Inspect {
+        job: String,
+    },
+    Erase {
+        job: String,
+    },
+    Decide {
+        job: String,
+        event: String,
+        revision: u32,
+        input: String,
+        policy: String,
+        votes: Vec<ResearchVote>,
+    },
     Changes {
         after: u32,
     },
@@ -30,6 +57,59 @@ pub enum KnowledgeOp {
         after: Option<String>,
         snapshot: Option<u32>,
     },
+}
+
+#[derive(serde::Serialize, serde::Deserialize, specta::Type)]
+#[serde(deny_unknown_fields)]
+pub struct ResearchPacket {
+    version: u8,
+    task: String,
+    release: String,
+    nodes: Vec<ResearchNode>,
+    shapes: Vec<ResearchShape>,
+    units: Vec<ResearchUnit>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize, specta::Type)]
+#[serde(deny_unknown_fields)]
+struct ResearchNode {
+    id: String,
+    #[serde(rename = "type")]
+    category: String,
+    name: String,
+}
+
+#[derive(serde::Serialize, serde::Deserialize, specta::Type)]
+#[serde(deny_unknown_fields)]
+struct ResearchShape {
+    id: String,
+    from: String,
+    to: String,
+    name: String,
+}
+
+#[derive(serde::Serialize, serde::Deserialize, specta::Type)]
+#[serde(deny_unknown_fields)]
+struct ResearchUnit {
+    id: String,
+    doc: String,
+    kind: String,
+    text: String,
+}
+
+#[derive(serde::Serialize, serde::Deserialize, specta::Type)]
+#[serde(deny_unknown_fields)]
+pub struct ResearchVote {
+    candidate: String,
+    approve: bool,
+    reason: String,
+}
+
+fn digest(key: &str) -> Result<&str, AppError> {
+    if key.len() == 64 && key.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Ok(key);
+    }
+    Err(invalid())
 }
 
 struct Request {
@@ -68,10 +148,82 @@ fn prepare(base: &str, library: &str, op: KnowledgeOp) -> Result<Request, AppErr
         path.push("libraries").push(uuid(library)?);
     }
     let mut after_cursor = None;
+    let mut inbox = None;
     let body = match op {
         KnowledgeOp::Catalog => {
             path.push("catalogs").push("current");
             None
+        }
+        KnowledgeOp::Policy => {
+            path.push("extractions").push("policy");
+            None
+        }
+        KnowledgeOp::Submit {
+            id,
+            policy,
+            input,
+            share_for_review,
+            allow_model,
+            packet,
+        } => {
+            if !share_for_review
+                || !allow_model
+                || packet.version != 1
+                || !matches!(packet.task.as_str(), "catalog" | "facts")
+                || !(1..=4).contains(&packet.units.len())
+                || packet.nodes.len() > 64
+                || packet.shapes.len() > 16
+                || packet.units.iter().any(|u| {
+                    !(4..=850).contains(&u.text.encode_utf16().count())
+                        || !matches!(u.kind.as_str(), "ocr" | "pdf" | "abstract")
+                })
+            {
+                return Err(invalid());
+            }
+            digest(&packet.release)?;
+            path.push("extractions");
+            Some(
+                json!({"id":uuid(&id)?,"policy":digest(&policy)?,"input":digest(&input)?,"share_for_review":true,
+                "allow_model":true,"calls":1,"packet":packet}),
+            )
+        }
+        KnowledgeOp::Inbox { after, waiting } => {
+            if let Some(id) = &after {
+                uuid(id)?;
+            }
+            path.push("extractions");
+            inbox = Some((after, waiting));
+            None
+        }
+        KnowledgeOp::Inspect { job } => {
+            path.push("extractions").push(uuid(&job)?);
+            None
+        }
+        KnowledgeOp::Erase { job } => {
+            path.push("extractions").push(uuid(&job)?).push("stop");
+            Some(json!({}))
+        }
+        KnowledgeOp::Decide {
+            job,
+            event,
+            revision,
+            input,
+            policy,
+            votes,
+        } => {
+            if !(1..=48).contains(&votes.len()) || revision == 0 {
+                return Err(invalid());
+            }
+            for vote in &votes {
+                uuid(&vote.candidate)?;
+                if vote.reason.trim().is_empty() || vote.reason.encode_utf16().count() > 1000 {
+                    return Err(invalid());
+                }
+            }
+            path.push("extractions").push(uuid(&job)?).push("reviews");
+            Some(
+                json!({"event":uuid(&event)?,"revision":revision,"policy":digest(&policy)?,"input":digest(&input)?,"votes":votes}),
+            )
         }
         KnowledgeOp::Changes { after } => {
             path.push("changes");
@@ -125,6 +277,16 @@ fn prepare(base: &str, library: &str, op: KnowledgeOp) -> Result<Request, AppErr
         }
     };
     drop(path);
+    if let Some((after, waiting)) = inbox {
+        let mut query = url.query_pairs_mut();
+        query.append_pair("waiting", if waiting { "true" } else { "false" });
+        if let Some(id) = after {
+            query.append_pair("after", &id);
+        }
+    }
+    if body.as_ref().is_some_and(|b| b.to_string().len() > 262144) {
+        return Err(invalid());
+    }
     if let Some(cursor) = after_cursor {
         url.query_pairs_mut()
             .append_pair("after", &cursor.to_string())
@@ -142,6 +304,7 @@ pub async fn execute(
     let Request { url, private, body } = prepare(base, library, op)?;
     let mut builder = crate::http::client_builder()
         .timeout(Duration::from_secs(45))
+        .retry(reqwest::retry::never())
         .redirect(reqwest::redirect::Policy::none());
     if matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]")) {
         builder = builder.no_proxy();

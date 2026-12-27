@@ -7,8 +7,12 @@ import {
 	type Source,
 	sourceKey,
 } from "@/lib/paper/oncology/dialogue/notebook";
-import { extract } from "@/lib/paper/oncology/knowledge/client";
+import { extract, request } from "@/lib/paper/oncology/knowledge/client";
 import type { Mode } from "@/lib/paper/oncology/knowledge/modeling/contract";
+import {
+	jobSchema,
+	submission,
+} from "@/lib/paper/oncology/knowledge/modeling/remote";
 import {
 	type Destination,
 	execute,
@@ -18,7 +22,10 @@ import {
 	prepare,
 	reserve,
 } from "@/lib/paper/oncology/knowledge/modeling/workflow";
-import { address } from "@/lib/paper/oncology/knowledge/sharing";
+import {
+	address,
+	configured as connected,
+} from "@/lib/paper/oncology/knowledge/sharing";
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
 import { access, type Panel, useModel } from "./shared";
 
@@ -27,7 +34,15 @@ type Input = Panel & {
 	show: (id: string, duplicate?: boolean) => void;
 };
 
-export function Start({ desk, ocr, perform, previous, show }: Input) {
+export function Start({
+	desk,
+	ocr,
+	perform,
+	previous,
+	show,
+	team,
+	loadPolicy,
+}: Input) {
 	const t = useModel();
 	const { modelSources, state, profile, run, current } = desk;
 	const saved = state.notebook?.questions.filter((q) => q.sources.length) ?? [];
@@ -48,7 +63,8 @@ export function Start({ desk, ocr, perform, previous, show }: Input) {
 		sources.length <= MAX_MODEL_SOURCES ? sources.map((_, n) => n) : [],
 	);
 	const [task, mode] = useState<Mode>(previous ? "facts" : "catalog");
-	const [engine, setEngine] = useState<"rules" | "direct">("rules");
+	const [engine, setEngine] = useState<"rules" | "direct" | "worker">("rules");
+	const [forTeam, share] = useState(false);
 	const [consent, allow] = useState(false);
 	const [preview, view] = useState<{
 		record: Preview;
@@ -62,28 +78,47 @@ export function Start({ desk, ocr, perform, previous, show }: Input) {
 		selection.length <= MAX_MODEL_SOURCES &&
 		!selection.some((s) => s.ocr && !ocr);
 	const configured = !!address(profile.base) && !!profile.model.trim();
-	const visible =
-		preview?.base === state && ocr === preview.ocr ? preview.record : undefined;
-	const target: Destination =
+	const config = engine === "worker" ? team?.config : undefined;
+	const target: Destination | undefined =
 		engine === "rules"
 			? { engine }
-			: { engine, base: profile.base, model: profile.model };
+			: engine === "worker"
+				? team && {
+						engine,
+						base: team.config.base,
+						model: team.config.model,
+						scope: team.scope,
+						revision: team.config.revision,
+						instruction: team.config.messages[task],
+					}
+				: { engine, base: profile.base, model: profile.model };
+	const visible =
+		preview?.base === state &&
+		ocr === preview.ocr &&
+		JSON.stringify(preview.record.destination) === JSON.stringify(target)
+			? preview.record
+			: undefined;
 	function clear() {
 		view(undefined);
 		allow(false);
+		share(false);
 	}
 	async function process(signal: AbortSignal) {
-		if (!enabled || !current()) return;
+		if (!enabled || !target || !current()) return;
 		const ctx = access(desk, ocr, signal);
 		const prepared = await prepare(ctx, data, task, selection, target);
 		if (!current() || signal.aborted) return;
 		const old = existing(data, prepared.run.key);
 		if (old) return show(old.id, true);
 		if (
-			engine === "direct" &&
-			(!visible || visible.run.key !== prepared.run.key || !consent)
+			engine !== "rules" &&
+			(!visible ||
+				visible.run.key !== prepared.run.key ||
+				!consent ||
+				(engine === "worker" && !forTeam))
 		) {
 			allow(false);
+			share(false);
 			view({ record: prepared, base: state, ocr });
 			return;
 		}
@@ -94,6 +129,33 @@ export function Start({ desk, ocr, perform, previous, show }: Input) {
 		});
 		clear();
 		if (!ok || signal.aborted || !current()) return;
+		if (engine === "worker") {
+			const ref = prepared.run.remote;
+			if (!ref) throw Error("Missing team task");
+			try {
+				const fresh = await prepare(ctx, reserved, task, selection, target);
+				if (
+					prepared.run.key !== fresh.run.key ||
+					fresh.input !== prepared.input
+				)
+					throw Error("Input changed");
+				const op = await submission(desk.service, prepared, forTeam, consent);
+				if (!current() || signal.aborted) return;
+				const receipt = jobSchema.parse(
+					await request(desk.vault, desk.service, op, signal),
+				);
+				if (
+					!receipt.mine ||
+					receipt.id !== ref.id ||
+					receipt.input !== prepared.run.input ||
+					receipt.policy !== ref.policy
+				)
+					throw Error("Unexpected task");
+			} finally {
+				if (current() && !signal.aborted) show(prepared.run.id);
+			}
+			return;
+		}
 		const output = await execute(ctx, reserved, prepared, (input, stop) =>
 			extract(desk.vault, profile, input, stop),
 		);
@@ -191,11 +253,18 @@ export function Start({ desk, ocr, perform, previous, show }: Input) {
 								value={engine}
 								onChange={(e) => {
 									clear();
-									setEngine(e.target.value === "direct" ? "direct" : "rules");
+									setEngine(
+										e.target.value === "worker"
+											? "worker"
+											: e.target.value === "direct"
+												? "direct"
+												: "rules",
+									);
 								}}
 							>
 								<option value="rules">{t("rules")}</option>
 								<option value="direct">{t("direct")}</option>
+								<option value="worker">{t("worker")}</option>
 							</select>
 						</label>
 					</div>
@@ -203,7 +272,20 @@ export function Start({ desk, ocr, perform, previous, show }: Input) {
 						{t(task === "facts" ? "factsInfo" : "draftInfo")}{" "}
 						{engine === "rules" && t("local")}
 					</p>
-					{engine === "direct" && !configured ? (
+					{engine === "worker" && !team ? (
+						<div className="oa-line">
+							{connected(desk.service) ? (
+								<>
+									<p>{t("purposeTeam")}</p>
+									<Button size="sm" variant="outline" onClick={loadPolicy}>
+										{t("fetch")}
+									</Button>
+								</>
+							) : (
+								<p>{t("missing")}</p>
+							)}
+						</div>
+					) : engine === "direct" && !configured ? (
 						<div className="oa-line">
 							<p>{t("configure")}</p>
 							{desk.settings && (
@@ -216,14 +298,37 @@ export function Start({ desk, ocr, perform, previous, show }: Input) {
 						<section className="oa-connection oa-stack">
 							<h3>
 								<ShieldCheck size={16} />
-								{t("recipient")} · {profile.base} · {profile.model}
+								{t("recipient")} · {config?.base ?? profile.base} ·{" "}
+								{config?.model ?? profile.model}
 							</h3>
+							{config && (
+								<>
+									<strong>
+										{t("recipientTeam", {
+											base: desk.service.base,
+											id: desk.service.library,
+										})}
+									</strong>
+									<p>{t("retention")}</p>
+									<p>{t("providerNote", { note: config.notice })}</p>
+								</>
+							)}
 							<p>{t("budget")}</p>
 							<pre>
-								{SYSTEM}
+								{config?.system ?? SYSTEM}
 								{"\n\n"}
 								{visible.input}
 							</pre>
+							{config && (
+								<label className="oa-pick">
+									<input
+										type="checkbox"
+										checked={forTeam}
+										onChange={(e) => share(e.target.checked)}
+									/>
+									{t("okTeam")}
+								</label>
+							)}
 							<label className="oa-pick">
 								<input
 									type="checkbox"
@@ -235,7 +340,9 @@ export function Start({ desk, ocr, perform, previous, show }: Input) {
 							<div className="oa-line">
 								<Button
 									size="sm"
-									disabled={!consent || !enabled}
+									disabled={
+										!consent || !enabled || (engine === "worker" && !forTeam)
+									}
 									onClick={action}
 								>
 									{t("confirm")}

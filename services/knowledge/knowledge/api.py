@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from .db import connect
+from .extractions import router as extractions
 from .links import router
 
 app = FastAPI(
@@ -18,6 +19,7 @@ app = FastAPI(
     openapi_url=None,
 )
 app.include_router(router)
+app.include_router(extractions)
 
 
 @app.middleware("http")
