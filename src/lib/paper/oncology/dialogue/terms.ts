@@ -169,12 +169,33 @@ export function comparisonNames(input: string) {
 	return names.size > 1 ? [...names] : [];
 }
 
+// Pasted titles often mention an endpoint or a receptor in passing. If
+// enough independent words remain, keep the original broad ranking instead
+// of making that one phrase a condition for every paper. Explicit choices
+// and translated lookups still require a matching sense.
+function searchPlan(input: string, expand: boolean, scope: LexicalScope) {
+	const plan = phrasePlan(input, expand, scope);
+	if (
+		plan.selected ||
+		(!plan.phrases.length && !plan.raw.length) ||
+		/\p{Script=Han}/u.test(input)
+	)
+		return plan;
+	const other = new Set(
+		(plan.rest.match(/[a-z]{3,}/g) ?? []).filter(
+			(word) => !common.has(word) && !plan.raw.includes(word.toUpperCase()),
+		),
+	);
+	if (other.size < 4) return plan;
+	return { ...plan, direct: [], phrases: [], raw: [] };
+}
+
 export function terms(
 	input: string,
 	expand = true,
 	scope: LexicalScope = {},
 ): Terms {
-	const plan = phrasePlan(input, expand, scope);
+	const plan = searchPlan(input, expand, scope);
 	const query = searchable(input.trim())
 		.replace(/\b(?:(?:last|that|this) time|(?:i|we|you) mean)\b/g, " ")
 		.replace(/我(?:当时|上次|上回|以前)?(?:在)?担心/g, " ");
