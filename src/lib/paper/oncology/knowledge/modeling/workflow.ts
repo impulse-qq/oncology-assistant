@@ -1,3 +1,4 @@
+import { cutsToken } from "../../boundaries.ts";
 import {
 	MAX_MODEL_SOURCES,
 	type Source,
@@ -22,6 +23,7 @@ import {
 } from "./contract.ts";
 import { screen, validate } from "./decide.ts";
 import { prompt } from "./prompt.ts";
+import { distinctRules } from "./repeats.ts";
 import { rules } from "./rules.ts";
 
 export type LibraryAccess = {
@@ -119,9 +121,15 @@ export async function prepare(
 	// leads. Check them before preview and again immediately before sending.
 	// Local rules may still explain why a lead was held for review.
 	if (target.engine !== "rules") {
-		const positions = checked.flatMap((row, i) =>
-			evidenceStatus(row) === "current" ? [] : [i],
-		);
+		const positions = checked.flatMap((row, i) => {
+			const { quote } = row.source;
+			const start = row.context.indexOf(quote);
+			return evidenceStatus(row) === "current" &&
+				start >= 0 &&
+				!cutsToken(row.context, start, quote.length)
+				? []
+				: [i];
+		});
 		if (positions.length) throw new SourceLocationError(positions);
 	}
 	const body = packet(plan);
@@ -238,7 +246,9 @@ export async function resolve(
 			body,
 			typeof raw === "string" ? JSON.parse(raw) : raw,
 		);
-		const candidates = screen(body, response, checks.checked);
+		const extracted = screen(body, response, checks.checked);
+		const candidates =
+			run.engine === "rules" ? distinctRules(run, extracted) : extracted;
 		return { status: candidates.length ? "complete" : "empty", candidates };
 	} catch {
 		return { status: "quarantined", candidates: [] };

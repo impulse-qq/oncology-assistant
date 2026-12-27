@@ -12,7 +12,7 @@ import {
 
 // The release is part of each immutable run. Changing a validator, source
 // normalizer or demonstration requires a new version, even for local runs.
-export const policy = "oa-research/3";
+export const policy = "oa-research/4";
 export const parser = "page-utf16/1";
 export const instructions = "extract/1";
 export const maxRows = 48;

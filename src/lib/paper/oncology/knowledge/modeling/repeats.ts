@@ -37,6 +37,19 @@ function identity(run: Run, c: Candidate) {
 	]);
 }
 
+// Rule windows can overlap on a page. Keep one review per located claim.
+// External replies must retain the exact order and count of their units.
+export function distinctRules(run: Run, candidates: Candidate[]) {
+	const seen = new Set<string>();
+	return candidates.filter((c) => {
+		if (c.start === undefined || c.end === undefined) return true;
+		const key = JSON.stringify([identity(run, c), c.gate, c.reason]);
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+}
+
 export function previousDecisions(rows: Run[]) {
 	const index = new Map<string, { record: Run; prior: Candidate }>();
 	for (const record of rows)

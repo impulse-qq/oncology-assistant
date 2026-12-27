@@ -969,7 +969,7 @@
 		"historicalRun": "This batch used older rules ({{version}}). Reviews are retained. To adopt new proposals, run the original excerpts again.",
 		"onlyIssues": "Unresolved batches only",
 		"eligible": "Only {{n}} of {{total}} passages can be checked and carried over.",
-		"locationRule": "This passage repeats on the page or appears in the references. Deselect it or choose a unique passage from the main text."
+		"locationRule": "This passage repeats on the page, appears in the references, or cuts off a word or code. Deselect it or choose a complete, unique passage from the main text."
 	},
 	"monitor": {
 		"watch": "Track new material and corrections for this question",

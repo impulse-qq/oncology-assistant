@@ -9,7 +9,7 @@ from pydantic import Field, StringConstraints, model_validator
 from .db import fingerprint
 from .directory import Record, Role
 
-POLICY = "oa-research/3"
+POLICY = "oa-research/4"
 UUIDField = Annotated[UUID, Field(strict=False)]
 Digest = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
 Label = Annotated[

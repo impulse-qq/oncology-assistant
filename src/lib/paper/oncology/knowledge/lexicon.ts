@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { splitsToken } from "../boundaries.ts";
 import { type PaperRef, paperRef, refKey } from "../dialogue/notebook.ts";
 
 // Character positions are UTF-16 offsets in the normalized page, never in
@@ -189,10 +190,11 @@ const code = /\b[A-Z]{2,8}\b/g;
 
 function token(text: string, start: number, short: string) {
 	// HR-positive describes HR. PFS-R, PFS-2 and non-PFS need their own lookup.
-	const parts = text.slice(start + short.length, start + short.length + 24);
-	return !(
-		/[A-Za-z0-9]-$/.test(text.slice(Math.max(0, start - 2), start)) ||
-		(/^-[a-zA-Z0-9]/.test(parts) && !/^-(?:positive|negative)\b/i.test(parts))
+	const end = start + short.length;
+	return (
+		!splitsToken(text, start) &&
+		(!splitsToken(text, end) ||
+			/^-(?:positive|negative)\b/i.test(text.slice(end, end + 24)))
 	);
 }
 

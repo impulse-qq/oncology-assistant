@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { splitsToken } from "./boundaries.ts";
 import { inlineText } from "./markdown.ts";
 import type { Paper } from "./workspace";
 
@@ -151,11 +152,28 @@ export function segment(
 				text.lastIndexOf("。", end - 1),
 			);
 			if (split > start + 420) end = split + 1;
+			// Preserve full codes in both the hit and the overlap. Very long
+			// unbroken strings still need bounded windows and forward progress.
+			const limit = end;
+			while (end > limit - 80 && splitsToken(text, end)) end--;
+			if (splitsToken(text, end)) {
+				end = limit;
+				if (/[\uDC00-\uDFFF]/.test(text[end])) end--;
+			}
 		}
 		const part = text.slice(start, end).trim();
 		if (part)
 			result.push({ paper, page, text: part, ...(ocr ? { ocr: true } : {}) });
-		start = end === text.length ? end : Math.max(start + 1, end - 80);
+		if (end === text.length) break;
+		start = end - 80;
+		while (start < end && splitsToken(text, start)) start++;
+		// A full stop from the previous sentence is not part of the next quote.
+		if (
+			start < end &&
+			/[.?!。！？]/.test(text[start]) &&
+			/\s/.test(text[start + 1])
+		)
+			start++;
 	}
 	return result;
 }

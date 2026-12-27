@@ -26,14 +26,50 @@ CUES = {
 }
 
 
-def name_pattern(name):
-    left = r"(?<![a-zA-Z0-9_-])" if name[0].isascii() and name[0].isalnum() else ""
-    right = r"(?![a-zA-Z0-9_-])" if name[-1].isascii() and name[-1].isalnum() else ""
-    return left + re.escape(name) + right
+# Same token boundaries as the desktop. Chinese text may adjoin a code.
+PART = r"[0-9A-Za-z_À-ÖØ-öø-ɏ\u0300-\u036f\u0370-\u052f]"
+DASH = r"[-‐‑‒–—−]"
+DECIMAL = r"[.,·]"
+JOINED = re.compile(rf"(?:{PART}{DASH}{PART}|[0-9]{DECIMAL}[0-9])")
+
+
+def splits_token(text, at):
+    if not 0 < at < len(text):
+        return False
+    return bool(
+        re.fullmatch(PART, text[at - 1])
+        and re.fullmatch(PART, text[at])
+        or (at >= 2 and JOINED.match(text, at - 2))
+        or JOINED.match(text, at - 1)
+    )
+
+
+def complete_name(text, start, stop):
+    return not (
+        splits_token(text, start)
+        or splits_token(text, stop)
+        or re.fullmatch(DASH + PART, text[max(0, start - 1) : start + 1])
+        or re.fullmatch(PART + DASH, text[stop - 1 : stop + 1])
+    )
 
 
 def contains(text, name):
-    return re.search(name_pattern(name), text) is not None
+    if not name:
+        return False
+    start = text.find(name)
+    while start >= 0:
+        if complete_name(text, start, start + len(name)):
+            return True
+        start = text.find(name, start + 1)
+    return False
+
+
+def mark_name(text, name):
+    return re.sub(
+        re.escape(name),
+        lambda m: "\x00" if complete_name(text, *m.span()) else m[0],
+        text,
+    )
 
 
 def sentences(text):
@@ -85,7 +121,7 @@ def conflict(packet, predicate, source, target, sentence):
 def count_matches(text, number, unit):
     if not unit or not contains(text, unit):
         return False
-    marked = re.sub(name_pattern(unit), "\x00", text)
+    marked = mark_name(text, unit)
     for m in re.finditer(r"[0-9]+", marked):
         if m[0] != str(number):
             continue
@@ -109,8 +145,11 @@ def gate(packet: Packet, unit, row):
     span = row.span
     if span not in unit.text:
         return "HOLD", "unlocated"
-    if unit.text.find(span) != unit.text.rfind(span):
+    start = unit.text.find(span)
+    if start != unit.text.rfind(span):
         return "HOLD", "ambiguous"
+    if splits_token(unit.text, start) or splits_token(unit.text, start + len(span)):
+        return "HOLD", "qualifiers"
     sentence = next((s for s in sentences(unit.text) if span in s), None)
     if sentence is None:
         return "HOLD", "ambiguous"
@@ -155,7 +194,7 @@ def gate(packet: Packet, unit, row):
     ):
         return "HOLD", "indirect"
     if row.predicate == "PROJECT_STATUS":
-        status = re.sub(name_pattern(s.name), "\x00", span)
+        status = mark_name(span, s.name)
         if not match(
             r"(?:项目\s*\x00|\x00\s*项目)\s*(?:已(?:经)?(?:正式)?终止|宣布终止)|(?:终止了|已终止)\s*项目\s*\x00|(?:\b(?:project|program)\s+\x00|\x00\s+(?:project|program))\s+(?:was|has been)\s+(?:officially )?terminated\b",
             status,

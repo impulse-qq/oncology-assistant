@@ -1,3 +1,4 @@
+import { cutsToken } from "../../boundaries.ts";
 import type { Checked } from "../../dialogue/sources.ts";
 import { fold, partialAlias } from "../lexicon.ts";
 import { studyId } from "../relations.ts";
@@ -197,6 +198,8 @@ export function decide(
 	const context = checked.context || u.text;
 	const index = context.indexOf(u.text);
 	if (index < 0) return hold("unlocated");
+	if (cutsToken(context, index + pos, row.span.length))
+		return hold("qualifiers");
 	const whole = inSentence(context, index + pos, row.span.length);
 	if (!whole) return hold("ambiguous");
 	let decision: Decision;

@@ -2,7 +2,7 @@
   "packet": {
     "version": 1,
     "task": "facts",
-    "release": "b4d4c297ab74ef835a41b9d574d987fb3b25c0b4d63db62b9bb9a78c11dbbadb",
+    "release": "b7c013b43c381e6a4b14c604cee3a51bf7e18ebab6f421b83fa1328122c0a7ae",
     "nodes": [
       {
         "id": "D1",
@@ -90,7 +90,7 @@
   "reply": {
     "version": 1,
     "task": "facts",
-    "release": "b4d4c297ab74ef835a41b9d574d987fb3b25c0b4d63db62b9bb9a78c11dbbadb",
+    "release": "b7c013b43c381e6a4b14c604cee3a51bf7e18ebab6f421b83fa1328122c0a7ae",
     "units": [
       {
         "id": "S1",

@@ -1,3 +1,4 @@
+import { completeName } from "../../boundaries.ts";
 import { refKey, type Source } from "../../dialogue/notebook.ts";
 import { digest } from "../directory.ts";
 import { edition } from "../lexicon.ts";
@@ -62,14 +63,6 @@ const shapes: Shape[] = [
 	},
 ];
 
-function boundary(text: string, word: string, start: number) {
-	const stop = start + word.length;
-	return (
-		!(/^[A-Za-z0-9]/.test(word) && /[\w-]/.test(text[start - 1] ?? "")) &&
-		!(/[A-Za-z0-9]$/.test(word) && /[\w-]/.test(text[stop] ?? ""))
-	);
-}
-
 export function hasName(text: string, word: string) {
 	// No expansion, case folding or substring match inside a longer code.
 	if (!word) return false;
@@ -78,7 +71,7 @@ export function hasName(text: string, word: string) {
 		start !== -1;
 		start = text.indexOf(word, start + 1)
 	) {
-		if (boundary(text, word, start)) return true;
+		if (completeName(text, start, word.length)) return true;
 	}
 	return false;
 }
@@ -86,7 +79,7 @@ export function hasName(text: string, word: string) {
 export function markName(text: string, word: string) {
 	if (!word || text.includes("\uE000")) return "";
 	return text.replaceAll(word, (_, at) =>
-		boundary(text, word, at) ? "\uE000" : word,
+		completeName(text, at, word.length) ? "\uE000" : word,
 	);
 }
 
