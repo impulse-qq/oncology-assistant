@@ -372,7 +372,11 @@ export class Dialogue {
 		values: Partial<Pick<Thread, "follow" | "ask" | "keywords" | "laterQuery">>,
 	) {
 		if (this.state.pending) return;
-		this.modify({ ...values, preview: undefined });
+		this.modify({
+			...values,
+			preview: undefined,
+			...(values.ask !== undefined ? { earlierOnly: true } : {}),
+		});
 	}
 
 	edit(values: Partial<Draft>) {
@@ -486,7 +490,8 @@ export class Dialogue {
 	}
 
 	mode(mode: Task["mode"]) {
-		if (!this.state.pending) this.modify({ mode, preview: undefined });
+		if (!this.state.pending && this.state.thread?.mode !== mode)
+			this.modify({ mode, preview: undefined, earlierOnly: true });
 	}
 
 	toggle(source: Source) {
@@ -616,7 +621,10 @@ export class Dialogue {
 			chosenTexts(thread),
 			this.env.zh,
 		);
-		this.modify({ preview }, preview ? undefined : "missingSelection");
+		this.modify(
+			{ preview, earlierOnly: true },
+			preview ? undefined : "missingSelection",
+		);
 	}
 
 	send() {
@@ -669,7 +677,10 @@ export class Dialogue {
 				request.sources,
 			);
 			if (this.available(signal) && after?.valid)
-				this.modify({ answers: [answer, ...thread.answers].slice(0, 4) });
+				this.modify({
+					answers: [answer, ...thread.answers].slice(0, 4),
+					earlierOnly: false,
+				});
 		});
 	}
 

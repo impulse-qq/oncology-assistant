@@ -55,6 +55,7 @@ export type Thread = {
 	ask: string;
 	preview?: Request;
 	answers: Answer[];
+	earlierOnly?: boolean;
 };
 export type Pending =
 	| "lookup"

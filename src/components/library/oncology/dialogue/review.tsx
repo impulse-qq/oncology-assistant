@@ -299,7 +299,8 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 	const { controller, profile, settings } = useDialogue();
 	const configured = !!profile.base.trim() && !!profile.model.trim();
 	const { ask, mode, draft, send, preview, answers } = thread;
-	const last = answers[0];
+	const last = thread.earlierOnly ? undefined : answers[0];
+	const previous = last ? answers.slice(1) : answers;
 	const result = useRef<HTMLElement>(null);
 	useLayoutEffect(() => {
 		if (last) result.current?.focus();
@@ -374,13 +375,13 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 				</div>
 			)}
 			<Preview thread={thread} />
-			{last && (
+			{!!answers.length && (
 				<section ref={result} tabIndex={-1} className="oa-stack">
-					<AIAnswer thread={thread} answer={last} />
-					{answers.length > 1 && (
-						<details>
-							<summary>{t("previous", { n: answers.length - 1 })}</summary>
-							{answers.slice(1).map((answer, i) => (
+					{last && <AIAnswer thread={thread} answer={last} />}
+					{previous.length > 0 && (
+						<details key={last ? "withAnswer" : "earlierOnly"}>
+							<summary>{t("previous", { n: previous.length })}</summary>
+							{previous.map((answer, i) => (
 								<AIAnswer
 									key={answer.request.input + String(i)}
 									thread={thread}
