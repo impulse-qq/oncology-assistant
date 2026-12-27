@@ -1,7 +1,8 @@
 import { BookOpenCheck, FileJson2, RefreshCw } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { lookupIndexes, selectDirectory } from "@/lib/paper/oncology/api";
+import { catalogDiff } from "@/lib/paper/oncology/knowledge/catalog-diff";
 import {
 	installCatalog,
 	pmidSchema,
@@ -12,7 +13,13 @@ import { revise } from "@/lib/paper/oncology/knowledge/state";
 import { notifyError } from "@/lib/platform/notify";
 import { useLinks, type ViewProps } from "./common";
 
-export function CatalogInfo({ snapshot }: { snapshot: Snapshot }) {
+export function CatalogInfo({
+	snapshot,
+	historical = false,
+}: {
+	snapshot: Snapshot;
+	historical?: boolean;
+}) {
 	const t = useLinks();
 	const { directory: d, digest, signature } = snapshot;
 	return (
@@ -28,8 +35,9 @@ export function CatalogInfo({ snapshot }: { snapshot: Snapshot }) {
 			{d.format === "trial-directory/example-v1" && <p>{t("researchOnly")}</p>}
 			{signature ? (
 				<p>
-					{t("signed")} · v{signature.manifest.release} ·{" "}
-					{signature.manifest.scope} · {signature.manifest.license}
+					{t(historical ? "priorSignature" : "signed")} · v
+					{signature.manifest.release} · {signature.manifest.scope} ·{" "}
+					{signature.manifest.license}
 				</p>
 			) : (
 				<p>{t("unsigned")}</p>
@@ -47,6 +55,55 @@ export function CatalogInfo({ snapshot }: { snapshot: Snapshot }) {
 	);
 }
 
+export function CatalogPreview({
+	snapshot,
+	previous,
+	shelf,
+	state,
+}: { snapshot: Snapshot; previous?: Snapshot } & Pick<
+	ViewProps,
+	"shelf" | "state"
+>) {
+	const t = useLinks();
+	const diff = useMemo(
+		() =>
+			previous &&
+			catalogDiff(previous, snapshot, shelf, state.notebook?.questions ?? []),
+		[previous, snapshot, shelf, state.notebook?.questions],
+	);
+	const revoked =
+		previous && snapshot.signature?.manifest.revoked.includes(previous.digest);
+	return (
+		<>
+			<CatalogInfo snapshot={snapshot} />
+			{revoked && <p role="status">{t("revoked")}</p>}
+			{diff && (
+				<div className="oa-stack">
+					<b>
+						{t("diff", { m: diff.studies, n: diff.added, r: diff.removed })}
+					</b>
+					{(!!diff.local || !!diff.questions.length) && (
+						<details>
+							<summary>
+								{t("possible", { n: diff.local, m: diff.questions.length })}
+							</summary>
+							<p>{t("diffHint")}</p>
+							{diff.examples.map((r) => (
+								<div key={[r.study, r.pmid, r.role, r.added].join("/")}>
+									{t(r.added ? "plus" : "minus")} · {r.study} · PMID {r.pmid} ·{" "}
+									{r.role === "index" ? "PubMed" : r.role}
+								</div>
+							))}
+							{diff.questions.slice(0, 12).map((q) => (
+								<p key={q.id}>{q.text}</p>
+							))}
+						</details>
+					)}
+				</div>
+			)}
+		</>
+	);
+}
 export function Directory({
 	state,
 	run,
@@ -71,6 +128,15 @@ export function Directory({
 		};
 	}, []);
 	const activeCatalog = state.research?.catalog;
+	const signed = activeCatalog?.signature;
+	const historical =
+		!!signed &&
+		(!!state.research?.restored ||
+			!state.research?.releases?.some(
+				(r) =>
+					r.authority === signed.authority &&
+					r.manifest.sha256 === activeCatalog.digest,
+			));
 	const index = new Map(state.research?.indexes?.map((row) => [row.pmid, row]));
 	const papers = new Map<string, string>();
 	for (const a of shelf.articles) {
@@ -145,7 +211,7 @@ export function Directory({
 				{activeCatalog ? (
 					<>
 						<span className="oa-badge self-start">{t("active")}</span>
-						<CatalogInfo snapshot={activeCatalog} />
+						<CatalogInfo snapshot={activeCatalog} historical={historical} />
 					</>
 				) : (
 					<p>{t("placeholder")}</p>
@@ -182,7 +248,12 @@ export function Directory({
 				{pending && (
 					<div className="oa-term">
 						<span>{t("candidate")}</span>
-						<CatalogInfo snapshot={pending} />
+						<CatalogPreview
+							snapshot={pending}
+							previous={activeCatalog}
+							state={state}
+							shelf={shelf}
+						/>
 						<div className="oa-line">
 							<Button
 								size="sm"

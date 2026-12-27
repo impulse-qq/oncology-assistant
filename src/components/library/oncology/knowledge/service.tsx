@@ -33,7 +33,7 @@ import {
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
 import { notifyError } from "@/lib/platform/notify";
 import { useLinks, type ViewProps } from "./common";
-import { CatalogInfo } from "./directory";
+import { CatalogPreview } from "./directory";
 import { useRequest } from "./request";
 
 function useTeam() {
@@ -276,7 +276,10 @@ export function KnowledgeService(desk: ViewProps) {
 	const t = useTeam(),
 		l = useLinks();
 	const { loading, perform, cancel } = useRequest(service);
-	const [preview, show] = useState<Snapshot>();
+	const [preview, show] = useState<{
+		snapshot: Snapshot;
+		previous?: Snapshot;
+	}>();
 	const [connection, setConnection] = useState<{
 		value: Service;
 		scope: string;
@@ -314,7 +317,8 @@ export function KnowledgeService(desk: ViewProps) {
 			state.research?.catalog,
 		);
 		if (signal.aborted || !current()) return;
-		if (await run((s) => revise(s, (d) => observeRelease(d, next)))) show(next);
+		if (await run((s) => revise(s, (d) => observeRelease(d, next))))
+			show({ snapshot: next, previous: state.research?.catalog });
 	}
 	async function install(snapshot: Snapshot) {
 		if (
@@ -407,9 +411,12 @@ export function KnowledgeService(desk: ViewProps) {
 					</div>
 					{preview && (
 						<div className="oa-term">
-							<CatalogInfo snapshot={preview} />
+							<CatalogPreview {...preview} shelf={desk.shelf} state={state} />
 							<div className="oa-line">
-								<Button size="sm" onClick={() => void install(preview)}>
+								<Button
+									size="sm"
+									onClick={() => void install(preview.snapshot)}
+								>
 									{l("apply")}
 								</Button>
 								<Button

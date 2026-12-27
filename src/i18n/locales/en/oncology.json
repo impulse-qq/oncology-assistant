@@ -706,7 +706,14 @@
 			"analysisSet": "Analysis set"
 		},
 		"allowOcr": "Allow this check to read existing OCR text on this device",
-		"failedChange": "Could not save this change. Check the fields and source availability."
+		"failedChange": "Could not save this change. Check the fields and source availability.",
+		"priorSignature": "Past signature record. Discovery only until the current catalog is fetched again",
+		"revoked": "The publisher revoked the previous catalog. This copy has been deactivated.",
+		"diff": "Compared with the previous catalog, {{m}} studies or acronyms changed. References and index entries gained {{n}} rows and lost {{r}}.",
+		"possible": "Mapping changes for {{n}} papers in this library · {{m}} saved questions concern related studies",
+		"diffHint": "Estimated from local PMIDs and trial IDs. Up to 12 examples per group. Personal links and judgments stay unchanged.",
+		"plus": "Added",
+		"minus": "Removed"
 	},
 	"team": {
 		"title": "Knowledge service",

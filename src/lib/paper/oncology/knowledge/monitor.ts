@@ -254,7 +254,19 @@ export async function scanChanges(
 					ids,
 					sorted.map((l) => [l.id, stamps.get(l.id), l.retired?.at]),
 					sources.map(sourceKey),
-					published ? directory?.digest : null,
+					// A new directory release can change an unrelated trial.
+					// Only a change to this publisher or path reopens a read notice.
+					published && directory && origin && article
+						? [
+								directory.signature?.authority,
+								...[origin, article].map((a) => [
+									pmid(a),
+									...(registry.get(pmid(a)) ?? [])
+										.filter((s) => ids.includes(s))
+										.sort(),
+								]),
+							]
+						: null,
 				]),
 			);
 			items.push({
