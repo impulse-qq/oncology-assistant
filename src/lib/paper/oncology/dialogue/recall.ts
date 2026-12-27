@@ -42,6 +42,13 @@ export type Search = {
 };
 export type Scope = { personal: boolean; expand: boolean };
 
+// The same term weights summed in a different order can differ by a few
+// ulps between WebKit and V8. Round once so tie-breaks follow the same
+// rule in both. Pairwise epsilon comparisons would not be transitive.
+export function rankingScore(value: number) {
+	return Math.round(value * 1e9) / 1e9;
+}
+
 // A document contributes at most once to the frequency of each word.
 // Give literal wording and multi-word names more weight than related terms.
 export function termWeights(
@@ -168,6 +175,7 @@ function* search(
 				contribution += value;
 				if (value > (best.get(term) ?? 0)) best.set(term, value);
 			}
+			contribution = rankingScore(contribution);
 			if (contribution > max) {
 				max = contribution;
 				lead = signal;
@@ -183,7 +191,13 @@ function* search(
 			scope.personal &&
 			!!(article.questions.length || article.paper?.memo.trim());
 		if (hasRecord) result.recordCount++;
-		hits.push({ article, lead, question, score, hasRecord });
+		hits.push({
+			article,
+			lead,
+			question,
+			score: rankingScore(score),
+			hasRecord,
+		});
 	}
 	// A matching paper with an attached note is useful for "why did I…".
 	// Break ties only. Never turn an unrelated note into a search hit.

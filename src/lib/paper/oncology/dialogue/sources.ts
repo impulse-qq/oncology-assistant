@@ -12,6 +12,7 @@ import {
 import { refKey, type Source, sourceKey } from "./notebook.ts";
 import {
 	type Match,
+	rankingScore,
 	requestedArticle,
 	type Scope,
 	termWeights,
@@ -416,7 +417,9 @@ function rankDocuments(scan: PdfScan, request: Terms) {
 	return scan.results
 		.map((item) => ({
 			item,
-			score: item.words.reduce((n, w) => n + (weights.get(w) ?? 0), 0),
+			score: rankingScore(
+				item.words.reduce((n, w) => n + (weights.get(w) ?? 0), 0),
+			),
 		}))
 		.sort((a, b) => b.score - a.score || a.item.position - b.item.position)
 		.map((r) => r.item);
