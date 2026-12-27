@@ -121,6 +121,12 @@ def gate(packet: Packet, unit, row):
             and (not contains(span, row.alias) or row.alias == row.name)
         ):
             return "HOLD", "missingName"
+        if (
+            isinstance(row, Concept)
+            and row.alias
+            and match(r"^(?:and|or|to)(?:[ -]|$)", row.alias)
+        ):
+            return "HOLD", "qualifiers"
         return "EXPERT", "definition" if isinstance(row, Concept) else "custom"
     s, t = (
         next(n for n in packet.nodes if n.id == i) for i in (row.subject, row.object)

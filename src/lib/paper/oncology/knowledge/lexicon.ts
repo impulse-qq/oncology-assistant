@@ -136,9 +136,15 @@ export type Occurrence = {
 	suggestion?: Sense;
 };
 
+// Do not turn the end of a longer expression (e.g. "and
+// cyclophosphamide") into an expansion just because the initials fit.
+export function partialAlias(value: string) {
+	return /^(?:and|or|to)(?:[ -]|$)/i.test(value);
+}
+
 // This is a narrow candidate generator. It does not learn a library alias
 // from a paper or transfer the first definition to its other occurrences.
-export function definitionAt(text: string, offset: number, short: string) {
+function proposed(text: string, offset: number, short: string) {
 	const left = text.slice(Math.max(0, offset - 170), offset);
 	const right = text[offset + short.length];
 	if (
@@ -150,14 +156,26 @@ export function definitionAt(text: string, offset: number, short: string) {
 		return;
 	const phrase = /[A-Za-z -]+$/.exec(left.slice(0, -1).trimEnd())?.[0];
 	if (!phrase) return;
-	const words = phrase.trim().split(/[- ]+/).slice(-short.length);
-	if (
-		words
+	const words = phrase.trim().split(/[- ]+/).filter(Boolean);
+	const suffix = words.slice(-short.length);
+	const initials = (s: string[]) =>
+		s
 			.map((w) => w[0])
 			.join("")
-			.toUpperCase() === short
-	)
-		return words.join(" ");
+			.toUpperCase();
+	if (initials(suffix) !== short) return;
+	const literal = suffix.join(" ");
+	if (!partialAlias(literal)) return literal;
+	// In "time to treatment failure (TTF)", the T in "to" does
+	// not supply an initial. Keep the complete phrase from the source.
+	const extended = words.slice(-short.length - 1);
+	if (extended.length > short.length && /^time to /i.test(extended.join(" ")))
+		return extended.join(" ");
+	return null;
+}
+
+export function definitionAt(text: string, offset: number, short: string) {
+	return proposed(text, offset, short) ?? undefined;
 }
 
 export function interpretation(short: string, after: string) {
@@ -191,7 +209,7 @@ export async function scanTerms(
 	const material = pages.map((page) => ({ page, text: fold(page.text) }));
 	for (const { text } of material) {
 		for (const m of text.matchAll(code)) {
-			if (definitionAt(text, m.index, m[0])) shorts.add(m[0]);
+			if (proposed(text, m.index, m[0]) !== undefined) shorts.add(m[0]);
 		}
 	}
 	for (const { page, text } of material) {

@@ -131,6 +131,7 @@ function Use({
 					</button>
 				)}
 			</div>
+			{!options.length && !definition && <p>{t("noDefinition")}</p>}
 			{!!options.length && (
 				<div className="oa-line">
 					<select

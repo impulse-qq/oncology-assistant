@@ -1,5 +1,5 @@
 import type { Checked } from "../../dialogue/sources.ts";
-import { fold } from "../lexicon.ts";
+import { fold, partialAlias } from "../lexicon.ts";
 import { studyId } from "../relations.ts";
 import { hasName } from "./catalog.ts";
 import {
@@ -209,6 +209,8 @@ export function decide(
 				(!hasName(row.span, row.alias) || row.alias === row.name))
 		)
 			return hold("missingName");
+		if (row.kind === "concept" && row.alias && partialAlias(row.alias))
+			return hold("qualifiers");
 		if (
 			row.kind === "concept" &&
 			row.type === "Study" &&

@@ -598,7 +598,8 @@
 		"offset": "Offset {{n}}",
 		"focus": "Back to context",
 		"vocab": "Glossary",
-		"historyHint": "Reviews are listed newest first. Reopening the text checks the page fingerprint."
+		"historyHint": "Reviews are listed newest first. Reopening the text checks the page fingerprint.",
+		"noDefinition": "No reliable expansion. Add a meaning in Research desk → Terminology, then review this occurrence."
 	},
 	"links": {
 		"tab": "Study links",
