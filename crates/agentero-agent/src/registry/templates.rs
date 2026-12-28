@@ -732,12 +732,10 @@ pub enum HostCli {
 /// history.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct AgentPolicy {
-    /// Windows: the process must start in the Vault, so the launch gets the
-    /// `cmd /D /C cd /d …` wrapper (`acp/launch.rs`). ACP stdio has no cwd
-    /// field. Pi and Custom historically needed it; Zcode's `server` mode
-    /// indexes `.agents/skills` from the process cwd, so a direct spawn never
-    /// sees the Vault. Everything else stays a direct child: wrapping changes
-    /// quoting, `cd /d` rejects UNC, and the SDK only kills the direct child.
+    /// Start the Windows process in the Vault via `cmd /D /C cd /d …`.
+    /// The ACP session cwd arrives after startup. CodeBuddy resolves file
+    /// reads against the process cwd and Zcode indexes skills there.
+    /// Keep this opt-in because `cmd` changes quoting and rejects UNC paths.
     pub windows_cwd: bool,
     /// Windows: the command is an npm shim that must be resolved to
     /// `node <entry.js>` (`registry::dsh::npm_launch`) before spawning.
@@ -790,6 +788,10 @@ pub fn agent_policy(template: &AgentTemplate) -> AgentPolicy {
         Zcode => AgentPolicy {
             windows_cwd: true,
             zcode_runtime_env: true,
+            ..AgentPolicy::default()
+        },
+        Codebuddy => AgentPolicy {
+            windows_cwd: true,
             ..AgentPolicy::default()
         },
         Dsh => AgentPolicy {

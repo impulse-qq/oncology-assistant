@@ -234,9 +234,8 @@ pub(crate) fn to_acp_agent_local(
     let (launch_desc, command) = plan_local_launch(desc, &mut child_env)?;
 
     // Unix agents must not inherit `/` from a Finder-launched app (#570).
-    // Windows wraps only the templates whose policy sets `windows_cwd`
-    // (Zcode's serve mode reads the process cwd; the rest stay direct
-    // children until native cwd and process tree teardown exist).
+    // Windows agents that use their process cwd before or instead of the
+    // ACP session cwd opt in through the template's `windows_cwd` policy.
     let (command, args) = local_launch_command(&launch_desc, command, &mut child_env, cwd);
 
     let config = AcpAgentConfig::new(command).args(args).envs(child_env);

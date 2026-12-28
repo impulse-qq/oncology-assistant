@@ -135,7 +135,7 @@ pub(super) fn windows_launch_command(
         "AGENTERO_AGENT_CWD".to_string(),
         windows_cmd_cwd_env_value(cwd),
     );
-    let mut agent_command = windows_shell_quote(&command.to_string_lossy());
+    let mut agent_command = windows_shell_quote(&windows_shell_path(&command).to_string_lossy());
     for arg in &desc.args {
         agent_command.push(' ');
         agent_command.push_str(&windows_shell_quote(arg));
