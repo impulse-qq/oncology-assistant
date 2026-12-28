@@ -90,6 +90,48 @@ function manifestPath() {
 	return path.join(outDir, "manifest.json");
 }
 
+function inspectTree(modules) {
+	// A stray platform binary or symlink would silently break offline users or
+	// the packaged layout; refuse to stage anything implausible.
+	let totalBytes = 0;
+	const hash = createHash("sha256");
+	const walk = (dir) => {
+		for (const item of fs
+			.readdirSync(dir, { withFileTypes: true })
+			.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+			const full = path.join(dir, item.name);
+			if (item.isSymbolicLink()) {
+				throw new Error(`[prepare-adapters] symlink in staged tree: ${full}`);
+			}
+			if (item.isDirectory()) {
+				walk(full);
+				continue;
+			}
+			if (NATIVE_EXT.test(item.name)) {
+				throw new Error(
+					`[prepare-adapters] native file in staged tree: ${full}`,
+				);
+			}
+			const size = fs.statSync(full).size;
+			totalBytes += size;
+			if (size > MAX_FILE_MB * 1024 * 1024) {
+				throw new Error(
+					`[prepare-adapters] ${full} is ${(size / 1024 / 1024).toFixed(1)}MB (> ${MAX_FILE_MB}MB); refusing`,
+				);
+			}
+			hash.update(JSON.stringify([path.relative(modules, full), size]));
+			hash.update(fs.readFileSync(full));
+		}
+	};
+	walk(modules);
+	if (totalBytes > MAX_TOTAL_MB * 1024 * 1024) {
+		throw new Error(
+			`[prepare-adapters] staged tree is ${(totalBytes / 1024 / 1024).toFixed(1)}MB (> ${MAX_TOTAL_MB}MB); refusing (set AGENTERO_ADAPTER_MAX_MB to override)`,
+		);
+	}
+	return { totalBytes, treeDigest: hash.digest("hex") };
+}
+
 /** True when the staged output already matches the pinned versions. */
 function isCurrent() {
 	if (process.argv.includes("--force")) return false;
@@ -103,9 +145,35 @@ function isCurrent() {
 	for (const adapter of ADAPTERS) {
 		const entry = manifest?.adapters?.[adapter.id];
 		if (entry?.version !== adapter.version) return false;
+		if (entry.entry !== adapter.entry || entry.package !== adapter.package)
+			return false;
 		if (entry?.nodeMajor !== adapter.nodeMajor) return false;
 		const staged = path.join(outDir, adapter.entry);
 		if (!fs.existsSync(staged)) return false;
+	}
+	if (process.env.GITHUB_ACTIONS === "true") {
+		try {
+			if (
+				fs
+					.readdirSync(outDir)
+					.some((name) => !["manifest.json", "node_modules"].includes(name)) ||
+				!fs.lstatSync(manifestPath()).isFile() ||
+				!fs.lstatSync(path.join(outDir, "node_modules")).isDirectory()
+			)
+				return false;
+			const { totalBytes, treeDigest } = inspectTree(
+				path.join(outDir, "node_modules"),
+			);
+			return (
+				totalBytes === manifest.totalBytes && treeDigest === manifest.treeDigest
+			);
+		} catch (error) {
+			console.warn(
+				"[prepare-adapters] discarding incomplete cache",
+				error.message,
+			);
+			return false;
+		}
 	}
 	return true;
 }
@@ -159,41 +227,9 @@ try {
 		force: true,
 	});
 
-	// A stray platform binary or symlink would silently break offline users or
-	// the packaged layout; refuse to stage anything implausible.
-	let totalBytes = 0;
-	const walk = (dir) => {
-		for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
-			const full = path.join(dir, item.name);
-			if (item.isSymbolicLink()) {
-				console.error(`[prepare-adapters] symlink in staged tree: ${full}`);
-				process.exit(1);
-			}
-			if (item.isDirectory()) {
-				walk(full);
-				continue;
-			}
-			if (NATIVE_EXT.test(item.name)) {
-				console.error(`[prepare-adapters] native file in staged tree: ${full}`);
-				process.exit(1);
-			}
-			const size = fs.statSync(full).size;
-			totalBytes += size;
-			if (size > MAX_FILE_MB * 1024 * 1024) {
-				console.error(
-					`[prepare-adapters] ${full} is ${(size / 1024 / 1024).toFixed(1)}MB (> ${MAX_FILE_MB}MB); refusing`,
-				);
-				process.exit(1);
-			}
-		}
-	};
-	walk(path.join(tmp, "node_modules"));
-	if (totalBytes > MAX_TOTAL_MB * 1024 * 1024) {
-		console.error(
-			`[prepare-adapters] staged tree is ${(totalBytes / 1024 / 1024).toFixed(1)}MB (> ${MAX_TOTAL_MB}MB); refusing (set AGENTERO_ADAPTER_MAX_MB to override)`,
-		);
-		process.exit(1);
-	}
+	const { totalBytes, treeDigest } = inspectTree(
+		path.join(tmp, "node_modules"),
+	);
 
 	fs.rmSync(outDir, { recursive: true, force: true });
 	fs.mkdirSync(outDir, { recursive: true });
@@ -224,6 +260,7 @@ try {
 					]),
 				),
 				lockDigest,
+				treeDigest,
 				totalBytes,
 			},
 			null,
