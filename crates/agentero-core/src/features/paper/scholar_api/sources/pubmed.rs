@@ -130,6 +130,19 @@ pub(crate) fn parse_articles(xml: &str) -> Vec<ApiPaper> {
     out
 }
 
+fn publication_date(xml: &str) -> Option<PublicationDate> {
+    // A record can also contain completion, revision and indexing years.
+    // Prefer the journal issue, then the article's electronic publication date.
+    ["PubDate", "ArticleDate"].into_iter().find_map(|tag| {
+        let date = tag_text(xml, tag)?;
+        let year = tag_text(&date, "Year").and_then(|y| y.parse::<i32>().ok());
+        let month = tag_text(&date, "Month").and_then(|m| PublicationDate::parse_month_name(&m));
+        let day = tag_text(&date, "Day").and_then(|d| d.parse::<u32>().ok());
+        year.and_then(|y| PublicationDate::from_parts(y, month, day))
+            .or_else(|| tag_text(&date, "MedlineDate").and_then(|d| PublicationDate::parse(&d)))
+    })
+}
+
 fn parse_article(xml: &str) -> Option<ApiPaper> {
     let title = tag_text(xml, "ArticleTitle")?;
     let pmid = tag_text(xml, "PMID")?;
@@ -163,26 +176,7 @@ fn parse_article(xml: &str) -> Option<ApiPaper> {
         })
         .collect();
 
-    // The first `<PubDate>` is the journal issue date; it carries the day for
-    // print articles and often only the month for online-first ones.
-    let pub_date = tag_text(xml, "PubDate");
-    let parsed_date = pub_date
-        .as_deref()
-        .and_then(|p| tag_text(p, "Year"))
-        .or_else(|| tag_text(xml, "Year"))
-        .and_then(|y| y.trim().parse::<i32>().ok())
-        .and_then(|year| {
-            let month = pub_date
-                .as_deref()
-                .and_then(|p| tag_text(p, "Month"))
-                .and_then(|m| PublicationDate::parse_month_name(&m));
-            let day = pub_date
-                .as_deref()
-                .and_then(|p| tag_text(p, "Day"))
-                .and_then(|d| d.trim().parse::<u32>().ok());
-            PublicationDate::from_parts(year, month, day)
-        })
-        .or_else(|| tag_text(xml, "MedlineDate").and_then(|d| PublicationDate::parse(&d)));
+    let parsed_date = publication_date(xml);
     let year = parsed_date.map(PublicationDate::year);
     let date = parsed_date.map(PublicationDate::canonical);
 
