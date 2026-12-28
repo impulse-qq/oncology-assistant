@@ -260,13 +260,15 @@ export async function execute(
 	access: LibraryAccess,
 	data: Research,
 	preview: Preview,
-	send: (input: string, signal: AbortSignal) => Promise<string>,
+	send?: (input: string, signal: AbortSignal) => Promise<string>,
 ): Promise<Result> {
 	const { run, input, destination } = preview;
 	const mode: LocalEngine | undefined =
 		run.engine === "rules" || run.engine === "direct" ? run.engine : undefined;
+	const runEngine = mode === "rules" ? () => rules(packet(run.plan)) : send;
 	if (
 		!mode ||
+		!runEngine ||
 		destination.engine !== mode ||
 		(await digest(input)) !== run.input ||
 		existing(data, run.key)?.id !== run.id
@@ -284,10 +286,7 @@ export async function execute(
 	access.signal.throwIfAborted();
 	let raw: unknown;
 	try {
-		raw =
-			mode === "rules"
-				? rules(packet(run.plan))
-				: await send(input, access.signal);
+		raw = await runEngine(input, access.signal);
 	} catch {
 		return {
 			status: mode === "rules" ? "quarantined" : "unknown",

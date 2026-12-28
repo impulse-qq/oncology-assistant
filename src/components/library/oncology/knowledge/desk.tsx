@@ -26,7 +26,9 @@ export function ResearchDesk(props: DeskProps) {
 	const { t } = useTranslation("oncology");
 	const { state, library } = props;
 	const [section, choose] = useState<(typeof sections)[number]>(
-		props.modelSources?.length ? "modeling.title" : "links.tab",
+		props.modelSources?.length || props.modelTopic !== undefined
+			? "modeling.title"
+			: "links.tab",
 	);
 	const [inbox, review] = useState<"unchecked" | "unresolved">();
 	const shelf = useMemo(() => buildShelf(state, library), [state, library]);

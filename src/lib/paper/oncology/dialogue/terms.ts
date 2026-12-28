@@ -1,3 +1,4 @@
+import { completeName } from "../boundaries.ts";
 import { glossary, missingNamedTerms, searchable } from "../evidence.ts";
 import { relatedTerms } from "../related.ts";
 import {
@@ -190,6 +191,33 @@ function searchPlan(input: string, expand: boolean, scope: LexicalScope) {
 	return { ...plan, direct: [], phrases: [], raw: [] };
 }
 
+const doiPattern = /\b10\.\d{4,9}\/[a-z0-9._;()/:+-]+/gi;
+const pmidPattern = /\b(?:pmid|pubmed)[\s:#]*(\d{1,12})\b/gi;
+const barePmid = /^\d{5,12}$/;
+
+export function studyCodes(text: string): string[] {
+	const matches = text.matchAll(
+		/\b(?:nct\d{8}|[a-z]{2,}[0-9]*-\d{3,}[a-z]?)\b/gi,
+	);
+	return [...matches]
+		.filter((m) => completeName(text, m.index, m[0].length))
+		.map((m) => m[0]);
+}
+
+/** Identifiers restrict the catalog. They need not be printed in the paper. */
+export function passageQuery(topic: string) {
+	const query = topic.normalize("NFKC").trim();
+	if (barePmid.test(query)) return "";
+	return query
+		.replace(pmidPattern, " ")
+		.replace(
+			/\b(?:https?:\/\/(?:dx\.)?doi\.org\/|doi\s*:?\s*)(?=10\.\d{4,9}\/)/gi,
+			" ",
+		)
+		.replace(doiPattern, " ")
+		.trim();
+}
+
 export function terms(
 	input: string,
 	expand = true,
@@ -199,16 +227,13 @@ export function terms(
 	const query = searchable(input.trim())
 		.replace(/\b(?:(?:last|that|this) time|(?:i|we|you) mean)\b/g, " ")
 		.replace(/我(?:当时|上次|上回|以前)?(?:在)?担心/g, " ");
-	const dois = [...query.matchAll(/\b10\.\d{4,9}\/[a-z0-9._;()/:+-]+/g)].map(
-		(m) => m[0].replace(/[.;,:]+$/, ""),
+	const dois = [...query.matchAll(doiPattern)].map((m) =>
+		m[0].replace(/[.;,:]+$/, ""),
 	);
-	const pmids = /^\d{5,12}$/.test(query)
+	const pmids = barePmid.test(query)
 		? [query]
-		: [...query.matchAll(/\b(?:pmid|pubmed)[\s:#]*(\d{1,12})\b/g)].map(
-				(m) => m[1],
-			);
-	const codes =
-		query.match(/\b(?:nct\d{8}|[a-z]{2,}[0-9]*-\d{3,}[a-z]?)\b/g) ?? [];
+		: [...query.matchAll(pmidPattern)].map((m) => m[1]);
+	const codes = studyCodes(query);
 	const named = new Set(missingNamedTerms([], input).map(searchable));
 	if (named.size) for (const name of comparisonNames(input)) named.add(name);
 	for (const term of query.match(

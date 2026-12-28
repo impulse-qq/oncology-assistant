@@ -21,6 +21,7 @@ export type DeskProps = WorkProps & {
 	setService: (value: Service) => void;
 	current: () => boolean;
 	modelSources?: Source[];
+	modelTopic?: string;
 	back?: () => void;
 	resume?: (id: string, paper?: PaperRef) => void;
 	settings?: () => void;

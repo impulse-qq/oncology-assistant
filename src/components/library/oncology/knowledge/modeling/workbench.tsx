@@ -1,7 +1,7 @@
 import { ClipboardCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { type Source, sourceKey } from "@/lib/paper/oncology/dialogue/notebook";
+import { sourceKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { reviewQueue } from "@/lib/paper/oncology/knowledge/agenda";
 import { request } from "@/lib/paper/oncology/knowledge/client";
 import {
@@ -17,11 +17,12 @@ import { revise } from "@/lib/paper/oncology/knowledge/state";
 import { researchTime } from "@/lib/paper/oncology/workspace";
 import { useLinks, type ViewProps } from "../common";
 import { useRequest } from "../request";
+import { Assistant, Guidance } from "./assistant";
 import { Jobs } from "./jobs";
 import { Paths } from "./paths";
 import { CandidateCard } from "./review";
 import { type Panel, useModel } from "./shared";
-import { Start } from "./start";
+import { type ManualTask, Start } from "./start";
 
 function Attempt({ record, panel }: { record: Run; panel: Panel }) {
 	const t = useModel();
@@ -86,13 +87,17 @@ function History({
 	duplicate,
 	select,
 	start,
+	show,
+	openTab,
 }: {
 	panel: Panel;
 	initial?: "unchecked" | "unresolved";
 	picked?: ReviewTarget;
 	duplicate: boolean;
 	select: (id?: string, candidate?: string) => void;
-	start: (sources: Source[]) => void;
+	start: (task: ManualTask) => void;
+	show: (id: string, reused?: boolean) => void;
+	openTab: (tab: "assistant" | "graph" | "catalog") => void;
 }) {
 	const t = useModel(),
 		l = useLinks();
@@ -220,11 +225,25 @@ function History({
 									))}
 								</details>
 								<Attempt record={run} panel={panel} />
+								<Guidance
+									record={run}
+									panel={panel}
+									manual={start}
+									show={(id, reused) => {
+										filter(false);
+										unresolved(false);
+										search("");
+										show(id, reused);
+									}}
+									open={openTab}
+								/>
 								<div className="oa-line">
 									<Button
 										variant="outline"
 										size="sm"
-										onClick={() => start(run.plan.sources)}
+										onClick={() =>
+											start({ sources: run.plan.sources, task: "facts" })
+										}
 									>
 										{t("previous")}
 									</Button>
@@ -332,8 +351,15 @@ export function Modeling(
 		setPicked(id ? { id, candidate } : undefined);
 	}
 	const [duplicate, repeat] = useState(false);
-	const [previous, setPrevious] = useState<Source[]>();
-	const tabs = ["new", "inbox", "catalog", "graph", "jobs"] as const;
+	const [previous, setPrevious] = useState<ManualTask>();
+	const tabs = [
+		"assistant",
+		"new",
+		"inbox",
+		"catalog",
+		"graph",
+		"jobs",
+	] as const;
 	const [focus, focusJob] = useState<string>();
 	const [policy, setPolicy] = useState<{
 		owner: typeof owner;
@@ -341,8 +367,18 @@ export function Modeling(
 	}>();
 	const team = policy?.owner === owner ? policy.data : undefined;
 	const [tab, go] = useState<(typeof tabs)[number]>(
-		desk.inbox ? "inbox" : "new",
+		desk.inbox ? "inbox" : desk.modelSources?.length ? "new" : "assistant",
 	);
+	function show(id: string, prior?: boolean) {
+		select(id);
+		repeat(!!prior);
+		go("inbox");
+	}
+	function manual(task: ManualTask) {
+		setPrevious(task);
+		repeat(false);
+		go("new");
+	}
 	function loadPolicy() {
 		if (!configured(desk.service)) return;
 		setPolicy(undefined);
@@ -399,17 +435,10 @@ export function Modeling(
 					/>
 					{t("allowOcr")}
 				</label>
-				{tab === "new" && (
-					<Start
-						{...panel}
-						previous={previous}
-						show={(id, prior) => {
-							select(id);
-							repeat(!!prior);
-							go("inbox");
-						}}
-					/>
-				)}
+				<div hidden={tab !== "assistant"}>
+					<Assistant panel={panel} show={show} manual={manual} />
+				</div>
+				{tab === "new" && <Start {...panel} previous={previous} show={show} />}
 				{tab === "inbox" && (
 					<History
 						initial={picked ? undefined : desk.inbox}
@@ -420,11 +449,9 @@ export function Modeling(
 							select(id, candidate);
 							repeat(false);
 						}}
-						start={(sources) => {
-							setPrevious(sources);
-							repeat(false);
-							go("new");
-						}}
+						show={show}
+						openTab={go}
+						start={manual}
 					/>
 				)}
 				{tab === "catalog" && <Vocabulary panel={panel} />}

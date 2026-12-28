@@ -120,6 +120,15 @@ export function relevant(data: Research, sources: Source[]) {
 		.sort((a, b) => a.candidate.id.localeCompare(b.candidate.id));
 }
 
+export function studyIdentifiers(sources: Source[]) {
+	const names = new Set<string>();
+	for (const s of sources)
+		for (const m of s.quote.matchAll(/\bNCT\d{8}\b/g)) {
+			if (hasName(s.quote, m[0])) names.add(m[0]);
+		}
+	return names;
+}
+
 // Exact duplicates may have independent evidence. Use one approved
 // definition per symbol, retaining the other approvals as history.
 export function symbols(
@@ -134,11 +143,7 @@ export function symbols(
 	}));
 	const predicates: Shape[] = [...shapes];
 	const bindings: Plan["bindings"] = [];
-	const names = new Set<string>();
-	for (const s of sources)
-		for (const m of s.quote.matchAll(/\bNCT\d{8}\b/g)) {
-			if (hasName(s.quote, m[0])) names.add(m[0]);
-		}
+	const names = studyIdentifiers(sources);
 	let n = 0,
 		r = 0;
 	for (const name of names) nodes.push({ id: `E${++n}`, name, type: "Study" });

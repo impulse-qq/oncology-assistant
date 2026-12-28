@@ -31,8 +31,9 @@ import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
 import { notifyError } from "@/lib/platform/notify";
 import { access, type Panel, useModel } from "./shared";
 
+export type ManualTask = { sources: Source[]; task: Mode; engine?: "direct" };
 type Input = Panel & {
-	previous?: Source[];
+	previous?: ManualTask;
 	show: (id: string, duplicate?: boolean) => void;
 };
 
@@ -57,15 +58,17 @@ export function Start({
 	);
 	const sources =
 		(origin === "previous"
-			? previous
+			? previous?.sources
 			: origin === "here"
 				? modelSources
 				: saved.find((q) => q.id === origin)?.sources) ?? [];
 	const [selected, select] = useState<number[]>(() =>
 		sources.length <= MAX_MODEL_SOURCES ? sources.map((_, n) => n) : [],
 	);
-	const [task, mode] = useState<Mode>(previous ? "facts" : "catalog");
-	const [engine, setEngine] = useState<"rules" | "direct" | "worker">("rules");
+	const [task, mode] = useState<Mode>(previous?.task ?? "catalog");
+	const [engine, setEngine] = useState<"rules" | "direct" | "worker">(
+		previous?.engine ?? "rules",
+	);
 	const [forTeam, share] = useState(false);
 	const [consent, allow] = useState(false);
 	const [limited, setLimited] = useState<Source[]>([]);

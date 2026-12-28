@@ -772,6 +772,38 @@
 		"receipt": "Publication ID"
 	},
 	"modeling": {
+		"assistant": "Assistant",
+		"guide": {
+			"name": "Semantic modeling assistant",
+			"about": "Find local evidence and compare it with approved definitions. Draft concepts and relationships on this device, then review each proposal.",
+			"goal": "Research question, topic or study ID",
+			"example": "For example, which interventions did ST-102 evaluate?",
+			"find": "Find source passages",
+			"sample": "Browse the first {{n}} papers",
+			"previous": "Previous batch",
+			"more": "Next batch",
+			"coverage": "Batch {{batch}} · Papers checked in this batch {{scanned}} · Eligible records {{total}} · Located passages {{n}}",
+			"skipped": "PDFs without readable text · {{unreadable}}. Skipped ambiguous or truncated passages · {{skipped}}.",
+			"none": "No usable passages in this batch. Try another keyword, check the abstracts or PDFs, or browse the next batch.",
+			"terms": "Dictionary hints · {{n}} abbreviations",
+			"senses": "These are possible readings of terms in your selection. Check the wording in context. The assistant never merges them automatically.",
+			"rule": "Local rules recognize study, project and intervention codes, some abbreviation definitions and relationship phrases. Proposals and source passages are saved to this library’s review history.",
+			"start": "Model locally",
+			"manual": "Choose method and model",
+			"continue": "Extract relationships locally with approved definitions",
+			"aligned": "Available definitions or registry IDs · {{names}}",
+			"progress": "Awaiting review · {{pending}}   Held or blocked · {{held}}",
+			"change": "Change sources",
+			"next": {
+				"review": "Expand each proposal below, check the original and record your reason for approving or dismissing it.",
+				"resolve": "Conflicting definitions for {{names}}. Check your vocabulary and retain definitions that apply to these sources.",
+				"extract": "Definitions are ready. The assistant will recheck sources and propose relationships for review.",
+				"graph": "Check the sources and paths of approved relationships in the graph.",
+				"empty": "No usable definitions or relationships. Try different sources or choose a different method.",
+				"inspect": "Check this task’s status."
+			},
+			"direct": "Draft with a direct model…"
+		},
 		"title": "Modeling & review",
 		"take": "Model selected sources",
 		"select": "Choose sources",
