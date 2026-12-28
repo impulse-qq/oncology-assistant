@@ -5,7 +5,7 @@
 | 入口 | 结果 |
 | --- | --- |
 | 推送 `main` | 触发 [CI](.github/workflows/ci.yml)，包含文档、前端和原生检查 |
-| `pnpm desktop:preview`（日常默认） | 推送已提交的代码到 `build/desktop`，确认云端接收后返回运行链接。后续新提交会取消该分支尚未完成的试打包 |
+| `pnpm desktop:preview`（日常默认） | 推送已提交的代码到 `build/desktop`，确认云端接收后返回运行编号和状态。后续新提交会取消该分支尚未完成的试打包 |
 | `pnpm desktop:preview --status` | 查询当前提交的运行状态。成功后列出三个下载链接 |
 | 手动运行 `Desktop release`，保持 `publish=false` | 在指定云端分支试打包，适合重打同一提交 |
 | 在 `main` 手动选择发布，或推送匹配的 `vX.Y.Z` 标签 | 构建、验收、签发构建证明、发布并检查公开下载。仅在明确准备公开发行时使用 |
@@ -21,13 +21,13 @@ pnpm desktop:preview
 
 [试打包命令](scripts/release/desktop-preview.mjs)只推送已提交的 HEAD 到 `origin` 的 `build/desktop`，保留工作区和暂存区。它不推送标签，不改远端 `main`。如果无法快进，先核对分支差异，勿强推。同一提交已在分支顶端时复用已有运行。需要重打或产物已过期时，在下方网页入口选择 `build/desktop` 并保持发布选项关闭。
 
-命令按工作流、分支、事件和提交号核对运行记录，推送后最多查询约 20 秒。记下运行链接和提交号即可关闭终端或关机。排队或运行中只表示云端已接收，Windows 和 Linux 的编译、安装验收、校验清单生成全部在 GitHub 执行。日常试打包无需本地编译、下载或复验。
+命令按工作流、分支、事件和提交号核对运行记录，推送后最多查询约 20 秒。记下运行编号和提交号即可关闭终端或关机。排队或运行中只表示云端已接收，Windows 和 Linux 的编译、安装验收、校验清单生成全部在 GitHub 执行。日常试打包无需本地编译、下载或复验。未安装项目依赖时，可直接用 Node.js 执行 `node scripts/release/desktop-preview.mjs`。
 
 ```sh
 pnpm desktop:preview --status
 ```
 
-这条命令只查询当前 HEAD。若尚未取得运行编号，稍后重查即可。切换提交后用之前保存的链接，或执行 `gh run view <运行编号> --repo impulse-qq/oncology-assistant`。可在 [GitHub 的 Actions 通知设置](https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-github-actions-notifications)选择站内或邮件通知。
+这条命令只查询当前 HEAD，显示运行链接。若尚未取得运行编号，稍后重查即可。切换提交后可执行 `gh run view <运行编号> --repo impulse-qq/oncology-assistant`。可在 [GitHub 的 Actions 通知设置](https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-github-actions-notifications)选择站内或邮件通知。
 
 ## 从 GitHub 网页打包
 

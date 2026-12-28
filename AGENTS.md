@@ -5,7 +5,7 @@
 - 本地优先科研桌面应用：React `src/`，Tauri `src-tauri/`，核心域 crate `crates/agentero-{core,agent,remote,mcp}/`，CLI `cli/`，文档站 `docs/`（独立依赖）。`pnpm install`，`pnpm tauri dev`。用户可见的入口、数据或兼容变化才补文档。
 - Vault 的 Markdown/源文件以文件为准，论文元数据以 `.agentero/catalog.sqlite` 为准；路径统一 `joinVaultPath` 并归一分隔符。
 - 开工前 `git fetch`，落后就 `git pull --rebase`；有未提交改动先 stash 或提交，拉取后恢复，冲突逐文件解决，不丢弃用户改动；无法安全合并就停下说明。每个任务只同步一次，不 force push。
-- 桌面试打包默认异步执行。用 `pnpm desktop:preview` 把目标提交快进推送至 `build/desktop`，交付提交号、云端状态和运行链接后结束。查询用 `pnpm desktop:preview --status`。仅在明确要求跟进、下载或本机验收时继续对应步骤。正式发布另按 `RELEASING.md` 执行。
+- 桌面试打包默认异步执行。用 `pnpm desktop:preview` 把目标提交快进推送至 `build/desktop`，确认运行编号和云端状态后结束。按需用 `pnpm desktop:preview --status` 查询状态和链接。仅在明确要求跟进、下载或本机验收时继续对应步骤。正式发布另按 `RELEASING.md` 执行。
 
 ## 架构规范
 

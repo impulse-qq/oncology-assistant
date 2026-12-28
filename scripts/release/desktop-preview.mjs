@@ -45,8 +45,9 @@ function lookup(sha, timeout, pushOnly = false) {
 	);
 }
 
-function report(run) {
-	console.log(`#${run.id} · ${run.conclusion ?? run.status} · ${run.html_url}`);
+function report(run, showLinks = false) {
+	const status = `#${run.id} · ${run.conclusion ?? run.status}`;
+	console.log(showLinks ? `${status} · ${run.html_url}` : status);
 	if (run.status !== "completed") return;
 	if (run.conclusion === "success") {
 		const { artifacts } = api(`runs/${run.id}/artifacts`);
@@ -54,6 +55,7 @@ function report(run) {
 			artifacts.filter((a) => !a.expired).map((a) => [a.name, a.id]),
 		);
 		if (downloads.every((name) => available.has(name))) {
+			if (!showLinks) return;
 			for (const name of downloads) {
 				console.log(
 					`${name} · ${run.html_url}/artifacts/${available.get(name)}`,
@@ -78,7 +80,7 @@ async function main() {
 	if (args[0] === "--status") {
 		const previous = lookup(sha);
 		if (!previous) throw new Error(`此提交暂无试打包记录。\n${dashboard}`);
-		return report(previous);
+		return report(previous, true);
 	}
 	const origin = command("git", [
 		"remote",
@@ -114,9 +116,7 @@ async function main() {
 		return report(previous);
 	}
 
-	console.log(
-		`云端已收到提交。稍后可用 pnpm desktop:preview --status 查询。\n${dashboard}`,
-	);
+	console.log("云端已收到提交。稍后可用 pnpm desktop:preview --status 查询。");
 	const deadline = Date.now() + 20_000;
 	while (Date.now() < deadline) {
 		let run;
