@@ -6,11 +6,11 @@
 
 ## 安装与首次打开
 
-本手册按 **0.2.1** 编写。下载前查看发布标签或试用构建的提交号，安装后在 **设置 → 关于** 核对。需要团队功能时，请确认工作台有 **研究档案**。使用 **0.1.5** 时，从侧栏进入肿瘤学工作台。该版可完成阅读演练，尚无知识库对话、研究档案和新版备份。
+从 [v0.2.1 下载页](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.1) 选择一个桌面安装包，按[安装包校验步骤](DEPLOYMENT.md)核对同版 [SHA256SUMS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/SHA256SUMS)。升级前先导出完整工作台 JSON，退出应用后备份整个知识库。
 
-**试用 0.2.1**　按[试用构建下载与校验步骤](DEPLOYMENT.md)取同一次运行的桌面包和校验清单。不同构建可能使用相同版本号，请保留提交号。
+直接点发布说明里的 Windows 下载标题或 Linux 表格中的链接，无需登录。**Assets** 加载失败时，也可从[仓库首页](https://github.com/impulse-qq/oncology-assistant#readme)下载。标有 **Source code** 的压缩包供开发使用。
 
-**获取公开版**　打开 [Oncology Assistant 最新下载页](https://github.com/impulse-qq/oncology-assistant/releases/latest)，直接点正文里的 Windows 下载标题或 Linux 表格中的链接。按系统只下载一个安装文件。下方 **Assets** 加载失败时，也可从[仓库首页](https://github.com/impulse-qq/oncology-assistant#readme)下载。标有 **Source code** 的压缩包供开发使用。
+安装后在 **设置 → 关于** 核对 0.2.1。打开本地知识库后，侧栏应有 **知识库对话** 和 **研究档案**。旧试用构建可能使用同一版本号，请按各自的校验清单区分。
 
 ### Windows 64 位（Intel / AMD）
 

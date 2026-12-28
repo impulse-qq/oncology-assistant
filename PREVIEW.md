@@ -4,7 +4,7 @@
 
 ## 怎样核对版本和安装文件
 
-下表列出 **0.2.1 的预期文件名**。可下载的版本和校验清单以 [GitHub Releases](https://github.com/impulse-qq/oncology-assistant/releases) 为准。试用构建请从同一次 [Desktop release](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml) 取安装包和校验清单。记录完整提交号，安装后在 **设置 → 关于** 核对版本。已发布的 0.1.5 还没有知识库对话和研究档案。
+[v0.2.1 桌面预览版](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.1) 提供下表中的四种安装包和 [SHA256SUMS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/SHA256SUMS)。选择一个文件，按[部署指南](DEPLOYMENT.md)校验。安装后在 **设置 → 关于** 核对版本。
 
 | 使用环境 | 打开方式 |
 | --- | --- |
@@ -17,13 +17,11 @@ Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次�
 
 ## 版本变化
 
-### 研究档案开发预览
+### 0.2.1
 
-在 0.2.1 的基础上加入逐处词义、研究关联、候选审核、疑问跟踪和单条核查单。按左侧是否显示 **研究档案** 识别。旧试用构建可能也显示 0.2.1，下载时请核对提交和菜单。模型、团队服务、图数据库和实验组件分别选用，桌面离线操作无需部署它们。
+本版包含 **知识库对话** 和 **研究档案**。可逐处核对词义，记录研究关联、审核候选、跟踪疑问和导出单条核查单。模型、团队服务、图数据库和实验组件均可单独选用。旧试用包也可能显示 0.2.1，请使用对应构建的校验清单。
 
 产生研究档案后完整备份格式为 v3。先保留完整 JSON 和知识库文件副本。给旧包导出的兼容副本不带研究档案，恢复到当前库会清除个人档案。团队服务须独立备份和核对撤回。
-
-### 0.2.1
 
 - 打开本地知识库后默认进入肿瘤学工作台。点 **知识库对话**，用自己记得的词找回笔记、摘录或已存疑问。也可以从空白 Agent 对话中标有「在本机查笔记和论文」的入口进入。
 - 忘了篇名时，可以分批查 PDF，或按原词另查笔记文件和文字批注。选定论文后，回到原页核查，再按疑问日期查后来入库的论文。这里用的是入库日，和发表日分开。
@@ -76,6 +74,14 @@ Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次�
 每个工作台最多保留 50 个检索主题、10,000 条题录、5,000 条疑问，序列化内容合计上限 48 MiB。导入文件上限为 64 MiB。接近上限时请导出备份，另建知识库存放新资料。
 
 ## 0.2.1 验证范围
+
+### 公开发布
+
+[标签 v0.2.1](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.1) 对应[提交 294f13238](https://github.com/impulse-qq/oncology-assistant/commit/294f13238a89d53ff084e265a5b7c00005bfba38)。[发布流水线](https://github.com/impulse-qq/oncology-assistant/actions/runs/52203728884) 在 Windows Server 2025 验证默认安装、开始菜单启动、卸载和中文路径重装，在 Ubuntu 24.04 安装并打开 Debian 包。三种 Linux 格式已核对共享文件。Windows 10 和 11 个人电脑上的跨版本升级仍待验证。
+
+发布流程为四个安装包生成 [GitHub 构建证明](https://github.com/impulse-qq/oncology-assistant/attestations)。公开下载检查从未登录的 [Latest 入口](https://github.com/impulse-qq/oncology-assistant/releases/latest) 打开发布页，下载四个安装包并与同次构建的校验清单逐个比对。此版本没有 Windows Authenticode 签名。
+
+### 本机与试用构建
 
 Linux 本地构建的 **设置 → 关于** 显示 0.2.1。在断网的独立测试目录添加演练 PDF，取消论文勾选，用「蓝夹子」找回阅读笔记，搜索 `READ-204` 到达第 2 页。保存疑问并关闭论文标签，重启后搜索下一步里的「铅笔」，从已选原文重新打开并定位到第 2 页。未配置模型。
 

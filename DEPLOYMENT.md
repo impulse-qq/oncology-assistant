@@ -13,9 +13,9 @@
 
 ## 选择安装包
 
-- **公开下载**　到 [GitHub Releases](https://github.com/impulse-qq/oncology-assistant/releases) 看标签、说明和附件。历史版本 v0.1.5 缺少知识库对话和研究档案。要试用这两个功能，选带 **研究档案** 的构建。
+- **公开下载**　打开 [v0.2.1 发布页](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.1)，下载一个适合本机的安装包和 [SHA256SUMS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/SHA256SUMS)，放进同一个新目录。无需登录 GitHub。这个版本包含知识库对话和研究档案。
 - **试用构建**　登录 GitHub，打开维护者提供的 [Desktop release 运行记录](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml)。核对分支、提交号和运行结果。下载本平台的 `installers-windows-x64` 或 `installers-linux-x64`，再取同次的 `release-metadata`。先解压 ZIP，从中选择一个安装包和 `SHA256SUMS` 放入新目录。运行产物保留 7 天。[下载权限与步骤](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
-- **版本识别**　在 **设置 → 关于** 核对桌面版本。不同试用构建可能同为 0.2.1，请保留提交号和校验清单。**只构建**不会更新 Releases，`RELEASE.md` 是拟发布文案，其中的版本下载地址要到正式发布后才能使用。
+- **版本识别**　在 **设置 → 关于** 核对桌面版本。先前的试用包也可能显示 0.2.1。公开发布会重新构建，即使提交相同，也请分别保留每次构建的安装包和校验清单。
 
 | 环境 | 选一个文件 | 运行条件 |
 | --- | --- | --- |

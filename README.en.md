@@ -1,20 +1,20 @@
 # Oncology Assistant
 
-**Source preview 0.2.1** adds **Library chat** and the **Research desk**. Find a paper by a phrase in your notes, check the meaning of a term in context, trace a relationship to its source and return to a saved question when new evidence arrives.
+**Desktop preview v0.2.1** adds **Library chat** and the **Research desk**. Find a paper by a phrase in your notes, check the meaning of a term in context, trace a relationship to its source and return to a saved question when new evidence arrives.
 
-[Installation and deployment (Chinese)](DEPLOYMENT.md) · [Desktop builds](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
+[Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.1 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.1) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
 
-The **v0.1.5** downloads below predate both features. For a trial build, sign in to GitHub and choose a successful **Desktop release** run for the requested commit. Download the installer artifact for your platform and `release-metadata` from the same run. Extract the ZIP files and compare the installer’s SHA-256 with `SHA256SUMS`. Artifacts expire after seven days. Check **Settings → About** and look for **Research desk** in the sidebar.
+Choose one installer for your system. Public downloads require no GitHub account. Compare the file’s SHA-256 with the v0.2.1 checksums below before installing. Before upgrading, export a full workspace backup, close the app and copy the entire vault.
 
-## [Download for Windows x64 (v0.1.5 · .exe · 407.4 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant_0.1.5_x64-setup.exe)
+## [Download for Windows x64 (v0.2.1 · .exe · 407.6 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/Oncology-Assistant_0.2.1_x64-setup.exe)
 
 Double-click the installer, choose English or Simplified Chinese and open **Oncology Assistant** from the Start menu. The installer includes the offline WebView2 installer. This preview has no Windows code signature, so Windows may show an unknown publisher warning.
 
-**Linux x86-64 (v0.1.5)**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant_0.1.5_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant-0.1.5-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/oncology-assistant-bin-0.1.5-1-x86_64.pkg.tar.zst)
+**Linux x86-64 (v0.2.1)**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/Oncology-Assistant_0.2.1_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/Oncology-Assistant-0.2.1-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/oncology-assistant-bin-0.2.1-1-x86_64.pkg.tar.zst)
 
-[Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.1.5 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/SHA256SUMS) · [简体中文](README.md)
+[Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.2.1 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/SHA256SUMS) · [简体中文](README.md)
 
-A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. Opening a local vault in 0.2.1 takes you to the **Oncology workspace**. In v0.1.5, open it from the sidebar. You can track PubMed searches, annotate local PDFs, pin quotations, compare notes and abstracts, revisit evidence and export your work. Always verify the source. This preview is for research and study.
+A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. Opening a local vault takes you to the **Oncology workspace**. You can track PubMed searches, annotate local PDFs, pin quotations, compare notes and abstracts, revisit evidence and export your work. Always verify the source. This preview is for research and study.
 
 The desktop preview uses its own application identifier, preferences and local workspace database. For a first run, choose a new vault. Go to **Library → Add practice PDF**, queue and select the example, search for `READ-204` under **Evidence**, then save the matching sentence and open page 2 from the saved entry. Reading, local search, notes and reviews work offline. No terminal or separately installed Agent is required.
 
