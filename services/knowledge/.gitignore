@@ -1,6 +1,11 @@
 __pycache__/
 .venv/
 .venv-lab/
+.worker/
+pgpass
+.pgpass
+pg_service.conf
+.pg_service.conf
 .ruff_cache/
 *.pem
 .env

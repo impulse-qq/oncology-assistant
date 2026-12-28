@@ -1,50 +1,35 @@
 # 独立知识服务
 
+**[首次部署、接入和恢复](DEPLOYMENT.md)** · [签名发布](#签名发布) · [启用图数据库](#启用图数据库) · [团队抽取](#可选的受控抽取与专家审核)
+
 桌面端的「研究档案」默认在本机工作。可以单独导入 [公开试验目录样例](examples/public-trials.sample.json)，或连接这个服务获取签名目录、按需分享公开编号、补查团队记录。Python、PostgreSQL 和图扩展都在服务器运行。桌面安装包无需这些依赖。
 
 ## 先试本机目录
 
 在「研究档案 → 公共目录」选择样例文件，核对范围和来源后启用。2026-12-27 UTC 快照取自 [ClinicalTrials.gov API v2](https://clinicaltrials.gov/data-api/api) 和 [PubMed](https://pubmed.ncbi.nlm.nih.gov/)。两组检索条件分别为 Breast Cancer、Lung Cancer，筛选已完成、干预性、含 III 期、入组至少 500 人、2015 至 2024 年完成的试验。文件内部有完整查询地址，包含 210 项试验、92 个简称、833 条登记引用和 658 条范围内的 PubMed 索引。没有摘要、论文正文或读者记录。此样例只供验证功能，不能据此断言检索完整、分析人群相同或某药有效。发布方应核实来源、授权、覆盖范围、更新时间和撤销方式。
 
-SHA-256 `af4c8574a85508f40bd9821c0c50460aaf05bd0b1656f9604e5693e6d814695e`。将 PMID 25779558 与 28750133 加到同一文库，从一篇补查另一篇。应看到 NCT00667251 的联系。两篇论文的分析人群仍需分别核对。
+上述仓库文件的 SHA-256 为 `af4c8574a85508f40bd9821c0c50460aaf05bd0b1656f9604e5693e6d814695e`。校验时请下载原始文件，重新排版或从源数据重建会改变字节摘要。将 PMID 25779558 与 28750133 加到同一文库，从一篇补查另一篇。应看到 NCT00667251 的联系。两篇论文的分析人群仍需分别核对。
 
 ## 服务部署
 
-以下命令在 `services/knowledge` 运行，独立源码包解压后可在包含本说明和 `requirements.txt` 的目录运行。已用 Python 3.12 和 PostgreSQL 18 验证。为本服务准备独立数据库和两个不同的登录角色。离线管理账号负责迁移、授权、发布、投影。API 角色 `oa_runtime` 应无超级用户、建库、建角色、继承管理账号或绕过行安全的权限，不能拥有业务表。由管理员在数据库主机创建并通过受保护的凭据文件配置连接，按环境设置 TLS 和访问规则。下例以 libpq 的 `service` 配置名代替密码。
+按[部署与恢复手册](DEPLOYMENT.md)准备 Linux 主机、Python 3.12 和独立的 PostgreSQL 18 数据库。手册覆盖创建角色、libpq 连接文件、迁移、个人令牌、启动、systemd、HTTPS 代理、故障检查和恢复演练。以下命令从 `services/knowledge` 运行。独立源码包解压后进入包含本说明和 `requirements.txt` 的目录。
 
-```sql
-CREATE ROLE oa_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
-```
+| 进程或操作 | 连接与权限 | 何时需要 |
+| --- | --- | --- |
+| `knowledge.admin` | `service=oa_admin`，拥有业务表 | 初始化、授权、目录签名、审核政策和清理 |
+| `knowledge.api:app` | `service=oa_runtime`，受限登录 | 目录和团队查询。示例根地址为 `http://127.0.0.1:18765` |
+| `knowledge.admin project` | `service=oa_projector`，DBA 专用维护连接 | 仅重建 AGE 图投影时使用 |
+| `knowledge.worker` | `service=oa_worker`，按文库授权 | 仅启用团队抽取后使用 |
+
+默认用普通表。先让 API 以受限账号运行并完成[共享验收](DEPLOYMENT.md#4-启动并验收-api)，再按任务选择下方模块。管理员、API 和执行进程分别配置 `PGSERVICEFILE` 与 `PGPASSFILE`。命令中 `LIBRARY` 代表管理命令返回的文库 UUID。下文的 `python` 指已激活相应虚拟环境中的解释器。外部连接只用可信 HTTPS。
 
 ```sh
-python3.12 -m venv .venv
+# 在管理终端准备基础环境，后续管理命令沿用
 . .venv/bin/activate
-python -m pip install -r requirements.txt
-umask 077
-export OA_DATABASE_URL="service=oa_admin"
-python -m knowledge.admin init --runtime oa_runtime
-python -m knowledge.admin create-library
+export OA_DATABASE_URL='service=oa_admin'
 ```
 
-记录返回的文库 UUID，在管理终端设置 `LIBRARY`。每人分别发放访问令牌，命令只输出一次。用安全渠道交付，避免将输出写入构建日志。数据库保存摘要。撤销后该账号后续请求被拒，已经共享的关系仍需另行撤回。
-
-```sh
-python -m knowledge.admin grant "$LIBRARY" reader
-python -m knowledge.admin grant "$LIBRARY" contributor
-python -m knowledge.admin grant "$LIBRARY" expert
-# 需要撤销访问时
-python -m knowledge.admin revoke "$LIBRARY" "$ACTOR"
-```
-
-另开受限的运行终端。只给 API 进程提供运行账号凭据。
-
-```sh
-. .venv/bin/activate
-export OA_DATABASE_URL="service=oa_runtime"
-python -m uvicorn knowledge.api:app --host 127.0.0.1 --port 8765 --no-access-log
-```
-
-`GET /healthz` 检查服务与表连接，`graph` 显示配置。仅在本机使用回环 HTTP。跨设备时在前面部署有可信证书的 HTTPS 反向代理，限制来源、请求速率和请求大小，避免记录令牌、请求正文、响应、完整查询和数据库参数。API 只接收有长度的 JSON，正文上限 256 KiB。桌面端输入服务根地址，不带 `/v1`、账号、查询参数或片段。服务禁用时本机仍可阅读、核对和补查。
+部署时可对照 [API 入口](knowledge/api.py)、[角色与迁移](knowledge/admin.py)、[查询及其权限](knowledge/links.py)和[抽取任务](knowledge/extractions.py)。
 
 ## 从公开导出文件重建目录
 
@@ -69,17 +54,20 @@ python -m knowledge.build_catalog --day "$(date -u +%F)" \
 
 ## 签名发布
 
-管理员准备 4 MiB 以内的 UTF-8 文件，采用样例结构。正式包使用 `trial-directory/v1`，新内容单独升版。保管好签名私钥，放在 API 主机和版本库以外。发布到这个服务的目录对所有访问者公开，严禁包含私人资料。
+管理员在独立的管理终端准备 4 MiB 以内的 UTF-8 文件，采用样例结构。正式包使用 `trial-directory/v1`，新内容单独升版。保管好签名私钥，放在 API 主机和版本库以外。发布到这个服务的目录对所有访问者公开，严禁包含私人资料。以下只在还没有发布记录的练习库运行。样例即使验签成功也只能用来练习，无法触发正式目录的后续报告提醒。正式发布请换成经审核的正式文件和独立密钥。
 
 ```sh
 umask 077
+# 第一次演练创建新目录。密钥另行保管，下次发布直接使用原密钥
+keydir=$(mktemp -d)
+KEY="$keydir/practice-only.pem"
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$KEY"
 python -m knowledge.admin publish examples/public-trials.sample.json \
   --key "$KEY" --release 1 --scope "210 trials, two query cohorts" \
   --license-note "Evaluation sample. Check original sources."
 ```
 
-密钥只需生成一次，`KEY` 指向一个新的文件。通过独立可信渠道将 `public_key` 交给读者。`GET /v1/catalogs/current` 返回目录原文、清单和签名。客户端验签并核对字节摘要、计数、日期和版本。下次发布可加 `--revoke 旧摘要`，撤销列表累计。停用当前目录不会清空本机已观察到的版本和撤销记录。离线期间无法获知新的撤销。新设备需管理员确认当前版本。密钥更换后在桌面重新输入新公钥。
+私钥是未加密的 PEM 文件，在清理临时目录前按保管流程妥善转存或结束演练。不要覆盖已有私钥。通过独立可信渠道将 `public_key` 交给读者。`GET /v1/catalogs/current` 返回目录原文、清单和签名。客户端验签并核对字节摘要、计数、日期和版本。下次发布可加 `--revoke 旧摘要`，撤销列表累计。停用当前目录不会清空本机已观察到的版本和撤销记录。离线期间无法获知新的撤销。新设备需管理员确认当前版本。密钥更换后在桌面重新输入新公钥。
 
 ## 共享、查询和撤回
 
@@ -91,13 +79,28 @@ python -m knowledge.admin publish examples/public-trials.sample.json \
 
 ## 启用图数据库
 
-默认用 PostgreSQL 自连接。这类两步查询也可走 [Apache AGE](https://age.apache.org/download/)，使用与数据库大版本匹配的扩展，测试组合为 PG 18 与 AGE 1.7.0。参照[扩展初始化步骤](https://age.apache.org/age-manual/master/intro/setup.html)安装并在专用数据库执行 `CREATE EXTENSION age`。确保运行会话加载 AGE，测试环境在数据库端配置 `session_preload_libraries = 'age'`。重连后在受信管理员终端运行投影，用 `OA_GRAPH=age` 重启 API。
+默认用 PostgreSQL 自连接。需要另一种两跳查询时，在**现有专用知识数据库**加装 [Apache AGE](https://age.apache.org/download/)，按[扩展说明](https://age.apache.org/age-manual/master/intro/setup.html)选择与 PostgreSQL 大版本匹配的构建。验证组合为 PostgreSQL 18.7 和 AGE 1.7.0。模型任务和签名目录不依赖图。
 
-```sh
-python -m knowledge.admin project "$LIBRARY" --runtime oa_runtime
+1. DBA 核对目标数据库、扩展文件来源和当前 `session_preload_libraries`。下面的 `ALTER DATABASE` 适用于原配置为空的专用库，已有其他预加载项时合并保留。重连后检查版本和配置。
+2. `project` 会显式执行 [`LOAD 'age'`](https://www.postgresql.org/docs/18/sql-load.html)，重建图并授权。标准安装下需要有权加载该库的 PostgreSQL 超级用户。**仅由 DBA 在受保护的维护环境使用经审核的同版代码执行。** `oa_projector` 是 DBA 专用 libpq 服务名。不要给 `oa_admin`、`oa_runtime` 或 `oa_worker` 提权。不能提供这种维护条件时保留 `OA_GRAPH=sql`。
+3. 选取有两篇报告的测试文库，记录普通表查询返回的 `snapshot`、`items` 和路径。创建投影后核对输出 `seq` 等于文库的 `head`，`edges` 等于当前文库未撤回的关系数。在 API 环境设置 `OA_GRAPH=age` 并重启。按同一版本、起点和分页再次查询，确认 `backend` 和路径。`/healthz` 只返回配置值。
+
+```sql
+-- DBA 在 oa_knowledge 上首次安装
+SELECT current_database(),current_user;
+SHOW session_preload_libraries;
+CREATE EXTENSION age;
+ALTER DATABASE oa_knowledge SET session_preload_libraries = 'age';
 ```
 
-投影对单个文库加写锁，在同一事务重建并逐边核对版本和端点。非空投影会在提交前更新图表的查询统计信息。全量重建适合试点规模。启用图前可在本机按相同游标核对两种查询的路径、分页和耗时。本版只做同一研究下的两跳补查，普通表已有双向索引，启用图不保证提速。每次关系变化后可再执行，未重建期间 `sql_lag` 表示直接查表。查询只使用固定模板，返回前重新按普通表的库、状态、角色和版本校验。`sql_fallback` 表示图查询不可用。即使有行安全，AGE 内部表也只应授权给受信进程。停用时去掉 `OA_GRAPH` 并重启 API 即可。禁止将图当作备份恢复来源。
+```sh
+# DBA 维护终端，用单独的凭据配置，不写入常驻进程的环境
+psql -X 'service=oa_projector' -c "SELECT current_database(),extversion FROM pg_extension WHERE extname='age'"
+psql -X 'service=oa_projector' -c 'SHOW session_preload_libraries'
+OA_DATABASE_URL='service=oa_projector' .venv/bin/python -m knowledge.admin project "$LIBRARY" --runtime oa_runtime
+```
+
+投影对单个文库加写锁，在同一事务重建并逐边核对版本和端点。非空投影会在提交前更新图表的查询统计信息。全量重建适合试点规模。启用图前可在本机按相同游标核对两种查询的路径、分页和耗时。本版只做同一研究下的两跳补查，普通表已有双向索引，启用图不保证提速。每次关系变化后可再执行，未重建期间 `sql_lag` 表示直接查表。全新空库的 `head=0` 也会走普通表。查询只使用固定模板，返回前重新按普通表的库、状态、角色和版本校验。`sql_fallback` 表示图查询不可用。即使有行安全，AGE 内部表也只应授权给受信进程。停用时去掉 `OA_GRAPH` 并重启 API 即可。禁止将图当作备份恢复来源。
 
 ## 可选的受控抽取与专家审核
 
@@ -109,7 +112,11 @@ python -m knowledge.admin project "$LIBRARY" --runtime oa_runtime
 
 ```sql
 CREATE ROLE oa_worker LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+GRANT CONNECT ON DATABASE oa_knowledge TO oa_worker;
+\password oa_worker
 ```
+
+为 `oa_worker` 单独准备服务文件和密码文件。**只在首次授权或确实需要重置政策时执行 `ai enable`**。即使授权已经开启，再运行也会清除任务内容。日常重启直接启动进程。
 
 ```sh
 # 管理终端
@@ -127,16 +134,21 @@ export OA_AI_MODEL="$MODEL_ID"
 export OA_AI_RETENTION_NOTE="$APPROVED_PROVIDER_NOTICE"
 ```
 
-API 仍以上述 `oa_runtime` 账号启动，不需要模型凭据。单独准备执行环境。执行进程只需要访问数据库和批准的模型地址。避免让数据库、检查点、密钥或应用日志出现在公共目录，限制出站地址。可用 `--once` 试跑一个排队步骤。
+API 仍以上述 `oa_runtime` 账号启动，不需要模型凭据。先将这三项变量写入两个进程各自的运行配置，重启 API。单独准备执行环境。执行进程只需要访问数据库和批准的模型地址。避免让数据库、检查点、密钥或应用日志出现在公共目录，限制出站地址。请先用空的练习库验证账号。`--once` 会处理现有任务，可能立刻发出一次模型请求。下方 `PRIVATE_DIR` 指预先创建的私有目录，`MODEL_SECRET_PATH` 是执行进程专用凭据文件的绝对路径。
 
 ```sh
-python3.12 -m venv .worker
-. .worker/bin/activate
-python -m pip install -r requirements-worker.txt
 umask 077
+# 部署账号准备环境
+python3.12 -m venv .worker
+.worker/bin/python -m pip install -r requirements-worker.txt
+.worker/bin/python -m pip check
+
+# 另开执行终端，先设置三项模型政策变量和实际路径
+export PGSERVICEFILE=/etc/oa-knowledge/worker/pg_service.conf
+export PGPASSFILE=/etc/oa-knowledge/worker/pgpass
 export OA_DATABASE_URL="service=oa_worker"
 export OA_AI_KEY_FILE="$MODEL_SECRET_PATH"
-python -m knowledge.worker "$LIBRARY" --checkpoints "$PRIVATE_DIR/review.sqlite"
+.worker/bin/python -m knowledge.worker "$LIBRARY" --checkpoints "$PRIVATE_DIR/$LIBRARY.sqlite"
 ```
 
 `OA_AI_KEY_FILE` 只给执行进程，文件内容是模型令牌，回环测试模型无需令牌时可省略。不要开启请求正文记录、外部跟踪、模型缓存或自动重试。每个文库用一个受保护的检查点文件。检查点仅用于 [LangGraph 审核中断与恢复](https://docs.langchain.com/oss/python/langgraph/interrupts)，内容只含文库、任务和版本指针及框架元数据。数据库负责记账。模型发送独立于可重放节点。若检查点缺失，待终审记录可从 PostgreSQL 重建审核步骤。数据库恢复需先核对服务商账单与已发送事件，避免重复调用。
@@ -150,8 +162,13 @@ python -m knowledge.worker "$LIBRARY" --checkpoints "$PRIVATE_DIR/review.sqlite"
 5. `POST /{job}/stop` 停止并清除服务内的片段、候选和意见，保留任务号、摘要、调用标记、事件及时间。先到的停止请求会阻止后到的同编号提交。已发给模型的内容无法收回，读者已保存的本机副本与备份按各自策略管理。任务自提交起 24 小时后停止提供正文。执行进程会清理到期行，停机期间由管理员在受信环境执行下列清理。管理员还可撤销成员或移除执行账号。撤销提交者时清理其任务，撤销专家时清理尚未完成终审的相关任务。
 
 ```sh
-# 管理终端，按需执行
+# 管理终端，仅清理到期任务
 python -m knowledge.admin purge-expired
+```
+
+只有明确终止抽取并允许清除该文库已有任务内容时，才执行以下两步。停机维护可直接停止执行进程。
+
+```sh
 python -m knowledge.admin ai "$LIBRARY" disable
 python -m knowledge.admin worker "$LIBRARY" oa_worker --remove
 ```
