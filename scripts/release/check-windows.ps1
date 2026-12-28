@@ -40,8 +40,12 @@ function Assert-UpstreamUnchanged {
 }
 if (Test-Path -LiteralPath $scheme) { throw "Expected a fresh user profile" }
 
+Write-Host "Installing $Installer into $root"
 $setup = Start-Process -FilePath $Installer -ArgumentList $arguments -PassThru
-if (!$setup.WaitForExit(300000) -or $setup.ExitCode -ne 0) {
+if (!$setup.WaitForExit(300000)) {
+    throw "NSIS installation timed out in $root"
+}
+if ($setup.ExitCode -ne 0) {
     throw "NSIS did not complete successfully ($($setup.ExitCode))"
 }
 if (!(Test-Path $app) -or !(Test-Path $uninstall)) { throw "Incomplete NSIS installation in $root" }
@@ -167,9 +171,10 @@ try {
     }
 }
 $hash = (Get-FileHash -LiteralPath $settings).Hash
+Write-Host "Uninstalling from $root"
 $remove = Start-Process -FilePath $uninstall -ArgumentList '/S' -Wait -PassThru
 if ($remove.ExitCode -ne 0 -or (Test-Path $app) -or (Test-Path $entry[0].FullName)) {
-    throw 'Uninstall failed to remove the desktop or its shortcut'
+    throw "Uninstall failed (exit $($remove.ExitCode), app present: $(Test-Path $app), shortcut present: $(Test-Path $entry[0].FullName))"
 }
 if (Test-Path -LiteralPath $scheme) { throw 'Uninstall left the application URL handler behind' }
 if ((Get-FileHash -LiteralPath $settings).Hash -ne $hash) { throw 'Uninstall modified user settings' }
