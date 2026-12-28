@@ -10,6 +10,7 @@
 		"clean": "node scripts/clean-build-artifacts.mjs",
 		"preview": "vite preview",
 		"desktop:preview": "node scripts/release/desktop-preview.mjs",
+		"desktop:prepare": "pnpm dictionary:stage && pnpm pdfium:stage && pnpm ocr:stage && pnpm adapters:stage && pnpm build",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit",
 		"ios:doctor": "bash scripts/ios-dev.sh --check",

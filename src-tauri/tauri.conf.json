@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "pnpm cli:bundle && pnpm dictionary:stage && pnpm pdfium:stage && pnpm ocr:stage && pnpm adapters:stage && pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm cli:bundle:release && pnpm dictionary:stage && pnpm pdfium:stage && pnpm ocr:stage && pnpm adapters:stage && pnpm build",
+    "beforeBuildCommand": "pnpm cli:bundle:release && pnpm desktop:prepare",
     "frontendDist": "../dist"
   },
   "app": {

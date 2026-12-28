@@ -5,6 +5,7 @@
  * Usage:
  *   node scripts/prepare-bundled-cli.mjs           # debug (default)
  *   node scripts/prepare-bundled-cli.mjs --release
+ *   node scripts/prepare-bundled-cli.mjs --release --stage-only  # after a joint Cargo build
  */
 import { execFileSync, execSync } from "node:child_process";
 import fs from "node:fs";
@@ -53,14 +54,14 @@ const dest = path.join(
 );
 
 const profile = release ? "release" : "debug";
-console.log(
-	`[prepare-bundled-cli] cargo build -p agentero-cli${release ? " --release" : ""}`,
-);
 const cross = triple !== host;
-const args = ["build", "--locked", "-p", "agentero-cli"];
-if (release) args.push("--release");
-if (cross) args.push("--target", triple);
-execFileSync("cargo", args, { cwd: root, stdio: "inherit" });
+if (!process.argv.includes("--stage-only")) {
+	const args = ["build", "--locked", "-p", "agentero-cli"];
+	if (release) args.push("--release");
+	if (cross) args.push("--target", triple);
+	console.log(`[prepare-bundled-cli] cargo ${args.join(" ")}`);
+	execFileSync("cargo", args, { cwd: root, stdio: "inherit" });
+}
 const targetDir = process.env.CARGO_TARGET_DIR || path.join(root, "target");
 const src = path.resolve(
 	root,

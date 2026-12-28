@@ -1,0 +1,6 @@
+{
+	"build": {
+		"beforeBuildCommand": "pnpm desktop:prepare",
+		"beforeBundleCommand": "node scripts/prepare-bundled-cli.mjs --release --stage-only"
+	}
+}

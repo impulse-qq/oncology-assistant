@@ -99,6 +99,8 @@ run='<本次 Desktop release 运行编号>'
 
 [桌面验收脚本](scripts/release/check-desktop.mjs)让已安装的桌面程序和内部助手各自用新的缓存目录解析两份随包 PDF，检查普通页与扫描页中的 `READ-204`、扫描页中文和识别索引、词典、语言文件散列及第三方声明。内部助手另测导入、回查与抽取。[Linux 包比对](scripts/verify-linux-preview.sh)解出三份包，除类型标记和便携运行时许可外，要求所有共享文件相同。
 
+Windows 云端构建用一次 Cargo 调用编译桌面程序和内部助手，共享依赖的编译结果。Tauri 在打包前通过 `beforeBundleCommand` 把独立的 `agentero-cli.exe` 放入资源目录。OCR 语言文件按清单缓存，每次构建都核对 SHA-256。`build/desktop` 的 NSIS 试用包用 zlib 加快压缩，体积可能略大。正式发布沿用 LZMA，两个流程均包含离线 WebView2。
+
 [Windows 验收脚本](scripts/release/check-windows.ps1)通过系统自带的 UI Automation 点击欢迎页按钮，确认页面标题和语言设置。每次卸载都要移除应用链接和快捷方式，保持设置文件的散列、原版 Agentero 的链接和文件夹菜单注册不变。`build/desktop` 试打包时会额外保存一张空配置下的应用窗口截图，方便检查中文显示。
 
 重装目录和测试缓存路径都包含中文及空格。OCR 引擎通过 C 运行库读取语言文件。两个可执行程序共用[应用清单](resources/packaging/windows-app.manifest)，让原生库按 UTF-8 处理文件名。[微软说明](https://learn.microsoft.com/zh-cn/windows/apps/design/globalizing/use-utf8-code-page)列出了支持此设置的系统版本。

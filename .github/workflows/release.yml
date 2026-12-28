@@ -73,10 +73,20 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/desktop-toolchain
+      - name: Cache OCR language files verified by ocr:stage
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: src-tauri/tessdata/*.traineddata
+          key: desktop-ocr-${{ runner.os }}-${{ hashFiles('resources/packaging/tessdata.json') }}
       - name: Build offline NSIS installer
         run: |
           ./scripts/release/enter-msvc.ps1
-          pnpm tauri build --ci --bundles nsis -- --locked
+          $config = @('--config', 'scripts/release/windows-build.json')
+          if ($env:GITHUB_REF -eq 'refs/heads/build/desktop') {
+            $config += @('--config', 'scripts/release/windows-preview.json')
+          }
+          # Share one Cargo build. The beforeBundleCommand hook stages the CLI for NSIS.
+          pnpm tauri build --ci --bundles nsis @config -- --locked --package agentero --package agentero-cli
       - name: Collect only the installer
         run: |
           $packages = @(Get-ChildItem target/release/bundle/nsis -File -Filter '*-setup.exe')
