@@ -19,6 +19,7 @@ import { useLinks, type ViewProps } from "../common";
 import { useRequest } from "../request";
 import { Assistant, Guidance } from "./assistant";
 import { Jobs } from "./jobs";
+import { OntologyExport } from "./ontology";
 import { Paths } from "./paths";
 import { CandidateCard } from "./review";
 import { type Panel, useModel } from "./shared";
@@ -453,6 +454,9 @@ export function Modeling(
 						openTab={go}
 						start={manual}
 					/>
+				)}
+				{(tab === "catalog" || tab === "graph") && (
+					<OntologyExport panel={panel} />
 				)}
 				{tab === "catalog" && <Vocabulary panel={panel} />}
 				{tab === "graph" && (

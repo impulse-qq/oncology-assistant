@@ -10,11 +10,13 @@ import {
 	type Candidate,
 	type Fact,
 	type Node,
+	type Packet,
 	type Run,
 	sourceAt,
 } from "./contract.ts";
 import { decide, validate } from "./decide.ts";
-import { lineage } from "./lineage.ts";
+import { lineage, uses } from "./lineage.ts";
+import { checksAllUnits } from "./scope.ts";
 import type { LibraryAccess } from "./workflow.ts";
 
 export type Entity = {
@@ -58,10 +60,11 @@ function entity(record: Run, source: Source, id: string): Entity | undefined {
 
 export function personalGraph(data: Research) {
 	const registry = lineage(data);
+	const entries = definitions(data);
 	const nodes = new Map<string, Entity>();
 	const steps: Step[] = [];
 	const links = new Map(data.links?.map((link) => [link.id, link]));
-	for (const d of definitions(data)) {
+	for (const d of entries) {
 		if (d.row.kind !== "concept") continue;
 		const key = d.candidate.id;
 		nodes.set(key, {
@@ -99,15 +102,18 @@ export function personalGraph(data: Research) {
 	const choices = [...nodes.values()]
 		.filter((n) => used.has(n.key))
 		.sort((a, b) => a.name.localeCompare(b.name));
-	return { registry, choices, steps };
+	return { entries, choices, steps };
 }
 
-function unchanged(step: Step, current: Map<string, Checked>) {
-	const { record, candidate: c, source } = step;
-	const p = packet(record.plan);
-	const unit = p.units.find((u) => u.id === c.unit);
-	if (!unit) return false;
-	try {
+// Validate a stored response once per run, then repeat the gate and offset
+// checks for each individual claim against the current text. Never cache
+// evidence or a validation result across separate reads of the library.
+function replay(current: Map<string, Checked>) {
+	const packets = new Map<Run, Packet | null>();
+	function validated(record: Run) {
+		if (packets.has(record)) return packets.get(record);
+		packets.set(record, null);
+		const p = packet(record.plan);
 		validate(p, {
 			version: 1,
 			release: p.release,
@@ -120,17 +126,72 @@ function unchanged(step: Step, current: Map<string, Checked>) {
 					.map((c) => c.row),
 			})),
 		});
-		const d = decide(p, unit, c.row, current.get(sourceKey(source)));
-		return (
-			c.gate === d.gate &&
-			c.reason === d.reason &&
-			d.start !== undefined &&
-			d.start === c.start &&
-			d.end === c.end
-		);
-	} catch {
-		return false;
+		packets.set(record, p);
+		return p;
 	}
+	return ({
+		record,
+		candidate: c,
+		source,
+	}: Pick<Step, "record" | "candidate" | "source">) => {
+		const evidence = current.get(sourceKey(source));
+		if (!evidence) return false;
+		try {
+			const p = validated(record);
+			const unit = p?.units.find((u) => u.id === c.unit);
+			if (!p || !unit) return false;
+			const d = decide(p, unit, c.row, evidence);
+			return (
+				c.gate === d.gate &&
+				c.reason === d.reason &&
+				d.start !== undefined &&
+				d.start === c.start &&
+				d.end === c.end
+			);
+		} catch {
+			return false;
+		}
+	};
+}
+
+function requiredSources(step: Step) {
+	return checksAllUnits(step.row.predicate)
+		? step.record.plan.sources
+		: [step.source];
+}
+
+// Path queries and exports must agree on both approved dependencies and
+// exclusion checks that reached beyond a claim's own passage.
+export async function verifyGraph(
+	{ signal, shelf, read, ocr }: LibraryAccess,
+	entries: ReturnType<typeof definitions>,
+	steps: Step[],
+) {
+	signal.throwIfAborted();
+	const sources = new Map<string, Source>();
+	function include(s: Source) {
+		if (!s.ocr || ocr) sources.set(sourceKey(s), s);
+	}
+	for (const entry of entries) include(entry.source);
+	for (const step of steps)
+		for (const source of requiredSources(step)) include(source);
+	const rows = await verifySources(shelf, [...sources.values()], read, signal);
+	signal.throwIfAborted();
+	const current = new Map(
+		rows
+			.filter((c) => evidenceStatus(c) === "current")
+			.map((c) => [sourceKey(c.source), c]),
+	);
+	const unchanged = replay(current);
+	const live = entries.filter(unchanged);
+	const ids = new Set(live.map((d) => d.candidate.id));
+	const facts = steps.filter(
+		(step) =>
+			uses(step.record, step.candidate).every((b) => ids.has(b.candidate)) &&
+			requiredSources(step).every((s) => current.has(sourceKey(s))) &&
+			unchanged(step),
+	);
+	return { entries: live, steps: facts };
 }
 
 export async function trace(
@@ -138,9 +199,8 @@ export async function trace(
 	data: Research,
 	id: string,
 ): Promise<Trace> {
-	const { signal, shelf, read, ocr } = access;
-	signal.throwIfAborted();
-	const { registry, choices, steps } = personalGraph(data);
+	access.signal.throwIfAborted();
+	const { entries, choices, steps } = personalGraph(data);
 	const root = choices.find((n) => n.key === id);
 	if (!root) throw Error("Unavailable entity");
 	const direct = steps.filter((s) => s.from.key === id || s.to.key === id);
@@ -156,35 +216,15 @@ export async function trace(
 	);
 	const possible = [...direct, ...indirect];
 	const subset = possible.slice(0, 200);
-	const sources = new Map<string, Source>();
-	const needs = new Map<string, Source[]>();
-	for (const step of subset) {
-		const defs = registry.supporting(step.record, step.candidate);
-		if (!defs) continue;
-		// The exclusion gate also checked other excerpts in that run.
-		const checked =
-			step.row.predicate === "EVALUATED"
-				? step.record.plan.sources
-				: [step.source];
-		const required = [...defs, ...checked];
-		if (required.some((s) => s.ocr && !ocr)) continue;
-		needs.set(step.candidate.id, required);
-		for (const s of required) sources.set(sourceKey(s), s);
-	}
-	const rows = await verifySources(shelf, [...sources.values()], read, signal);
-	signal.throwIfAborted();
-	const current = new Map(
-		rows
-			.filter((c) => evidenceStatus(c) === "current")
-			.map((c) => [sourceKey(c.source), c]),
+	const needs = new Set(
+		subset.flatMap((s) => uses(s.record, s.candidate)).map((b) => b.candidate),
 	);
-	const live = new Set(
-		subset.filter(
-			(step) =>
-				needs.get(step.candidate.id)?.every((s) => current.has(sourceKey(s))) &&
-				unchanged(step, current),
-		),
+	const checked = await verifyGraph(
+		access,
+		entries.filter((d) => needs.has(d.candidate.id)),
+		subset,
 	);
+	const live = new Set(checked.steps);
 	const paths = direct
 		.filter((s) => live.has(s))
 		.map((first) => ({

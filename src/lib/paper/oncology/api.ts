@@ -47,7 +47,7 @@ export async function discover(topic: Topic) {
 }
 export async function exportText(
 	name: string,
-	ext: "md" | "json" | "csv",
+	ext: "md" | "json" | "csv" | "ttl",
 	content: string,
 ) {
 	const path = await save({

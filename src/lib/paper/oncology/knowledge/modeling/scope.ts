@@ -31,6 +31,12 @@ const ongoing =
 const absent =
 	/不(?:包含|包括|纳入)|未(?:纳入|包含)|\b(?:not (?:include[ds]?|part of|in)|excluded)\b/i;
 
+export function checksAllUnits(predicate: string) {
+	return ["PRIMARY_RESULT", "PROJECT_STATUS", "INCLUDES", "EVALUATED"].includes(
+		predicate,
+	);
+}
+
 // Conflicts in any selected unit must be resolved before a decision on
 // that named pair. Do not infer status by aggregating study outcomes.
 export function conflict(
@@ -41,12 +47,7 @@ export function conflict(
 	whole: string,
 ) {
 	const pred = row.predicate;
-	if (
-		!["PRIMARY_RESULT", "PROJECT_STATUS", "INCLUDES", "EVALUATED"].includes(
-			pred,
-		)
-	)
-		return false;
+	if (!checksAllUnits(pred)) return false;
 	const paired = pred === "EVALUATED" || pred === "INCLUDES";
 	const relevant = p.units
 		.flatMap((u) => sentences(u.text))

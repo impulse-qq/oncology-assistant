@@ -19,12 +19,13 @@ import {
 	parser,
 	planSchema,
 	policy,
+	type Run,
 	type Shape,
 	shape,
 	sourceAt,
 } from "./contract.ts";
 
-const shapes: Shape[] = [
+export const shapes: readonly Shape[] = [
 	{
 		id: "MENTIONS",
 		name: "Mentions a study identifier",
@@ -84,8 +85,12 @@ export function markName(text: string, word: string) {
 }
 
 export function definitions(data: Research) {
-	const active: { candidate: Candidate; row: Definition; source: Source }[] =
-		[];
+	const active: {
+		record: Run;
+		candidate: Candidate;
+		row: Definition;
+		source: Source;
+	}[] = [];
 	for (const run of data.extractions ?? []) {
 		if (
 			run.status !== "complete" ||
@@ -108,7 +113,7 @@ export function definitions(data: Research) {
 			const source = sourceAt(run.plan, candidate.unit);
 			if (!source?.quote.includes(row.span) || !hasName(row.span, row.name))
 				continue;
-			active.push({ candidate, row, source });
+			active.push({ record: run, candidate, row, source });
 		}
 	}
 	return active;

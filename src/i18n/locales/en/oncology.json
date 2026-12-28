@@ -772,6 +772,17 @@
 		"receipt": "Publication ID"
 	},
 	"modeling": {
+		"ontology": {
+			"title": "Export this library’s semantic model · RDF / OWL / SHACL",
+			"scope": "Recheck approved definitions and relationships across the library. The file includes names, types, constraints and evidence locations. It excludes passages, local paths and review comments. Check labels before sharing.",
+			"preview": "Check sources and preview",
+			"save": "Save Turtle file",
+			"count": "Definitions · {{definitions}}   Relationships · {{facts}}   Skipped after recheck · {{skipped}}",
+			"empty": "No verified records to export. Review proposals and check that their sources are available.",
+			"changed": "The sources changed. Check the new preview.",
+			"saved": "File saved.",
+			"failed": "Could not check or save the model. Check the sources and destination folder."
+		},
 		"assistant": "Assistant",
 		"guide": {
 			"name": "Semantic modeling assistant",
