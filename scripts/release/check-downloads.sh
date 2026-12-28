@@ -34,7 +34,7 @@ download() {
 }
 download SHA256SUMS
 cmp "$expected" "$work/file"
-[[ $(wc -l < "$expected") == 5 ]]
+[[ $(wc -l < "$expected") == 6 ]]
 while read -r hash name; do
   [[ "$hash" =~ ^[0-9a-f]{64}$ && "$name" =~ ^[A-Za-z0-9._-]+$ ]]
   if [[ "$name" == latest.json ]]; then

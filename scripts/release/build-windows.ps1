@@ -47,6 +47,28 @@ if ($env:GITHUB_REF -eq 'refs/heads/build/windows-fast') {
     }
     return
 }
+# Both NSIS configurations emit the same filename. Move each result out of
+# Tauri's bundle directory before the next invocation so stale output fails.
+New-Item -ItemType Directory -Path installers | Out-Null
+function New-WindowsInstaller([string]$Suffix, [string[]]$Options) {
+    pnpm tauri bundle --ci --bundles nsis @Options
+    if ($LASTEXITCODE -ne 0) { throw 'NSIS packaging failed' }
+    $packages = @(Get-ChildItem target/release/bundle/nsis -File -Filter '*-setup.exe')
+    if ($packages.Count -ne 1) { throw 'Expected one NSIS installer' }
+    $file = "Oncology-Assistant_${env:VERSION}_x64${Suffix}-setup.exe"
+    Move-Item -LiteralPath $packages[0].FullName -Destination "installers/$file"
+}
 Measure-BuildStage 'Offline NSIS' {
-    pnpm tauri bundle --ci --bundles nsis @config
+    New-WindowsInstaller -Suffix '' -Options $config
+}
+Measure-BuildStage 'Standard NSIS' {
+    New-WindowsInstaller -Suffix '-standard' -Options ($config + @('--config', 'scripts/release/windows-standard.json'))
+}
+$offline = Get-Item "installers/Oncology-Assistant_${env:VERSION}_x64-setup.exe"
+$standard = Get-Item "installers/Oncology-Assistant_${env:VERSION}_x64-standard-setup.exe"
+if ($standard.Length -le 0 -or $standard.Length -ge $offline.Length) {
+    throw 'Expected the standard installer without WebView2 to be smaller than the offline installer'
+}
+foreach ($file in @($offline, $standard)) {
+    "`n- $($file.Name) — $([Math]::Round($file.Length / 1MB, 1)) MiB" >> $env:GITHUB_STEP_SUMMARY
 }

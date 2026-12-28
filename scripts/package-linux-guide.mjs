@@ -47,7 +47,16 @@ const version = conf.version;
 const icon = png(join(repo, "src-tauri/icons/128x128.png"));
 function localPackages() {
 	const options = [
-		["Windows 64 位", ".exe", `Oncology-Assistant_${version}_x64-setup.exe`],
+		[
+			"Windows 64 位标准版",
+			".exe",
+			`Oncology-Assistant_${version}_x64-standard-setup.exe`,
+		],
+		[
+			"Windows 64 位离线版",
+			".exe",
+			`Oncology-Assistant_${version}_x64-setup.exe`,
+		],
 		["Ubuntu / Debian", ".deb", `Oncology-Assistant_${version}_amd64.deb`],
 		[
 			"Arch / CachyOS",

@@ -8,13 +8,13 @@
 
 从[最新公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)选择一个桌面安装包，按[安装包校验步骤](DEPLOYMENT.md)核对同版 SHA256SUMS。升级前先导出完整工作台 JSON，退出应用后备份整个知识库。
 
-直接点发布说明里的 Windows 下载标题或 Linux 表格中的链接，无需登录。**Assets** 加载失败时，也可从[仓库首页](https://github.com/impulse-qq/oncology-assistant#readme)下载。标有 **Source code** 的压缩包供开发使用。
+直接点发布说明里的 Windows 下载链接或 Linux 表格中的链接，无需登录。**Assets** 加载失败时，也可从[仓库首页](https://github.com/impulse-qq/oncology-assistant#readme)下载。标有 **Source code** 的压缩包供开发使用。
 
 安装后在 **设置 → 关于** 核对版本与所选安装包一致。打开本地知识库后，侧栏应有 **知识库对话** 和 **研究档案**。0.2.1 或更早版本需手动安装新版。从 0.2.2 起可在 **设置 → 关于** [检查并安装更新](DEPLOYMENT.md#升级与恢复)。
 
 ### Windows 64 位（Intel / AMD）
 
-1. 下载文件名以 **`_x64-setup.exe`** 结尾的安装包。它内含 WebView2 离线安装程序、PDF 引擎、离线词典、英文和简体中文 OCR 资源。
+1. 医院内网或网络受限时，选 **`_x64-setup.exe`** 离线版，内含 WebView2 安装程序。如果发布页也提供 **`_x64-standard-setup.exe`** 标准版，联网电脑可选这个较小的包，缺少 WebView2 时安装向导会下载。两版均含 PDF 引擎、离线词典、英文和简体中文 OCR 资源。
 2. 双击安装包，选择简体中文或英文，按向导为当前用户安装。安装后从开始菜单打开 **Oncology Assistant**。日常阅读不需要打开终端、安装开发工具或单独启动后台服务。
 3. 首次打开可在欢迎页切换语言，选外观并新建一个空知识库。第一次试用请使用演练文件或完整副本。升级前先按本页末尾的说明做两份备份。
 

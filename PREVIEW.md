@@ -4,7 +4,7 @@
 
 ## 怎样核对版本和安装文件
 
-下表列出 0.2.4 的预期文件名。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
+下表列出已发布的 0.2.4 文件名。较新的完整试用构建还会提供 `Oncology-Assistant_0.2.4_x64-standard-setup.exe`，缺少 WebView2 时需联网安装。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
 
 | 使用环境 | 打开方式 |
 | --- | --- |
@@ -13,7 +13,7 @@
 | Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.4-1-x86_64.pkg.tar.zst` |
 | 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.4-x86_64.AppImage` 设为允许执行，直接打开 |
 
-Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次编译结果。Windows 安装包包含 WebView2 离线安装程序，Linux 依赖系统提供 WebKitGTK、GTK 和字体。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。初次联网检索会向 NCBI 提交主题和日期。兼容模型服务需要单独配置，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
+Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次编译结果。Windows 离线版包含 WebView2 离线安装程序，Linux 依赖系统提供 WebKitGTK、GTK 和字体。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。初次联网检索会向 NCBI 提交主题和日期。兼容模型服务需要单独配置，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
 
 ## 版本变化
 

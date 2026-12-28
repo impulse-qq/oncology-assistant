@@ -12,10 +12,11 @@ summary=$(node -p 'require("./src/lib/update/changelog.json").releases[0].summar
 repo="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-impulse-qq/oncology-assistant}"
 url="$repo/releases/download/$tag"
 win="Oncology-Assistant_${version}_x64-setup.exe"
+standard="Oncology-Assistant_${version}_x64-standard-setup.exe"
 deb="Oncology-Assistant_${version}_amd64.deb"
 app="Oncology-Assistant-$version-x86_64.AppImage"
 arch="oncology-assistant-bin-$version-1-x86_64.pkg.tar.zst"
-packages=("$win" "$deb" "$app" "$arch")
+packages=("$win" "$standard" "$deb" "$app" "$arch")
 checksummed=("${packages[@]}")
 case ${2:-} in
   --check) checksummed+=(latest.json) ;;
@@ -39,11 +40,12 @@ size_mib() {
   LC_ALL=C awk -v bytes="$(stat -c %s "$1")" 'BEGIN { printf "%.1f MiB", bytes / 1048576 }'
 }
 cat > RELEASE.md <<EOF
-## [下载 Windows 64 位安装包（.exe，$(size_mib "$win")）]($url/$win)
+## Windows 64 位安装包
 
-直接点击上方链接下载 **[$win]($url/$win)**。无需展开 **Assets**，也不需要下载 **Source code**。
+- [下载标准版（$(size_mib "$standard")）]($url/$standard)　已有 WebView2 时可直接安装，缺少时需要联网下载。
+- [下载离线完整版（$(size_mib "$win")）]($url/$win)　内含 WebView2 安装程序，适合医院内网或网络受限的电脑。
 
-双击安装，选择简体中文或英文。在开始菜单打开 **Oncology Assistant**。安装包内含 WebView2 离线安装程序。此版尚无 Windows 代码签名，系统可能提示未知发布者。请核对下载来源和 [SHA256SUMS 文件校验值]($url/SHA256SUMS)。
+任选一个安装包。两版都包含 PDF 引擎、词典和离线 OCR。双击安装，选择简体中文或英文，在开始菜单打开 **Oncology Assistant**。此版尚无 Windows 代码签名，系统可能提示未知发布者。请核对下载来源和 [SHA256SUMS 文件校验值]($url/SHA256SUMS)。
 
 ## Linux 64 位安装包
 

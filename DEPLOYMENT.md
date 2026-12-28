@@ -14,12 +14,13 @@
 ## 选择安装包
 
 - **公开下载**　打开 [最新公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)，下载一个适合本机的安装包和 同版 SHA256SUMS，放进同一个新目录。无需登录 GitHub。从 0.2.2 起可在客户端手动检查并安装签名更新。
-- **试用构建**　登录 GitHub，打开维护者提供的 [Desktop release 运行记录](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml)。核对分支、提交号和运行结果。下载本平台的 `installers-windows-x64` 或 `installers-linux-x64`，再取同次的 `release-metadata`。先解压 ZIP，从中选择一个安装包和 `SHA256SUMS` 放入新目录。运行产物保留 7 天。[下载权限与步骤](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+- **试用构建**　登录 GitHub，打开维护者提供的 [Desktop release 运行记录](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml)。核对分支、提交号和运行结果。下载本平台的 `installers-windows-standard-x64`（标准版）、`installers-windows-x64`（离线版）或 `installers-linux-x64`，再取同次的 `release-metadata`。先解压 ZIP，从中选择一个安装包和 `SHA256SUMS` 放入新目录。运行产物保留 7 天。[下载权限与步骤](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
 - **版本识别**　在 **设置 → 关于** 核对桌面版本。先前的试用包也可能显示 0.2.1。公开发布会重新构建，即使提交相同，也请分别保留每次构建的安装包和校验清单。
 
 | 环境 | 选一个文件 | 运行条件 |
 | --- | --- | --- |
-| Windows x64 | `*_x64-setup.exe` | 为当前用户安装，内含 WebView2 离线安装器。预览包未做 Windows 代码签名 |
+| Windows x64 标准版（如有） | `*_x64-standard-setup.exe` | 缺少 WebView2 时需联网下载。与离线版任选一个，预览包未做 Windows 代码签名 |
+| Windows x64 离线版 | `*_x64-setup.exe` | 为当前用户安装，内含 WebView2 离线安装器。预览包未做 Windows 代码签名 |
 | Debian 12 / Ubuntu 24.04 x86-64 | `*_amd64.deb` | 用系统软件安装器打开，补齐所需桌面库 |
 | Arch / CachyOS x86-64 | `*-x86_64.pkg.tar.zst` | 用系统软件包管理器安装本地包 |
 | Linux x86-64 便携使用 | `*-x86_64.AppImage` | glibc 2.36 或更新、GTK 3、WebKitGTK 4.1、libsecret 和字体。常规挂载需要 FUSE |
@@ -29,8 +30,8 @@
 Windows 在上述新目录打开 PowerShell，用以下两条命令对照同名文件的 SHA-256。字母大小写不影响结果。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -Path .\*_x64-setup.exe
-Select-String -Path .\SHA256SUMS -Pattern '_x64-setup\.exe$'
+Get-FileHash -Algorithm SHA256 -Path .\*_x64*-setup.exe
+Select-String -Path .\SHA256SUMS -Pattern '_x64(-standard)?-setup\.exe$'
 ```
 
 Linux 在只放所选安装包和清单的新目录运行以下命令。看到**所选文件名**并校验通过后再继续。

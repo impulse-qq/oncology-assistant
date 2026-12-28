@@ -11,7 +11,12 @@ const workflow = "release.yml";
 const dashboard = `https://github.com/${repo}/actions/workflows/${workflow}`;
 const downloads = fast
 	? ["windows-fast-x64"]
-	: ["installers-windows-x64", "installers-linux-x64", "release-metadata"];
+	: [
+			"installers-windows-x64",
+			"installers-windows-standard-x64",
+			"installers-linux-x64",
+			"release-metadata",
+		];
 
 function command(program, args, timeout) {
 	return execFileSync(program, args, {

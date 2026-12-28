@@ -104,26 +104,36 @@ jobs:
           compression-level: 1
           if-no-files-found: error
           retention-days: 7
-      - name: Collect only the installer
-        if: github.ref != 'refs/heads/build/windows-fast'
-        run: |
-          $packages = @(Get-ChildItem target/release/bundle/nsis -File -Filter '*-setup.exe')
-          if ($packages.Count -ne 1) { throw "Expected one NSIS installer" }
-          $installer = $packages[0].FullName
-          New-Item -ItemType Directory -Path installers
-          Copy-Item -LiteralPath $installer -Destination "installers/Oncology-Assistant_${env:VERSION}_x64-setup.exe"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.ref != 'refs/heads/build/windows-fast'
         with:
           name: installers-windows-x64
-          path: installers/*-setup.exe
+          path: installers/*_x64-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.ref != 'refs/heads/build/windows-fast'
+        with:
+          name: installers-windows-standard-x64
+          path: installers/*_x64-standard-setup.exe
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
 
   windows-installed:
     if: github.ref != 'refs/heads/build/windows-fast'
-    name: Windows x64 · install, launch from Start, uninstall and reinstall
+    name: Windows x64 · ${{ matrix.variant }} install and reinstall
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: offline
+            artifact: installers-windows-x64
+            suffix: ''
+          - variant: standard
+            artifact: installers-windows-standard-x64
+            suffix: '-standard'
     needs: [version, windows]
     runs-on: windows-2025
     timeout-minutes: 20
@@ -137,18 +147,19 @@ jobs:
           package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: installers-windows-x64
+          name: ${{ matrix.artifact }}
           path: installers
       - name: Test the default installation and reinstall in a Chinese path
         env:
           VERSION: ${{ needs.version.outputs.version }}
+          SUFFIX: ${{ matrix.suffix }}
         run: |
           ./scripts/release/enter-msvc.ps1
-          $installer = Resolve-Path "installers/Oncology-Assistant_${env:VERSION}_x64-setup.exe"
+          $installer = Resolve-Path "installers/Oncology-Assistant_${env:VERSION}_x64${env:SUFFIX}-setup.exe"
           ./scripts/release/check-windows.ps1 -Installer $installer.Path -Version $env:VERSION
           ./scripts/release/check-windows.ps1 -Installer $installer.Path -Version $env:VERSION -Reinstall
       - name: Save a clean first-run screenshot for the integration branch
-        if: github.ref == 'refs/heads/build/desktop'
+        if: github.ref == 'refs/heads/build/desktop' && matrix.variant == 'offline'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows-welcome
@@ -315,7 +326,11 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          pattern: '{installers-*,release-metadata}'
+          name: release-metadata
+          path: installers
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: installers-*
           path: installers
           merge-multiple: true
       - name: Check tag and asset digests before making the draft public
@@ -326,7 +341,7 @@ jobs:
         run: scripts/release/publish.sh installers
 
   public-downloads:
-    name: Check the public release page and all four installer downloads
+    name: Check the public release page and all five installer downloads
     needs: publish
     runs-on: ubuntu-24.04
     timeout-minutes: 15
