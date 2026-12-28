@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.2.2",
+			"releaseDate": "2026-12-28",
+			"summary": {
+				"zh-CN": "### 新功能\n\n- **检查更新** 在「设置 → 关于」手动检查新版本，启动时不会自动检查。\n- **安装并重启** 保存工作后点击按钮，客户端会下载对应的完整安装包、验证签名和版本号，安装成功后自动重启。\n- **首次升级** 使用 0.2.1 或更早版本时，请先备份知识库并手动安装 0.2.2，之后即可在客户端更新。",
+				"en": "### New features\n\n- **Check for updates** from Settings → About whenever you choose. The app does not check at startup.\n- **Install and restart** downloads the full package for your installation, verifies its signature and version, and restarts the app after installation. Save your work first.\n- **First upgrade** from 0.2.1 or earlier requires a manual installation of 0.2.2. Back up your vault before upgrading."
+			}
+		},
+		{
 			"tag": "v0.2.1",
 			"releaseDate": "2026-12-28",
 			"summary": {
