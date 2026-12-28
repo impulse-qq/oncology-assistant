@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.2.4",
+			"releaseDate": "2026-12-28",
+			"summary": {
+				"zh-CN": "### 改进\n\n- **文献去重**: 导入时核对 DOI、PMID 等标识，减少同名论文或同一论文集中的不同文章被误合并的情况。\n- **出版日期**: 从 PubMed 等来源导入的日期按统一规则显示，只有年份或年月时保留原有精度。\n\n### 修复\n\n- **PubMed 题录**: 缺少刊期时优先使用文章发表日期，避免将编目或修订年份误作出版年份。",
+				"en": "### Improvements\n\n- **Duplicate detection**: Imports check identifiers such as DOI and PMID to help keep distinct papers with the same title or a shared proceedings ISBN separate.\n- **Publication dates**: Dates from PubMed and other sources follow consistent rules and retain year-only or month-level precision when no exact date is available.\n\n### Fixes\n\n- **PubMed records**: When the journal issue date is missing, the app uses the article publication date if available and ignores cataloging and revision years."
+			}
+		},
+		{
 			"tag": "v0.2.3",
 			"releaseDate": "2026-12-28",
 			"summary": {
