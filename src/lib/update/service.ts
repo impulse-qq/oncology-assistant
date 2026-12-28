@@ -6,6 +6,7 @@ import { logger } from "@/lib/platform/logger";
 import { notifyError } from "@/lib/platform/notify";
 import { ensureSettingsLoaded } from "@/lib/settings/store";
 import { notifyReleaseDownloadError } from "@/lib/shell/download-error";
+import { compareVersions } from "@/lib/update/release";
 import type { UpdateSnapshot } from "@/lib/update/types";
 
 const UNSUPPORTED: UpdateSnapshot = { phase: "unsupported" };
@@ -91,16 +92,6 @@ async function closeAvailableUpdate(): Promise<void> {
 	availableUpdate = null;
 	if (!update) return;
 	await closeUpdate(update);
-}
-
-function compareVersions(a: string, b: string): number {
-	const left = a.split(".").map((part) => Number.parseInt(part, 10) || 0);
-	const right = b.split(".").map((part) => Number.parseInt(part, 10) || 0);
-	for (let i = 0; i < Math.max(left.length, right.length); i++) {
-		const diff = (left[i] ?? 0) - (right[i] ?? 0);
-		if (diff !== 0) return diff;
-	}
-	return 0;
 }
 
 async function refreshStaleUpdate(cached: Update): Promise<Update> {

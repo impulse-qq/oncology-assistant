@@ -6,6 +6,7 @@ import {
 	FolderOpen,
 	Languages,
 	LoaderCircle,
+	RefreshCw,
 	Star,
 	Telescope,
 } from "lucide-react";
@@ -33,13 +34,16 @@ import { clearLogs } from "@/lib/platform/logger";
 import { notifyError, notifySuccess } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { isTauri } from "@/lib/platform/tauri";
-import { getUpdateReleaseUrl } from "@/lib/update/release";
+import { checkDesktopRelease, getUpdateReleaseUrl } from "@/lib/update/release";
 
 const GITHUB_REPO_URL = "https://github.com/impulse-qq/oncology-assistant";
 
 export function AboutPane() {
 	const { t } = useTranslation("settings");
 	const [version, setVersion] = useState<string>();
+	const [checking, setChecking] = useState(false);
+	// undefined before a successful check, null when no newer version exists.
+	const [newVersion, setNewVersion] = useState<string | null>();
 	const [logsBusy, setLogsBusy] = useState(false);
 	const [scratchStats, setScratchStats] = useState<{
 		papers: number;
@@ -57,6 +61,20 @@ export function AboutPane() {
 			.then(setVersion)
 			.catch(() => undefined);
 	}, []);
+	const onCheckUpdate = async () => {
+		setChecking(true);
+		setNewVersion(undefined);
+		try {
+			const current = version ?? (await getVersion());
+			setVersion(current);
+			setNewVersion(await checkDesktopRelease(current));
+		} catch {
+			notifyError(t("about.update.checkFailed"));
+		} finally {
+			setChecking(false);
+		}
+	};
+
 	const onOpenLogFolder = () => {
 		void appLogDir()
 			.then((dir) => openPath(dir))
@@ -173,16 +191,50 @@ export function AboutPane() {
 									<span>{t("about.version", { version })}</span>
 								</p>
 							)}
+							<p
+								role="status"
+								className="text-xs text-muted-foreground empty:hidden"
+							>
+								{newVersion === null
+									? t("about.update.upToDate")
+									: newVersion &&
+										t("about.update.available", { version: newVersion })}
+							</p>
 						</div>
 					</div>
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={() => openExternalUrl(getUpdateReleaseUrl())}
-					>
-						<Download data-icon="inline-start" aria-hidden />
-						{t("about.desktopDownloads")}
-					</Button>
+					<div className="flex flex-wrap items-center gap-2">
+						{isTauri() && (
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={checking}
+								onClick={onCheckUpdate}
+							>
+								{checking ? (
+									<LoaderCircle
+										data-icon="inline-start"
+										className="animate-spin"
+										aria-hidden
+									/>
+								) : (
+									<RefreshCw data-icon="inline-start" aria-hidden />
+								)}
+								{checking
+									? t("about.update.checking")
+									: t("about.update.check")}
+							</Button>
+						)}
+						<Button
+							variant={newVersion ? "default" : "outline"}
+							size="sm"
+							onClick={() =>
+								openExternalUrl(getUpdateReleaseUrl(newVersion ?? undefined))
+							}
+						>
+							<Download data-icon="inline-start" aria-hidden />
+							{t("about.desktopDownloads")}
+						</Button>
+					</div>
 				</div>
 			</SettingsGroup>
 			{isTauri() ? (
