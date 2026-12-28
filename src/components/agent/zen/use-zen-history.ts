@@ -12,6 +12,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useLocalLibrary } from "@/components/agent/hooks/use-local-library";
+import { useZenStore } from "@/hooks/use-app-stores";
 import {
 	type AcpSessionInfo,
 	type AgentDescriptor,
@@ -181,9 +183,15 @@ function createTitleQueue(
 
 function useHistory<T extends string | null>(
 	vaults: T[],
-	enabled: boolean,
+	active: boolean,
 	mode: "single" | "multi",
 ) {
+	// Listing ACP sessions spawns providers. A blank local tab needs none.
+	const library = useLocalLibrary();
+	const external = useZenStore((s) =>
+		s.slots.some((slot) => slot.agent.id || slot.pendingHistory),
+	);
+	const enabled = active && (!library || external);
 	const [agents, setAgents] = useState<AgentDescriptor[]>([]);
 	const [sections, setSections] = useState<HistorySection<T>[]>([]);
 	const [loading, setLoading] = useState(false);

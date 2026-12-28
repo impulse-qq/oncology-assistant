@@ -23,6 +23,7 @@ import { ChatTranscript } from "@/components/agent/chat-transcript";
 import { ComposerModelSelector } from "@/components/agent/composer/composer-model-selector";
 import { useAgentPanelActions } from "@/components/agent/hooks/use-agent-panel-actions";
 import { useSwarmChatBridge } from "@/components/agent/hooks/use-swarm-chat-bridge";
+import { LibraryHome } from "@/components/agent/library-chat-link";
 import { MessageSelectionBar } from "@/components/agent/message-selection-bar";
 import { PiProjectTrustNotice } from "@/components/agent/pi-project-trust-notice";
 import { SaveToNoteDialog } from "@/components/agent/save-to-note-dialog";
@@ -694,6 +695,15 @@ export const AgentPanel = memo(function AgentPanel({
 			/>
 		</div>
 	) : null;
+
+	if (panel.localHome && vaultPath)
+		return (
+			<LibraryHome
+				key={vaultPath}
+				vault={vaultPath}
+				external={panel.openExternal}
+			/>
+		);
 
 	return (
 		<section

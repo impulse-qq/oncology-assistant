@@ -223,7 +223,11 @@ export function LibraryDialogue(props: Props) {
 	}, [controller, workspace, library, today, zh, profile]);
 	useLayoutEffect(() => () => controller.detach(), [controller]);
 	const page =
-		thread?.lastTurn ?? thread?.subject ?? session.result?.query ?? "start";
+		thread?.lastTurn ??
+		thread?.subject ??
+		session.result?.query ??
+		session.overview ??
+		"start";
 	useLayoutEffect(() => {
 		if (top.current && page)
 			top.current.closest(".oa-main")?.scrollTo({ top: 0 });
@@ -271,6 +275,17 @@ export function LibraryDialogue(props: Props) {
 		[thread],
 	);
 	const handled = useRef<Props["resume"]>(undefined);
+	const submitted = useRef<Props["query"]>(undefined);
+	const { query, modelTopic } = props;
+	useEffect(() => {
+		if (!query || pending || submitted.current === query) return;
+		submitted.current = query;
+		query.consume();
+		leave(() => {
+			controller.back();
+			void controller.ask(query.intent, modelTopic);
+		});
+	}, [query, pending, leave, controller, modelTopic]);
 	const jump = props.resume;
 	useEffect(() => {
 		if (!jump || pending || handled.current === jump) return;

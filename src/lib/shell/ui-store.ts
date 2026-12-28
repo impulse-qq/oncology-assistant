@@ -30,6 +30,8 @@ export type OncologySelection = {
 	text: string;
 };
 
+export type OncologyQuery = { input: string; action?: "overview" | "model" };
+
 type UiStore = {
 	sidebarCollapsed: boolean;
 	/** Last layout preset selected from the title-bar menu. */
@@ -61,7 +63,7 @@ type UiStore = {
 	lookupOpenSignal: number;
 	oncologyOpen: boolean;
 	oncologySelection: OncologySelection | null;
-	oncologyDialogue: string | null;
+	oncologyDialogue: { vault: string; query?: OncologyQuery } | null;
 	/** Zotero one-click migration dialog. */
 	zoteroOpen: boolean;
 	/**
@@ -225,12 +227,12 @@ export function setOncologyOpen(open: boolean) {
 	});
 }
 
-/** Change the visible workspace only. No agent request or context transfer. */
-export function openOncologyDialogue(vault: string) {
+/** One-shot local query. Never transfer external session context or attachments. */
+export function openOncologyDialogue(vault: string, query?: OncologyQuery) {
 	uiStore.setState({
 		oncologyOpen: true,
 		oncologySelection: null,
-		oncologyDialogue: vault,
+		oncologyDialogue: { vault, query },
 	});
 }
 

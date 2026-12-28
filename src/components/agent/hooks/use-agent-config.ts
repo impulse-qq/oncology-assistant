@@ -85,6 +85,7 @@ export type GroupedModel = {
 
 export type UseAgentConfigOptions = {
 	vaultPath: string | null;
+	deferWarm?: boolean;
 	selectedAgentId: string | null;
 	setSelectedAgentId: Dispatch<SetStateAction<string | null>>;
 	refs: Pick<
@@ -154,6 +155,7 @@ export type AgentConfig = {
 
 export function useAgentConfig({
 	vaultPath,
+	deferWarm = false,
 	selectedAgentId,
 	setSelectedAgentId,
 	refs: { historyHydrationGenRef, selectedAgentIdRef, vaultPathRef },
@@ -189,6 +191,7 @@ export function useAgentConfig({
 	const [fastAvailable, setFastAvailable] = useState(false);
 	const [fastEnabled, setFastEnabled] = useState(false);
 	const warmGenRef = useRef(0);
+	const refreshGenRef = useRef(0);
 	/**
 	 * Richest model catalog seen for each agent in this panel session. ACP
 	 * agents (opencode 2.x) report a partial catalog first and push the complete
@@ -324,25 +327,38 @@ export function useAgentConfig({
 	const refresh = useCallback(
 		async (opts?: { forceCatalog?: boolean }) => {
 			if (!isTauri()) return;
+			const generation = ++refreshGenRef.current;
 			try {
+				// A saved draft or an explicit editor request still needs the
+				// default provider id. Reading its registry never starts a CLI.
+				if (deferWarm) {
+					const list = await listAgents();
+					if (generation !== refreshGenRef.current) return;
+					setRegistry(list);
+					setSelectedAgentId((prev) => prev ?? list.defaultId);
+					return;
+				}
 				// Scan first: the catalog scan auto-registers agents that are on PATH
 				// but not yet persisted, so listAgents() returns them without
 				// requiring the user to open Settings first. Mounts reuse the app-start
 				// scan; user-visible waits (CLI login, agent switch) force a fresh one.
 				const scan = await scanCatalogCached({ force: opts?.forceCatalog });
+				if (generation !== refreshGenRef.current) return;
 				const [list, discoveredSkills] = await Promise.all([
 					listAgents(),
 					listAgentSkills(vaultPath ?? undefined).catch(() => []),
 				]);
+				if (generation !== refreshGenRef.current) return;
 				setRegistry(list);
 				setCatalog(scan);
 				setSkills(discoveredSkills);
 				setSelectedAgentId((prev) => prev ?? list.defaultId);
 			} catch (e) {
+				if (deferWarm || generation !== refreshGenRef.current) return;
 				setLines((prev) => [...prev, errorChatLine(errorText(e))]);
 			}
 		},
-		[vaultPath, setLines, setSelectedAgentId],
+		[deferWarm, vaultPath, setLines, setSelectedAgentId],
 	);
 
 	useEffect(() => {
@@ -517,7 +533,8 @@ export function useAgentConfig({
 
 	// When Chat opens (or agent/vault changes), warm ACP in the background for models/context.
 	useEffect(() => {
-		if (!isTauri() || !selectedAgentId || !agentListenersReady) return;
+		if (deferWarm || !isTauri() || !selectedAgentId || !agentListenersReady)
+			return;
 		// Supersede any in-flight warm immediately (its results are dropped)…
 		const gen = ++warmGenRef.current;
 		let cancelled = false;
@@ -553,6 +570,7 @@ export function useAgentConfig({
 			clearTimeout(timer);
 		};
 	}, [
+		deferWarm,
 		selectedAgentId,
 		vaultPath,
 		runWarmAgent,

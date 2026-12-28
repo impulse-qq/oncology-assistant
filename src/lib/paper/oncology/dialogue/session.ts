@@ -122,6 +122,7 @@ export type Notice =
 export type Session = {
 	scope: Scope & { ocr: boolean };
 	input: string;
+	overview?: string;
 	result?: Result;
 	files?: { scope: ClueScope; phrase: string; result: ClueList };
 	thread?: Thread;

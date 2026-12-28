@@ -35,6 +35,7 @@ import {
 	tracking,
 } from "../knowledge/tracking.ts";
 import type { Workspace } from "../workspace";
+import { type LibraryIntent, libraryIntent } from "./library.ts";
 import { decodeReply, prepareRequest, type Task } from "./model.ts";
 import {
 	forgetQuestion,
@@ -302,13 +303,27 @@ export class Dialogue {
 		} else if (catalog && result?.query === input.trim()) void this.lookup();
 	}
 
+	ask(request: string | LibraryIntent, model?: (topic: string) => void) {
+		if (this.state.pending || this.state.thread) return;
+		const intent =
+			typeof request === "string" ? libraryIntent(request) : request;
+		if (intent.kind === "model") return model?.(intent.topic);
+		if (!intent.input) return;
+		this.input(intent.input);
+		if (intent.kind === "overview") {
+			this.set({ overview: intent.input, result: undefined, files: undefined });
+			return;
+		}
+		return this.lookup();
+	}
+
 	lookup() {
 		const { input } = this.state;
 		const scope = this.retrieval();
 		const query = input.trim();
 		if (!query || this.state.thread) return;
 		return this.run("lookup", async (shelf, _, signal) => {
-			this.set({ files: undefined });
+			this.set({ files: undefined, overview: undefined });
 			const search = await searchLibrary(shelf.articles, query, scope, signal);
 			const unlinked =
 				scope.personal && shelf.detached.length && search

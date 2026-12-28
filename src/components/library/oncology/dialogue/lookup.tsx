@@ -1,6 +1,13 @@
-import { ArrowRight, FileSearch, LibraryBig, NotebookPen } from "lucide-react";
+import {
+	ArrowRight,
+	FileSearch,
+	LibraryBig,
+	Network,
+	NotebookPen,
+} from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { libraryIntent } from "@/lib/paper/oncology/dialogue/library";
 import { type Question, refKey } from "@/lib/paper/oncology/dialogue/notebook";
 import { type Match, previewText } from "@/lib/paper/oncology/dialogue/recall";
 import type { Result } from "@/lib/paper/oncology/dialogue/session";
@@ -17,6 +24,7 @@ import {
 	Supplements,
 } from "./connections";
 import { FileClues } from "./file-clues";
+import { Overview } from "./overview";
 import {
 	Identity,
 	Mine,
@@ -477,6 +485,7 @@ export function Results({
 export function Lookup() {
 	const {
 		controller,
+		modelTopic,
 		session,
 		workspace,
 		libraryTab,
@@ -487,7 +496,8 @@ export function Lookup() {
 	} = useDialogue();
 	const t = useLabels();
 	const { shelf } = controller;
-	const { input, result } = session;
+	const { input, result, overview } = session;
+	const idle = !result && !overview;
 	const saved = workspace.notebook?.questions ?? [];
 	return (
 		<div className="oa-stack">
@@ -498,13 +508,42 @@ export function Lookup() {
 					value={input}
 					onChange={(s) => controller.input(s)}
 					placeholder={t("placeholder")}
-					submit={() => void controller.lookup()}
+					submit={() => void controller.ask(input, modelTopic)}
 					action={t("search")}
 				/>
+				<div className="kb-actions">
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={() =>
+							void controller.ask({
+								kind: "overview",
+								input: t("overview.prompt"),
+							})
+						}
+					>
+						<LibraryBig />
+						{t("overview.prompt")}
+					</Button>
+					{modelTopic && (
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={() =>
+								void controller.ask(libraryIntent(input, "model"), modelTopic)
+							}
+						>
+							<Network />
+							{t("overview.model")}
+						</Button>
+					)}
+				</div>
 				<div className="kb-row">
 					<ScopeOptions />
 					<SensePicker input={input} />
-					{!result && (
+					{idle && (
 						<button
 							className="kb-link"
 							type="button"
@@ -515,7 +554,8 @@ export function Lookup() {
 					)}
 				</div>
 			</section>
-			{session.scope.personal && !result && (
+			{overview && <Overview />}
+			{session.scope.personal && idle && (
 				<Monitor
 					compact
 					state={workspace}
@@ -528,7 +568,7 @@ export function Lookup() {
 				/>
 			)}
 			{session.scope.personal && <FileClues />}
-			{!shelf.articles.length && (
+			{!overview && !shelf.articles.length && (
 				<div className="kb-box">
 					<p>{t("empty")}</p>
 					<Button size="sm" variant="outline" onClick={libraryTab}>
@@ -547,11 +587,9 @@ export function Lookup() {
 					<SavedQuestions items={result.unlinked} />
 				</section>
 			)}
-			{!result && session.scope.personal && <Previous />}
-			{!result && !!shelf.articles.length && (
-				<Browse articles={shelf.articles} />
-			)}
-			{!result && (!session.scope.personal || !saved.length) && (
+			{idle && session.scope.personal && <Previous />}
+			{idle && !!shelf.articles.length && <Browse articles={shelf.articles} />}
+			{idle && (!session.scope.personal || !saved.length) && (
 				<p className="kb-description">{t("nothingSaved")}</p>
 			)}
 		</div>

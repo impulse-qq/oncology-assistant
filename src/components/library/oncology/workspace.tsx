@@ -32,6 +32,10 @@ import {
 } from "@/lib/paper/oncology/api";
 import { Dialogue } from "@/lib/paper/oncology/dialogue/controller";
 import {
+	type LibraryIntent,
+	libraryIntent,
+} from "@/lib/paper/oncology/dialogue/library";
+import {
 	type PaperRef,
 	refKey,
 	type Source,
@@ -162,12 +166,6 @@ export function OncologyWorkspace({
 		request && matchesVault(vault, request.vault) ? request : null;
 	const [section, setTab] = useState<Tab>("discover");
 	const target = useUiStore((s) => s.oncologyDialogue);
-	useLayoutEffect(() => {
-		if (target && matchesVault(vault, target)) {
-			setTab("dialogue");
-			setOpen(true);
-		}
-	}, [target, vault]);
 	const [dialogue] = useState(
 		() =>
 			new Dialogue({
@@ -207,7 +205,27 @@ export function OncologyWorkspace({
 		paper?: PaperRef;
 		consume: () => void;
 	}>();
+	const [dialogueQuery, setDialogueQuery] = useState<{
+		intent: LibraryIntent;
+		consume: () => void;
+	}>();
+	useLayoutEffect(() => {
+		if (target && matchesVault(vault, target.vault)) {
+			setResume(undefined);
+			setDialogueQuery(
+				target.query
+					? {
+							intent: libraryIntent(target.query.input, target.query.action),
+							consume: () => setDialogueQuery(undefined),
+						}
+					: undefined,
+			);
+			setTab("dialogue");
+			setOpen(true);
+		}
+	}, [target, vault]);
 	const [modelSources, setModelSources] = useState<Source[]>();
+	const [modelTopic, setModelTopic] = useState<string>();
 	const [imports, setImports] = useState<Set<string>>(new Set());
 	const [confirmRemove, setConfirmRemove] = useState("");
 	const [drafts, setDrafts] = useState(new Map<string, Draft>());
@@ -274,8 +292,9 @@ export function OncologyWorkspace({
 		review: due.length,
 		library: library.length,
 	};
-	function go(target: Tab, sources?: Source[]) {
+	function go(target: Tab, sources?: Source[], goal?: string) {
 		setModelSources(sources);
+		setModelTopic(goal);
 		if (selection) setOpen(true);
 		setTab(target);
 		setFilter("");
@@ -438,6 +457,8 @@ export function OncologyWorkspace({
 			dialogue.clear("restored");
 			setService(disconnected());
 			setModelSources(undefined);
+			setModelTopic(undefined);
+			setDialogueQuery(undefined);
 			setResume(undefined);
 			select([]);
 			setTopic("");
@@ -561,6 +582,7 @@ export function OncologyWorkspace({
 												go("dialogue");
 											}}
 											modelSources={modelSources}
+											modelTopic={modelTopic}
 											back={() => go("dialogue")}
 											settings={() => go("settings")}
 											openSource={(row, page, quote) => {
@@ -584,6 +606,8 @@ export function OncologyWorkspace({
 									)}
 									{tab === "dialogue" && (
 										<LibraryDialogue
+											query={dialogueQuery}
+											modelTopic={(topic) => go("research", undefined, topic)}
 											resume={resume}
 											modelSources={(sources) => go("research", sources)}
 											service={service}

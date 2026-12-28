@@ -22,11 +22,16 @@ import { useAgentPanelContext } from "@/components/agent/hooks/use-agent-panel-c
 import { useAgentPermissionSurfaces } from "@/components/agent/hooks/use-agent-permission-surfaces";
 import { useAgentSend } from "@/components/agent/hooks/use-agent-send";
 import { useAgentSessionRuntime } from "@/components/agent/hooks/use-agent-session-runtime";
+import { useLocalLibrary } from "@/components/agent/hooks/use-local-library";
 import type { AgentPanelProps } from "@/components/agent/types";
 import {
 	useAgentSessionScope,
 	useAgentSessionStore,
 } from "@/hooks/use-agent-scope";
+import {
+	useSelectionStore,
+	useVisualContextStore,
+} from "@/hooks/use-app-stores";
 import { useSessionComposerState } from "@/hooks/use-session-composer-state";
 import {
 	cancelAgentRun,
@@ -59,6 +64,7 @@ import {
 	seedVisualDraftSession,
 	visualDraftSessionKey,
 } from "@/lib/agent/visual-context-store";
+import { matchesVault } from "@/lib/core/path";
 import { notifyError } from "@/lib/platform/notify";
 import { isTauri } from "@/lib/platform/tauri";
 import { toSafeDisposer } from "@/lib/platform/tauri-events";
@@ -231,6 +237,53 @@ export function useAgentPanel({
 	const selectedFileIncluded =
 		includeSelectedFile && selectedVaultPath ? selectedVaultPath : null;
 
+	// Keep the external turn bridge registered for editor/reader actions, but
+	// a fresh local library chat needs no running ACP process or session list.
+	const library = useLocalLibrary();
+	const [externalVault, setExternalVault] = useState<string | null>(null);
+	const hasSession = useAgentSessionStore((s) =>
+		Boolean(
+			s.sessions.length ||
+				s.draftLines.length ||
+				s.handoff ||
+				s.permissionRequest,
+		),
+	);
+	const pinned = useSelectionStore((s) =>
+		s.pinned.some(({ id }) => {
+			const owner = s.recipients[id];
+			return (
+				!owner || (owner.scopeId === scopeId && owner.sessionId === activeTabId)
+			);
+		}),
+	);
+	const draftKey = visualDraftSessionKey(
+		composerScopeKey(vaultPath, selectedAgentId, scopeId),
+		activeTabId,
+	);
+	const hasVisual = useVisualContextStore((s) =>
+		Boolean(s.buckets.get(draftKey)?.length),
+	);
+	// The shared rail remembers the last provider even with no conversation.
+	// Scoped tabs, by contrast, may be created explicitly for a given provider.
+	const localHome = Boolean(
+		library &&
+			matchesVault(vaultPath, library) &&
+			!matchesVault(vaultPath, externalVault) &&
+			(isRailScope || !initialAgentId) &&
+			!openHistoryItem &&
+			!hydratingSessionId &&
+			activeTabId === "draft" &&
+			!hasSession &&
+			!pinned &&
+			!hasVisual &&
+			!composerText &&
+			!mentionedPaths.length &&
+			!composerState.selectedSkillIds.length &&
+			!submitting &&
+			!switching,
+	);
+
 	/**
 	 * Mirror the sessions array into the ref for synchronous guards without
 	 * re-rendering the panel: the array identity changes on every streamed
@@ -297,6 +350,7 @@ export function useAgentPanel({
 		toggleFavorite,
 	} = useAgentConfig({
 		vaultPath,
+		deferWarm: localHome,
 		selectedAgentId,
 		setSelectedAgentId,
 		refs,
@@ -349,13 +403,13 @@ export function useAgentPanel({
 	const selectedName = selected?.name ?? null;
 	const selectedTemplate = selected?.template ?? null;
 	useEffect(() => {
-		if (!selectedId) return;
+		if (!selectedId || localHome) return;
 		onAgentChange?.({
 			id: selectedId,
 			name: selectedName ?? selectedId,
 			template: selectedTemplate,
 		});
-	}, [onAgentChange, selectedId, selectedName, selectedTemplate]);
+	}, [onAgentChange, selectedId, selectedName, selectedTemplate, localHome]);
 
 	const activeTabIsRunning = useAgentSessionStore(isActiveTabRunning);
 	const activeUsage = usageBySession[activeTabId] ?? usage;
@@ -841,7 +895,7 @@ export function useAgentPanel({
 		setHistoryOpen,
 		historyOpen,
 		clearMessageQueue,
-		importHistory: !suppressHistoryImport,
+		importHistory: !suppressHistoryImport && !localHome,
 		agentListenersReady,
 		onOpenHistoryError,
 	});
@@ -872,6 +926,8 @@ export function useAgentPanel({
 
 	return {
 		t,
+		localHome,
+		openExternal: () => setExternalVault(vaultPath),
 		// Transcript (lines are owned by ChatTranscript's store subscription)
 		selectedPaperMeta,
 		activeTabId,

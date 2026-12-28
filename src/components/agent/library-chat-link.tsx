@@ -1,29 +1,136 @@
-import { BookOpenText } from "lucide-react";
+import {
+	ArrowUp,
+	BookOpenText,
+	LibraryBig,
+	Network,
+	ShieldCheck,
+} from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocalLibrary } from "@/components/agent/hooks/use-local-library";
 import { Button } from "@/components/ui/button";
-import { useVaultStore } from "@/hooks/use-app-stores";
+import { Input } from "@/components/ui/input";
+import { useAgentSessionScope } from "@/hooks/use-agent-scope";
+import { useImeGuard } from "@/hooks/use-ime-guard";
 import { matchesVault } from "@/lib/core/path";
-import { isTauri } from "@/lib/platform/tauri";
-import { isWorkspaceWindowLabel } from "@/lib/platform/window-label";
-import { openOncologyDialogue } from "@/lib/shell/ui-store";
-import { isRemoteVaultHandle } from "@/lib/vault/remote/remote-vault";
+import { type OncologyQuery, openOncologyDialogue } from "@/lib/shell/ui-store";
 import { getVaultPath } from "@/lib/vault/store";
 import { closeAgentWindow } from "@/lib/workspace/agent/agent-window";
+import { AGENT_COMPOSER_INPUT_ATTR } from "@/lib/workspace/agent/composer-focus";
+
+function openLocal(vault: string, query?: OncologyQuery) {
+	if (!matchesVault(vault, getVaultPath())) return;
+	// The Agent overlay would conceal the PDF when following a citation.
+	closeAgentWindow();
+	openOncologyDialogue(vault, query);
+}
+
+export function LibraryHome({
+	vault,
+	external,
+}: {
+	vault: string;
+	external: () => void;
+}) {
+	const { t } = useTranslation("oncology", { keyPrefix: "kb.overview" });
+	const { scopeId } = useAgentSessionScope();
+	const [value, setValue] = useState("");
+	const { compositionProps, isComposing, isBlockedByIme } = useImeGuard();
+	const query = value.trim();
+	return (
+		<section
+			className="agentero-scroll flex h-full min-w-0 flex-col overflow-auto bg-sidebar px-4 py-5"
+			aria-label={t("home")}
+			data-agent-panel
+		>
+			<div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4">
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<h2 className="flex items-center gap-2 text-sm font-medium">
+						<BookOpenText size={17} />
+						{t("home")}
+					</h2>
+					<span className="flex items-center gap-1 text-xs text-muted-foreground">
+						<ShieldCheck size={14} />
+						{t("local")}
+					</span>
+				</div>
+				<p className="text-sm text-muted-foreground">{t("description")}</p>
+				<form
+					className="flex items-center gap-2"
+					onSubmit={(event) => {
+						event.preventDefault();
+						if (query && !isComposing) openLocal(vault, { input: query });
+					}}
+				>
+					<Input
+						{...{ [AGENT_COMPOSER_INPUT_ATTR]: scopeId ?? "" }}
+						type="search"
+						aria-label={t("question")}
+						placeholder={t("question")}
+						maxLength={500}
+						value={value}
+						onChange={(event) => setValue(event.currentTarget.value)}
+						{...compositionProps}
+						onKeyDown={(event) => {
+							if (event.key === "Enter" && isBlockedByIme(event))
+								event.preventDefault();
+						}}
+					/>
+					<Button
+						type="submit"
+						size="icon"
+						disabled={!query}
+						aria-label={t("ask")}
+					>
+						<ArrowUp />
+					</Button>
+				</form>
+				<div className="flex flex-col gap-2">
+					<Button
+						variant="outline"
+						className="justify-start"
+						onClick={() =>
+							openLocal(vault, { action: "overview", input: t("prompt") })
+						}
+					>
+						<LibraryBig />
+						{t("prompt")}
+					</Button>
+					<Button
+						variant="outline"
+						className="justify-start"
+						onClick={() => openLocal(vault, { action: "model", input: query })}
+					>
+						<Network />
+						{t("model")}
+					</Button>
+					<Button
+						variant="ghost"
+						className="justify-start"
+						onClick={() => openLocal(vault)}
+					>
+						<BookOpenText />
+						{t("open")}
+					</Button>
+				</div>
+				<div className="mt-auto border-t pt-3">
+					<Button variant="ghost" size="sm" onClick={external}>
+						{t("external")}
+					</Button>
+				</div>
+			</div>
+		</section>
+	);
+}
 
 export function LibraryChatLink({
 	beforeSuggestions = false,
 }: {
 	beforeSuggestions?: boolean;
 }) {
-	const vault = useVaultStore((s) => s.vaultPath);
+	const vault = useLocalLibrary();
 	const { t } = useTranslation("oncology");
-	if (
-		!vault ||
-		!isTauri() ||
-		!isWorkspaceWindowLabel() ||
-		isRemoteVaultHandle(vault)
-	)
-		return null;
+	if (!vault) return null;
 	return (
 		<>
 			<Button
@@ -32,13 +139,7 @@ export function LibraryChatLink({
 				type="button"
 				className="h-auto max-w-full justify-start gap-2.5 whitespace-normal rounded-lg bg-muted/45 px-3 py-2.5 text-left"
 				title={t("kb.launchHint")}
-				onClick={() => {
-					if (!matchesVault(vault, getVaultPath())) return;
-					// The paper reader lives in the document dock. An Agent overlay
-					// would conceal the PDF when the user follows a citation.
-					closeAgentWindow();
-					openOncologyDialogue(vault);
-				}}
+				onClick={() => openLocal(vault)}
 			>
 				<BookOpenText size={16} />
 				<span className="flex min-w-0 flex-col gap-1">
