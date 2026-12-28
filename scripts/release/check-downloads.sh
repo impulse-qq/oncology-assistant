@@ -34,10 +34,18 @@ download() {
 }
 download SHA256SUMS
 cmp "$expected" "$work/file"
-[[ $(wc -l < "$expected") == 4 ]]
+[[ $(wc -l < "$expected") == 5 ]]
 while read -r hash name; do
   [[ "$hash" =~ ^[0-9a-f]{64}$ && "$name" =~ ^[A-Za-z0-9._-]+$ ]]
-  download "$name"
+  if [[ "$name" == latest.json ]]; then
+    fetch --output "$work/file" "$repo/releases/download/$tag/latest.json"
+    if [[ "$CHECK_LATEST" == true ]]; then
+      fetch --output "$work/latest" "$repo/releases/latest/download/latest.json"
+      cmp "$work/file" "$work/latest"
+    fi
+  else
+    download "$name"
+  fi
   [[ $(sha256sum "$work/file" | cut -d' ' -f1) == "$hash" ]] || {
     echo "Checksum mismatch for $name" >&2; exit 1;
   }

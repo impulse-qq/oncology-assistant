@@ -39,13 +39,13 @@ title="Oncology Assistant $tag · Windows & Linux"
 if [[ "$tag" == v0.* ]]; then title+=" 桌面预览版"; fi
 gh release create "$tag" --repo "$repo" --draft --verify-tag \
   --title "$title" --notes-file RELEASE.md
-gh release upload "$tag" --repo "$repo" ./*.exe ./*.deb ./*.AppImage ./*.pkg.tar.zst SHA256SUMS
+gh release upload "$tag" --repo "$repo" ./*.exe ./*.deb ./*.AppImage ./*.pkg.tar.zst latest.json SHA256SUMS
 draft=$(gh api "repos/$repo/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\" and .draft) | .id")
 [[ "$draft" =~ ^[0-9]+$ ]] || { echo 'Expected exactly one draft' >&2; exit 1; }
 # GitHub computes asset digests separately. Compare the complete set including
 # SHA256SUMS before making anything public. On error leave the draft private.
 remote=$(gh api "repos/$repo/releases/$draft" --jq '.assets[] | [.digest, .name] | join("  ")')
-diff -u <(sha256sum ./*.exe ./*.deb ./*.AppImage ./*.pkg.tar.zst SHA256SUMS | sed -e 's|  \./|  |' -e 's/^/sha256:/' | sort) \
+diff -u <(sha256sum ./*.exe ./*.deb ./*.AppImage ./*.pkg.tar.zst latest.json SHA256SUMS | sed -e 's|  \./|  |' -e 's/^/sha256:/' | sort) \
         <(sort <<< "$remote")
 check_tag
 # Backfilling an older release must not displace a newer installer.

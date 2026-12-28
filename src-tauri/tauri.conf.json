@@ -29,6 +29,12 @@
     }
   },
   "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/impulse-qq/oncology-assistant/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZDM0RBNDFBN0Q1MEY2Q0MKUldUTTlsQjlHcVE5YkFqSHU5S1cxZ3VCZlUzbzdMbXNwUHJTbXJKOEtqMXZKVTcwKy9WRjFxeGgK",
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    },
     "fs": {
       "requireLiteralLeadingDot": false
     },

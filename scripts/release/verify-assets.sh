@@ -13,14 +13,14 @@ app="Oncology-Assistant-$version-x86_64.AppImage"
 arch="oncology-assistant-bin-$version-1-x86_64.pkg.tar.zst"
 packages=("$win" "$deb" "$app" "$arch")
 expected=("${packages[@]}")
-if [[ ${2:-} == --check ]]; then expected+=(SHA256SUMS RELEASE.md); fi
+if [[ ${2:-} == --check ]]; then expected+=(SHA256SUMS RELEASE.md latest.json); fi
 cd "$1"
 diff -u <(printf '%s\n' "${expected[@]}" | sort) <(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
 for name in "${expected[@]}"; do
   [[ -f "$name" && -s "$name" && ! -L "$name" ]] || { echo "Invalid $name" >&2; exit 1; }
 done
 if [[ ${2:-} == --check ]]; then
-  diff -u SHA256SUMS <(sha256sum "${packages[@]}")
+  diff -u SHA256SUMS <(sha256sum "${packages[@]}" latest.json)
   exit
 fi
 sha256sum "${packages[@]}" > SHA256SUMS

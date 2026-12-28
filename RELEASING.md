@@ -21,6 +21,14 @@
 
 也可向本仓库推送 `vX.Y.Z` 标签来发布。标签必须与桌面版本完全相同，提交必须已进入默认分支。选择一种入口即可。推送到 `build/desktop` 会自动试打包，后来的推送会取消该分支仍在运行的旧构建。普通 `main` 推送只触发日常 CI。
 
+## 客户端更新签名
+
+正式发布会在四个安装包通过验收后运行 `scripts/release/sign-updates.mjs`。它调用锁定的 Tauri CLI 签署最终文件和版本号，用客户端配置里的公钥复验，再生成内嵌签名和固定版本下载链接的 `latest.json`。普通试打包跳过签名，不读取签名密钥。不要在构建阶段启用 `createUpdaterArtifacts`，Linux AppImage 和 Arch 包在后续步骤才完成封装。
+
+- GitHub Actions 仓库 Secrets 需要 `TAURI_SIGNING_PRIVATE_KEY` 和 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`，分别保存 Tauri 私钥文件内容和密码。私钥及密码请分开离线备份，勿提交。更新签名不替代 Windows Authenticode。
+- `src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey` 必须与已安装客户端一致。更换公钥时先用旧私钥签发包含新公钥的过渡版本。若旧私钥丢失，旧客户端需从发布页手动安装。
+- 第一次发布带更新器的版本时，现有用户仍要手动安装一次。下一次正式发布后，在测试环境使用前一版检查更新，确认下载、系统授权、重启、版本号和原知识库。不要用同一版本号覆盖已发布的文件。
+
 ## 命令行试打包
 
 在本仓库用有工作流执行权限的 GitHub CLI 账号操作。以下示例在 Bash 中运行，使用已提交推送到 `main` 的目标版本。先核对本地提交与 GitHub 上的分支顶端。若两者不同，检查变更，勿强推。
@@ -78,7 +86,8 @@ run='<本次 Desktop release 运行编号>'
 | `Oncology-Assistant_X.Y.Z_amd64.deb` | 在 Debian 12 中编译，在新的 Ubuntu 24.04 运行器安装，检查桌面入口、PDF 及 Xvfb 中的窗口。 |
 | `Oncology-Assistant-X.Y.Z-x86_64.AppImage` | 复用 Debian 安装树，固定 appimagetool 1.9.1 和 type2-runtime 20251108，先核对工具散列。便携包依赖系统的 GTK 和 WebKitGTK 等组件。 |
 | `oncology-assistant-bin-X.Y.Z-1-x86_64.pkg.tar.zst` | 用 Tauri 的 PKGBUILD 和同次编译结果构建。非 root 账号运行 makepkg，保留 Arch 运行时依赖。 |
-| `SHA256SUMS` | 仅列以上四个安装包。公开发行时，每个文件的 SHA-256 均用于[构建证明](https://github.com/impulse-qq/oncology-assistant/attestations)。 |
+| `latest.json` | 正式发布时提供。客户端通过 `releases/latest/download/latest.json` 读取，按系统和安装包类型选择下载。 |
+| `SHA256SUMS` | 列出四个安装包，正式发布时还包含 `latest.json`。公开发行时，每个文件的 SHA-256 均用于[构建证明](https://github.com/impulse-qq/oncology-assistant/attestations)。 |
 
 [桌面验收脚本](scripts/release/check-desktop.mjs)让已安装的桌面程序和内部助手各自用新的缓存目录解析两份随包 PDF，检查普通页与扫描页中的 `READ-204`、扫描页中文和识别索引、词典、语言文件散列及第三方声明。内部助手另测导入、回查与抽取。[Linux 包比对](scripts/verify-linux-preview.sh)解出三份包，除类型标记和便携运行时许可外，要求所有共享文件相同。
 

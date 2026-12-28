@@ -203,17 +203,48 @@ jobs:
           path: installers
           merge-multiple: true
       - run: scripts/release/verify-assets.sh installers
+      - name: Decide whether this run publishes signed updates
+        id: signing
+        if: >-
+          github.repository == 'impulse-qq/oncology-assistant' &&
+          ((github.event_name == 'push' && github.ref_type == 'tag') ||
+           (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'))
+        run: echo "enabled=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: steps.signing.outputs.enabled == 'true'
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        if: steps.signing.outputs.enabled == 'true'
+      - name: Prepare locked Tauri signer and signature verifier
+        if: steps.signing.outputs.enabled == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y minisign
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Sign verified installers and bind signatures to this version
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          : "${TAURI_SIGNING_PRIVATE_KEY:?Missing signing key}"
+          : "${TAURI_SIGNING_PRIVATE_KEY_PASSWORD:?Missing signing password}"
+          node scripts/release/sign-updates.mjs installers
+          (cd installers && sha256sum latest.json >> SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release-metadata
           path: |
             installers/SHA256SUMS
             installers/RELEASE.md
+            installers/latest.json
           if-no-files-found: error
           retention-days: 7
 
   attest:
-    name: Attest the four installer digests with GitHub Actions
+    name: Attest the installers and update manifest with GitHub Actions
     needs: verify
     if: >-
       github.repository == 'impulse-qq/oncology-assistant' &&
