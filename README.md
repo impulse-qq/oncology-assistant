@@ -45,6 +45,21 @@
 
 详见[肿瘤学工作台菜单与业务逻辑](docs/oncology-workspace.md)，包括论文去重、复习规则、模型发送范围和离线演练。
 
+## 项目来源与设计借鉴
+
+Oncology Assistant 在 **Agentero** 的代码基础上开发。我们还对照了三个项目，分别研究如何追踪新论文、查找跨文献证据和核对回答中的引用。v0.1.5 使用内置检索，安装包未集成这三个项目的引擎。
+
+| 项目 | 借鉴的做法 | 在肿瘤学工作台中如何使用 |
+| --- | --- | --- |
+| [Agentero](https://github.com/poco-ai/Agentero) | 把论文库、PDF 阅读器、批注和笔记放在同一个本地知识库中 | 精读时保存带页码的摘录，复习时从摘录跳回原文 |
+| [Local Deep Research](https://github.com/LearningCircuit/local-deep-research) | 按主题持续检索，定期汇总新论文 | 订阅 PubMed 检索式，去重后查看周报。保留原检索式和每批完整结果，方便核查遗漏 |
+| [SAG-Wiki](https://github.com/Zleap-AI/SAG-Wiki)（SAG2） | 跨文件查找证据，按需扩大检索范围 | 在多篇论文中先查原词，再用相关词补查，切换两组结果寻找反例 |
+| [PaperQA](https://github.com/Future-House/paper-qa) | 将文献问答中的引用与原文上下文对应起来 | 提问前预览选中的原文片段，核对回答时回到 PDF 对照上下文 |
+
+评测方法还参考了 [SAG-Benchmark](https://github.com/Zleap-AI/SAG-Benchmark)。[检索评测记录](evaluation/oncology/README.md)说明了各方案的表现和局限。选型时也调研过 [BioMCP](https://github.com/genomoncology/biomcp)、[ScholarQA](https://github.com/allenai/ai2-scholarqa-lib) 和 [PubMed RAG](https://github.com/google/pubmed-rag)，当前版本未集成这三项工具。
+
+## 升级与上游说明
+
 升级前请导出工作台数据，关闭应用，备份整个知识库。下方折叠区域内的下载链接、账号和更新说明属于原版 Agentero。
 
 <details>
