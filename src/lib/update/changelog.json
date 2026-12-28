@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.2.3",
+			"releaseDate": "2026-12-28",
+			"summary": {
+				"zh-CN": "### 改进\n\n- **PDF 阅读**: 滚动文献列表时优先处理可见条目，深色页面滚动和缩放时减少重复绘制。\n\n### 修复\n\n- **文献预览**: 避免把论文目录当成文件读取，含点号的论文目录也能正确识别。\n- **中日韩文字**: 在 Linux 上查找更多系统字体，减少未嵌入字体的 PDF 缺字。\n- **正文解析**: 新解析的正文遇到空字符时显示替代符号，其余内容仍可阅读。\n- **笔记属性**: 保留网址中的井号和人名中的撇号，避免截断链接或拆错列表。",
+				"en": "### Improvements\n\n- **PDF reading**: Visible library entries take priority as you scroll, and dark pages need less repainting when scrolling or zooming.\n\n### Fixes\n\n- **Paper previews**: The reader recognizes paper folders with dots in their names and avoids opening folders as files.\n- **CJK text**: The reader finds more system fonts on Linux to display Chinese, Japanese and Korean text in PDFs without embedded fonts.\n- **Body text**: Newly parsed papers show a replacement symbol for null characters so the rest of the text remains readable.\n- **Note properties**: URL fragments and apostrophes in names are preserved when reading links and lists."
+			}
+		},
+		{
 			"tag": "v0.2.2",
 			"releaseDate": "2026-12-28",
 			"summary": {
