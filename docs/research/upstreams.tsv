@@ -1,0 +1,9 @@
+directory	origin	branch	commit	license
+Agentero	https://github.com/poco-ai/Agentero	main	bbd017fb74911d36c0332e57856c1c6944460c1b	MIT
+SAG-Benchmark	https://github.com/Zleap-AI/SAG-Benchmark	main	bb7f82751ba1576219f9d9ebd021128603d130c3	MIT
+SAG-Wiki	https://github.com/Zleap-AI/SAG-Wiki	main	5fdc636170182e32e8de796d242f710c92a0f34d	MIT
+ai2-scholarqa-lib	https://github.com/allenai/ai2-scholarqa-lib	main	403da6218efd88f200507317c36d14cbde81e516	Apache-2.0
+biomcp	https://github.com/genomoncology/biomcp	main	cf60cf43b22bd9fae2411748196cf1078b64f11d	MIT
+local-deep-research	https://github.com/LearningCircuit/local-deep-research	main	d62861065d665d726bfeb35ea4c6cd9225e64654	MIT
+paper-qa	https://github.com/Future-House/paper-qa	main	c692d0dfeac4a0296599f7fe21a253a58b7ac12a	Apache-2.0
+pubmed-rag	https://github.com/google/pubmed-rag	main	909b6e280b0f78ebc32fe4756513c859fe078491	Apache-2.0
