@@ -1,24 +1,24 @@
 # Oncology Assistant
 
-**Desktop preview v0.2.1** adds **Library chat** and the **Research desk**. Find a paper by a phrase in your notes, check the meaning of a term in context, trace a relationship to its source and return to a saved question when new evidence arrives.
+**Desktop preview v0.2.4** includes **Library chat** and the **Research desk**. Find a paper by a phrase in your notes, check the meaning of a term in context, trace a relationship to its source and return to a saved question when new evidence arrives.
 
-[Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.1 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.1) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
+[Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.4 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.4) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
 
-Choose one installer for your system. Public downloads require no GitHub account. Compare the file’s SHA-256 with the v0.2.1 checksums below before installing. Before upgrading, export a full workspace backup, close the app and copy the entire vault.
+Choose one installer for your system. Public downloads require no GitHub account. Compare the file’s SHA-256 with the v0.2.4 checksums below before installing. Before upgrading, export a full workspace backup, close the app and copy the entire vault.
 
-## [Download for Windows x64 (v0.2.1 · .exe · 407.6 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/Oncology-Assistant_0.2.1_x64-setup.exe)
+## [Download for Windows x64 (v0.2.4 · .exe · 407.8 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/Oncology-Assistant_0.2.4_x64-setup.exe)
 
 Double-click the installer, choose English or Simplified Chinese and open **Oncology Assistant** from the Start menu. The installer includes the offline WebView2 installer. This preview has no Windows code signature, so Windows may show an unknown publisher warning.
 
-**Linux x86-64 (v0.2.1)**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/Oncology-Assistant_0.2.1_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/Oncology-Assistant-0.2.1-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/oncology-assistant-bin-0.2.1-1-x86_64.pkg.tar.zst)
+**Linux x86-64 (v0.2.4)**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/Oncology-Assistant_0.2.4_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/Oncology-Assistant-0.2.4-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/oncology-assistant-bin-0.2.4-1-x86_64.pkg.tar.zst)
 
-[Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.2.1 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/SHA256SUMS) · [简体中文](README.md)
+[Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.2.4 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/SHA256SUMS) · [简体中文](README.md)
 
 A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. Opening a local vault takes you to the **Oncology workspace**. You can track PubMed searches, annotate local PDFs, pin quotations, compare notes and abstracts, revisit evidence and export your work. Always verify the source. This preview is for research and study.
 
 The desktop preview uses its own application identifier, preferences and local workspace database. For a first run, choose a new vault. Go to **Library → Add practice PDF**, queue and select the example, search for `READ-204` under **Evidence**, then save the matching sentence and open page 2 from the saved entry. Reading, local search, notes and reviews work offline. No terminal or separately installed Agent is required.
 
-## Try Library chat offline in 0.2.1
+## Try Library chat offline
 
 1. In **Reading queue**, open **Reading notes** on the practice paper. Save a note such as `Blue clip — check how many readers found the paragraph`. Library chat works even if you deselect the paper.
 2. In **Library chat**, search for `Blue clip` with **Find locally**. Click **Choose paper**, then enter `READ-204` and select **Continue locally**. Click **PDF p. 2** to check the passage about the five readers in each group. Return via **Oncology** in the sidebar and click **Use excerpt**.
