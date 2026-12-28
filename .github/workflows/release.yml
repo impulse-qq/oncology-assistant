@@ -3,7 +3,7 @@ run-name: Desktop packages · ${{ github.ref_name }}
 
 on:
   push:
-    branches: [build/desktop]
+    branches: [build/desktop, build/windows-fast]
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: desktop-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/build/desktop' }}
+  cancel-in-progress: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/build/') }}
 
 env:
   CARGO_BUILD_JOBS: 3
@@ -60,7 +60,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   windows:
-    name: Windows x64 · build offline NSIS installer
+    name: Windows x64 · compile and package
     needs: version
     runs-on: windows-2025
     timeout-minutes: 120
@@ -95,7 +95,17 @@ jobs:
           name: windows-cargo-timings
           path: target/cargo-timings/cargo-timing.html
           retention-days: 7
+      - name: Upload the tested Windows folder as a ZIP
+        if: github.ref == 'refs/heads/build/windows-fast'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-fast-x64
+          path: windows-fast/
+          compression-level: 1
+          if-no-files-found: error
+          retention-days: 7
       - name: Collect only the installer
+        if: github.ref != 'refs/heads/build/windows-fast'
         run: |
           $packages = @(Get-ChildItem target/release/bundle/nsis -File -Filter '*-setup.exe')
           if ($packages.Count -ne 1) { throw "Expected one NSIS installer" }
@@ -103,6 +113,7 @@ jobs:
           New-Item -ItemType Directory -Path installers
           Copy-Item -LiteralPath $installer -Destination "installers/Oncology-Assistant_${env:VERSION}_x64-setup.exe"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.ref != 'refs/heads/build/windows-fast'
         with:
           name: installers-windows-x64
           path: installers/*-setup.exe
@@ -111,6 +122,7 @@ jobs:
           retention-days: 7
 
   windows-installed:
+    if: github.ref != 'refs/heads/build/windows-fast'
     name: Windows x64 · install, launch from Start, uninstall and reinstall
     needs: [version, windows]
     runs-on: windows-2025
@@ -145,6 +157,7 @@ jobs:
           retention-days: 7
 
   linux:
+    if: github.ref != 'refs/heads/build/windows-fast'
     name: Linux x86-64 · build and compare Debian, AppImage and Arch
     needs: version
     runs-on: ubuntu-24.04

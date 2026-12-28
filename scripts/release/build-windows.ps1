@@ -37,6 +37,16 @@ if ($env:GITHUB_REF -in @('refs/heads/build/desktop', 'refs/heads/build/windows-
 Measure-BuildStage 'Desktop + CLI' {
     pnpm tauri build --ci --no-bundle @config -- @cargoOptions
 }
+if ($env:GITHUB_REF -eq 'refs/heads/build/windows-fast') {
+    Measure-BuildStage 'Stage Windows files' {
+        node scripts/prepare-bundled-cli.mjs --release --stage-only
+        node scripts/release/stage-windows-fast.mjs
+    }
+    Measure-BuildStage 'Check unpacked reader and CLI' {
+        node scripts/release/check-desktop.mjs windows-fast/oncology-assistant.exe windows-fast
+    }
+    return
+}
 Measure-BuildStage 'Offline NSIS' {
     pnpm tauri bundle --ci --bundles nsis @config
 }

@@ -7,6 +7,7 @@
 | 推送 `main` | 触发 [CI](.github/workflows/ci.yml)，包含文档、前端和原生检查 |
 | `pnpm desktop:preview`（日常默认） | 推送已提交的代码到 `build/desktop`，确认云端接收后返回运行编号和状态。后续新提交会取消该分支尚未完成的试打包 |
 | `pnpm desktop:preview --status` | 查询当前提交的运行状态。成功后列出三个下载链接 |
+| `pnpm desktop:preview --fast` | 仅推送到 `build/windows-fast`，生成 Windows x64 测试 ZIP。加 `--status` 查询同一提交 |
 | 手动运行 `Desktop release`，保持 `publish=false` | 在指定云端分支试打包，适合重打同一提交 |
 | 在 `main` 手动选择发布，或推送匹配的 `vX.Y.Z` 标签 | 构建、验收、签发构建证明、发布并检查公开下载。仅在明确准备公开发行时使用 |
 
@@ -28,6 +29,12 @@ pnpm desktop:preview --status
 ```
 
 这条命令只查询当前 HEAD，显示运行链接。若尚未取得运行编号，稍后重查即可。切换提交后可执行 `gh run view <运行编号> --repo impulse-qq/oncology-assistant`。可在 [GitHub 的 Actions 通知设置](https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-github-actions-notifications)选择站内或邮件通知。
+
+### 仅验证 Windows 程序
+
+`pnpm desktop:preview --fast` 走独立分支，后续快速构建只取消同分支旧运行。它编译桌面端和 CLI，按 Tauri 资源清单准备目录，检查 PDF、OCR、词典和助手后上传 `windows-fast-x64`。使用 `pnpm desktop:preview --fast --status` 获取下载链接。在已安装 WebView2 的 Windows x64 电脑上完整解压，运行目录里的 `oncology-assistant.exe`。测试程序与安装版共用用户配置，请用测试账号和知识库副本。
+
+快速模式跳过 Linux、NSIS、开始菜单、卸载重装、发布和更新签名。需要检查安装行为、文件关联或提供试用安装包时，请运行不带 `--fast` 的完整试打包。
 
 ## 从 GitHub 网页打包
 

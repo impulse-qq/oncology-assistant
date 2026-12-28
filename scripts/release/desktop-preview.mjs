@@ -3,15 +3,15 @@ import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 
 const repo = "impulse-qq/oncology-assistant";
-const branch = "build/desktop";
+const args = new Set(process.argv.slice(2));
+const fast = args.has("--fast");
+const branch = fast ? "build/windows-fast" : "build/desktop";
 const ref = `refs/heads/${branch}`;
 const workflow = "release.yml";
 const dashboard = `https://github.com/${repo}/actions/workflows/${workflow}`;
-const downloads = [
-	"installers-windows-x64",
-	"installers-linux-x64",
-	"release-metadata",
-];
+const downloads = fast
+	? ["windows-fast-x64"]
+	: ["installers-windows-x64", "installers-linux-x64", "release-metadata"];
 
 function command(program, args, timeout) {
 	return execFileSync(program, args, {
@@ -71,13 +71,15 @@ function report(run, showLinks = false) {
 }
 
 async function main() {
-	const args = process.argv.slice(2);
-	if (args.length > 1 || (args.length && args[0] !== "--status")) {
-		throw new Error("pnpm desktop:preview [--status]");
+	if (
+		args.size !== process.argv.length - 2 ||
+		[...args].some((arg) => !["--fast", "--status"].includes(arg))
+	) {
+		throw new Error("pnpm desktop:preview [--fast] [--status]");
 	}
 	const sha = command("git", ["rev-parse", "--verify", "HEAD^{commit}"]);
 	console.log(`${repo} · ${branch} · ${sha}`);
-	if (args[0] === "--status") {
+	if (args.has("--status")) {
 		const previous = lookup(sha);
 		if (!previous) throw new Error(`此提交暂无试打包记录。\n${dashboard}`);
 		return report(previous, true);
@@ -116,7 +118,9 @@ async function main() {
 		return report(previous);
 	}
 
-	console.log("云端已收到提交。稍后可用 pnpm desktop:preview --status 查询。");
+	console.log(
+		`云端已收到提交。稍后可用 pnpm desktop:preview${fast ? " --fast" : ""} --status 查询。`,
+	);
 	const deadline = Date.now() + 20_000;
 	while (Date.now() < deadline) {
 		let run;
