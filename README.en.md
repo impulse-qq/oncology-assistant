@@ -1,6 +1,10 @@
 # Oncology Assistant
 
-**Source version 0.2.1** adds **Library chat**. Find a paper by a phrase from your notes, check the original passage and save a question to revisit later. The **v0.1.5** downloads below predate Library chat. Check your installed version in **Settings → About**.
+**Source preview 0.2.1** adds **Library chat** and the **Research desk**. Find a paper by a phrase in your notes, check the meaning of a term in context, trace a relationship to its source and return to a saved question when new evidence arrives.
+
+[Installation and deployment (Chinese)](DEPLOYMENT.md) · [Desktop builds](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
+
+The **v0.1.5** downloads below predate both features. For a trial build, sign in to GitHub and choose a successful **Desktop release** run for the requested commit. Download the installer artifact for your platform and `release-metadata` from the same run. Extract the ZIP files and compare the installer’s SHA-256 with `SHA256SUMS`. Artifacts expire after seven days. Check **Settings → About** and look for **Research desk** in the sidebar.
 
 ## [Download for Windows x64 (v0.1.5 · .exe · 407.4 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant_0.1.5_x64-setup.exe)
 
@@ -25,9 +29,15 @@ The desktop preview uses its own application identifier, preferences and local w
 
 You can keep up to eight passages with a question. Asking AI is optional. Select up to four passages, review the destination, instructions, question, titles and excerpts, then **Confirm and send once**. Notes, saved questions and previous replies stay out of the request unless you copy their contents into your prompt. External Agents have separate permissions. [Read the evaluation and its limitations (Chinese)](docs/oncology-dialogue-evaluation.md).
 
+## Follow a question in Research desk
+
+With a passage selected in **Library chat**, save a question and choose **Track new material and corrections for this question**. Open **Research desk** to resume reading, check the original page and export an evidence review sheet. Recheck the PDF explicitly if you need to confirm that the source still matches. Model suggestions require review.
+
+Personal research works offline. Teams can host a Python API and PostgreSQL separately. Apache AGE and the extraction worker are optional. In **Research desk → Knowledge service**, enter the service base URL without `/v1`. To check shared links, enter your team library ID and personal token, then click **Check sharing status**. Sending excerpts for team review requires separate approval.
+
 ## Upgrading from v0.1.5
 
-Export the workspace JSON, close the app and copy the entire vault directory before upgrading. Keep your API key separate. On the same computer, open your original vault at the same path. Older notes remain searchable and may show **Edit date unknown**. If you move to a different path or device, restore the JSON in the destination vault. Restoring a legacy backup replaces the workspace and clears saved questions. Keep a full backup even if you also export a copy for v0.1.5.
+Export the workspace JSON, close the app and copy the entire vault directory before upgrading. Keep your API key separate. On the same computer, open your original vault at the same path. Older notes remain searchable and may show **Edit date unknown**. If you move to a different path or device, restore the JSON in the destination vault. Restoring replaces the target workspace. With research records, **Back up workspace** creates a full v3 backup. Older clients cannot import v3. **Export v1/v2 copy** omits research records. A v1 copy also omits saved questions and note edit dates. Test on a separate copy first. Back up the team service independently.
 
 [Chinese guide](ONCOLOGY.md) · [Release checks](PREVIEW.md) · [Evaluation](evaluation/oncology/README.md) · [Release workflow](RELEASING.md) · [Linux build notes](LINUX-PREVIEW.md)
 

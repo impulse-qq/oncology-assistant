@@ -1,8 +1,10 @@
 # Oncology Assistant · 肿瘤学文献工作台
 
-**源码版本 0.2.1** 新增[知识库对话](ONCOLOGY.md#在新对话里接着查上次的疑问)。忘了篇名时，可以用自己笔记里的词找回论文，回到原页核对，再把疑问和下一步留给新对话。这个过程可以离线完成。[查看实测与局限](docs/oncology-dialogue-evaluation.md)
+**源码预览 0.2.1 · 专业研究工作台**　在[知识库对话](ONCOLOGY.md#在新对话里接着查上次的疑问)用笔记找回论文，逐处核对术语和原文。在[研究档案](docs/oncology-research-desk.md)记录论文关系、审核提取的概念、跟进旧疑问。原文或依据变化时，可以回到当时的判断重新核实。
 
-下方提供已发布的 **v0.1.5** 安装包，尚无知识库对话。可在 **设置 → 关于** 核对已安装的版本。
+**[桌面安装与团队部署](DEPLOYMENT.md)** · [GitHub 试用构建](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml) · [独立知识服务](services/knowledge/DEPLOYMENT.md) · [实测与局限](docs/oncology-dialogue-evaluation.md)
+
+个人使用只需安装桌面包。带 **研究档案** 的试用构建请按[下载与校验步骤](DEPLOYMENT.md#选择安装包)获取。下方是已公开发布的 **v0.1.5**，尚无知识库对话和研究档案。可在 **设置 → 关于** 核对版本。
 
 ## [下载 Windows 64 位安装包（v0.1.5 · .exe · 407.4 MiB）](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.1.5/Oncology-Assistant_0.1.5_x64-setup.exe)
 
@@ -29,6 +31,7 @@
 | 前沿追踪 | 检索或订阅 PubMed，核对每批取回情况，合并重复题录 |
 | 待读 | 管理阅读清单，写笔记、安排复习，标为已读后移出清单 |
 | 知识库对话 | 查手记和已存疑问，对照原文和后来入库的论文。可逐段核查，也可勾选原句、预览并确认后问 AI |
+| 研究档案 | 从疑问继续阅读，核对词义与论文关系，审核候选，检查新资料、更正与撤回，导出核查单 |
 | 本地文献 | 导入 PDF、查看本地题录，将已有文件与追踪记录关联 |
 | 复习 | 查看今天到期和逾期的论文，完成后清除复习日并标为已读 |
 | 研究对比 | 并排查看 2–4 篇的笔记、摘录和摘要线索，核对共同提及的 NCT 注册号 |
@@ -37,6 +40,8 @@
 | 本周简报 | 汇总最近七天首次收录的论文，导出含笔记和证据的 Markdown |
 | 设置与备份 | 配置可选模型服务，导出或恢复工作台数据。PDF 和阅读器批注需另备份整个知识库 |
 | 使用说明 | 按任务跳转到对应菜单，用演练 PDF 练习检索和回查 |
+
+需要团队共享时，单独部署 [PostgreSQL 和知识服务](services/knowledge/DEPLOYMENT.md)。[Apache AGE 图查询](services/knowledge/README.md#启用图数据库)和[团队抽取](services/knowledge/README.md#可选的受控抽取与专家审核)按需启用。升级前导出**完整工作台 JSON**，退出后复制整个知识库。研究档案使用 v3 备份，旧版无法读取。详见[备份与恢复](ONCOLOGY.md#备份迁移与恢复)。
 
 详见[肿瘤学工作台菜单与业务逻辑](docs/oncology-workspace.md)，包括论文去重、复习规则、模型发送范围和离线演练。
 
