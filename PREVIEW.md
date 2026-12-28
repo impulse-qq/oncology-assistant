@@ -85,6 +85,15 @@ Linux 本地构建的 **设置 → 关于** 显示 0.2.1。在断网的独立测
 
 带研究档案的本机试用构建另在 Debian 12 和 CachyOS 用户空间检查过离线导入、扫描演练、重读原页、重启与完整备份恢复。独立知识服务在隔离的 PostgreSQL 18.7 上核对了角色、签名目录、共享与撤回、普通查询和备份恢复。启用 Apache AGE 1.7.0 后核对同一组路径，撤回后先由普通表返回空结果，重建图后仍为空。未接入真实计费模型，未部署生产服务。
 
+### GitHub 试用包复核
+
+2026-12-28 使用[提交 f03febf9a 的 Linux 安装包](https://github.com/impulse-qq/oncology-assistant/actions/runs/52193700042/job/161399202111)复核研究档案。GitHub 运行器还完成了 [Ubuntu 24.04 安装和启动检查](https://github.com/impulse-qq/oncology-assistant/actions/runs/52193700042/job/161406115495)。以下本机检查使用隔离目录和演练材料。
+
+- 在临时的 Arch 安装目录中依次安装 0.1.5、升级到 0.2.1、卸载和重装，核对包内文件和离线词典，用主程序和内部助手分别提取三页演练和扫描演练。
+- 在带中文和空格的练习库中，用 0.1.5 AppImage 保存阅读笔记和复习日。退出后用 0.2.1 AppImage 打开原路径，记录与旧备份一致。用笔记中的「雾杉复核」找回文献，从 `READ-204` 返回第 2 页并核对高亮。保存跟踪疑问，重读原页后导出核查单，页码、判断和文本指纹与备份一致。
+- 分别在三份独立副本用桌面恢复。v3 保留疑问、跟踪和试验目录，v2 保留疑问但没有研究档案，v1 只保留原来的基础记录。三份都有旧笔记和复习日。
+- AppImage 在隔离环境通过回环地址连接同版知识服务，验证签名后启用含 210 项试验的演练目录。撤回一条关系后，桌面核对到的团队版本从 2 变为 3，目录仍为第 1 版。未向外部模型发送材料。
+
 每次试打包的 Windows 和 Linux 安装验收结果以该提交的 [Actions 记录](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml) 为准。构建证明、发布与公开下载检查只在正式发布流程运行。以下结果对应各自的历史版本。
 
 ## 0.1.5 发布检查
@@ -128,7 +137,7 @@ Windows 运行器已带系统组件，不能覆盖每一种个人电脑的系统
 
 ## 签名与限制
 
-GitHub 版本附 SHA-256 校验清单和[构建来源证明](https://github.com/impulse-qq/oncology-assistant/attestations)。预览版未使用 Windows Authenticode 签名，Windows 可能提示未知发布者。没有启用自动升级。
+GitHub 试用构建提供同次运行的 SHA-256 校验清单。正式发布流程还会生成[构建来源证明](https://github.com/impulse-qq/oncology-assistant/attestations)。预览版未使用 Windows Authenticode 签名，Windows 可能提示未知发布者。没有启用自动升级。
 
 0.1.4 本地包使用独立的 OpenPGP 测试签名，指纹为 `B6C0 C18D EA03 734B EE09 0236 B596 5E1E 7F28 21C1`。该密钥只用于历史本地构建，无需加入操作系统的可信密钥。
 

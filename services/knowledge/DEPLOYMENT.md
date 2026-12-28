@@ -23,6 +23,8 @@ python3.12 -m venv .venv
 .venv/bin/python -m knowledge.admin --help
 ```
 
+`umask 077` 下新建的虚拟环境默认只供安装账号访问。若运行账号不同，由管理员通过专用组或 ACL 让运行账号能穿过上级目录、读取代码与依赖、执行解释器。保留程序目录的写权限给部署账号。凭据和检查点单独设置权限。请直接在最终路径创建虚拟环境，换路径时重建。
+
 只启用共享和目录时装这一份依赖即可。API 使用 `knowledge.api:app`，无须启动模型、图扩展或 OntoCast。设置不同操作系统账号和凭据目录，分开管理、API 和可选的执行进程。下文示例中 `oa-api` 是 Linux 服务账号，`oa_runtime` 是 PostgreSQL 登录角色。
 
 ## 2. 准备数据库和连接
@@ -97,12 +99,13 @@ export PGSERVICEFILE=/etc/oa-knowledge/api/pg_service.conf
 export PGPASSFILE=/etc/oa-knowledge/api/pgpass
 export OA_DATABASE_URL='service=oa_runtime'
 export OA_GRAPH=sql
+.venv/bin/python -B -c 'import knowledge.api as api'
 psql -X "$OA_DATABASE_URL" -c 'SELECT current_database(),current_user'
 .venv/bin/python -m uvicorn knowledge.api:app --host 127.0.0.1 --port 18765 \
   --no-access-log --no-proxy-headers
 ```
 
-先核对数据库为 `oa_knowledge`、账号为 `oa_runtime`。在同机另一终端检查，`LIBRARY` 取第 3 节的文库 UUID。后两条故意不带令牌。
+导入 API 应正常退出且没有报错。先核对数据库为 `oa_knowledge`、账号为 `oa_runtime`。若出现权限错误，先用本节的运行账号核对目录、虚拟环境和连接文件。在同机另一终端检查，`LIBRARY` 取第 3 节的文库 UUID。后两条故意不带令牌。
 
 ```sh
 root=http://127.0.0.1:18765
@@ -115,6 +118,8 @@ curl --noproxy '*' -sS -o /dev/null -w '%{http_code}\n' "$root/v1/libraries/$LIB
 2. 尚未发布目录时第二条为 `404`，按[签名发布](README.md#签名发布)发布后为 `200`。所有能访问该路径的人均能读取完整目录。请只发布允许公开的数据。
 3. 有效 UUID 但无令牌时第三条应为 `401`。在同机桌面 **研究档案 → 知识服务** 输入服务根地址、团队文库 ID 和个人访问令牌，点 **核对共享状态**。全新空文库应显示版本 0。跨设备访问先完成下一节。
 4. 用练习文库的贡献者账号预览并确认共享一条已核对的 PMID 与 NCT 关系，在另一账号核对状态。查两跳路径时，需要两篇不同 PMID 分别关联同一项试验，目标文章也应在读者本机库中。用读者账号查到后，贡献者撤回一条，再从头查询。待远端确认后，撤回的路径应消失。
+
+**分开核对两种版本。** 在全新练习文库中，依次发布两条不同关系，再撤回其中一条。读者每次点 **核对共享状态** 应依次看到团队版本 1、2、3。独立发布的签名目录有自己的版本号，不随这三次操作改变。点 **清除连接** 后应看到地址和凭据输入框清空。已启用的目录仍在本机，需另到 **公共目录** 点 **停用目录**。清除连接不会撤回已共享的关系。
 
 ## 5. 持续运行与 HTTPS
 
