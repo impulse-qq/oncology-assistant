@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Enforce the same allowlist both before and inside the publishing job.
 set -euo pipefail
+if (( $# < 1 || $# > 2 )); then
+  echo "Usage: $0 DIR [--check-preview|--check]" >&2
+  exit 2
+fi
 version=$(node -p 'require("./src-tauri/tauri.conf.json").version')
 tag="v$version"
 node scripts/validate-release-changelog.mjs "$tag"
@@ -12,15 +16,22 @@ deb="Oncology-Assistant_${version}_amd64.deb"
 app="Oncology-Assistant-$version-x86_64.AppImage"
 arch="oncology-assistant-bin-$version-1-x86_64.pkg.tar.zst"
 packages=("$win" "$deb" "$app" "$arch")
-expected=("${packages[@]}")
-if [[ ${2:-} == --check ]]; then expected+=(SHA256SUMS RELEASE.md latest.json); fi
+checksummed=("${packages[@]}")
+case ${2:-} in
+  --check) checksummed+=(latest.json) ;;
+  --check-preview|'') ;;
+  *) echo "Unknown verification mode: $2" >&2; exit 2 ;;
+esac
+expected=("${checksummed[@]}")
+if [[ -n ${2:-} ]]; then expected+=(SHA256SUMS RELEASE.md); fi
 cd "$1"
 diff -u <(printf '%s\n' "${expected[@]}" | sort) <(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
 for name in "${expected[@]}"; do
   [[ -f "$name" && -s "$name" && ! -L "$name" ]] || { echo "Invalid $name" >&2; exit 1; }
 done
-if [[ ${2:-} == --check ]]; then
-  diff -u SHA256SUMS <(sha256sum "${packages[@]}" latest.json)
+if [[ -n ${2:-} ]]; then
+  actual=$(sha256sum "${checksummed[@]}")
+  diff -u SHA256SUMS <(printf '%s\n' "$actual")
   exit
 fi
 sha256sum "${packages[@]}" > SHA256SUMS

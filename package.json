@@ -9,6 +9,7 @@
 		"build": "tsc && vite build",
 		"clean": "node scripts/clean-build-artifacts.mjs",
 		"preview": "vite preview",
+		"desktop:preview": "node scripts/release/desktop-preview.mjs",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit",
 		"ios:doctor": "bash scripts/ios-dev.sh --check",
