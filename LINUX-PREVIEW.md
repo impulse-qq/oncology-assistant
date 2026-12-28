@@ -94,8 +94,8 @@ scripts/limited-linux-job.sh python3 scripts/assemble-linux-preview.py \
   "$WORK/Oncology-Assistant-$version-x86_64.AppImage" "$WORK/screens" "$WORK/releases/$version"
 ```
 
-脚本先复算公开评测，核对三个安装文件，生成「开始使用」和「检索评测」两份离线网页，放入两份演练 PDF，再检查本地链接及文件校验值。知识库对话使用仓库内的[重启后续查截图](docs/public/assets/screenshots/oncology-practice-recall.png)和[跨篇对照截图](docs/public/assets/screenshots/oncology-dialogue.png)。评测资料按清单复制，包含对话摘要引用的七张公开记录表，禁止整目录复制本机数据。完成这些步骤后才会出现目标目录。
+脚本先复算公开评测，核对三个安装文件，生成「开始使用」和「检索评测」两份离线网页，放入两份演练 PDF 和两份公开 JSON 样例，再检查本地链接及文件校验值。知识库对话使用仓库内的[重启后续查截图](docs/public/assets/screenshots/oncology-practice-recall.png)和[跨篇对照截图](docs/public/assets/screenshots/oncology-dialogue.png)。另有[团队查询结果](docs/public/assets/screenshots/oncology-team-library.png)展示用公开编号补查的实际界面。评测资料按清单复制，包含对话摘要引用的七张公开记录表，禁止整目录复制本机数据。完成这些步骤后才会出现目标目录。
 
-只更新图文说明时可单独调用 `node scripts/package-linux-guide.mjs <screens> <guide.html> [<report.html>]`。指定报告时，先按[交付脚本](scripts/assemble-linux-preview.py)准备报告旁的公开评测资料，两份演练也会放在报告旁。省略报告时，指南内嵌对话评测摘要，省去逐项记录链接，两份演练放在指南旁。
+只更新图文说明时可单独调用 `node scripts/package-linux-guide.mjs <screens> <guide.html> [<report.html>]`。指定报告时，先按[交付脚本](scripts/assemble-linux-preview.py)准备报告旁的公开评测资料，演练和样例也会放在报告旁。省略报告时，指南内嵌对话评测摘要，省去逐项记录链接，演练和样例放在指南旁。两种方式都会在同一页面内嵌桌面部署、研究档案、知识服务部署和操作参考。对照 `services/knowledge/examples` 检查 `public-trials.sample.json` 和 `synthetic-unit.json`。同名文件内容不同会中止，请改用新的空目录。
 
 交付前还需核查界面、版本说明和签名。校验清单用相对路径，签名和公钥放在「校验与签名」中。对清单和三个程序文件分别做分离签名，验证每份签名及清单内的文件。签名材料另行管理，脚本不读取密钥。正式发行前重新复核授权、发布者身份、更新源与回滚路径。本次测试密钥只用于本机预览。

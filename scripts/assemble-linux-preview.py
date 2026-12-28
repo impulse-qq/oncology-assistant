@@ -75,6 +75,20 @@ def check_links(folder):
             raise ValueError(f"Invalid link in {path.name}: {link}")
 
 
+def companion_links(markdown):
+    # The HTML guide embeds these sections in both standalone and full builds.
+    for source, section in (
+        ("DEPLOYMENT.md", "deployment"),
+        ("docs/oncology-research-desk.md", "research-desk"),
+        ("services/knowledge/DEPLOYMENT.md", "service-deployment"),
+    ):
+        markdown = markdown.replace(f"]({source})", f"](../开始使用.html#{section})")
+    return markdown.replace(
+        "](DEPLOYMENT.md#区分服务地址和凭据)",
+        "](../开始使用.html#deployment-区分服务地址和凭据)",
+    )
+
+
 def handbook(folder, screens):
     docs = folder / "说明与评测"
     (docs / "observations").mkdir(parents=True)
@@ -97,11 +111,13 @@ def handbook(folder, screens):
     manual = manual.replace("](docs/oncology-dialogue-evaluation.md)", "](检索评测.md#知识库对话)")
     manual = manual.replace("](src-tauri/practice/scanned-reading.pdf)", "](扫描演练.pdf)")
     manual = manual.replace("](src-tauri/practice/reading-practice.pdf)", "](阅读演练.pdf)")
-    (docs / "ONCOLOGY.md").write_text(manual)
+    (docs / "ONCOLOGY.md").write_text(companion_links(manual))
     preview = (ROOT / "PREVIEW.md").read_text()
     if not preview.startswith("# Oncology Assistant " + VERSION + " "):
         raise ValueError("Check the version in PREVIEW.md")
-    (docs / "PREVIEW.md").write_text(preview.replace("](evaluation/oncology/README.md)", "](检索评测.md)"))
+    (docs / "PREVIEW.md").write_text(
+        companion_links(preview).replace("](evaluation/oncology/README.md)", "](检索评测.md)")
+    )
     shutil.copyfile(STUDY / "README.md", docs / "检索评测.md")
     subprocess.run(["node", ROOT / "scripts/package-linux-guide.mjs", screens,
                     folder / "开始使用.html", docs / "检索评测.html"], check=True)

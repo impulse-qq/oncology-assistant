@@ -1,6 +1,6 @@
 /** Build the offline Chinese launch guide using the tested package screenshots. */
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 
@@ -18,13 +18,18 @@ const link = (from, to) =>
 const reportLink = report ? link(output, report) : "#dialogue";
 const dialogueLink = report ? `${reportLink}#dialogue` : reportLink;
 const dialogueShots = ["oncology-practice-recall", "oncology-dialogue"];
-const exercises = [
-	["reading-practice.pdf", "阅读演练.pdf"],
-	["scanned-reading.pdf", "扫描演练.pdf"],
-];
+const exercises = new Map([
+	["src-tauri/practice/reading-practice.pdf", "阅读演练.pdf"],
+	["src-tauri/practice/scanned-reading.pdf", "扫描演练.pdf"],
+	[
+		"services/knowledge/examples/public-trials.sample.json",
+		"public-trials.sample.json",
+	],
+	["services/knowledge/examples/synthetic-unit.json", "synthetic-unit.json"],
+]);
 for (const [source, name] of exercises) {
 	const sample = join(dirname(report ?? output), name);
-	const original = readFileSync(join(repo, "src-tauri/practice", source));
+	const original = readFileSync(join(repo, source));
 	if (sample === output || sample === report)
 		throw new Error("Use a different path for the HTML document");
 	if (existsSync(sample)) {
@@ -108,12 +113,62 @@ const studies = read("evaluation/oncology/README.md")
 const dialogue = studies.find((section) => section.id === "dialogue");
 if (!dialogue) throw new Error("Missing Library chat evaluation");
 const guide = read("ONCOLOGY.md").split("\n## ").slice(1);
+// Read only known documentation and examples. Other links point to the
+// repository so an offline guide never copies files named in Markdown.
+const supplements = new Map([
+	["DEPLOYMENT.md", "deployment"],
+	["docs/oncology-research-desk.md", "research-desk"],
+	["services/knowledge/DEPLOYMENT.md", "service-deployment"],
+	["services/knowledge/README.md", "service-reference"],
+]);
+const onlineReferences = new Set([
+	"RELEASING.md",
+	"LINUX-PREVIEW.md",
+	"docs/oncology-workspace.md",
+	"services/knowledge/knowledge/api.py",
+	"services/knowledge/knowledge/admin.py",
+	"services/knowledge/knowledge/links.py",
+	"services/knowledge/knowledge/extractions.py",
+]);
+const slug = (name) =>
+	name
+		.toLowerCase()
+		.replace(/[^\p{L}\p{N}\s_-]/gu, "")
+		.replace(/\s/g, "-");
+const manualTargets = new Map(
+	guide.map((part, index) => [slug(part.split("\n")[0]), `guide-${index}`]),
+);
+function guideLink(from, href) {
+	const [path, fragment] = href.split("#");
+	const file = path ? posix.join(posix.dirname(from), path) : from;
+	if (file === "ONCOLOGY.md") {
+		const target = fragment ? manualTargets.get(fragment) : "guide-0";
+		if (!target) throw new Error(`Unknown manual section: ${href}`);
+		return `#${target}`;
+	}
+	const id = supplements.get(file);
+	if (id) return fragment ? `#${id}-${fragment}` : `#${id}`;
+	const example = exercises.get(file);
+	if (example) return link(output, join(dirname(report ?? output), example));
+	if (file === "evaluation/oncology/README.md") return reportLink;
+	if (file === "docs/oncology-dialogue-evaluation.md") return dialogueLink;
+	if (file === "PREVIEW.md") return "#preview";
+	if (!onlineReferences.has(file) || !existsSync(join(repo, file)))
+		throw new Error(`Unresolved guide link in ${from}: ${href}`);
+	return `https://github.com/impulse-qq/oncology-assistant/blob/main/${file}${fragment ? `#${fragment}` : ""}`;
+}
+function renderManual(file, source) {
+	return marked.parse(source, {
+		walkTokens(token) {
+			if (token.type === "link" && !token.href.startsWith("https://"))
+				token.href = guideLink(file, token.href);
+		},
+	});
+}
 const sections = guide.map((part, index) => {
 	const [heading, ...lines] = part.split("\n");
-	let body = lines
+	const body = lines
 		.join("\n")
-		.replace("[预览记录](PREVIEW.md)", "[版本与验证说明](#preview)")
-		.replace("](docs/oncology-dialogue-evaluation.md)", `](${dialogueLink})`)
 		.replace(
 			/^!\[([^\]"<>]+)\]\(docs\/public\/assets\/screenshots\/([\w-]+)\.png\)$/gm,
 			(original, label, name) =>
@@ -125,16 +180,10 @@ const sections = guide.map((part, index) => {
 						)
 					: original,
 		);
-	for (const [source, name] of exercises) {
-		body = body.replaceAll(
-			`](src-tauri/practice/${source})`,
-			`](${link(output, join(dirname(report ?? output), name))})`,
-		);
-	}
 	const subsections = body.split(/(?=^### )/m);
 	const content = subsections
 		.map((part) => {
-			const rendered = marked.parse(part);
+			const rendered = renderManual("ONCOLOGY.md", part);
 			if (heading === "安装与首次打开" && !part.startsWith("### ")) {
 				return (
 					rendered +
@@ -167,6 +216,19 @@ const sections = guide.map((part, index) => {
 					shot(
 						"practice-marks",
 						"在这份演练副本中，第 1 页的文字高亮属于 PDF 批注，第 2 页的摘录属于工作台证据。两处都能点页码回查。",
+					)
+				);
+			}
+			if (part.startsWith("### 连接团队文库")) {
+				return (
+					rendered +
+					shot(
+						"oncology-team-library",
+						"用 PMID 查询同一试验的其他论文。打开资料核对分析对象与人数。",
+						join(
+							repo,
+							"docs/public/assets/screenshots/oncology-team-library.png",
+						),
 					)
 				);
 			}
@@ -247,11 +309,20 @@ if (!report) {
 		),
 	});
 }
-const notice = marked.parse(
-	read("PREVIEW.md")
-		.replace(/^# .*\n/, "")
-		.replaceAll("](ONCOLOGY.md)", "](#guide-0)")
-		.replaceAll("](evaluation/oncology/README.md)", `](${reportLink})`),
+for (const [file, id] of supplements) {
+	const [title, ...body] = read(file).split("\n");
+	const html = renderManual(file, body.join("\n")).replace(
+		/<h([23])>([^<]+)<\/h\1>/g,
+		(_, depth, label) => {
+			const tag = depth === "2" ? "h3" : "h4";
+			return `<${tag} id="${id}-${slug(label)}">${label}</${tag}>`;
+		},
+	);
+	sections.push({ id, heading: title.replace(/^# /, ""), html });
+}
+const notice = renderManual(
+	"PREVIEW.md",
+	read("PREVIEW.md").replace(/^# .*\n/, ""),
 );
 function page({ title, heading, intro, items, other }) {
 	const contents = [];
@@ -354,7 +425,7 @@ writeFileSync(
 		title: "开始使用",
 		heading: "从第一篇论文开始",
 		intro:
-			"打开本地知识库，用三页演练 PDF 试一次检索和原文回查。写下疑问，再开新对话继续。演练可以离线完成，无需配置模型。部分旧版示意图中的工作台以弹窗显示，0.2.1 打开本地知识库后直接进入工作台。",
+			"打开本地知识库，用三页演练 PDF 试一次检索和原文回查。写下疑问，再开新对话继续。演练可以离线完成，无需配置模型。安装与团队部署手册可在本页阅读，查看外部资料和仓库源码需要联网。部分旧版示意图中的工作台以弹窗显示，0.2.1 打开本地知识库后直接进入工作台。",
 		items: [
 			...sections,
 			{ id: "preview", heading: "版本与验证说明", html: notice },
