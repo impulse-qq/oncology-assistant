@@ -1,27 +1,25 @@
-import type { Update } from "@tauri-apps/plugin-updater";
+import { getBundleType, getVersion } from "@tauri-apps/api/app";
+import { Channel, Resource } from "@tauri-apps/api/core";
 import { createStore } from "zustand/vanilla";
+import type { AppUpdate_Serialize, UpdateProgress } from "@/generated/bindings";
 import i18n from "@/i18n";
 import { errorText } from "@/lib/core/error";
 import { logger } from "@/lib/platform/logger";
 import { notifyError } from "@/lib/platform/notify";
+import { isTauri } from "@/lib/platform/tauri";
 import { ensureSettingsLoaded } from "@/lib/settings/store";
 import { notifyReleaseDownloadError } from "@/lib/shell/download-error";
-import { compareVersions } from "@/lib/update/release";
+import { checkDesktopRelease } from "@/lib/update/release";
 import type { UpdateSnapshot } from "@/lib/update/types";
 
 const UNSUPPORTED: UpdateSnapshot = { phase: "unsupported" };
 
 export const updateStore = createStore<{ snapshot: UpdateSnapshot }>(() => ({
-	snapshot: isUpdaterSupported() ? { phase: "idle" } : UNSUPPORTED,
+	snapshot: isTauri() ? { phase: "idle" } : UNSUPPORTED,
 }));
-let availableUpdate: Update | null = null;
+let availableUpdate: AppUpdate_Serialize | null = null;
 let checkPromise: Promise<UpdateSnapshot> | null = null;
 let installPromise: Promise<UpdateSnapshot> | null = null;
-
-function isUpdaterSupported(): boolean {
-	// Unsigned previews can only be upgraded through the OS package manager.
-	return false;
-}
 
 /**
  * Settings → General → network proxy, which the updater plugin would otherwise
@@ -54,64 +52,9 @@ async function resolveProxyUrl(): Promise<string | undefined> {
 	return url;
 }
 
-async function requestUpdate(
-	proxy: string | undefined,
-	retryOnTimeout = false,
-): Promise<Update | null> {
-	const { callCommand } = await import("@/lib/platform/ipc");
-	const { commands } = await import("@/generated/bindings");
-	const { Update } = await import("@tauri-apps/plugin-updater");
-	const metadata = await callCommand(() =>
-		commands.appUpdateCheck(proxy ?? null, retryOnTimeout),
-	);
-	if (!metadata) return null;
-
-	return new Update({
-		...metadata,
-		body: metadata.body ?? undefined,
-		// The complete manifest is held by the native updater resource.
-		rawJson: {},
-	});
-}
-
 function emit(next: UpdateSnapshot): UpdateSnapshot {
 	updateStore.setState({ snapshot: next });
 	return next;
-}
-
-async function closeUpdate(update: Update): Promise<void> {
-	try {
-		await update.close();
-	} catch {
-		// The native resource may already have been released by a failed download.
-	}
-}
-
-async function closeAvailableUpdate(): Promise<void> {
-	const update = availableUpdate;
-	availableUpdate = null;
-	if (!update) return;
-	await closeUpdate(update);
-}
-
-async function refreshStaleUpdate(cached: Update): Promise<Update> {
-	let latest: Update | null = null;
-	try {
-		latest = await requestUpdate(await resolveProxyUrl());
-	} catch {
-		return cached;
-	}
-	if (!latest || compareVersions(latest.version, cached.version) <= 0) {
-		if (latest) await closeUpdate(latest);
-		return cached;
-	}
-	availableUpdate = latest;
-	await closeUpdate(cached);
-	logger.info("updater_install refresh", {
-		from: cached.version,
-		to: latest.version,
-	});
-	return latest;
 }
 
 export function getUpdateSnapshot(): UpdateSnapshot {
@@ -124,134 +67,89 @@ export function subscribeUpdate(
 	return updateStore.subscribe((state) => listener(state.snapshot));
 }
 
-/**
- * Queries the signed updater endpoint. It never throws so a background check
- * cannot affect application startup; callers render the returned state instead.
- */
-export async function checkForUpdate({
-	retryOnTimeout = false,
-}: {
-	retryOnTimeout?: boolean;
-} = {}): Promise<UpdateSnapshot> {
-	if (!isUpdaterSupported()) return emit(UNSUPPORTED);
+export async function checkForUpdate(): Promise<UpdateSnapshot> {
+	if (!isTauri()) return emit(UNSUPPORTED);
+	if (installPromise) return installPromise;
 	if (checkPromise) return checkPromise;
-
 	checkPromise = (async () => {
-		await closeAvailableUpdate();
 		emit({ phase: "checking" });
 		try {
-			const proxy = await resolveProxyUrl();
-			logger.info(`op start updater_check proxy=${proxy ? "on" : "off"}`);
-			// The returned Update carries this proxy into the later download.
-			const update = await requestUpdate(proxy, retryOnTimeout);
-			if (!update) {
-				logger.info("op end updater_check ok=true available=false");
-				return emit({ phase: "up-to-date" });
+			if (availableUpdate) {
+				await new Resource(availableUpdate.rid).close().catch(() => {});
+				availableUpdate = null;
 			}
+			const bundle = await getBundleType().catch(() => null);
+			if (!bundle || !["nsis", "appimage", "deb", "pacman"].includes(bundle)) {
+				const version = await checkDesktopRelease(await getVersion());
+				return version
+					? emit({ phase: "manual", availableVersion: version })
+					: emit({ phase: "up-to-date" });
+			}
+			const { callCommand } = await import("@/lib/platform/ipc");
+			const { commands } = await import("@/generated/bindings");
+			const proxy = await resolveProxyUrl();
+			const update = await callCommand(() =>
+				commands.appUpdateCheck(proxy ?? null, false),
+			);
+			if (!update) return emit({ phase: "up-to-date" });
 			availableUpdate = update;
-			logger.info("op end updater_check ok=true available=true", {
-				version: update.version,
-			});
 			return emit({
 				phase: "available",
 				currentVersion: update.currentVersion,
 				availableVersion: update.version,
-				notes: update.body,
+				notes: update.body ?? undefined,
 			});
 		} catch (error) {
-			logger.warn("op end updater_check ok=false", {
-				error: errorText(error),
-			});
+			logger.warn("updater_check failed", { error: errorText(error) });
+			notifyError(i18n.t("settings:about.update.checkFailed"));
 			return emit({ phase: "error", errorOperation: "check" });
 		} finally {
 			checkPromise = null;
 		}
 	})();
-
 	return checkPromise;
 }
 
-/** Downloads the verified updater package, installs it, then restarts the app. */
 export async function installAvailableUpdate(): Promise<UpdateSnapshot> {
-	if (!isUpdaterSupported()) return emit(UNSUPPORTED);
 	if (installPromise) return installPromise;
-	if (!availableUpdate) {
-		notifyError(i18n.t("settings:about.update.installFailed"));
-		return emit({ phase: "error", errorOperation: "install" });
-	}
-
-	const cached = availableUpdate;
+	if (checkPromise || !availableUpdate) return getUpdateSnapshot();
+	const update = availableUpdate;
+	availableUpdate = null;
 	installPromise = (async () => {
-		emit({
-			phase: "downloading",
-			currentVersion: cached.currentVersion,
-			availableVersion: cached.version,
-			notes: cached.body,
-			downloadedBytes: 0,
-		});
-		// The cached manifest can be days old when the app stayed open across
-		// releases (#481); re-check so users always install the latest version.
-		const update = await refreshStaleUpdate(cached);
-		logger.info("op start updater_install", { version: update.version });
-		let downloadedBytes = 0;
-		let totalBytes: number | undefined;
-		if (update !== cached) {
-			emit({
-				phase: "downloading",
-				currentVersion: update.currentVersion,
-				availableVersion: update.version,
-				notes: update.body,
-				downloadedBytes,
-			});
-		}
-		let downloading = true;
+		const release = {
+			currentVersion: update.currentVersion,
+			availableVersion: update.version,
+		};
+		emit({ ...release, phase: "downloading", downloadedBytes: 0 });
 		try {
-			await update.download((event) => {
-				if (event.event === "Started") {
-					totalBytes = event.data.contentLength;
-				} else if (event.event === "Progress") {
-					downloadedBytes += event.data.chunkLength;
+			const { callCommand } = await import("@/lib/platform/ipc");
+			const { commands } = await import("@/generated/bindings");
+			const progress = new Channel<UpdateProgress>();
+			progress.onmessage = ({ installing, downloaded, total }) => {
+				if (getUpdateSnapshot().phase === "downloading") {
+					emit({
+						...release,
+						phase: installing ? "installing" : "downloading",
+						downloadedBytes: downloaded,
+						totalBytes: total ?? undefined,
+					});
 				}
-				emit({
-					phase: "downloading",
-					currentVersion: update.currentVersion,
-					availableVersion: update.version,
-					notes: update.body,
-					downloadedBytes,
-					totalBytes,
-				});
-			});
-			downloading = false;
-			emit({
-				phase: "installing",
-				currentVersion: update.currentVersion,
-				availableVersion: update.version,
-				notes: update.body,
-			});
-			await update.install();
-			logger.info("op end updater_install ok=true", {
-				version: update.version,
-			});
-			const { relaunch } = await import("@tauri-apps/plugin-process");
-			await relaunch();
-			return getUpdateSnapshot();
+			};
+			await callCommand(() => commands.appUpdateInstall(update.rid, progress));
+			return emit({ ...release, phase: "installing" });
 		} catch (error) {
-			logger.error("op end updater_install ok=false", {
+			logger.error("updater_install failed", {
 				version: update.version,
 				error: errorText(error),
 			});
-			const message = i18n.t("settings:about.update.installFailed");
-			if (downloading) {
-				notifyReleaseDownloadError(message, error);
-			} else {
-				notifyError(message);
-			}
-			await closeAvailableUpdate();
-			return emit({ phase: "error", errorOperation: "install" });
+			notifyReleaseDownloadError(
+				i18n.t("settings:about.update.installFailed"),
+				error,
+			);
+			return emit({ ...release, phase: "error", errorOperation: "install" });
 		} finally {
 			installPromise = null;
 		}
 	})();
-
 	return installPromise;
 }

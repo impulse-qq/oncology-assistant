@@ -3,6 +3,7 @@ export type UpdatePhase =
 	| "idle"
 	| "checking"
 	| "up-to-date"
+	| "manual"
 	| "available"
 	| "downloading"
 	| "installing"

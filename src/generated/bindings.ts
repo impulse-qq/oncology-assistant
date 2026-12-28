@@ -844,6 +844,7 @@ export const commands = {
 	/** Acknowledge the previous delivery and retrieve the pending UI action request (startup race for `ui:request`). */
 	uiRequestTakePending: (ack: string | null, options?: InvokeOptions) => typedError<PendingDelivery<UiRequestPayload_Serialize> | null, ErrorBody_Serialize>(__TAURI_INVOKE("ui_request_take_pending", { ack }, options)),
 	appUpdateCheck: (proxy: string | null, retryOnTimeout: boolean, options?: InvokeOptions) => typedError<AppUpdate_Serialize | null, ErrorBody_Serialize>(__TAURI_INVOKE("app_update_check", { proxy, retryOnTimeout }, options)),
+	appUpdateInstall: (rid: number, onProgress: Channel<UpdateProgress_Serialize>, options?: InvokeOptions) => typedError<null, ErrorBody_Serialize>(__TAURI_INVOKE("app_update_install", { rid, onProgress }, options)),
 	appChangelog: (request: ChangelogRequest, options?: InvokeOptions) => typedError<Changelog_Serialize | null, ErrorBody_Serialize>(__TAURI_INVOKE("app_changelog", { request }, options)),
 	cliInstallStatus: (options?: InvokeOptions) => typedError<CliInstallStatus_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("cli_install_status", undefined, options)),
 	cliInstallCommand: (automatic: boolean | null, options?: InvokeOptions) => typedError<CliInstallResult_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("cli_install_command", { automatic }, options)),
@@ -9830,6 +9831,20 @@ export type UninstallInfo = {
 export type UninstallScopeInfo = {
 	npmCommands: string[],
 	dirs: string[],
+};
+
+export type UpdateProgress = UpdateProgress_Serialize | UpdateProgress_Deserialize;
+
+export type UpdateProgress_Deserialize = {
+	downloaded: number,
+	total?: number | null,
+	installing: boolean,
+};
+
+export type UpdateProgress_Serialize = {
+	downloaded: number,
+	total: number | null,
+	installing: boolean,
 };
 
 export type UpsertAgentRequest = UpsertAgentRequest_Serialize | UpsertAgentRequest_Deserialize;

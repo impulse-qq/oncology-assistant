@@ -130,6 +130,7 @@ pub fn run() {
         }
         builder = builder
             .plugin(tauri_plugin_process::init())
+            .plugin(tauri_plugin_updater::Builder::new().build())
             .plugin(tauri_plugin_notification::init())
             // Main window and singleton settings/feature windows remember size
             // and position; `doc-*`, `agentero-*`, and auth/verification
@@ -174,6 +175,20 @@ pub fn run() {
     }
 
     builder = builder.setup(|app| {
+        // NSIS exits directly, bypassing RunEvent::Exit. Run the same shutdown
+        // hooks off the async runtime because several hooks use block_on.
+        #[cfg(windows)]
+        {
+            let handle = app.handle().clone();
+            let shutdown = Arc::new(move || {
+                let handle = handle.clone();
+                let _ = std::thread::spawn(move || {
+                    handle.state::<services::ShutdownRegistry>().shutdown_all(&handle);
+                    handle.cleanup_before_exit();
+                }).join();
+            });
+            app.manage(crate::features::system::updater::BeforeUpdateExit(shutdown));
+        }
         use tauri_specta::collect_events;
         tauri_specta::Builder::<tauri::Wry>::new()
             .events(events_contract::desktop_events!(collect_events))

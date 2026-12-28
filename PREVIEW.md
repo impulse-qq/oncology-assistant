@@ -143,7 +143,7 @@ Windows 运行器已带系统组件，不能覆盖每一种个人电脑的系统
 
 ## 签名与限制
 
-GitHub 试用构建提供同次运行的 SHA-256 校验清单。正式发布流程还会生成[构建来源证明](https://github.com/impulse-qq/oncology-assistant/attestations)。预览版未使用 Windows Authenticode 签名，Windows 可能提示未知发布者。没有启用自动升级。
+GitHub 试用构建提供同次运行的 SHA-256 校验清单。正式发布流程还会生成[构建来源证明](https://github.com/impulse-qq/oncology-assistant/attestations)。预览版未使用 Windows Authenticode 签名，Windows 可能提示未知发布者。已发布的 0.2.1 仍需手动升级。带更新器的版本可在[检查更新](DEPLOYMENT.md#升级与恢复)后安装签名更新。
 
 0.1.4 本地包使用独立的 OpenPGP 测试签名，指纹为 `B6C0 C18D EA03 734B EE09 0236 B596 5E1E 7F28 21C1`。该密钥只用于历史本地构建，无需加入操作系统的可信密钥。
 

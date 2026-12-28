@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useStore } from "zustand";
 import agenteroAppIcon from "@/assets/oncology.svg";
 import {
 	HelpLabel,
@@ -34,16 +35,46 @@ import { clearLogs } from "@/lib/platform/logger";
 import { notifyError, notifySuccess } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { isTauri } from "@/lib/platform/tauri";
-import { checkDesktopRelease, getUpdateReleaseUrl } from "@/lib/update/release";
+import { getUpdateReleaseUrl } from "@/lib/update/release";
+import {
+	checkForUpdate,
+	installAvailableUpdate,
+	updateStore,
+} from "@/lib/update/service";
 
 const GITHUB_REPO_URL = "https://github.com/impulse-qq/oncology-assistant";
 
 export function AboutPane() {
 	const { t } = useTranslation("settings");
 	const [version, setVersion] = useState<string>();
-	const [checking, setChecking] = useState(false);
-	// undefined before a successful check, null when no newer version exists.
-	const [newVersion, setNewVersion] = useState<string | null>();
+	const update = useStore(updateStore, (state) => state.snapshot);
+	const checking = update.phase === "checking";
+	const busy = update.phase === "downloading" || update.phase === "installing";
+	const newVersion = update.availableVersion;
+	const status = (() => {
+		switch (update.phase) {
+			case "manual":
+			case "available":
+				return t("about.update.available", { version: newVersion });
+			case "up-to-date":
+				return t("about.update.upToDate");
+			case "installing":
+				return t("about.update.installing");
+			case "downloading":
+				return update.totalBytes
+					? t("about.update.downloadingProgress", {
+							progress: Math.min(
+								100,
+								Math.floor(
+									(100 * (update.downloadedBytes ?? 0)) / update.totalBytes,
+								),
+							),
+						})
+					: t("about.update.downloading");
+			default:
+				return null;
+		}
+	})();
 	const [logsBusy, setLogsBusy] = useState(false);
 	const [scratchStats, setScratchStats] = useState<{
 		papers: number;
@@ -61,20 +92,6 @@ export function AboutPane() {
 			.then(setVersion)
 			.catch(() => undefined);
 	}, []);
-	const onCheckUpdate = async () => {
-		setChecking(true);
-		setNewVersion(undefined);
-		try {
-			const current = version ?? (await getVersion());
-			setVersion(current);
-			setNewVersion(await checkDesktopRelease(current));
-		} catch {
-			notifyError(t("about.update.checkFailed"));
-		} finally {
-			setChecking(false);
-		}
-	};
-
 	const onOpenLogFolder = () => {
 		void appLogDir()
 			.then((dir) => openPath(dir))
@@ -195,11 +212,13 @@ export function AboutPane() {
 								role="status"
 								className="text-xs text-muted-foreground empty:hidden"
 							>
-								{newVersion === null
-									? t("about.update.upToDate")
-									: newVersion &&
-										t("about.update.available", { version: newVersion })}
+								{status}
 							</p>
+							{update.phase === "available" && (
+								<p className="text-xs text-muted-foreground">
+									{t("about.update.saveFirst")}
+								</p>
+							)}
 						</div>
 					</div>
 					<div className="flex flex-wrap items-center gap-2">
@@ -207,10 +226,10 @@ export function AboutPane() {
 							<Button
 								variant="outline"
 								size="sm"
-								disabled={checking}
-								onClick={onCheckUpdate}
+								disabled={checking || busy}
+								onClick={() => void checkForUpdate()}
 							>
-								{checking ? (
+								{checking || busy ? (
 									<LoaderCircle
 										data-icon="inline-start"
 										className="animate-spin"
@@ -224,16 +243,27 @@ export function AboutPane() {
 									: t("about.update.check")}
 							</Button>
 						)}
-						<Button
-							variant={newVersion ? "default" : "outline"}
-							size="sm"
-							onClick={() =>
-								openExternalUrl(getUpdateReleaseUrl(newVersion ?? undefined))
-							}
-						>
-							<Download data-icon="inline-start" aria-hidden />
-							{t("about.desktopDownloads")}
-						</Button>
+						{update.phase === "available" ? (
+							<Button size="sm" onClick={() => void installAvailableUpdate()}>
+								<Download data-icon="inline-start" aria-hidden />
+								{t("about.update.downloadInstall")}
+							</Button>
+						) : (
+							!busy && (
+								<Button
+									variant={newVersion ? "default" : "outline"}
+									size="sm"
+									onClick={() =>
+										openExternalUrl(
+											getUpdateReleaseUrl(newVersion ?? undefined),
+										)
+									}
+								>
+									<Download data-icon="inline-start" aria-hidden />
+									{t("about.desktopDownloads")}
+								</Button>
+							)
+						)}
 					</div>
 				</div>
 			</SettingsGroup>
