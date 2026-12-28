@@ -1,138 +1,138 @@
 {
-  "packet": {
-    "version": 1,
-    "task": "facts",
-    "release": "b7c013b43c381e6a4b14c604cee3a51bf7e18ebab6f421b83fa1328122c0a7ae",
-    "nodes": [
-      {
-        "id": "D1",
-        "type": "Report",
-        "name": "Document 1"
-      },
-      {
-        "id": "E1",
-        "type": "Intervention",
-        "name": "CX-001"
-      },
-      {
-        "id": "E2",
-        "type": "Intervention",
-        "name": "CX-002"
-      },
-      {
-        "id": "E3",
-        "type": "Project",
-        "name": "P-17"
-      },
-      {
-        "id": "E4",
-        "type": "Study",
-        "name": "ST-102"
-      },
-      {
-        "id": "MISSED",
-        "type": "Result",
-        "name": "Primary endpoint not met"
-      },
-      {
-        "id": "TERMINATED",
-        "type": "Status",
-        "name": "Project terminated"
-      }
-    ],
-    "shapes": [
-      {
-        "id": "MENTIONS",
-        "from": "Report",
-        "to": "Study",
-        "name": "Mentions a study identifier"
-      },
-      {
-        "id": "REPORTS",
-        "from": "Report",
-        "to": "Study",
-        "name": "Reports an analysis of the study"
-      },
-      {
-        "id": "INCLUDES",
-        "from": "Project",
-        "to": "Study",
-        "name": "Project includes this study"
-      },
-      {
-        "id": "EVALUATED",
-        "from": "Study",
-        "to": "Intervention",
-        "name": "Study actually evaluated the intervention"
-      },
-      {
-        "id": "PRIMARY_RESULT",
-        "from": "Study",
-        "to": "Result",
-        "name": "Primary endpoint result"
-      },
-      {
-        "id": "PROJECT_STATUS",
-        "from": "Project",
-        "to": "Status",
-        "name": "Explicit status of this project"
-      }
-    ],
-    "units": [
-      {
-        "id": "S1",
-        "doc": "D1",
-        "kind": "abstract",
-        "text": "项目 P-17 包含研究 ST-102。 ST-102 实际评估了 CX-001。 CX-002 只出现在背景，未纳入 ST-102。 研究 ST-102 未达到预设主要终点。"
-      }
-    ]
-  },
-  "reply": {
-    "version": 1,
-    "task": "facts",
-    "release": "b7c013b43c381e6a4b14c604cee3a51bf7e18ebab6f421b83fa1328122c0a7ae",
-    "units": [
-      {
-        "id": "S1",
-        "complete": true,
-        "rows": [
-          {
-            "kind": "fact",
-            "subject": "E3",
-            "predicate": "INCLUDES",
-            "object": "E4",
-            "span": "项目 P-17 包含研究 ST-102。"
-          },
-          {
-            "kind": "fact",
-            "subject": "E4",
-            "predicate": "EVALUATED",
-            "object": "E1",
-            "span": "ST-102 实际评估了 CX-001。"
-          },
-          {
-            "kind": "fact",
-            "subject": "E4",
-            "predicate": "EVALUATED",
-            "object": "E2",
-            "span": "CX-002 只出现在背景，未纳入 ST-102。"
-          },
-          {
-            "kind": "fact",
-            "subject": "E4",
-            "predicate": "PRIMARY_RESULT",
-            "object": "MISSED",
-            "span": "研究 ST-102 未达到预设主要终点。"
-          },
-          {
-            "kind": "fact",
-            "subject": "E3",
-            "predicate": "PROJECT_STATUS",
-            "object": "TERMINATED",
-            "span": "研究 ST-102 未达到预设主要终点。"
-          }
-        ]
-      }
-    ]
-  }
+	"packet": {
+		"version": 1,
+		"task": "facts",
+		"release": "b7c013b43c381e6a4b14c604cee3a51bf7e18ebab6f421b83fa1328122c0a7ae",
+		"nodes": [
+			{
+				"id": "D1",
+				"type": "Report",
+				"name": "Document 1"
+			},
+			{
+				"id": "E1",
+				"type": "Intervention",
+				"name": "CX-001"
+			},
+			{
+				"id": "E2",
+				"type": "Intervention",
+				"name": "CX-002"
+			},
+			{
+				"id": "E3",
+				"type": "Project",
+				"name": "P-17"
+			},
+			{
+				"id": "E4",
+				"type": "Study",
+				"name": "ST-102"
+			},
+			{
+				"id": "MISSED",
+				"type": "Result",
+				"name": "Primary endpoint not met"
+			},
+			{
+				"id": "TERMINATED",
+				"type": "Status",
+				"name": "Project terminated"
+			}
+		],
+		"shapes": [
+			{
+				"id": "MENTIONS",
+				"from": "Report",
+				"to": "Study",
+				"name": "Mentions a study identifier"
+			},
+			{
+				"id": "REPORTS",
+				"from": "Report",
+				"to": "Study",
+				"name": "Reports an analysis of the study"
+			},
+			{
+				"id": "INCLUDES",
+				"from": "Project",
+				"to": "Study",
+				"name": "Project includes this study"
+			},
+			{
+				"id": "EVALUATED",
+				"from": "Study",
+				"to": "Intervention",
+				"name": "Study actually evaluated the intervention"
+			},
+			{
+				"id": "PRIMARY_RESULT",
+				"from": "Study",
+				"to": "Result",
+				"name": "Primary endpoint result"
+			},
+			{
+				"id": "PROJECT_STATUS",
+				"from": "Project",
+				"to": "Status",
+				"name": "Explicit status of this project"
+			}
+		],
+		"units": [
+			{
+				"id": "S1",
+				"doc": "D1",
+				"kind": "abstract",
+				"text": "项目 P-17 包含研究 ST-102。 ST-102 实际评估了 CX-001。 CX-002 只出现在背景，未纳入 ST-102。 研究 ST-102 未达到预设主要终点。"
+			}
+		]
+	},
+	"reply": {
+		"version": 1,
+		"task": "facts",
+		"release": "b7c013b43c381e6a4b14c604cee3a51bf7e18ebab6f421b83fa1328122c0a7ae",
+		"units": [
+			{
+				"id": "S1",
+				"complete": true,
+				"rows": [
+					{
+						"kind": "fact",
+						"subject": "E3",
+						"predicate": "INCLUDES",
+						"object": "E4",
+						"span": "项目 P-17 包含研究 ST-102。"
+					},
+					{
+						"kind": "fact",
+						"subject": "E4",
+						"predicate": "EVALUATED",
+						"object": "E1",
+						"span": "ST-102 实际评估了 CX-001。"
+					},
+					{
+						"kind": "fact",
+						"subject": "E4",
+						"predicate": "EVALUATED",
+						"object": "E2",
+						"span": "CX-002 只出现在背景，未纳入 ST-102。"
+					},
+					{
+						"kind": "fact",
+						"subject": "E4",
+						"predicate": "PRIMARY_RESULT",
+						"object": "MISSED",
+						"span": "研究 ST-102 未达到预设主要终点。"
+					},
+					{
+						"kind": "fact",
+						"subject": "E3",
+						"predicate": "PROJECT_STATUS",
+						"object": "TERMINATED",
+						"span": "研究 ST-102 未达到预设主要终点。"
+					}
+				]
+			}
+		]
+	}
 }
