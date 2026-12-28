@@ -78,9 +78,19 @@ jobs:
         with:
           path: src-tauri/tessdata/*.traineddata
           key: desktop-ocr-${{ runner.os }}-${{ hashFiles('resources/packaging/tessdata.json') }}
-      - name: Identify adapter runtime
+      - name: Identify Windows build tools and native OCR cache
         id: runtime
-        run: echo "node=$(node -v)" >> $env:GITHUB_OUTPUT
+        run: |
+          ./scripts/release/enter-msvc.ps1
+          if (!$env:VCToolsVersion) { throw 'Missing MSVC version' }
+          echo "msvc=$env:VCToolsVersion" >> $env:GITHUB_OUTPUT
+          echo "ocr=$env:APPDATA\tesseract-rs\build" >> $env:GITHUB_OUTPUT
+          echo "node=$(node -v)" >> $env:GITHUB_OUTPUT
+      - name: Cache MSVC Tesseract and Leptonica libraries outside Cargo target
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ steps.runtime.outputs.ocr }}
+          key: desktop-ocr-native-${{ runner.arch }}-${{ steps.runtime.outputs.msvc }}-${{ env.RUSTFLAGS }}-${{ hashFiles('Cargo.lock') }}
       - name: Cache locked adapters verified by adapters:stage
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:

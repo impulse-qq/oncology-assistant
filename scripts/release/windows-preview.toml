@@ -1,9 +1,0 @@
-# Keep dependencies optimized as in release CI. Reduce LLVM work for the
-# workspace crates that must be rebuilt on each disposable Windows runner.
-[profile.release.package]
-agentero = { opt-level = 1 }
-agentero-cli = { opt-level = 1 }
-agentero-core = { opt-level = 1 }
-agentero-agent = { opt-level = 1 }
-agentero-mcp = { opt-level = 1 }
-agentero-remote = { opt-level = 1 }

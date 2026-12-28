@@ -31,7 +31,13 @@ Measure-BuildStage 'Frontend' { pnpm build }
 $config = @('--config', 'scripts/release/windows-build.json')
 $cargoOptions = @('--locked', '--timings', '--package', 'agentero', '--package', 'agentero-cli')
 if ($env:GITHUB_REF -in @('refs/heads/build/desktop', 'refs/heads/build/windows-fast')) {
-    $cargoOptions += @('--config', (Resolve-Path 'scripts/release/windows-preview.toml').Path)
+    # Change only local crates. Third-party dependencies retain the release
+    # profile so the expensive dependency cache remains reusable.
+    $level = if ($env:GITHUB_REF -eq 'refs/heads/build/windows-fast') { 0 } else { 1 }
+    $workspace = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
+    foreach ($package in $workspace.packages) {
+        $cargoOptions += @('--config', "profile.release.package.$($package.name).opt-level=$level")
+    }
     $config += @('--config', 'scripts/release/windows-preview.json')
 }
 Measure-BuildStage 'Desktop + CLI' {
