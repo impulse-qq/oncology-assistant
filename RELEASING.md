@@ -1,6 +1,13 @@
 # 发布 Windows 和 Linux 桌面版
 
-用户请从 [GitHub Releases](https://github.com/impulse-qq/oncology-assistant/releases) 下载安装包，按[使用手册](ONCOLOGY.md)操作。以下步骤供本仓库的维护人员使用。
+读者请看[安装包选择与校验](DEPLOYMENT.md#选择安装包)和[使用手册](ONCOLOGY.md)。本页供维护人员使用。当前[工作流](.github/workflows/release.yml)只构建 Windows 和 Linux 桌面包。[团队知识服务](services/knowledge/DEPLOYMENT.md)从同一提交单独部署。
+
+| 入口 | 结果 |
+| --- | --- |
+| 推送 `main` | 触发 [CI](.github/workflows/ci.yml)，包含文档、前端和原生检查 |
+| 手动运行 `Desktop release`，保持 `publish=false` | 在选定分支构建、安装验收并生成四个包的 SHA-256。试用时选这个入口 |
+| 推送 `build/desktop` | 自动试打包，后续推送取消该分支尚未完成的构建 |
+| 在 `main` 手动选择发布，或推送匹配的 `vX.Y.Z` 标签 | 构建、验收、签发构建证明、发布并检查公开下载。仅在明确准备公开发行时使用 |
 
 ## 从 GitHub 网页打包
 
@@ -14,12 +21,52 @@
 
 也可向本仓库推送 `vX.Y.Z` 标签来发布。标签必须与桌面版本完全相同，提交必须已进入默认分支。选择一种入口即可。推送到 `build/desktop` 会自动试打包，后来的推送会取消该分支仍在运行的旧构建。普通 `main` 推送只触发日常 CI。
 
+## 命令行试打包
+
+在本仓库用有工作流执行权限的 GitHub CLI 账号操作。以下示例在 Bash 中运行，使用已提交推送到 `main` 的目标版本。先核对本地提交与 GitHub 上的分支顶端。若两者不同，检查变更，勿强推。
+
+```sh
+repo=impulse-qq/oncology-assistant
+commit=$(git rev-parse HEAD)
+remote=$(gh api "repos/$repo/commits/main" --jq .sha)
+test "$commit" = "$remote" &&
+  gh workflow run release.yml --repo "$repo" --ref main -f publish=false
+```
+
+打开[启动命令](https://cli.github.com/manual/gh_workflow_run)返回的运行链接，记录数字编号。也可运行下面的命令，按提交、触发时间和事件识别本次记录。`CI` 和 `Desktop release` 独立运行，分别检查。
+
+```sh
+gh run list --repo "$repo" --commit "$commit" \
+  --json databaseId,workflowName,headSha,event,status,conclusion,url
+```
+
+把链接末尾的数字填入 `run`。确认 `headSha` 是本次提交。只构建时，证明、发布和公开下载检查应为 `skipped`。Windows、Linux 两端的构建和安装检查、完整性核对均应成功。先等工作流成功，再从**同一次运行**[下载产物](https://cli.github.com/manual/gh_run_download)。
+
+```sh
+run='<本次 Desktop release 运行编号>'
+(
+  set -eu
+  test "$(gh run view "$run" --repo "$repo" --json headSha --jq .headSha)" = "$commit"
+  gh run watch "$run" --repo "$repo" --exit-status --compact
+  out=$(mktemp -d)
+  for name in installers-windows-x64 installers-linux-x64 release-metadata
+  do
+    gh run download "$run" --repo "$repo" --name "$name" --dir "$out"
+  done
+  scripts/release/verify-assets.sh "$out" --check
+  (cd "$out" && sha256sum --check --strict SHA256SUMS)
+  printf 'Verified files in %s\n' "$out"
+)
+```
+
+`release-metadata` 里的 `RELEASE.md` 是发布文案预览。没有对应公开标签时，请分享运行链接与提交号，并提醒试用者登录 GitHub 在 7 天内下载。不要把草稿里的链接当成试用包地址。归档时一并保存运行编号、提交号、清单和安装包。需要团队服务时，按[同版源码导出方法](DEPLOYMENT.md#团队部署)另取 `services/knowledge`。
+
 ## 版本准备
 
-- 先更新[发布范围](PREVIEW.md)、[安装说明](ONCOLOGY.md)和[工作台说明](docs/oncology-workspace.md)，核对[下载文案生成脚本](scripts/release/verify-assets.sh)。预览记录的标题与四个预期文件名使用目标版本。首页标明源码版本，安装包直链保留最近一次通过公开下载检查的版本。
+- 先更新[发布范围](PREVIEW.md)、[部署指南](DEPLOYMENT.md)、[安装说明](ONCOLOGY.md)和[工作台说明](docs/oncology-workspace.md)，核对[下载文案生成脚本](scripts/release/verify-assets.sh)。预览记录的标题与四个预期文件名使用目标版本。首页标明源码版本，安装包直链保留最近一次通过公开下载检查的版本。
 - 更新 [Tauri 配置](src-tauri/tauri.conf.json) 的 `version`，例如 `0.2.1`。在[更新记录](src/lib/update/changelog.json)最前面写入同版标签、发布日期、中文和英文小标题与项目列表。内部 Rust 和 npm 版本沿用兼容约定，安装包和标签以 Tauri 版本为准。公开版本不重复使用旧版本号。
 - 在仓库根目录运行 `node scripts/validate-release-changelog.mjs v0.2.1`，按目标版本替换参数。检查 `pnpm build` 和 `pnpm --dir docs build`。核对中英文更新说明，启动桌面后在 **设置 → 关于** 核对版本。
-- 验收 0.2.1 时，在测试知识库按[三页演练](ONCOLOGY.md#用随包的三页演练试一次)用阅读笔记找回论文，保存疑问，重启后按下一步中的词回查第 2 页。备份恢复使用单独副本，分别核对完整格式和旧格式的疑问数量。
+- 验收 0.2.1 时，在测试知识库按[三页演练](ONCOLOGY.md#用随包的三页演练试一次)用阅读笔记找回论文，保存疑问，重启后按下一步中的词回查第 2 页。对带研究档案的构建，再按[离线验收](DEPLOYMENT.md#离线验收)检查跟踪、重读和单条核查单。用独立副本确认完整 v3 保留研究档案、v2 保留疑问、v1 仅保留基础工作台。自动安装检查不覆盖这些人工步骤。
 - 在仓库的 **Settings → Secrets and variables → Actions → Variables** 中，可设置用于 PubMed 请求的项目邮箱 `ONCOLOGY_NCBI_CONTACT`。请使用可公开、有人查收的地址。该值会编译进桌面程序，留空时沿用仓库的 noreply 标识，无法接收运维通知。扩大分发前请按 [NCBI 开发者说明](https://www.ncbi.nlm.nih.gov/books/NBK25501/pdf/Bookshelf_NBK25501.pdf#page=23)核对联系信息。
 - 工作流使用 GitHub 自动提供的令牌。构建任务仅读取仓库，证明任务可签发 GitHub 构建证明，只有发布任务可写入标签和 Release。请勿把模型密钥、个人资料库、测试签名私钥或上游发布凭据放进源码或安装包。
 
@@ -31,7 +78,7 @@
 | `Oncology-Assistant_X.Y.Z_amd64.deb` | 在 Debian 12 中编译，在新的 Ubuntu 24.04 运行器安装，检查桌面入口、PDF 及 Xvfb 中的窗口。 |
 | `Oncology-Assistant-X.Y.Z-x86_64.AppImage` | 复用 Debian 安装树，固定 appimagetool 1.9.1 和 type2-runtime 20251108，先核对工具散列。便携包依赖系统的 GTK 和 WebKitGTK 等组件。 |
 | `oncology-assistant-bin-X.Y.Z-1-x86_64.pkg.tar.zst` | 用 Tauri 的 PKGBUILD 和同次编译结果构建。非 root 账号运行 makepkg，保留 Arch 运行时依赖。 |
-| `SHA256SUMS` | 仅列以上四个安装包。每个文件的 SHA-256 均用于[构建证明](https://github.com/impulse-qq/oncology-assistant/attestations)。 |
+| `SHA256SUMS` | 仅列以上四个安装包。公开发行时，每个文件的 SHA-256 均用于[构建证明](https://github.com/impulse-qq/oncology-assistant/attestations)。 |
 
 [桌面验收脚本](scripts/release/check-desktop.mjs)让已安装的桌面程序和内部助手各自用新的缓存目录解析两份随包 PDF，检查普通页与扫描页中的 `READ-204`、扫描页中文和识别索引、词典、语言文件散列及第三方声明。内部助手另测导入、回查与抽取。[Linux 包比对](scripts/verify-linux-preview.sh)解出三份包，除类型标记和便携运行时许可外，要求所有共享文件相同。
 

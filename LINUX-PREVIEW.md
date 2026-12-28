@@ -1,12 +1,18 @@
 # Linux 预览版维护说明
 
-安装与阅读流程见 [ONCOLOGY.md](ONCOLOGY.md)。GitHub 上的 Windows 与 Linux 双平台发布见[发布说明](RELEASING.md)。代码入口和离线指南适用于 0.2.1。历史 Linux 环境、安装实测和测试签名对应 0.1.4。
+桌面包依赖、校验和试用步骤见[部署指南](DEPLOYMENT.md)。阅读流程见 [ONCOLOGY.md](ONCOLOGY.md)。GitHub 上的 Windows 与 Linux 双平台发布见[发布说明](RELEASING.md)。代码入口和离线指南适用于 0.2.1。历史 Linux 环境、安装实测和测试签名对应 0.1.4。
 
 ## 研究档案开发版
 
-从[操作手册](docs/oncology-research-desk.md)核对入口和外发范围。试用包可继续沿用 0.2.1 元数据，交付时另标提交号，使用新的练习库。首次写入个人档案会生成工作台 v3 数据，降级前保留 v3 及原始文件。独立的[知识服务及实验环境](services/knowledge/README.md)单独部署。Linux 打包无需安装 Python 依赖、数据库、图扩展、模型或后台执行进程。
+从[操作手册](docs/oncology-research-desk.md)核对入口和外发范围。试用包可继续沿用 0.2.1 元数据，交付时另标提交号，使用新的练习库。首次写入个人档案会生成工作台 v3 数据，降级前保留 v3 及原始文件。[知识服务](services/knowledge/DEPLOYMENT.md)使用同一提交单独部署。Linux 打包无需安装 Python 依赖、数据库、图扩展、模型或后台执行进程。
 
 构建后用同一工具链和编译参数比较 GUI、CLI 与最终 AppImage。检查包内没有 `services/knowledge`、Python 环境、发布私钥、访问令牌或工作台数据库。离线验收先查术语和 PDF，再走疑问保存、重启、撤回影响及核查单。团队验证使用独立测试库，对照 SQL 与图查询，另测图索引尚未更新时的撤回。勿将本机测试包当成签名发布包。
+
+## 桌面与服务同机验证
+
+本机调试知识服务时，示例使用 `http://127.0.0.1:18765`，避免与桌面 MCP 默认端口 `8765` 冲突。连接账户请用单独的测试文库。仅测试打包时保持服务关闭。启用图和团队抽取的验证步骤见[管理员手册](services/knowledge/README.md)。
+
+测试包可用 `--appimage-extract-and-run` 临时解压。它仍会访问当前用户的配置与数据库。使用隔离测试账户或独立的 XDG 目录和空知识库。核对扫描件的英文编号和中文原图，再检查未嵌入中文字体的 PDF。Arch 系统可检查 `/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc` 等系统字体。能提取文字不保证原页显示完整。
 
 ## 代码位置
 

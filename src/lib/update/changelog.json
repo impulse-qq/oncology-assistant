@@ -3,10 +3,10 @@
 	"releases": [
 		{
 			"tag": "v0.2.1",
-			"releaseDate": "2026-12-27",
+			"releaseDate": "2026-12-28",
 			"summary": {
-				"zh-CN": "### 在新对话里接着查上次的疑问\n\n- 打开本地知识库后默认进入肿瘤学工作台。在「知识库对话」用手记、摘录或已存疑问找回论文，无需预选或配置模型。\n- 点页码核对原文，再查后来入库的论文。用「留到下次」保存疑问、更正、下一步和最多 8 段原文。\n- 问 AI 时，每次最多勾选 4 段，预览发送内容并确认。手记不会自动附加。AI 建议与个人核查分开显示，出现分歧时会提醒。\n- 升级前请导出工作台并备份整个知识库。恢复旧格式备份会清空已存疑问，请先保留完整备份。",
-				"en": "### Pick up a question in a new Library chat\n\n- Local vaults now open in the Oncology workspace. Find papers using notes, excerpts or saved questions without selecting papers first or setting up a model.\n- Check the original page and compare papers added later. Save a question, corrections, a next step and up to eight passages for your next chat.\n- To ask AI, select up to four passages, review the request and confirm. Notes stay private unless you include them. AI suggestions appear alongside your review, with disagreements highlighted.\n- Export your workspace and back up the entire vault before upgrading. Restoring a legacy backup clears saved questions. Keep a full backup first."
+				"zh-CN": "### 从疑问追到原文\n\n- 打开本地知识库后默认进入肿瘤学工作台。在「知识库对话」用手记、摘录或已存疑问找回论文，无需预选或配置模型。\n- 从页码回查原句，逐处核对中英文术语。按试验登记号和已确认的论文关系补查其他报告。\n- 在「留到下次」保存疑问、更正、下一步和最多 8 段原文。到「研究档案」接着读，检查新资料和撤回的依据，导出单条核查单。\n- 用本机规则起草概念和关系，逐项核对出处后再采纳。团队知识服务、图查询和服务端抽取由管理员单独部署。\n- 问 AI 时，每次最多勾选 4 段，预览发送内容并确认。手记不会自动附加。AI 建议与个人核查分开。团队抽取另需授权。\n- 升级前请导出完整工作台 JSON，退出后备份整个知识库。研究档案使用 v3。恢复兼容副本会清除目标库的个人档案，恢复 v1 还会清空疑问。",
+				"en": "### Follow a question back to the source\n\n- Local vaults open in the Oncology workspace. Search notes, excerpts and saved questions in Library chat without selecting papers or configuring a model.\n- Reopen the original page and check each use of a term in context. Find related reports by trial ID or a confirmed link.\n- Save a question, corrections, a next step and up to eight passages. Resume in Research desk, check new material and withdrawn sources, and export an evidence review sheet.\n- Draft concepts and relationships with local rules. Review each source before accepting a proposal. Team services, graph queries and server-side extraction are optional and deployed separately.\n- To ask AI, select up to four passages, preview the request and confirm. Notes stay out unless you add them. AI suggestions and personal judgments stay separate. Team extraction needs separate consent.\n- Export a full workspace backup, close the app and copy your vault before upgrading. Research records need v3. Restoring a compatibility copy clears personal research records. Restoring v1 also clears questions."
 			}
 		},
 		{
