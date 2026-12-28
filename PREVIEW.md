@@ -1,21 +1,25 @@
-# Oncology Assistant 0.2.1 · Windows 与 Linux 桌面预览
+# Oncology Assistant 0.2.2 · Windows 与 Linux 桌面预览
 
-0.2.1 预览构建可以用自己的手记和旧疑问找回原文，核对研究关系，跟踪哪些依据需要重查。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
+0.2.2 预览构建可以用自己的手记和旧疑问找回原文，核对研究关系，跟踪哪些依据需要重查。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
 
 ## 怎样核对版本和安装文件
 
-[v0.2.1 桌面预览版](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.1) 提供下表中的四种安装包和 [SHA256SUMS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/SHA256SUMS)。选择一个文件，按[部署指南](DEPLOYMENT.md)校验。安装后在 **设置 → 关于** 核对版本。
+[v0.2.2 桌面预览版](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.2) 提供下表中的四种安装包和 [SHA256SUMS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.2/SHA256SUMS)。选择一个文件，按[部署指南](DEPLOYMENT.md)校验。安装后在 **设置 → 关于** 核对版本。
 
 | 使用环境 | 打开方式 |
 | --- | --- |
-| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.2.1_x64-setup.exe`，按向导安装 |
-| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.2.1_amd64.deb` |
-| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.1-1-x86_64.pkg.tar.zst` |
-| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.1-x86_64.AppImage` 设为允许执行，直接打开 |
+| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.2.2_x64-setup.exe`，按向导安装 |
+| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.2.2_amd64.deb` |
+| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.2-1-x86_64.pkg.tar.zst` |
+| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.2-x86_64.AppImage` 设为允许执行，直接打开 |
 
 Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次编译结果。Windows 安装包包含 WebView2 离线安装程序，Linux 依赖系统提供 WebKitGTK、GTK 和字体。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。初次联网检索会向 NCBI 提交主题和日期。兼容模型服务需要单独配置，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
 
 ## 版本变化
+
+### 0.2.2
+
+从 0.2.1 或更早版本升级时，请先备份并手动安装本版。之后可在 **设置 → 关于** 手动检查更新，点击 **安装并重启** 下载和验证对应安装包。Linux 系统包可能需要管理员授权。详见[升级与恢复](DEPLOYMENT.md#升级与恢复)。
 
 ### 0.2.1
 

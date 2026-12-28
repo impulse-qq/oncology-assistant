@@ -1,4 +1,4 @@
-# Oncology Assistant 0.2.1 使用手册
+# Oncology Assistant 0.2.2 使用手册
 
 这是面向科研学习的桌面预览版。应用保留本地论文库、PDF 阅读器、批注和笔记。肿瘤学工作台整理追踪记录、原文证据和复习计划。内容需要阅读者核对，不能用于个体诊疗决策。
 
@@ -6,11 +6,11 @@
 
 ## 安装与首次打开
 
-从 [v0.2.1 下载页](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.1) 选择一个桌面安装包，按[安装包校验步骤](DEPLOYMENT.md)核对同版 [SHA256SUMS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.1/SHA256SUMS)。升级前先导出完整工作台 JSON，退出应用后备份整个知识库。
+从 [v0.2.2 下载页](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.2) 选择一个桌面安装包，按[安装包校验步骤](DEPLOYMENT.md)核对同版 [SHA256SUMS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.2/SHA256SUMS)。升级前先导出完整工作台 JSON，退出应用后备份整个知识库。
 
 直接点发布说明里的 Windows 下载标题或 Linux 表格中的链接，无需登录。**Assets** 加载失败时，也可从[仓库首页](https://github.com/impulse-qq/oncology-assistant#readme)下载。标有 **Source code** 的压缩包供开发使用。
 
-安装后在 **设置 → 关于** 核对 0.2.1。打开本地知识库后，侧栏应有 **知识库对话** 和 **研究档案**。旧试用构建可能使用同一版本号，请按各自的校验清单区分。
+安装后在 **设置 → 关于** 核对 0.2.2。打开本地知识库后，侧栏应有 **知识库对话** 和 **研究档案**。旧版本需手动安装 0.2.2，以后可在 **设置 → 关于** [检查并安装更新](DEPLOYMENT.md#升级与恢复)。
 
 ### Windows 64 位（Intel / AMD）
 
@@ -76,7 +76,7 @@ PubMed 检索、按标识导入、打开来源、调用模型与在线翻译等�
 
 ## 在新对话里接着查上次的疑问
 
-在 0.2.1 打开本地知识库，进入 **肿瘤学工作台 → 知识库对话**，无需先勾选论文。也可以在主工作区的空白 Agent 对话中点标有 **在本机查笔记和论文** 的 **知识库对话**。这会转到工作台，不会把问题传给外部 Agent。下面的 **就我的论文库提问** 等快捷操作会直接提交给所选 Agent。
+在 0.2.2 打开本地知识库，进入 **肿瘤学工作台 → 知识库对话**，无需先勾选论文。也可以在主工作区的空白 Agent 对话中点标有 **在本机查笔记和论文** 的 **知识库对话**。这会转到工作台，不会把问题传给外部 Agent。下面的 **就我的论文库提问** 等快捷操作会直接提交给所选 Agent。
 
 ### 用随包的三页演练试一次
 
