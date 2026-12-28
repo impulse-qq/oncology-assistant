@@ -425,7 +425,7 @@ pub async fn fork_session(
         remote_target.as_deref(),
         false,
     );
-    let static_system_prompt = super::session::run::resolve_session_static_prompt(
+    let (static_system_prompt, _) = super::session::run::resolve_session_static_prompt(
         &desc,
         Some("free"),
         &[],

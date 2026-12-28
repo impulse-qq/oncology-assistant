@@ -24,7 +24,7 @@ use crate::models::{
 };
 use crate::prompt::envelope::{
     acp_system_prompt, build_prompt, build_slim_user_prompt, build_static_system_prompt,
-    format_turn_footer, system_prompt_fingerprint, StaticCliContext,
+    format_turn_footer, system_prompt_fingerprint, StaticCliContext, VaultInstructions,
 };
 use crate::prompt::skills::{
     load_skill_instructions, plan_skill_dispatch, skill_activation_prefix, skill_mention_style,
@@ -152,12 +152,16 @@ pub(crate) fn resolve_session_static_prompt(
     vault_path: Option<&str>,
     cli: Option<&Path>,
     is_acp_command: bool,
-) -> Option<String> {
-    if is_acp_command {
-        return None;
+) -> (Option<String>, VaultInstructions) {
+    if is_acp_command || workflow == Some("translate") {
+        return (None, VaultInstructions::Omit);
     }
+    // Use the same file check for the session prompt and the fallback user
+    // prompt, even if the file changes while the turn is being prepared.
+    let instructions = VaultInstructions::for_vault(vault_path);
     let skill_style = skill_mention_style(&desc.template);
-    let canonical_vault = vault_path
+    let canonical_vault = cli
+        .and(vault_path)
         .map(Path::new)
         .map(agentero_core::fs::canonicalize_best_effort);
     let cli_ctx = match (cli, canonical_vault.as_deref()) {
@@ -167,14 +171,16 @@ pub(crate) fn resolve_session_static_prompt(
         }),
         _ => None,
     };
-    build_static_system_prompt(
+    let prompt = build_static_system_prompt(
         workflow,
+        instructions,
         skill_style,
         skill_ids,
         response_language,
         personal_prompt,
         cli_ctx,
-    )
+    );
+    (prompt, instructions)
 }
 
 pub(crate) fn build_new_session_request(
@@ -390,7 +396,7 @@ async fn prepare_run_turn(params: &RunOnceParams) -> Result<RunTurnPrep, AppErro
     let turn_cli_dir = cli
         .as_ref()
         .and_then(|exe| exe.parent().map(Path::to_path_buf));
-    let static_system_prompt = resolve_session_static_prompt(
+    let (static_system_prompt, vault_instructions) = resolve_session_static_prompt(
         &params.desc,
         params.workflow.as_deref(),
         &params.skill_ids,
@@ -517,6 +523,7 @@ async fn prepare_run_turn(params: &RunOnceParams) -> Result<RunTurnPrep, AppErro
                 "{}{}",
                 build_prompt(
                     params.workflow.as_deref(),
+                    vault_instructions,
                     &activated_user_prompt,
                     params.target.as_deref(),
                     skill_style,

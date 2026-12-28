@@ -113,7 +113,7 @@ pub async fn warm_agent(
         remote.as_deref(),
         false,
     );
-    let static_system_prompt = resolve_session_static_prompt(
+    let (static_system_prompt, _) = resolve_session_static_prompt(
         &desc,
         prompt_config.workflow.as_deref(),
         &[],

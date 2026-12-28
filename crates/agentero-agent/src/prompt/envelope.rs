@@ -20,8 +20,32 @@ pub const TURN_TAG_OPEN: &str = "<agentero_turn>";
 pub const TURN_TAG_CLOSE: &str = "</agentero_turn>";
 pub const TURN_RECEIPT_KEY: &str = "receipt=";
 
+// Existing vaults may predate the bundled instructions, or the user may
+// have removed them. A remote handle cannot be checked on the local disk.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VaultInstructions {
+    Follow,
+    Omit,
+}
+
+impl VaultInstructions {
+    pub(crate) fn for_vault(vault_path: Option<&str>) -> Self {
+        let Some(path) = vault_path.filter(|path| !path.trim().is_empty()) else {
+            return Self::Omit;
+        };
+        if agentero_core::remote::parse_remote_handle(path).is_some()
+            || Path::new(path).join("AGENTS.md").is_file()
+        {
+            Self::Follow
+        } else {
+            Self::Omit
+        }
+    }
+}
+
 fn build_workflow_system_text(
     workflow: &str,
+    instructions: VaultInstructions,
     skill_style: SkillMentionStyle,
     skill_ids: &[String],
     response_language: Option<&str>,
@@ -33,9 +57,7 @@ fn build_workflow_system_text(
     // `skill_activation_prefix` + injected SKILL.md; paper_reader keeps its activation line.
     let role = match workflow {
         "summary" => {
-            "You are helping with a research vault. Summarize the target paper \
-             (follow vault AGENTS.md for reading order and citations)."
-                .to_string()
+            "You are helping with a research vault. Summarize the target paper.".to_string()
         }
         "paper_reader" => {
             let skill_line = paper_reader_skill_line(skill_style, skill_ids);
@@ -45,24 +67,26 @@ fn build_workflow_system_text(
             )
         }
         "qa" => {
-            "You are answering questions about a local research vault \
-             (follow vault AGENTS.md; read only what you need)."
+            "You are answering questions about a local research vault. Read only what you need."
                 .to_string()
         }
         "related_work" => {
-            "Draft a Related Work section from local papers in this Vault \
-             (prefer each paper's NOTES.md; follow vault AGENTS.md)."
+            "Draft a Related Work section from local papers in this Vault. Prefer each paper's NOTES.md."
                 .to_string()
         }
         _ => {
-            "You are an assistant working inside a Agentero research Vault (cwd is the vault root). \
-             Follow vault AGENTS.md."
+            "You are an assistant working inside a Agentero research Vault (cwd is the vault root)."
                 .to_string()
         }
     };
+    let guidance = match (instructions, workflow) {
+        (VaultInstructions::Omit, _) | (_, "paper_reader") => "",
+        (_, "summary") => " Follow vault AGENTS.md for reading order and citations.",
+        _ => " Follow vault AGENTS.md.",
+    };
 
     format!(
-        "{role} {VAULT_BOUNDARY}{}{}{}",
+        "{role}{guidance} {VAULT_BOUNDARY}{}{}{}",
         language_directive(response_language),
         personal_preference_directive(personal_prompt),
         ui_blocks_guidance()
@@ -75,6 +99,7 @@ fn build_workflow_system_text(
 /// conflicting chat, language, personal, or UI instructions.
 pub fn build_static_system_prompt(
     workflow: Option<&str>,
+    instructions: VaultInstructions,
     skill_style: SkillMentionStyle,
     skill_ids: &[String],
     response_language: Option<&str>,
@@ -88,6 +113,7 @@ pub fn build_static_system_prompt(
 
     let mut system = build_workflow_system_text(
         workflow,
+        instructions,
         skill_style,
         skill_ids,
         response_language,
@@ -186,8 +212,10 @@ pub fn build_slim_user_prompt(
 ///
 /// `skill_style` / `skill_ids` shape wording for skill activation — different CLIs use
 /// different triggers (Codex `$id`, Claude `/id`, others Agentero-injected body only).
+#[allow(clippy::too_many_arguments)]
 pub fn build_prompt(
     workflow: Option<&str>,
+    instructions: VaultInstructions,
     user_prompt: &str,
     target: Option<&str>,
     skill_style: SkillMentionStyle,
@@ -211,6 +239,7 @@ pub fn build_prompt(
 
     let system = build_workflow_system_text(
         workflow,
+        instructions,
         skill_style,
         skill_ids,
         response_language,
@@ -441,6 +470,7 @@ mod tests {
     fn build_prompt_includes_user() {
         let p = build_prompt(
             Some("qa"),
+            VaultInstructions::Follow,
             "What is attention?",
             Some("papers/x/NOTES.md"),
             SkillMentionStyle::InjectedOnly,
@@ -458,6 +488,7 @@ mod tests {
         // not the per-turn Host envelope.
         let p = build_prompt(
             Some("free"),
+            VaultInstructions::Follow,
             "Add this paper and download its PDF",
             None,
             SkillMentionStyle::InjectedOnly,
@@ -483,6 +514,7 @@ mod tests {
         for workflow in ["free", "qa", "summary", "related_work", "paper_reader"] {
             let p = build_prompt(
                 Some(workflow),
+                VaultInstructions::Omit,
                 "Read this paper and summarize it",
                 Some("papers/x"),
                 SkillMentionStyle::InjectedOnly,
@@ -497,6 +529,7 @@ mod tests {
         }
         let translate = build_prompt(
             Some("translate"),
+            VaultInstructions::Follow,
             "Translate this",
             None,
             SkillMentionStyle::InjectedOnly,
@@ -513,6 +546,7 @@ mod tests {
         for workflow in ["free", "qa", "summary", "related_work"] {
             let p = build_prompt(
                 Some(workflow),
+                VaultInstructions::Follow,
                 "hello",
                 None,
                 SkillMentionStyle::Dollar,
@@ -535,6 +569,7 @@ mod tests {
     fn translate_workflow_adds_no_conflicting_envelope() {
         let p = build_prompt(
             Some("translate"),
+            VaultInstructions::Follow,
             "Translate the text below into English. Return only the translation, without commentary.",
             None,
             SkillMentionStyle::InjectedOnly,
@@ -558,6 +593,7 @@ mod tests {
     fn paper_reader_prompt_uses_dollar_for_codex_style() {
         let p = build_prompt(
             Some("paper_reader"),
+            VaultInstructions::Follow,
             "Read this paper",
             Some("papers/1706.03762"),
             SkillMentionStyle::Dollar,
@@ -574,6 +610,7 @@ mod tests {
     fn paper_reader_prompt_uses_slash_for_claude_style() {
         let p = build_prompt(
             Some("paper_reader"),
+            VaultInstructions::Follow,
             "Read this paper",
             Some("papers/1706.03762"),
             SkillMentionStyle::Slash,
@@ -589,6 +626,7 @@ mod tests {
     fn paper_reader_prompt_injected_only_avoids_false_dollar() {
         let p = build_prompt(
             Some("paper_reader"),
+            VaultInstructions::Follow,
             "Read this paper",
             Some("papers/1706.03762"),
             SkillMentionStyle::InjectedOnly,
@@ -605,6 +643,7 @@ mod tests {
     fn response_language_injects_directive() {
         let p = build_prompt(
             Some("paper_reader"),
+            VaultInstructions::Follow,
             "Read this paper",
             Some("papers/1706.03762"),
             SkillMentionStyle::InjectedOnly,
@@ -620,6 +659,7 @@ mod tests {
     fn response_language_none_adds_no_directive() {
         let p = build_prompt(
             Some("free"),
+            VaultInstructions::Follow,
             "Hello",
             None,
             SkillMentionStyle::InjectedOnly,
@@ -634,6 +674,7 @@ mod tests {
     fn personal_prompt_injects_block() {
         let p = build_prompt(
             Some("free"),
+            VaultInstructions::Follow,
             "Hello",
             None,
             SkillMentionStyle::InjectedOnly,
@@ -651,6 +692,7 @@ mod tests {
     fn personal_prompt_empty_adds_nothing() {
         let p = build_prompt(
             Some("free"),
+            VaultInstructions::Follow,
             "Hello",
             None,
             SkillMentionStyle::InjectedOnly,
@@ -665,6 +707,7 @@ mod tests {
     fn strip_prompt_envelope_keeps_user_text_only() {
         let p = build_prompt(
             Some("free"),
+            VaultInstructions::Follow,
             "123 check rendering",
             None,
             SkillMentionStyle::InjectedOnly,
@@ -681,6 +724,7 @@ mod tests {
         for workflow in ["free", "qa", "summary", "related_work", "paper_reader"] {
             let p = build_prompt(
                 Some(workflow),
+                VaultInstructions::Follow,
                 "hello",
                 None,
                 SkillMentionStyle::InjectedOnly,
@@ -703,6 +747,7 @@ mod tests {
     fn free_prompt_with_ui_guidance_snapshot() {
         let p = build_prompt(
             Some("free"),
+            VaultInstructions::Follow,
             "Hello",
             None,
             SkillMentionStyle::InjectedOnly,
@@ -765,6 +810,7 @@ hello world"#;
         let vault_path = Path::new("/vault");
         let static_text = build_static_system_prompt(
             Some("free"),
+            VaultInstructions::Follow,
             SkillMentionStyle::Dollar,
             &[],
             Some("zh-CN"),
@@ -799,6 +845,7 @@ hello world"#;
         let vault_path = Path::new("/vault");
         let static_text = build_static_system_prompt(
             Some("translate"),
+            VaultInstructions::Follow,
             SkillMentionStyle::InjectedOnly,
             &[],
             Some("zh-CN"),
@@ -817,6 +864,7 @@ hello world"#;
     fn static_system_prompt_fingerprint_changes_with_workflow_language_and_personal_prompt() {
         let base = build_static_system_prompt(
             Some("free"),
+            VaultInstructions::Follow,
             SkillMentionStyle::Dollar,
             &[],
             None,
@@ -825,6 +873,7 @@ hello world"#;
         );
         let zh = build_static_system_prompt(
             Some("free"),
+            VaultInstructions::Follow,
             SkillMentionStyle::Dollar,
             &[],
             Some("zh-CN"),
@@ -833,6 +882,7 @@ hello world"#;
         );
         let personal = build_static_system_prompt(
             Some("free"),
+            VaultInstructions::Follow,
             SkillMentionStyle::Dollar,
             &[],
             None,
@@ -841,6 +891,7 @@ hello world"#;
         );
         let qa = build_static_system_prompt(
             Some("qa"),
+            VaultInstructions::Follow,
             SkillMentionStyle::Dollar,
             &[],
             None,
@@ -960,6 +1011,7 @@ Follow these global rules.\n\
             "{}{}",
             build_prompt(
                 Some("free"),
+                VaultInstructions::Follow,
                 "Summarize section 3",
                 None,
                 SkillMentionStyle::InjectedOnly,
