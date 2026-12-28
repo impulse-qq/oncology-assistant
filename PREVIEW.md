@@ -1,21 +1,25 @@
-# Oncology Assistant 0.2.3 · Windows 与 Linux 桌面预览
+# Oncology Assistant 0.2.4 · Windows 与 Linux 桌面预览
 
-0.2.3 预览构建可以用自己的手记和旧疑问找回原文，核对研究关系，跟踪哪些依据需要重查。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
+0.2.4 预览构建可以用自己的手记和旧疑问找回原文，核对研究关系，跟踪哪些依据需要重查。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
 
 ## 怎样核对版本和安装文件
 
-下表列出 0.2.3 的预期文件名。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
+下表列出 0.2.4 的预期文件名。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
 
 | 使用环境 | 打开方式 |
 | --- | --- |
-| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.2.3_x64-setup.exe`，按向导安装 |
-| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.2.3_amd64.deb` |
-| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.3-1-x86_64.pkg.tar.zst` |
-| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.3-x86_64.AppImage` 设为允许执行，直接打开 |
+| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.2.4_x64-setup.exe`，按向导安装 |
+| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.2.4_amd64.deb` |
+| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.4-1-x86_64.pkg.tar.zst` |
+| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.4-x86_64.AppImage` 设为允许执行，直接打开 |
 
 Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次编译结果。Windows 安装包包含 WebView2 离线安装程序，Linux 依赖系统提供 WebKitGTK、GTK 和字体。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。初次联网检索会向 NCBI 提交主题和日期。兼容模型服务需要单独配置，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
 
 ## 版本变化
+
+### 0.2.4
+
+论文库导入时会核对 DOI、PMID 等标识。会议论文共用 ISBN 时还会核对题名、作者和其他标识，减少把不同论文当成同一篇的情况。升级不会批量合并旧条目。出版日期按来源提供的年、月或日记录。PubMed 优先采用期刊刊期，缺失时再读取文章发表日期。仅有编目或修订日期时，出版日期留空。订阅仍按入库日筛选。
 
 ### 0.2.3
 
@@ -82,6 +86,14 @@ Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次�
 **恢复会替换目标工作台。** 有研究档案时请保留 v3，旧版无法导入。v2 支持疑问、出处和已记录的笔记修改日期，但不含研究档案。给 0.1.5 的 v1 还会省略疑问和修改日期。参照[备份格式表](ONCOLOGY.md#备份迁移与恢复)，先在副本检查订阅、关联、摘录与页码。
 
 每个工作台最多保留 50 个检索主题、10,000 条题录、5,000 条疑问，序列化内容合计上限 48 MiB。导入文件上限为 64 MiB。接近上限时请导出备份，另建知识库存放新资料。
+
+## 0.2.3 至 0.2.4 本地验证
+
+2026-12-28 在 Linux 独立配置目录中运行两个桌面开发构建，分别在「设置 → 关于」核对版本。以下验证使用随包演练材料，未覆盖签名更新、正式安装包和 Windows 安装流程。
+
+- **0.2.3** 在含中文和空格的路径创建知识库，导入三页演练 PDF 并加入待读。切换深色页面，滚动到第 2 页，调整窗口大小后仍能读到 `READ-204`。
+- **0.2.4** 重新打开同一知识库，核对工作台内容、修订号、论文标识、相对路径和原 PDF 的 SHA-256 均未变化。从证据检索返回第 2 页，深色背景保留。再导入双语扫描演练，勾选使用已缓存的 OCR，检索同一标记可回到第 1 页对应区域。
+- **导入与日期** 在旧库副本中核对 DOI 大小写和网址前缀、PMID 前缀、一个标识一致但另一个冲突的情况。另用本地样例核对年、月、闰日和不同年份的刊期与修订日期。
 
 ## 0.2.1 验证范围
 
