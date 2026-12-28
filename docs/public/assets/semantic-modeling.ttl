@@ -1,0 +1,167 @@
+@prefix oa: <urn:agentero:oncology:> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+oa:model a owl:Ontology .
+
+oa:Intervention a owl:Class .
+
+oa:Project a owl:Class .
+
+oa:Report a owl:Class .
+
+oa:Result a owl:Class .
+
+oa:Study a owl:Class .
+
+oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c a oa:Report .
+
+oa:entity_60b1a2c8-1d7d-422c-ab05-e474deb04cd0 a oa:Project ; rdfs:label "P-17" .
+
+oa:entity_60b1a2c8-1d7d-422c-ab05-e474deb04cd0 prov:wasDerivedFrom oa:evidence_60b1a2c8-1d7d-422c-ab05-e474deb04cd0 .
+oa:evidence_60b1a2c8-1d7d-422c-ab05-e474deb04cd0 a prov:Entity ;
+  prov:wasDerivedFrom oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c ;
+  oa:page 1 ;
+  oa:ocr false ;
+  oa:pageDigest "4ca907f077c80dafb2d7c89b5bdab08b8662e458cd170e332e275894bbe0aac2" ;
+  oa:startUTF16 52 ;
+  oa:endUTF16 77 .
+
+oa:entity_1f240b90-e990-4f32-8b8b-2e1234695974 a oa:Study ; rdfs:label "ST-102" .
+
+oa:entity_1f240b90-e990-4f32-8b8b-2e1234695974 prov:wasDerivedFrom oa:evidence_1f240b90-e990-4f32-8b8b-2e1234695974 .
+oa:evidence_1f240b90-e990-4f32-8b8b-2e1234695974 a prov:Entity ;
+  prov:wasDerivedFrom oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c ;
+  oa:page 1 ;
+  oa:ocr false ;
+  oa:pageDigest "4ca907f077c80dafb2d7c89b5bdab08b8662e458cd170e332e275894bbe0aac2" ;
+  oa:startUTF16 52 ;
+  oa:endUTF16 77 .
+
+oa:entity_e817844d-30f0-4be6-9ed5-d9f1bdc2ca88 a oa:Intervention ; rdfs:label "CX-001" .
+
+oa:entity_e817844d-30f0-4be6-9ed5-d9f1bdc2ca88 prov:wasDerivedFrom oa:evidence_e817844d-30f0-4be6-9ed5-d9f1bdc2ca88 .
+oa:evidence_e817844d-30f0-4be6-9ed5-d9f1bdc2ca88 a prov:Entity ;
+  prov:wasDerivedFrom oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c ;
+  oa:page 1 ;
+  oa:ocr false ;
+  oa:pageDigest "4ca907f077c80dafb2d7c89b5bdab08b8662e458cd170e332e275894bbe0aac2" ;
+  oa:startUTF16 78 ;
+  oa:endUTF16 98 .
+
+oa:entity_ec4931ab-d865-47ee-8ed5-e576dedafc89 a oa:Intervention ; rdfs:label "CX-002" .
+
+oa:entity_ec4931ab-d865-47ee-8ed5-e576dedafc89 prov:wasDerivedFrom oa:evidence_ec4931ab-d865-47ee-8ed5-e576dedafc89 .
+oa:evidence_ec4931ab-d865-47ee-8ed5-e576dedafc89 a prov:Entity ;
+  prov:wasDerivedFrom oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c ;
+  oa:page 1 ;
+  oa:ocr false ;
+  oa:pageDigest "4ca907f077c80dafb2d7c89b5bdab08b8662e458cd170e332e275894bbe0aac2" ;
+  oa:startUTF16 99 ;
+  oa:endUTF16 124 .
+
+oa:MENTIONS a owl:ObjectProperty ;
+  rdfs:label "Mentions a study identifier" ;
+  rdfs:domain oa:Report ;
+  rdfs:range oa:Study .
+oa:shape_MENTIONS a sh:NodeShape ;
+  sh:targetSubjectsOf oa:MENTIONS ;
+  sh:class oa:Report ;
+  sh:property [ sh:path oa:MENTIONS ; sh:class oa:Study ; sh:nodeKind sh:IRI ] .
+
+oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c oa:MENTIONS oa:entity_1f240b90-e990-4f32-8b8b-2e1234695974 .
+
+oa:claim_828d6f4d-fdf8-4714-85a3-78b387d09d02 a rdf:Statement ;
+  rdf:subject oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c ;
+  rdf:predicate oa:MENTIONS ;
+  rdf:object oa:entity_1f240b90-e990-4f32-8b8b-2e1234695974 .
+
+oa:claim_828d6f4d-fdf8-4714-85a3-78b387d09d02 prov:wasDerivedFrom oa:evidence_828d6f4d-fdf8-4714-85a3-78b387d09d02 .
+oa:evidence_828d6f4d-fdf8-4714-85a3-78b387d09d02 a prov:Entity ;
+  prov:wasDerivedFrom oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c ;
+  oa:page 1 ;
+  oa:ocr false ;
+  oa:pageDigest "4ca907f077c80dafb2d7c89b5bdab08b8662e458cd170e332e275894bbe0aac2" ;
+  oa:startUTF16 52 ;
+  oa:endUTF16 77 .
+
+oa:INCLUDES a owl:ObjectProperty ;
+  rdfs:label "Project includes this study" ;
+  rdfs:domain oa:Project ;
+  rdfs:range oa:Study .
+oa:shape_INCLUDES a sh:NodeShape ;
+  sh:targetSubjectsOf oa:INCLUDES ;
+  sh:class oa:Project ;
+  sh:property [ sh:path oa:INCLUDES ; sh:class oa:Study ; sh:nodeKind sh:IRI ] .
+
+oa:entity_60b1a2c8-1d7d-422c-ab05-e474deb04cd0 oa:INCLUDES oa:entity_1f240b90-e990-4f32-8b8b-2e1234695974 .
+
+oa:claim_24d0944f-b7df-41b7-b239-ec3e0c0a5f92 a rdf:Statement ;
+  rdf:subject oa:entity_60b1a2c8-1d7d-422c-ab05-e474deb04cd0 ;
+  rdf:predicate oa:INCLUDES ;
+  rdf:object oa:entity_1f240b90-e990-4f32-8b8b-2e1234695974 .
+
+oa:claim_24d0944f-b7df-41b7-b239-ec3e0c0a5f92 prov:wasDerivedFrom oa:evidence_24d0944f-b7df-41b7-b239-ec3e0c0a5f92 .
+oa:evidence_24d0944f-b7df-41b7-b239-ec3e0c0a5f92 a prov:Entity ;
+  prov:wasDerivedFrom oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c ;
+  oa:page 1 ;
+  oa:ocr false ;
+  oa:pageDigest "4ca907f077c80dafb2d7c89b5bdab08b8662e458cd170e332e275894bbe0aac2" ;
+  oa:startUTF16 52 ;
+  oa:endUTF16 77 .
+
+oa:EVALUATED a owl:ObjectProperty ;
+  rdfs:label "Study actually evaluated the intervention" ;
+  rdfs:domain oa:Study ;
+  rdfs:range oa:Intervention .
+oa:shape_EVALUATED a sh:NodeShape ;
+  sh:targetSubjectsOf oa:EVALUATED ;
+  sh:class oa:Study ;
+  sh:property [ sh:path oa:EVALUATED ; sh:class oa:Intervention ; sh:nodeKind sh:IRI ] .
+
+oa:entity_1f240b90-e990-4f32-8b8b-2e1234695974 oa:EVALUATED oa:entity_e817844d-30f0-4be6-9ed5-d9f1bdc2ca88 .
+
+oa:claim_a1c9bde7-d42a-451a-8590-89d9df5b7898 a rdf:Statement ;
+  rdf:subject oa:entity_1f240b90-e990-4f32-8b8b-2e1234695974 ;
+  rdf:predicate oa:EVALUATED ;
+  rdf:object oa:entity_e817844d-30f0-4be6-9ed5-d9f1bdc2ca88 .
+
+oa:claim_a1c9bde7-d42a-451a-8590-89d9df5b7898 prov:wasDerivedFrom oa:evidence_a1c9bde7-d42a-451a-8590-89d9df5b7898 .
+oa:evidence_a1c9bde7-d42a-451a-8590-89d9df5b7898 a prov:Entity ;
+  prov:wasDerivedFrom oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c ;
+  oa:page 1 ;
+  oa:ocr false ;
+  oa:pageDigest "4ca907f077c80dafb2d7c89b5bdab08b8662e458cd170e332e275894bbe0aac2" ;
+  oa:startUTF16 78 ;
+  oa:endUTF16 98 .
+
+oa:PRIMARY_RESULT a owl:ObjectProperty ;
+  rdfs:label "Primary endpoint result" ;
+  rdfs:domain oa:Study ;
+  rdfs:range oa:Result .
+oa:shape_PRIMARY_RESULT a sh:NodeShape ;
+  sh:targetSubjectsOf oa:PRIMARY_RESULT ;
+  sh:class oa:Study ;
+  sh:property [ sh:path oa:PRIMARY_RESULT ; sh:class oa:Result ; sh:nodeKind sh:IRI ] .
+
+oa:entity_MISSED a oa:Result ; rdfs:label "Primary endpoint not met" .
+
+oa:entity_1f240b90-e990-4f32-8b8b-2e1234695974 oa:PRIMARY_RESULT oa:entity_MISSED .
+
+oa:claim_5c830978-d70d-41ba-b36d-99947e600767 a rdf:Statement ;
+  rdf:subject oa:entity_1f240b90-e990-4f32-8b8b-2e1234695974 ;
+  rdf:predicate oa:PRIMARY_RESULT ;
+  rdf:object oa:entity_MISSED .
+
+oa:claim_5c830978-d70d-41ba-b36d-99947e600767 prov:wasDerivedFrom oa:evidence_5c830978-d70d-41ba-b36d-99947e600767 .
+oa:evidence_5c830978-d70d-41ba-b36d-99947e600767 a prov:Entity ;
+  prov:wasDerivedFrom oa:report_af6855664d98de007518db751e6be73ea3cd9b62a5f0d887a22c6de31c0f891c ;
+  oa:page 1 ;
+  oa:ocr false ;
+  oa:pageDigest "4ca907f077c80dafb2d7c89b5bdab08b8662e458cd170e332e275894bbe0aac2" ;
+  oa:startUTF16 125 ;
+  oa:endUTF16 145 .
