@@ -82,6 +82,8 @@ PubMed 检索、按标识导入、打开来源、调用模型与在线翻译等�
 
 想梳理一个项目的研究和干预时，先在练习库导入[一页虚构材料](docs/public/assets/semantic-modeling.pdf)，再输入 `语义建模 ST-102`。助手会找出相关原文。核对选段，点 **在本机建模**，跟随提示审核定义和关系。[打开建模与导出演练](docs/oncology-research-desk.md#用语义建模助手做一次练习)。
 
+带 **全库建模** 标签的开发版可在 **研究档案 → 建模与审核** 逐篇扫描主 PDF 和摘要，再到 **实体融合** 对照不同论文中的已采纳概念。请先保存升级前的完整备份，旧构建可能无法读取新增记录。[全库建模、断点续扫与跨篇融合](docs/oncology-research-desk.md#全库建模与跨论文实体融合)。
+
 上述本机操作无需外部 Agent、API 密钥或 `AGENTS.md`。已有外部会话、附件和草稿仍在原会话中处理。要使用通用 Agent，点 **使用外部 Agent**。其 **就我的论文库提问** 等快捷操作会交给所选 Agent。较早构建可从工作台进入 **知识库对话**。
 
 在 Windows 上使用 Microsoft Store 版 Codex 时，安装或更新后先打开一次 Codex 桌面应用，确认已登录。回到 Oncology Assistant，在 **设置 → Agent** 点 **刷新**，确认 Codex 一行显示 **ACP 就绪**。若已单独安装 Codex CLI，应用优先使用 PATH 中的版本。
