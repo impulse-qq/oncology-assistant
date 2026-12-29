@@ -287,24 +287,6 @@ fn dsh_cli_dir_for_executable(executable: &std::path::Path) -> Option<PathBuf> {
         .then_some(directory)
 }
 
-/// Standalone runtimes only: never run a GUI executable as a Node substitute.
-#[cfg(windows)]
-fn windows_node_dirs() -> Vec<PathBuf> {
-    [
-        (DesktopAppId::Chatgpt, "cua_node/bin"),
-        (
-            DesktopAppId::DshDesktop,
-            "runtime/primary-runtime/dependencies/node/bin",
-        ),
-    ]
-    .into_iter()
-    .filter_map(|(id, directory)| {
-        let executable = detect_app(APPS.iter().find(|spec| spec.id == id)?)?;
-        Some(app_resources_dir(&executable)?.join(directory))
-    })
-    .collect()
-}
-
 /// Append desktop CLI/runtime directories after user-owned PATH installations.
 #[cfg(windows)]
 pub(crate) fn windows_cli_dirs() -> Vec<PathBuf> {
@@ -363,25 +345,40 @@ pub(crate) fn bundled_cli(command: &str) -> Option<PathBuf> {
     // substitute.
     #[cfg(windows)]
     if command == "node" {
-        return windows_node_dirs()
-            .into_iter()
-            .find_map(|dir| bundled_cli_in(&dir, &["node"]));
+        return [
+            (DesktopAppId::Chatgpt, "cua_node/bin"),
+            (
+                DesktopAppId::DshDesktop,
+                "runtime/primary-runtime/dependencies/node/bin",
+            ),
+        ]
+        .into_iter()
+        .find_map(|(app, dir)| bundled_app_binary(app, dir, &["node"]));
     }
     let (app, directory, candidates) = bundled_cli_spec(command)?;
-    let spec = APPS.iter().find(|spec| spec.id == app)?;
     #[cfg(target_os = "linux")]
     {
         // The Linux payload sits in a per-install tree (`/opt`, Flatpak, Snap),
         // not next to a known bundle name, so resolve it through the install
         // probe instead of the Windows/macOS resources layout.
         let _ = (directory, candidates);
+        let spec = APPS.iter().find(|spec| spec.id == app)?;
         linux::bundled_cli(spec, command)
     }
     #[cfg(not(target_os = "linux"))]
-    {
-        let resources = app_resources_dir(&detect_app(spec)?)?;
-        bundled_cli_in(&resources.join(directory), candidates)
+    bundled_app_binary(app, directory, candidates)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn bundled_app_binary(app: DesktopAppId, directory: &str, candidates: &[&str]) -> Option<PathBuf> {
+    let spec = APPS.iter().find(|spec| spec.id == app)?;
+    let resources = app_resources_dir(&detect_app(spec)?)?;
+    let binary = bundled_cli_in(&resources.join(directory), candidates)?;
+    #[cfg(windows)]
+    if app == DesktopAppId::Chatgpt {
+        return windows::openai_runtime(binary);
     }
+    Some(binary)
 }
 
 /// `(app id, bin directory under Resources, candidate binary names)`.

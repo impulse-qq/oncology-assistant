@@ -226,6 +226,61 @@ fn executable_in(spec: &WinSpec, dir: &Path) -> Option<PathBuf> {
         .find_map(|name| native_value(spec, &format!("\"{}\"", dir.join(name).display())))
 }
 
+fn can_execute(path: &Path) -> bool {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::Foundation::GENERIC_EXECUTE;
+
+    std::fs::File::options()
+        .access_mode(GENERIC_EXECUTE)
+        .open(path)
+        .is_ok()
+}
+
+// MSIX resources can be readable PE files yet deny execution outside the app.
+// Only look for a runtime copy after locating the installed app and its payload.
+pub(super) fn openai_runtime(bundled: PathBuf) -> Option<PathBuf> {
+    if can_execute(&bundled) {
+        return Some(bundled);
+    }
+    let root = dirs::data_local_dir()?.join(r"OpenAI\Codex");
+    openai_runtime_copy(&bundled, &root)
+}
+
+fn openai_runtime_copy(bundled: &Path, root: &Path) -> Option<PathBuf> {
+    let (versions, entry) = match bundled.file_name()?.to_str()? {
+        "codex.exe" => ("bin", "codex.exe"),
+        "node.exe" => (r"runtimes\cua_node", r"bin\node.exe"),
+        _ => return None,
+    };
+    // Codex preserves the package size and modification time when staging
+    // each runtime. Ignore older versions and unrelated tools in the same tree.
+    let payload = bundled.metadata().ok()?;
+    let modified = payload.modified().ok()?;
+    std::fs::read_dir(root.join(versions))
+        .ok()?
+        .flatten()
+        .find_map(|dir| {
+            let name = dir.file_name();
+            let version = name.to_str()?;
+            if version.len() != 16
+                || !version.bytes().all(|b| b.is_ascii_hexdigit())
+                || !dir.file_type().ok()?.is_dir()
+            {
+                return None;
+            }
+            let candidate = dir.path().join(entry);
+            let meta = candidate.symlink_metadata().ok()?;
+            if !meta.is_file()
+                || meta.len() != payload.len()
+                || meta.modified().ok()? != modified
+                || !can_execute(&candidate)
+            {
+                return None;
+            }
+            crate::core::process::resolve_command_in_paths(&candidate.to_string_lossy(), &[])
+        })
+}
+
 fn msix(spec: &WinSpec, packages: &RegKey) -> Option<InstalledApp> {
     if spec.package_names.is_empty() {
         return None;
