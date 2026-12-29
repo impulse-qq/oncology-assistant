@@ -18,6 +18,7 @@ import { researchTime } from "@/lib/paper/oncology/workspace";
 import { useLinks, type ViewProps } from "../common";
 import { useRequest } from "../request";
 import { Assistant, Guidance } from "./assistant";
+import { Fusion } from "./fusion";
 import { Jobs } from "./jobs";
 import { OntologyExport } from "./ontology";
 import { Paths } from "./paths";
@@ -358,6 +359,7 @@ export function Modeling(
 		"new",
 		"inbox",
 		"catalog",
+		"fusion",
 		"graph",
 		"jobs",
 	] as const;
@@ -373,6 +375,11 @@ export function Modeling(
 	function show(id: string, prior?: boolean) {
 		select(id);
 		repeat(!!prior);
+		go("inbox");
+	}
+	function original(id: string, candidate: string) {
+		select(id, candidate);
+		repeat(false);
 		go("inbox");
 	}
 	function manual(task: ManualTask) {
@@ -459,16 +466,8 @@ export function Modeling(
 					<OntologyExport panel={panel} />
 				)}
 				{tab === "catalog" && <Vocabulary panel={panel} />}
-				{tab === "graph" && (
-					<Paths
-						panel={panel}
-						show={(id, candidate) => {
-							select(id, candidate);
-							repeat(false);
-							go("inbox");
-						}}
-					/>
-				)}
+				{tab === "fusion" && <Fusion panel={panel} show={original} />}
+				{tab === "graph" && <Paths panel={panel} show={original} />}
 				{tab === "jobs" && (
 					<Jobs
 						panel={panel}

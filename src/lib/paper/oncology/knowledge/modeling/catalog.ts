@@ -148,6 +148,17 @@ export function symbols(
 	}));
 	const predicates: Shape[] = [...shapes];
 	const bindings: Plan["bindings"] = [];
+	// Prefer a single paper's own approved definition over a homonym.
+	// Preserve the symbol order and all unrelated bindings in older plans.
+	const local = new Map<string, string>();
+	if (documents.length === 1) {
+		for (const { row, source, candidate } of active) {
+			if (row.kind !== "concept" || refKey(source.ref) !== documents[0])
+				continue;
+			const key = signature(row);
+			if (!local.has(key)) local.set(key, candidate.id);
+		}
+	}
 	const names = studyIdentifiers(sources);
 	let n = 0,
 		r = 0;
@@ -158,7 +169,10 @@ export function symbols(
 				continue;
 			const id = `E${++n}`;
 			nodes.push({ id, name: row.name, type: row.type });
-			bindings.push({ symbol: id, candidate: candidate.id });
+			bindings.push({
+				symbol: id,
+				candidate: local.get(signature(row)) ?? candidate.id,
+			});
 		} else {
 			if (
 				predicates.some(

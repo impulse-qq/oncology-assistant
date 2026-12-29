@@ -61,7 +61,7 @@ export function Paths({ panel, show }: { panel: Panel; show: Open }) {
 		data: Trace;
 	}>();
 	const matches = options.filter((n) =>
-		[n.name, n.origin, t(`names.${n.type}`)]
+		[n.name, ...(n.aliases ?? []), n.origin, t(`names.${n.type}`)]
 			.join(" ")
 			.toLowerCase()
 			.includes(search.trim().toLowerCase()),
@@ -120,6 +120,7 @@ export function Paths({ panel, show }: { panel: Panel; show: Open }) {
 							{matches.map((n) => (
 								<option value={n.key} key={n.key}>
 									{t(`names.${n.type}`)} · {n.name}
+									{n.aliases?.length ? ` · ${n.aliases.join(" / ")}` : ""}
 									{n.origin
 										? ` · ${n.origin.slice(0, 95)} · ${n.key.slice(0, 8)}`
 										: ""}

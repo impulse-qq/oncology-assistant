@@ -15,6 +15,8 @@ import {
 	sourceAt,
 } from "./contract.ts";
 import { decide, validate } from "./decide.ts";
+import type { Fusion } from "./fusion-contract.ts";
+import { fusionIndex } from "./fusion-index.ts";
 import { lineage, uses } from "./lineage.ts";
 import { checksAllUnits } from "./scope.ts";
 import type { LibraryAccess } from "./workflow.ts";
@@ -24,6 +26,7 @@ export type Entity = {
 	type: Node["type"];
 	name: string;
 	origin?: string;
+	aliases?: string[];
 };
 export type Step = {
 	record: Run;
@@ -58,22 +61,11 @@ function entity(record: Run, source: Source, id: string): Entity | undefined {
 	if (key) return { key, type: node.type, name: node.name };
 }
 
-export function personalGraph(data: Research) {
+function rawGraph(data: Research) {
 	const registry = lineage(data);
 	const entries = definitions(data);
-	const nodes = new Map<string, Entity>();
 	const steps: Step[] = [];
 	const links = new Map(data.links?.map((link) => [link.id, link]));
-	for (const d of entries) {
-		if (d.row.kind !== "concept") continue;
-		const key = d.candidate.id;
-		nodes.set(key, {
-			key,
-			type: d.row.type,
-			name: d.row.name,
-			origin: d.source.ref.title,
-		});
-	}
 	for (const { run: record, candidate } of registry.facts.values()) {
 		const row = candidate.row;
 		const source = sourceAt(record.plan, candidate.unit);
@@ -93,16 +85,62 @@ export function personalGraph(data: Research) {
 				!record.plan.bindings.some((b) => b.symbol === row.predicate))
 		)
 			continue;
-		for (const n of [from, to])
-			if (!nodes.has(n.key) && n.type !== "Result" && n.type !== "Status")
-				nodes.set(n.key, n);
 		steps.push({ record, candidate, row, from, to, source });
 	}
-	const used = new Set(steps.flatMap((s) => [s.from.key, s.to.key]));
-	const choices = [...nodes.values()]
-		.filter((n) => used.has(n.key))
-		.sort((a, b) => a.name.localeCompare(b.name));
-	return { entries, choices, steps };
+	return { entries, steps };
+}
+
+// Project the original evidence onto the reviewed identities. The same
+// projection is rebuilt *after* rechecking evidence for both paths and export.
+function project(graph: ReturnType<typeof rawGraph>, fusions?: Fusion[]) {
+	const { entries } = graph;
+	const entities = new Map<string, Entity>();
+	const groups = fusions?.length
+		? fusionIndex(entries, fusions).groups
+		: undefined;
+	for (const d of entries) {
+		const key = d.candidate.id;
+		if (d.row.kind !== "concept" || entities.has(key)) continue;
+		const group = groups?.get(key)?.members;
+		const primary = group?.[0];
+		const name = primary?.row.name ?? d.row.name;
+		const aliases = new Set<string>();
+		for (const { row } of group ?? [d]) {
+			if (row.kind !== "concept") continue;
+			if (row.name !== name) aliases.add(row.name);
+			if (row.alias && row.alias !== name) aliases.add(row.alias);
+		}
+		const node = {
+			key: primary?.candidate.id ?? key,
+			type: d.row.type,
+			name,
+			origin: (primary ?? d).source.ref.title,
+			aliases: [...aliases],
+		};
+		for (const member of group ?? [d]) entities.set(member.candidate.id, node);
+	}
+	const choices = new Map<string, Entity>();
+	function resolve(value: Entity) {
+		const node = entities.get(value.key) ?? value;
+		if (node.type !== "Result" && node.type !== "Status")
+			choices.set(node.key, node);
+		return node;
+	}
+	const steps = graph.steps.map((s) => ({
+		...s,
+		from: resolve(s.from),
+		to: resolve(s.to),
+	}));
+	return {
+		entries,
+		steps,
+		entities,
+		choices: [...choices.values()].sort((a, b) => a.name.localeCompare(b.name)),
+	};
+}
+
+export function personalGraph(data: Research) {
+	return project(rawGraph(data), data.fusions);
 }
 
 // Validate a stored response once per run, then repeat the gate and offset
@@ -194,15 +232,16 @@ export async function verifyGraph(
 	return { entries: live, steps: facts };
 }
 
-export async function trace(
-	access: LibraryAccess,
-	data: Research,
-	id: string,
-): Promise<Trace> {
-	access.signal.throwIfAborted();
-	const { entries, choices, steps } = personalGraph(data);
-	const root = choices.find((n) => n.key === id);
-	if (!root) throw Error("Unavailable entity");
+export async function checkedGraph(access: LibraryAccess, data: Research) {
+	const { entries, steps } = rawGraph(data);
+	const checked = await verifyGraph(access, entries, steps);
+	return {
+		...project(checked, data.fusions),
+		total: entries.length + steps.length,
+	};
+}
+
+function connected(steps: Step[], id: string) {
 	const direct = steps.filter((s) => s.from.key === id || s.to.key === id);
 	const studies = new Set(
 		direct
@@ -214,30 +253,53 @@ export async function trace(
 			studies.has(s.from.key) &&
 			["EVALUATED", "PRIMARY_RESULT"].includes(s.row.predicate),
 	);
-	const possible = [...direct, ...indirect];
+	return { direct, indirect };
+}
+
+export async function trace(
+	access: LibraryAccess,
+	data: Research,
+	id: string,
+): Promise<Trace> {
+	access.signal.throwIfAborted();
+	const raw = rawGraph(data);
+	const { entities, choices, steps } = project(raw, data.fusions);
+	const root = choices.find((n) => n.key === id);
+	if (!root) throw Error("Unavailable entity");
+	const found = connected(steps, id);
+	const possible = [...found.direct, ...found.indirect];
 	const subset = possible.slice(0, 200);
 	const needs = new Set(
 		subset.flatMap((s) => uses(s.record, s.candidate)).map((b) => b.candidate),
 	);
+	// A third document can bridge two papers even if no fact in the path
+	// directly uses its definition. Recheck the whole group before joining.
+	const selected = new Set(subset.map((s) => s.candidate.id));
+	const groups = new Set(
+		[...needs].flatMap((key) => entities.get(key)?.key ?? []),
+	);
 	const checked = await verifyGraph(
 		access,
-		entries.filter((d) => needs.has(d.candidate.id)),
-		subset,
+		raw.entries.filter(
+			(d) =>
+				needs.has(d.candidate.id) ||
+				groups.has(entities.get(d.candidate.id)?.key ?? ""),
+		),
+		raw.steps.filter((s) => selected.has(s.candidate.id)),
 	);
-	const live = new Set(checked.steps);
-	const paths = direct
-		.filter((s) => live.has(s))
-		.map((first) => ({
-			first,
-			next:
-				first.from.key === id && first.row.predicate === "INCLUDES"
-					? indirect.filter((s) => live.has(s) && s.from.key === first.to.key)
-					: [],
-		}));
+	const verified = project(checked, data.fusions);
+	const { direct, indirect } = connected(verified.steps, id);
+	const paths = direct.map((first) => ({
+		first,
+		next:
+			first.from.key === id && first.row.predicate === "INCLUDES"
+				? indirect.filter((s) => s.from.key === first.to.key)
+				: [],
+	}));
 	return {
-		root,
+		root: verified.entities.get(id) ?? { ...root, aliases: [] },
 		paths,
 		partial: possible.length > subset.length,
-		unchecked: subset.length - live.size,
+		unchecked: subset.length - direct.length - indirect.length,
 	};
 }

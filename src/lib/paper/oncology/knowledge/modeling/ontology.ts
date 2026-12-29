@@ -3,7 +3,7 @@ import { digest } from "../directory.ts";
 import type { Research } from "../state.ts";
 import { type definitions, shapes } from "./catalog.ts";
 import type { Candidate, NodeType, Shape } from "./contract.ts";
-import { type Entity, personalGraph, type Step, verifyGraph } from "./query.ts";
+import { checkedGraph, type Entity, type Step } from "./query.ts";
 import type { LibraryAccess } from "./workflow.ts";
 
 const prefixes = `@prefix oa: <urn:agentero:oncology:> .
@@ -62,7 +62,11 @@ function predicate(step: Step) {
 }
 
 type Entry = ReturnType<typeof definitions>[number];
-async function serialize(entries: Entry[], steps: Step[]) {
+async function serialize(
+	entries: Entry[],
+	steps: Step[],
+	entities: Map<string, Entity>,
+) {
 	const classes = new Set<NodeType>();
 	const blocks = new Set<string>();
 	const reports = new Map<string, string>();
@@ -87,11 +91,12 @@ async function serialize(entries: Entry[], steps: Step[]) {
 	for (const { candidate, row, source } of entries) {
 		const report = await document(source);
 		if (row.kind === "concept") {
-			const id = entity(
-				{ key: candidate.id, type: row.type, name: row.name },
-				report,
-			);
-			if (row.alias) blocks.add(`${id} skos:altLabel ${literal(row.alias)} .`);
+			const node = entities.get(candidate.id);
+			if (!node) throw Error("Missing entity");
+			const id = entity(node, report);
+			for (const name of [row.name, row.alias])
+				if (name && name !== node.name)
+					blocks.add(`${id} skos:altLabel ${literal(name)} .`);
 			blocks.add(provenance(id, candidate, source, report));
 		} else {
 			const id = `property_${candidate.id}`;
@@ -129,16 +134,15 @@ async function serialize(entries: Entry[], steps: Step[]) {
 // Verify approvals against today's documents, including every supporting
 // definition. A missing or withdrawn symbol must not leave a dangling edge.
 export async function ontology(access: LibraryAccess, data: Research) {
-	const { entries, steps } = personalGraph(data);
-	const checked = await verifyGraph(access, entries, steps);
+	const checked = await checkedGraph(access, data);
 	const live = checked.entries;
 	const facts = checked.steps.filter((s) => predicate(s));
-	const text = await serialize(live, facts);
+	const text = await serialize(live, facts, checked.entities);
 	access.signal.throwIfAborted();
 	return {
 		text,
 		definitions: live.length,
 		facts: facts.length,
-		skipped: entries.length + steps.length - live.length - facts.length,
+		skipped: checked.total - live.length - facts.length,
 	};
 }

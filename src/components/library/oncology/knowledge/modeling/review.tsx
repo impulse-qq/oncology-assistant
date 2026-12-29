@@ -59,7 +59,7 @@ export function Highlight({
 	);
 }
 
-function SourceCheck({
+export function SourceCheck({
 	panel,
 	source,
 	span,
