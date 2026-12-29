@@ -1,18 +1,20 @@
 # Oncology Assistant
 
-**Desktop preview source v0.2.5** includes **Library chat** and the **Research desk**. Find a paper by a phrase in your notes, check the meaning of a term in context, trace a relationship to its source and return to a saved question when new evidence arrives.
+**Desktop preview v0.2.5** includes **Library chat** and the **Research desk**. Find a paper by a phrase in your notes, check the meaning of a term in context, trace a relationship to its source and return to a saved question when new evidence arrives.
 
-[Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.4 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.4) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
+[Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.5 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.5) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
 
-Choose one installer for your system. Public downloads require no GitHub account. Compare the file’s SHA-256 with the v0.2.4 checksums below before installing. Before upgrading, export a full workspace backup, close the app and copy the entire vault.
+Choose one installer for your system. Public downloads require no GitHub account. Compare the file’s SHA-256 with the v0.2.5 checksums below before installing. Before upgrading, export a full workspace backup, close the app and copy the entire vault.
 
-## [Download for Windows x64 (v0.2.4 · .exe · 407.8 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/Oncology-Assistant_0.2.4_x64-setup.exe)
+## [Download for Windows x64 (v0.2.5 · .exe · 408.2 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant_0.2.5_x64-setup.exe)
 
 Double-click the installer, choose English or Simplified Chinese and open **Oncology Assistant** from the Start menu. The installer includes the offline WebView2 installer. This preview has no Windows code signature, so Windows may show an unknown publisher warning.
 
-**Linux x86-64 (v0.2.4)**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/Oncology-Assistant_0.2.4_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/Oncology-Assistant-0.2.4-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/oncology-assistant-bin-0.2.4-1-x86_64.pkg.tar.zst)
+The smaller [Windows x64 standard installer (123.0 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant_0.2.5_x64-standard-setup.exe) downloads WebView2 if needed. Choose either Windows installer.
 
-[Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.2.4 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/SHA256SUMS) · [简体中文](README.md)
+**Linux x86-64 (v0.2.5)**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant_0.2.5_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant-0.2.5-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/oncology-assistant-bin-0.2.5-1-x86_64.pkg.tar.zst)
+
+[Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.2.5 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/SHA256SUMS) · [简体中文](README.md)
 
 A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. Opening a local vault takes you to the **Oncology workspace**. You can track PubMed searches, annotate local PDFs, pin quotations, compare notes and abstracts, revisit evidence and export your work. Always verify the source. This preview is for research and study.
 

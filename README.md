@@ -1,18 +1,20 @@
 # Oncology Assistant · 肿瘤学文献工作台
 
-**桌面预览源码版 0.2.5 · 专业研究工作台**　在[知识库对话](ONCOLOGY.md#在新对话里接着查上次的疑问)用笔记找回论文，逐处核对术语和原文。在[研究档案](docs/oncology-research-desk.md)记录论文关系、审核提取的概念、跟进旧疑问。原文或依据变化时，可以回到当时的判断重新核实。
+**桌面预览版 0.2.5 · 专业研究工作台**　在[知识库对话](ONCOLOGY.md#在新对话里接着查上次的疑问)用笔记找回论文，逐处核对术语和原文。在[研究档案](docs/oncology-research-desk.md)记录论文关系、审核提取的概念、跟进旧疑问。原文或依据变化时，可以回到当时的判断重新核实。
 
-**[桌面安装与团队部署](DEPLOYMENT.md)** · [v0.2.4 发布说明](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.4) · [独立知识服务](services/knowledge/DEPLOYMENT.md) · [实测与局限](docs/oncology-dialogue-evaluation.md)
+**[桌面安装与团队部署](DEPLOYMENT.md)** · [v0.2.5 发布说明](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.5) · [独立知识服务](services/knowledge/DEPLOYMENT.md) · [实测与局限](docs/oncology-dialogue-evaluation.md)
 
 个人使用只需下载对应系统的一个安装包，无需登录 GitHub 或部署服务器。请先[核对文件](DEPLOYMENT.md#选择安装包)。从旧版升级前，导出完整工作台 JSON，退出应用后备份整个知识库。
 
-## [下载 Windows 64 位安装包（v0.2.4 · .exe · 407.8 MiB）](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/Oncology-Assistant_0.2.4_x64-setup.exe)
+## [下载 Windows 64 位安装包（v0.2.5 · .exe · 408.2 MiB）](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant_0.2.5_x64-setup.exe)
 
 点击上方链接，双击下载的 `.exe`，选择简体中文或英文，在开始菜单打开 **Oncology Assistant**。安装包内含 WebView2 离线安装程序，无需命令行或另装 Agent。此预览版尚无 Windows 代码签名，系统可能提示未知发布者。
 
-**Linux 64 位（v0.2.4）**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/Oncology-Assistant_0.2.4_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/Oncology-Assistant-0.2.4-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/oncology-assistant-bin-0.2.4-1-x86_64.pkg.tar.zst)
+[Windows 64 位标准版（123.0 MiB）](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant_0.2.5_x64-standard-setup.exe) 与上方离线版任选一个。缺少 WebView2 时，标准版需联网安装。
 
-[最新版本](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.2.4 校验清单](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.4/SHA256SUMS) · [安装说明](ONCOLOGY.md) · [English](README.en.md)
+**Linux 64 位（v0.2.5）**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant_0.2.5_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant-0.2.5-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/oncology-assistant-bin-0.2.5-1-x86_64.pkg.tar.zst)
+
+[最新版本](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.2.5 校验清单](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/SHA256SUMS) · [安装说明](ONCOLOGY.md) · [English](README.en.md)
 
 基于 [Agentero](https://github.com/poco-ai/Agentero) 的独立桌面分支，面向文献学习和科研。打开本地知识库后默认进入 **肿瘤学工作台**。可离线阅读、保存带页码的摘录、安排复习、对比原文和笔记，也可联网追踪 PubMed。调用工作台模型前可以预览将要发送的材料。
 
