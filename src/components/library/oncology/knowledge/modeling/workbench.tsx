@@ -18,6 +18,7 @@ import { researchTime } from "@/lib/paper/oncology/workspace";
 import { useLinks, type ViewProps } from "../common";
 import { useRequest } from "../request";
 import { Assistant, Guidance } from "./assistant";
+import { LibraryBatch } from "./batch";
 import { Fusion } from "./fusion";
 import { Jobs } from "./jobs";
 import { OntologyExport } from "./ontology";
@@ -93,7 +94,7 @@ function History({
 	openTab,
 }: {
 	panel: Panel;
-	initial?: "unchecked" | "unresolved";
+	initial?: "unchecked" | "unresolved" | "batch";
 	picked?: ReviewTarget;
 	duplicate: boolean;
 	select: (id?: string, candidate?: string) => void;
@@ -104,14 +105,17 @@ function History({
 	const t = useModel(),
 		l = useLinks();
 	const [only, filter] = useState(initial === "unchecked");
+	const [latest, batchOnly] = useState(initial === "batch");
 	const [issues, unresolved] = useState(initial === "unresolved");
 	const [query, search] = useState("");
 	const [limit, more] = useState(10);
 	const rows = panel.desk.state.research?.extractions ?? [];
+	const recent = new Set(panel.desk.state.research?.modelBatch?.runs);
 	const { prior, pending } = useMemo(() => reviewQueue(rows), [rows]);
 	const text = query.trim().toLowerCase();
 	const filtered = rows.filter(
 		(run) =>
+			(!latest || recent.has(run.id)) &&
 			(!only || pending(run)) &&
 			(!issues ||
 				(!run.closed && run.status !== "complete" && run.status !== "empty")) &&
@@ -134,6 +138,19 @@ function History({
 					<ClipboardCheck size={16} />
 					{t("inbox")} · {rows.length}
 				</h3>
+				{!!recent.size && (
+					<label className="oa-line">
+						<input
+							type="checkbox"
+							checked={latest}
+							onChange={(e) => {
+								batchOnly(e.target.checked);
+								unresolved(false);
+							}}
+						/>
+						{t("batch.only")}
+					</label>
+				)}
 				<label className="oa-line">
 					<input
 						type="checkbox"
@@ -152,6 +169,7 @@ function History({
 						onChange={(e) => {
 							unresolved(e.target.checked);
 							filter(false);
+							batchOnly(false);
 						}}
 					/>
 					{t("onlyIssues")}
@@ -234,6 +252,7 @@ function History({
 									show={(id, reused) => {
 										filter(false);
 										unresolved(false);
+										batchOnly(false);
 										search("");
 										show(id, reused);
 									}}
@@ -270,6 +289,7 @@ function History({
 														size="sm"
 														onClick={() => {
 															search("");
+															batchOnly(false);
 															select(record.id, other.id);
 														}}
 													>
@@ -353,9 +373,11 @@ export function Modeling(
 		setPicked(id ? { id, candidate } : undefined);
 	}
 	const [duplicate, repeat] = useState(false);
+	const [latest, setLatest] = useState(false);
 	const [previous, setPrevious] = useState<ManualTask>();
 	const tabs = [
 		"assistant",
+		"libraryBatch",
 		"new",
 		"inbox",
 		"catalog",
@@ -373,12 +395,14 @@ export function Modeling(
 		desk.inbox ? "inbox" : desk.modelSources?.length ? "new" : "assistant",
 	);
 	function show(id: string, prior?: boolean) {
+		setLatest(false);
 		select(id);
 		repeat(!!prior);
 		go("inbox");
 	}
 	function original(id: string, candidate: string) {
 		select(id, candidate);
+		setLatest(false);
 		repeat(false);
 		go("inbox");
 	}
@@ -426,6 +450,7 @@ export function Modeling(
 							size="sm"
 							onClick={() => {
 								go(key);
+								setLatest(false);
 								if (picked?.candidate) select(picked.id);
 								focusJob(undefined);
 								repeat(false);
@@ -446,10 +471,22 @@ export function Modeling(
 				<div hidden={tab !== "assistant"}>
 					<Assistant panel={panel} show={show} manual={manual} />
 				</div>
+				{tab === "libraryBatch" && (
+					<LibraryBatch
+						panel={panel}
+						review={() => {
+							select();
+							setLatest(true);
+							repeat(false);
+							go("inbox");
+						}}
+						compare={() => go("fusion")}
+					/>
+				)}
 				{tab === "new" && <Start {...panel} previous={previous} show={show} />}
 				{tab === "inbox" && (
 					<History
-						initial={picked ? undefined : desk.inbox}
+						initial={latest ? "batch" : picked ? undefined : desk.inbox}
 						panel={panel}
 						picked={picked}
 						duplicate={duplicate}

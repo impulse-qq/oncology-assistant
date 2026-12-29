@@ -6,6 +6,7 @@ import {
 	evidenceStatus,
 	locationIssue,
 } from "@/lib/paper/oncology/dialogue/sources";
+import { continueBatch } from "@/lib/paper/oncology/knowledge/modeling/batch";
 import { definitions } from "@/lib/paper/oncology/knowledge/modeling/catalog";
 import {
 	accepted,
@@ -26,6 +27,7 @@ import {
 import type { Analysis } from "@/lib/paper/oncology/knowledge/relations";
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
 import { researchTime } from "@/lib/paper/oncology/workspace";
+import { notifyError } from "@/lib/platform/notify";
 import { useLinks } from "../common";
 import { Impact } from "../impact";
 import { access, Label, type Panel, useModel } from "./shared";
@@ -149,6 +151,7 @@ export function CandidateCard({
 	const [translation, translate] = useState("");
 	const [index, enable] = useState(false);
 	const [manual, confirm] = useState(false);
+	const [added, setAdded] = useState(0);
 	const [expanded, expand] = useState(jump);
 	const toggle = useRef<HTMLButtonElement>(null);
 	useLayoutEffect(() => {
@@ -185,24 +188,30 @@ export function CandidateCard({
 	const current = !!check && evidenceStatus(check) === "current";
 	function save(action: Vote["action"]) {
 		void perform(async (signal) => {
-			const next = await reviewCandidate(
-				access(desk, ocr, signal),
-				data,
-				record.id,
-				c.id,
-				{
-					action,
-					reviewed: manual && current,
-					reason,
-					translation: index ? translation : undefined,
-				},
-			);
+			const scope = access(desk, ocr, signal);
+			const reviewed = await reviewCandidate(scope, data, record.id, c.id, {
+				action,
+				reviewed: manual && current,
+				reason,
+				translation: index ? translation : undefined,
+			});
+			if (signal.aborted || !desk.current()) return;
+			const next =
+				action !== "retire" && record.plan.task === "catalog"
+					? await continueBatch(scope, reviewed, record.id)
+					: { data: reviewed };
 			if (signal.aborted || !desk.current()) return;
 			const ok = await desk.run((s) => {
-				if (s.research !== desk.state.research) throw Error("Review changed");
-				return revise(s, () => next);
+				if (
+					s.research !== desk.state.research ||
+					s.papers !== desk.state.papers
+				)
+					throw Error("Review changed");
+				return revise(s, () => next.data);
 			});
 			if (ok) {
+				if (next.failed) notifyError(t("batch.followFailed"));
+				setAdded(next.run?.candidates.length ?? 0);
 				confirm(false);
 				explain("");
 				expand(false);
@@ -231,6 +240,7 @@ export function CandidateCard({
 			</strong>
 			{analysis && <AnalysisFields analysis={analysis} />}
 			<blockquote>{r.span}</blockquote>
+			{added > 0 && <p role="status">{t("batch.added", { n: added })}</p>}
 			{c.team && (
 				<p>
 					{t("teamNote")} · {t(c.team.approved ? "teamAccept" : "teamNo")} ·{" "}

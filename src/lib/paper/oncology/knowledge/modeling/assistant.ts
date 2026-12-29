@@ -1,4 +1,4 @@
-import type { Source } from "../../dialogue/notebook.ts";
+import { refKey, type Source } from "../../dialogue/notebook.ts";
 import { fold, type Sense, spellings, vocabulary } from "../lexicon.ts";
 import type { Research } from "../state.ts";
 import { hasName, relevant, signature, studyIdentifiers } from "./catalog.ts";
@@ -44,7 +44,12 @@ export function termHints(data: Research, sources: Source[]) {
 
 // Recompute after every vote. Identical approved symbols can be reused, but
 // neither an alias nor a shared spelling grants an equivalence assertion.
-export function checkpoint(data: Research, run: Run): Checkpoint {
+export function checkpoint(
+	data: Research,
+	run: Run,
+	decisions?: ReturnType<typeof previousDecisions>,
+	batch = data.modelBatch?.runs.includes(run.id),
+): Checkpoint {
 	const state: Checkpoint = {
 		next: "inspect",
 		aligned: [],
@@ -58,10 +63,18 @@ export function checkpoint(data: Research, run: Run): Checkpoint {
 		(run.status !== "complete" && run.status !== "empty")
 	)
 		return state;
-	const prior = previousDecisions(data.extractions ?? []);
+	const prior = decisions ?? previousDecisions(data.extractions ?? []);
 	const active = relevant(data, run.plan.sources);
+	// In a library scan, a proposal in this paper needs a local decision.
+	// A matching spelling in another paper cannot settle its identity.
+	const paper =
+		batch && run.plan.task === "catalog"
+			? refKey(run.plan.sources[0].ref)
+			: undefined;
+	const local = new Set<string>();
 	const known = new Map<string, Set<string>>();
-	for (const { row } of active) {
+	for (const { row, source } of active) {
+		if (paper && refKey(source.ref) === paper) local.add(signature(row));
 		const meanings = known.get(row.name) ?? new Set<string>();
 		meanings.add(signature(row));
 		known.set(row.name, meanings);
@@ -87,6 +100,18 @@ export function checkpoint(data: Research, run: Run): Checkpoint {
 		const vote = prior(run, c)?.prior ?? c;
 		if (accepted(vote)) approved.add(vote.id);
 		if (
+			paper &&
+			c.row.kind === "concept" &&
+			known.has(c.row.name) &&
+			!registry.has(c.row.name) &&
+			!local.has(signature(c.row))
+		) {
+			if (canApprove(vote)) state.pending++;
+			else if (!state.conflicts.includes(c.row.name))
+				state.conflicts.push(c.row.name);
+			continue;
+		}
+		if (
 			canApprove(vote) &&
 			(c.row.kind === "fact" || !known.get(c.row.name)?.has(signature(c.row)))
 		)
@@ -107,7 +132,7 @@ export type Outcome = { data: Research; run: Run; reused: boolean };
 
 // This path has no model endpoint or send capability. Both steps finish in
 // memory before the caller saves once, so cancelling cannot strand a job.
-async function localStep(
+export async function localStep(
 	access: LibraryAccess,
 	data: Research,
 	sources: Source[],

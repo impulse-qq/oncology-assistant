@@ -87,10 +87,14 @@ async function pages(
 	ocr: boolean,
 ): Promise<Page[]> {
 	if (!item.row?.has_pdf) return [];
-	const values = await read(item.row.path, ocr);
+	return normalizePages(await read(item.row.path, ocr), ocr);
+}
+
+function normalizePages(values: PageText[], ocr: boolean): Page[] {
 	return values.flatMap((page) => {
+		if (page.ocr && !ocr) return [];
 		const text = normalize(page.text);
-		return text && (!page.ocr || ocr)
+		return text
 			? [
 					{
 						page: page.page,
@@ -262,6 +266,18 @@ function mainText(material: Page[], result: Pick<Reading, "references">) {
 		return [...material.slice(0, i), { ...page, raw, text: normalize(raw) }];
 	}
 	return material;
+}
+
+// Restrict selection to the body, but fingerprint the same complete page
+// that verifySources will read later, including any trailing bibliography.
+export function bodyPages(values: PageText[], ocr: boolean) {
+	const material = normalizePages(values, ocr);
+	return mainText(material, {}).map(({ page, text, ocr }, index) => ({
+		page,
+		ocr,
+		text,
+		full: material[index].text,
+	}));
 }
 
 export async function readEvidence(

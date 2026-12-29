@@ -792,6 +792,36 @@
 		"receipt": "Publication ID"
 	},
 	"modeling": {
+		"libraryBatch": "Library scan",
+		"batch": {
+			"scope": "Local rules will scan the main PDFs and abstracts of {{n}} local papers. Another {{missing}} have no material to scan. Results stay in this library. No model or team requests are sent.",
+			"start": "Scan library",
+			"again": "Rescan library",
+			"resume": "Resume after {{n}} saved papers",
+			"empty": "Import papers with abstracts or main PDFs into your local library first.",
+			"saved": "Saved {{done}} of {{total}} papers",
+			"counts": "Processed {{groups}} groups of passages. Proposed {{definitions}} new definitions and {{facts}} new facts. Reused {{reused}} existing runs.",
+			"issues": "Unreadable PDFs · {{pdf}}  /  Skipped passages · {{skipped}}  /  Failures · {{failed}}",
+			"retry": "Up to 12 issues are shown. Check the original text, OCR permission and candidate volume. Rescan or select shorter passages manually.",
+			"issue": {
+				"pdf": "No readable PDF text",
+				"passage": "Incomplete, ambiguous or oversized passage",
+				"group": "Extraction failed for this group",
+				"article": "Paper could not be processed"
+			},
+			"review": "Review this pass · {{n}} pending",
+			"only": "Latest library scan only",
+			"none": "No candidates found. Try selecting passages manually in the assistant.",
+			"follow": "Each group uses up to four passages. Reviewing definitions from this pass automatically extracts facts for ready groups. Rescan to check other groups. Stopping or leaving the modeling view keeps the last saved progress.",
+			"added": "This group produced {{n}} fact candidates. Find them in the review history.",
+			"followFailed": "Review saved. Fact extraction failed. Check evidence, OCR permission and run capacity before retrying.",
+			"changed": "The workspace changed. Rescan the library.",
+			"error": "Scan interrupted. Check the sources, workspace limits and changes in other windows, then resume from saved progress.",
+			"stopped": "Scan stopped. Saved records remain available for review.",
+			"limit": "The limit of {{max}} modeling runs has been reached. Back up the workspace and use separate libraries.",
+			"complete": "Reached the end of the library.",
+			"restarted": "The library, approved definitions, rules or OCR settings changed. The scan restarted from the beginning."
+		},
 		"ontology": {
 			"title": "Export this library’s semantic model · RDF / OWL / SHACL",
 			"scope": "Recheck approved definitions and relationships across the library. The file includes names, types, constraints and evidence locations. It excludes passages, local paths and review comments. Check labels before sharing.",

@@ -9,7 +9,7 @@ import {
 	termSchema,
 	vocabulary,
 } from "./lexicon.ts";
-import { runsSchema } from "./modeling/contract.ts";
+import { batchSchema, runsSchema } from "./modeling/contract.ts";
 import { fusionSchema } from "./modeling/fusion-contract.ts";
 import { relationSchema } from "./relations.ts";
 import { cursorSchema, reconcile, shareSchema } from "./sharing.ts";
@@ -26,6 +26,7 @@ export const researchSchema = z.strictObject({
 	restored: z.literal(true).optional(),
 	catalog: snapshotSchema.optional(),
 	extractions: runsSchema.optional(),
+	modelBatch: batchSchema.optional(),
 	fusions: z.array(fusionSchema).max(30000).refine(distinct).optional(),
 	releases: z
 		.array(releaseSchema)

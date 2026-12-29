@@ -16,6 +16,7 @@ export const policy = "oa-research/4";
 export const parser = "page-utf16/1";
 export const instructions = "extract/1";
 export const maxRows = 48;
+export const maxRuns = 3000;
 export const maxNodes = 64;
 export const maxShapes = 16;
 export const modes = ["catalog", "facts"] as const;
@@ -259,7 +260,7 @@ export const runSchema = z
 export type Run = z.infer<typeof runSchema>;
 export const runsSchema = z
 	.array(runSchema)
-	.max(3000)
+	.max(maxRuns)
 	.refine((rows) => {
 		const ids = rows.flatMap((row) => [
 			row.id,
@@ -267,6 +268,36 @@ export const runsSchema = z
 		]);
 		return new Set(ids).size === ids.length;
 	});
+
+// Only the most recent pass needs a cursor. Evidence and review decisions
+// belong to their immutable runs, never to the replaceable progress record.
+const count = z.number().int().nonnegative();
+export const batchSchema = z
+	.strictObject({
+		input: digestSchema,
+		ocr: z.boolean(),
+		updated: z.iso.datetime(),
+		total: count,
+		done: count,
+		groups: count,
+		reused: count,
+		definitions: count,
+		facts: count,
+		skipped: count,
+		unreadable: count,
+		failed: count,
+		issues: z
+			.array(
+				z.strictObject({
+					title: z.string().max(240),
+					kind: z.enum(["pdf", "passage", "group", "article"]),
+				}),
+			)
+			.max(12),
+		runs: z.array(uuid).max(maxRuns),
+	})
+	.refine((b) => b.done <= b.total && new Set(b.runs).size === b.runs.length);
+export type ModelBatch = z.infer<typeof batchSchema>;
 
 export function accepted(c: Candidate) {
 	return (
