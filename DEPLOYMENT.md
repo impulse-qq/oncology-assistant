@@ -19,7 +19,7 @@
 
 | 环境 | 选一个文件 | 运行条件 |
 | --- | --- | --- |
-| Windows x64 标准版（如有） | `*_x64-standard-setup.exe` | 缺少 WebView2 时需联网下载。与离线版任选一个，预览包未做 Windows 代码签名 |
+| Windows x64 标准版（从 0.2.5 起） | `*_x64-standard-setup.exe` | 缺少 WebView2 时需联网下载。与离线版任选一个，预览包未做 Windows 代码签名 |
 | Windows x64 离线版 | `*_x64-setup.exe` | 为当前用户安装，内含 WebView2 离线安装器。预览包未做 Windows 代码签名 |
 | Debian 12 / Ubuntu 24.04 x86-64 | `*_amd64.deb` | 用系统软件安装器打开，补齐所需桌面库 |
 | Arch / CachyOS x86-64 | `*-x86_64.pkg.tar.zst` | 用系统软件包管理器安装本地包 |

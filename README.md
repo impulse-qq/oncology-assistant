@@ -1,6 +1,6 @@
 # Oncology Assistant · 肿瘤学文献工作台
 
-**桌面预览版 0.2.4 · 专业研究工作台**　在[知识库对话](ONCOLOGY.md#在新对话里接着查上次的疑问)用笔记找回论文，逐处核对术语和原文。在[研究档案](docs/oncology-research-desk.md)记录论文关系、审核提取的概念、跟进旧疑问。原文或依据变化时，可以回到当时的判断重新核实。
+**桌面预览源码版 0.2.5 · 专业研究工作台**　在[知识库对话](ONCOLOGY.md#在新对话里接着查上次的疑问)用笔记找回论文，逐处核对术语和原文。在[研究档案](docs/oncology-research-desk.md)记录论文关系、审核提取的概念、跟进旧疑问。原文或依据变化时，可以回到当时的判断重新核实。
 
 **[桌面安装与团队部署](DEPLOYMENT.md)** · [v0.2.4 发布说明](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.4) · [独立知识服务](services/knowledge/DEPLOYMENT.md) · [实测与局限](docs/oncology-dialogue-evaluation.md)
 

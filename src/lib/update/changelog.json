@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.2.5",
+			"releaseDate": "2026-12-29",
+			"summary": {
+				"zh-CN": "### 新功能\n\n- 默认打开本地知识库对话，可按需启用外部助手。\n- 从论文证据建立语义模型，复核关系后导出 RDF 和 SHACL。\n- Windows 可选标准版或包含 WebView2 的离线安装包。\n\n### 修复\n\n- 修复部分 Windows 商店安装环境下 Codex 和 Node 的启动问题。",
+				"en": "### New features\n\n- Start in local library chat and enable external agents when needed.\n- Build a semantic model from paper evidence, review relationships and export RDF and SHACL.\n- Choose a standard Windows installer or an offline installer with WebView2.\n\n### Fixes\n\n- Fixed launch issues with Codex and Node in some Microsoft Store installations."
+			}
+		},
+		{
 			"tag": "v0.2.4",
 			"releaseDate": "2026-12-28",
 			"summary": {

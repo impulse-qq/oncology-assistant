@@ -1,6 +1,6 @@
 # Oncology Assistant
 
-**Desktop preview v0.2.4** includes **Library chat** and the **Research desk**. Find a paper by a phrase in your notes, check the meaning of a term in context, trace a relationship to its source and return to a saved question when new evidence arrives.
+**Desktop preview source v0.2.5** includes **Library chat** and the **Research desk**. Find a paper by a phrase in your notes, check the meaning of a term in context, trace a relationship to its source and return to a saved question when new evidence arrives.
 
 [Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.4 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.4) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
 
