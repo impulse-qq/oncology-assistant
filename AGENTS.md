@@ -1,5 +1,11 @@
 # Agentero 开发约定
 
+## 项目原则
+
+以领域本体为基础，以原始文献为依据，以知识图谱组织关联，以证据体系保障可信度，构建面向 AI Agent 的企业级知识基础设施。
+
+按 [知识基础设施路线图](docs/ROADMAP.md) 推进。新增能力需说明本体约束、证据出处与失效条件。候选和已采纳知识分开，按当前库和授权范围读取，向外部 Agent 发送材料前保留预览与确认。
+
 ## 项目与开工
 
 - 本地优先科研桌面应用：React `src/`，Tauri `src-tauri/`，核心域 crate `crates/agentero-{core,agent,remote,mcp}/`，CLI `cli/`，文档站 `docs/`（独立依赖）。`pnpm install`，`pnpm tauri dev`。用户可见的入口、数据或兼容变化才补文档。
