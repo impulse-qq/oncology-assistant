@@ -1,31 +1,33 @@
 # Oncology Assistant
 
-**Desktop preview v0.2.6 (source)** brings comparison, evidence search and close reading into the reader. Follow a quote to the PDF and keep the same papers pinned for follow-up questions. The Research desk can scan a local library in batches and compare concepts across papers.
+**Desktop preview v0.2.6** brings comparison, evidence search and close reading into the reader. Follow a quote to the PDF and keep the same papers pinned for follow-up questions. The Research desk can scan a local library in batches and compare concepts across papers.
 
-[Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.5 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.5) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
+[Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.6 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.6) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
 
-Choose one installer for your system. Public downloads require no GitHub account. Compare the file’s SHA-256 with the v0.2.5 checksums below before installing. Before upgrading, export a full workspace backup, close the app and copy the entire vault.
+Choose one installer for your system. Public downloads require no GitHub account. Compare the file’s SHA-256 with the v0.2.6 checksums below before installing.
 
-## [Download for Windows x64 (v0.2.5 · .exe · 408.2 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant_0.2.5_x64-setup.exe)
+**Before upgrading**, choose **Back up workspace** to export the full JSON file. Close the app and copy the entire vault, including the hidden `.agentero` folder. On v0.2.2 or later, reopen the app and go to **Settings → About → Check for updates → Install and restart**.
+
+## [Download for Windows x64 (v0.2.6 · .exe · 408.2 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.6/Oncology-Assistant_0.2.6_x64-setup.exe)
 
 Double-click the installer, choose English or Simplified Chinese and open **Oncology Assistant** from the Start menu. The installer includes the offline WebView2 installer. This preview has no Windows code signature, so Windows may show an unknown publisher warning.
 
-The smaller [Windows x64 standard installer (123.0 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant_0.2.5_x64-standard-setup.exe) downloads WebView2 if needed. Choose either Windows installer.
+The smaller [Windows x64 standard installer (123.0 MiB)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.6/Oncology-Assistant_0.2.6_x64-standard-setup.exe) downloads WebView2 if needed. Choose either Windows installer.
 
-**Linux x86-64 (v0.2.5)**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant_0.2.5_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/Oncology-Assistant-0.2.5-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/oncology-assistant-bin-0.2.5-1-x86_64.pkg.tar.zst)
+**Linux x86-64 (v0.2.6)**　[Ubuntu / Debian (.deb)](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.6/Oncology-Assistant_0.2.6_amd64.deb) · [AppImage](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.6/Oncology-Assistant-0.2.6-x86_64.AppImage) · [Arch / CachyOS](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.6/oncology-assistant-bin-0.2.6-1-x86_64.pkg.tar.zst)
 
-[Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.2.5 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/SHA256SUMS) · [简体中文](README.md)
+[Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.2.6 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.6/SHA256SUMS) · [简体中文](README.md)
 
-A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. **The current source** opens in the reader. Right-click one to four papers in the library to search **Evidence** or read closely. Select two to four and choose **Comparison** to see them side by side. Click a page number to inspect the quote in the **Reading assistant** and open the PDF. The selected papers stay pinned as you switch tabs. **Add to Agent** attaches them to a draft for you to check before sending.
+A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. Local vaults open in the reader. Right-click one to four papers in the library to search **Evidence** or read closely. Hold Ctrl to select individual papers or Shift to select a range. With two to four selected, right-click and choose **Comparison** to see them side by side. Click a page number to inspect the quote in the **Reading assistant** and open the PDF. The selected papers stay pinned as you switch tabs. **Add to Agent** attaches them to a draft for you to check before sending.
 
-For a first run, choose a new vault and open **Research → ··· → Local papers → Add practice PDF**. Right-click the example in the library, choose **Evidence**, search for `READ-204`, save the matching sentence and open page 2 from the saved entry. Reading, local search, notes and reviews work offline. The **v0.2.5 downloads above** still open a separate Oncology workspace. In that version, queue and select the example before searching.
+For a first run, choose a new vault and open **Research → ··· → Local papers → Add practice PDF**. Right-click the example in the library, choose **Evidence**, search for `READ-204`, save the matching sentence and open page 2 from the saved entry. Reading, local search, notes and reviews work offline.
 
 The [selection menu](.github/readme/oncology-reader-menu.png), [comparison table](.github/readme/oncology-reader-comparison.png) and [highlighted PDF source](.github/readme/oncology-reader-source.png) show the current Chinese interface with two fictional reading exercises.
 
 ## Try Library chat offline
 
 1. In **Reading queue**, open **Reading notes** on the practice paper. Save a note such as `Blue clip — check how many readers found the paragraph`. Library chat works even if you deselect the paper.
-2. In **Library chat**, search for `Blue clip` with **Find locally**. Click **Choose paper**, then enter `READ-204` and select **Continue locally**. Click **PDF p. 2** to check the passage about the five readers in each group. Click **Use excerpt** in the right sidebar. In v0.2.5, reopen **Oncology** first.
+2. In **Library chat**, search for `Blue clip` with **Find locally**. Click **Choose paper**, then enter `READ-204` and select **Continue locally**. Click **PDF p. 2** to check the passage about the five readers in each group. Click **Use excerpt** in the right sidebar.
 3. Click **Save for next time** at the bottom or **Save for later** near the top. Enter a question such as `How many readers in each group found the paragraph?` and a **Next step** such as `Pencil — check the time limit`. Click **Confirm save**.
 4. Start a **New chat**, search for `Pencil` and click **Resume** next to your saved question. Open **Review or ask AI**, scroll to **Selected text** and click **PDF p. 2**. Look for the one-minute limit above the highlighted passage.
 
