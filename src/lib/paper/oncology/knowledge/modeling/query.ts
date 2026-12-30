@@ -256,19 +256,15 @@ function connected(steps: Step[], id: string) {
 	return { direct, indirect };
 }
 
-export async function trace(
+// Verify just the selected edges and all definitions that could join them.
+// Path queries and dialogue must invalidate the same bridges after a change.
+async function checkedSubset(
 	access: LibraryAccess,
 	data: Research,
-	id: string,
-): Promise<Trace> {
-	access.signal.throwIfAborted();
-	const raw = rawGraph(data);
-	const { entities, choices, steps } = project(raw, data.fusions);
-	const root = choices.find((n) => n.key === id);
-	if (!root) throw Error("Unavailable entity");
-	const found = connected(steps, id);
-	const possible = [...found.direct, ...found.indirect];
-	const subset = possible.slice(0, 200);
+	raw: ReturnType<typeof rawGraph>,
+	entities: Map<string, Entity>,
+	subset: Step[],
+) {
 	const needs = new Set(
 		subset.flatMap((s) => uses(s.record, s.candidate)).map((b) => b.candidate),
 	);
@@ -287,7 +283,55 @@ export async function trace(
 		),
 		raw.steps.filter((s) => selected.has(s.candidate.id)),
 	);
-	const verified = project(checked, data.fusions);
+	return project(checked, data.fusions);
+}
+
+export async function matchingSteps(
+	access: LibraryAccess,
+	data: Research,
+	matches: (entity: Entity) => boolean,
+	priority: (step: Step) => number,
+) {
+	access.signal.throwIfAborted();
+	const raw = rawGraph(data);
+	const graph = project(raw, data.fusions);
+	const relevant = (s: Step) => matches(s.from) || matches(s.to);
+	const ranked = (steps: Step[]) =>
+		steps.filter(relevant).sort((a, b) => priority(b) - priority(a));
+	const possible = ranked(graph.steps);
+	if (!possible.length) return;
+	// Keep interactive lookups bounded. A stale alias may disappear when a
+	// fusion splits, so repeat the name check on the verified projection.
+	const subset = possible.slice(0, 20);
+	const verified = await checkedSubset(
+		access,
+		data,
+		raw,
+		graph.entities,
+		subset,
+	);
+	const steps = ranked(verified.steps);
+	return {
+		steps,
+		partial: possible.length > subset.length,
+		unchecked: subset.length - steps.length,
+	};
+}
+
+export async function trace(
+	access: LibraryAccess,
+	data: Research,
+	id: string,
+): Promise<Trace> {
+	access.signal.throwIfAborted();
+	const raw = rawGraph(data);
+	const { entities, choices, steps } = project(raw, data.fusions);
+	const root = choices.find((n) => n.key === id);
+	if (!root) throw Error("Unavailable entity");
+	const found = connected(steps, id);
+	const possible = [...found.direct, ...found.indirect];
+	const subset = possible.slice(0, 200);
+	const verified = await checkedSubset(access, data, raw, entities, subset);
 	const { direct, indirect } = connected(verified.steps, id);
 	const paths = direct.map((first) => ({
 		first,

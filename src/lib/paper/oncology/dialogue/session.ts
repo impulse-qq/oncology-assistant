@@ -3,6 +3,7 @@ import type {
 	ClueScope,
 	FileClue_Serialize as FileClue,
 } from "@/generated/bindings";
+import type { ClaimResult } from "../knowledge/claims.ts";
 import type { Connections } from "../knowledge/connections.ts";
 import type { Requirement, Tracking } from "../knowledge/tracking.ts";
 import { matches } from "../workspace.ts";
@@ -52,6 +53,7 @@ export function isLocationClue(item: Picked) {
 	return item.status === "ambiguous" || item.status === "references";
 }
 export type Result = {
+	reviewed?: ClaimResult;
 	query: string;
 	search: Search;
 	scan?: PdfScan;

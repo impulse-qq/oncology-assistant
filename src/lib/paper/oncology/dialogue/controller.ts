@@ -6,6 +6,7 @@ import type {
 } from "@/generated/bindings";
 import type { PaperLibraryRow } from "../../types";
 import type { ReadingTarget } from "../api";
+import { lookupClaims } from "../knowledge/claims.ts";
 import {
 	connected,
 	verifyConnections,
@@ -13,6 +14,7 @@ import {
 } from "../knowledge/connections.ts";
 import { unavailable } from "../knowledge/dependencies.ts";
 import { choices, type Occurrence, vocabulary } from "../knowledge/lexicon.ts";
+import { verifyReviewSource } from "../knowledge/modeling/review.ts";
 import { acknowledge, type Issue, type Watch } from "../knowledge/monitor.ts";
 import {
 	type Association,
@@ -293,7 +295,10 @@ export class Dialogue {
 		this.set({
 			scope: next,
 			...(!next.personal ? { files: undefined } : {}),
-			result: !catalog && result ? { ...result, scan: undefined } : undefined,
+			result:
+				!catalog && result
+					? { ...result, scan: undefined, reviewed: undefined }
+					: undefined,
 			notice: undefined,
 		});
 		if (thread) {
@@ -307,7 +312,11 @@ export class Dialogue {
 			});
 			if (ocr) void this.checkSaved();
 			else if (thread.panel === thread.related?.kind) void this.findRelated();
-		} else if (catalog && result?.query === input.trim()) void this.lookup();
+		} else if (
+			(catalog || (ocr && result?.reviewed)) &&
+			result?.query === input.trim()
+		)
+			void this.lookup();
 	}
 
 	ask(request: string | LibraryIntent, model?: (topic: string) => void) {
@@ -329,7 +338,7 @@ export class Dialogue {
 		const scope = this.retrieval();
 		const query = input.trim();
 		if (!query || this.state.thread) return;
-		return this.run("lookup", async (shelf, _, signal) => {
+		return this.run("lookup", async (shelf, env, signal) => {
 			this.set({ files: undefined, overview: undefined });
 			const search = await searchLibrary(shelf.articles, query, scope, signal);
 			const unlinked =
@@ -346,8 +355,18 @@ export class Dialogue {
 							)
 						)?.hits.flatMap((h) => h.article.questions)
 					: undefined;
-			if (search && this.available(signal))
-				this.set({ result: { query, search, unlinked } });
+			if (!search || !this.available(signal)) return;
+			// Keep ordinary hits usable if the source check fails or is cancelled.
+			const result = { query, search, unlinked };
+			this.set({ result });
+			if (!scope.personal || !env.state.research?.extractions?.length) return;
+			const reviewed = await lookupClaims(
+				{ shelf, read: this.ports.read, ocr: scope.ocr, signal },
+				env.state.research,
+				query,
+			);
+			if (reviewed && this.available(signal))
+				this.set({ result: { ...result, reviewed } });
 		});
 	}
 
@@ -923,10 +942,35 @@ export class Dialogue {
 	open(
 		source: Source,
 		after: (ref: PaperRef, quote: string, page: number) => void,
+		span?: string,
 	) {
 		if (!source.page || (source.ocr && !this.state.scope.ocr)) return;
 		const page = source.page;
 		return this.run("checking", async (shelf, _, signal) => {
+			if (span) {
+				const { result, scope } = this.state;
+				if (
+					!scope.personal ||
+					!result?.reviewed?.claims.some(
+						(c) => c.source === source && c.span === span,
+					)
+				)
+					return;
+				const checked = await verifyReviewSource(
+					{ shelf, read: this.ports.read, ocr: scope.ocr, signal },
+					source,
+					span,
+				);
+				if (!this.available(signal)) return;
+				if (checked.pageTarget && evidenceStatus(checked) === "current")
+					after(source.ref, checked.pageTarget, page);
+				else
+					this.set({
+						result: { ...result, reviewed: undefined },
+						notice: "changed",
+					});
+				return;
+			}
 			const [entry] = await verifySources(
 				shelf,
 				[source],

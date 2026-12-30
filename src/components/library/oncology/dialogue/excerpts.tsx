@@ -24,9 +24,11 @@ import { CheckedTerms, SensePicker, Terminology } from "./terminology";
 
 export function Location({
 	source,
+	span,
 	active = true,
 }: {
 	source: Source;
+	span?: string;
 	active?: boolean;
 }) {
 	const { controller, open } = useDialogue();
@@ -37,16 +39,23 @@ export function Location({
 		if (!active || !article)
 			return <span className="kb-meta">{t("abstract")}</span>;
 		const text = abstractOf(article).replace(/\s+/gu, " ");
-		const pos = text.indexOf(quote);
-		if (pos < 0)
+		const start = text.indexOf(quote);
+		if (start < 0)
 			return <span className="kb-warning">{t("status.changed")}</span>;
+		const target =
+			span &&
+			quote.includes(span) &&
+			quote.indexOf(span) === quote.lastIndexOf(span)
+				? span
+				: quote;
+		const pos = start + quote.indexOf(target);
 		return (
 			<details className="kb-abstract">
 				<summary>{t("openAbstract")}</summary>
 				<div className="kb-preserve">
 					{text.slice(0, pos)}
-					<mark>{quote}</mark>
-					{text.slice(pos + quote.length)}
+					<mark>{target}</mark>
+					{text.slice(pos + target.length)}
 				</div>
 			</details>
 		);
@@ -58,7 +67,7 @@ export function Location({
 			variant="outline"
 			size="sm"
 			onClick={() =>
-				void controller.open(source, (ref, text, n) => open(ref, n, text))
+				void controller.open(source, (ref, text, n) => open(ref, n, text), span)
 			}
 		>
 			<BookOpenText />

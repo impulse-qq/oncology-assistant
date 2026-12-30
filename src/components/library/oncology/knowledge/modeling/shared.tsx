@@ -41,6 +41,14 @@ const fixed = [
 	"PRIMARY_RESULT",
 	"PROJECT_STATUS",
 ] as const;
+export function predicateLabel(
+	t: ReturnType<typeof useModel>,
+	id: string,
+	custom?: string,
+) {
+	const shape = fixed.find((key) => key === id);
+	return shape ? t(`names.${shape}`) : (custom ?? id);
+}
 export function Label({ record, c }: { record: Run; c: Candidate }) {
 	return (
 		<RowLabel
@@ -73,15 +81,16 @@ export function RowLabel({
 				{t(`names.${r.from}`)} → {r.name} → {t(`names.${r.to}`)}
 			</>
 		);
-	const shape = fixed.find((id) => id === r.predicate);
 	const title = (id: string) => {
 		if (/^D\d+$/.test(id)) return doc;
 		if (id === "TERMINATED" || id === "MISSED") return t(`names.${id}`);
 		return model.nodes.find((n) => n.id === id)?.name ?? id;
 	};
-	const predicate = shape
-		? t(`names.${shape}`)
-		: model.shapes.find((s) => s.id === r.predicate)?.name;
+	const predicate = predicateLabel(
+		t,
+		r.predicate,
+		model.shapes.find((s) => s.id === r.predicate)?.name,
+	);
 	return (
 		<>
 			{title(r.subject)} → {predicate} → {title(r.object)}

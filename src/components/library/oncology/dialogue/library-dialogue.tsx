@@ -249,6 +249,8 @@ export function LibraryDialogue(props: Props) {
 			selector = results.scan.results.length
 				? ".kb-scan .kb-match"
 				: ".kb-scan";
+		} else if (results?.reviewed) {
+			selector = ".kb-reviewed";
 		} else if (results && "eligible" in results) {
 			// Date eligibility and excluded studies matter before ranking.
 			selector = ".kb-coverage";

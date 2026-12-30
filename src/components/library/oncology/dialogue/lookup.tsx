@@ -18,6 +18,7 @@ import {
 import { additionalPapers } from "@/lib/paper/oncology/knowledge/connections";
 import { useLinks } from "../knowledge/common";
 import { Monitor } from "../knowledge/monitor";
+import { ReviewedClaims } from "./claims";
 import {
 	ConnectionNote,
 	type SupplementMode,
@@ -357,6 +358,8 @@ export function Results({
 }) {
 	const { session } = useDialogue();
 	const { search, query } = data;
+	const reviewed =
+		session.scope.personal && !session.thread ? data.reviewed : undefined;
 	const t = useLabels();
 	const [limit, setLimit] = useState(5);
 	const hint = search.terms.hints;
@@ -412,7 +415,7 @@ export function Results({
 						))}
 					</div>
 				)}
-				{query && !search.hits.length ? (
+				{reviewed?.claims.length ? null : query && !search.hits.length ? (
 					<p>{t(search.terms.literal.length ? "noMatch" : "needClue")}</p>
 				) : query && search.personalQuery ? (
 					<p>
@@ -426,6 +429,7 @@ export function Results({
 					)
 				)}
 			</div>
+			{reviewed && <ReviewedClaims result={reviewed} />}
 			{additional?.shortcut && (
 				<div className="kb-row">
 					<button
@@ -443,6 +447,7 @@ export function Results({
 			{!session.thread &&
 				session.scope.personal &&
 				!search.hits.length &&
+				!reviewed?.claims.length &&
 				!data.unlinked?.length &&
 				!data.scan?.results.length && (
 					<Previous unmatched={search.terms.literal.length > 0} />
