@@ -1,6 +1,6 @@
 # Oncology Assistant
 
-**Desktop preview v0.2.6** brings comparison, evidence search and close reading into the reader. Follow a quote to the PDF and keep the same papers pinned for follow-up questions. The Research desk can scan a local library in batches and compare concepts across papers.
+**Desktop preview v0.2.7 (source)** lets the reading assistant use your existing Agent for close reading, comparisons and questions. Choose a reading template, preview your question and excerpts locally, then check the recipient before sending.
 
 [Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.6 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.6) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
 
@@ -24,7 +24,7 @@ For a first run, choose a new vault and open **Research → ··· → Local pap
 
 The [selection menu](.github/readme/oncology-reader-menu.png), [comparison table](.github/readme/oncology-reader-comparison.png) and [highlighted PDF source](.github/readme/oncology-reader-source.png) show the current Chinese interface with two fictional reading exercises.
 
-In development builds, open **Settings → Reading assistant** from the gear menu to reuse your Agent or choose a **Custom API**. The app keeps your saved API destination on upgrade. Review the recipient and selected text before confirming. **Research → ··· → Back up workspace** handles backup and restore. The v0.2.6 installer still groups the model settings and backup tools together.
+Starting with v0.2.7, open **Settings → Reading assistant** from the gear menu to use your Agent or choose a **Custom API**. The app keeps your saved API settings on upgrade. If no model is available, choose **Configure model** in the preview to open the same settings. Use **Research → ··· → Back up workspace** for backup and restore. The v0.2.6 installer groups the model settings and backup tools together.
 
 ## Try Library chat offline
 

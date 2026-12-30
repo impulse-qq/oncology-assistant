@@ -1,6 +1,6 @@
 # Oncology Assistant · 肿瘤学文献工作台
 
-**桌面预览版 0.2.6 · 在阅读器中对比论文**　在论文库多选后右键对比，点页码回到 PDF 原句。右侧阅读助手会记住这一组论文，方便接着检索、精读和提问。到[研究档案](docs/oncology-research-desk.md)可分批扫描本地论文，核对跨篇概念。
+**桌面预览版 0.2.7 源码 · 阅读助手复用已有 Agent**　精读、跨篇对比和提问可直接使用已配置的 Agent。选好模板后，先在本机预览问题和原文片段，核对接收方再发送。
 
 **[桌面安装与团队部署](DEPLOYMENT.md)** · [v0.2.6 发布说明](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.6) · [独立知识服务](services/knowledge/DEPLOYMENT.md) · [实测与局限](docs/oncology-dialogue-evaluation.md)
 
@@ -49,7 +49,7 @@
 | 备份工作台 | 导出或恢复工作台数据。PDF 和阅读器批注需另备份整个知识库 |
 | 使用说明 | 按任务跳转到对应菜单，用演练 PDF 练习检索和回查 |
 
-**开发版的模型设置**　在右上角齿轮打开 **设置 → 阅读助手**。精读和提问默认复用已有 Agent，可改用自定义 API。升级时沿用已保存的直连配置。没有可用模型时，点预览旁的 **配置模型** 即可进入同一页面。详见[模型设置与发送范围](ONCOLOGY.md#模型设置与发送范围)。v0.2.6 安装包仍使用 **研究工具 → ··· → 设置与备份**。
+**从 v0.2.7 起**，点右上角齿轮，进入 **设置 → 阅读助手**，可选择复用 Agent 或自定义 API。升级时沿用已保存的直连配置。没有可用模型时，点预览中的 **配置模型** 即可进入同一页面。详见[模型设置与发送范围](ONCOLOGY.md#模型设置与发送范围)。v0.2.6 安装包仍使用 **研究工具 → ··· → 设置与备份**。
 
 需要团队共享时，单独部署 [PostgreSQL 和知识服务](services/knowledge/DEPLOYMENT.md)。[Apache AGE 图查询](services/knowledge/README.md#启用图数据库)和[团队抽取](services/knowledge/README.md#可选的受控抽取与专家审核)按需启用。升级前导出**完整工作台 JSON**，退出后复制整个知识库。研究档案使用 v3 备份，旧版无法读取。详见[备份与恢复](ONCOLOGY.md#备份迁移与恢复)。
 

@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.2.7",
+			"releaseDate": "2026-12-30",
+			"summary": {
+				"zh-CN": "### 阅读助手复用已有 Agent\n\n- 精读和跨篇对比默认沿用「精读论文」的 Agent 设置。针对性提问、划词提问和全库对话沿用「PDF 划词提问」的设置。\n- 点右上角齿轮，进入「设置 → 阅读助手」，可选择复用 Agent 或自定义 API。升级后沿用已保存的直连配置。\n- 「临床研究」「基础研究」「综述」等精读模板会说明各自的分析重点。先在本机预览问题和片段，核对接收方后再点「确认发送并分析」。\n- 没有可用模型时，点预览中的「配置模型」即可打开设置。返回后保留原问题和已选片段。\n\n### 备份与恢复\n\n- 在「研究工具 → ··· → 备份工作台」导出或恢复工作台。升级前请导出完整 JSON，退出应用后备份整个知识库。",
+				"en": "### Use your existing Agent in the reading assistant\n\n- Close reading and cross-paper comparisons use your Paper reading settings by default. Targeted questions, questions about selected text and Library chat use your PDF selection settings.\n- Open **Settings → Reading assistant** from the gear menu to use your Agent or a custom API. Upgrading preserves your saved API settings.\n- Each reading template explains its focus. Preview your question and excerpts locally, check the recipient, then choose **Send and analyze**.\n- If no model is available, choose **Configure model** in the preview. Your question and selected excerpts stay in place when you return.\n\n### Backup and restore\n\n- Open **Research → ··· → Back up workspace** to export or restore a workspace. Before upgrading, export the full JSON file, quit the app and copy the entire vault."
+			}
+		},
+		{
 			"tag": "v0.2.6",
 			"releaseDate": "2026-12-30",
 			"summary": {

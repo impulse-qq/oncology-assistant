@@ -1,21 +1,27 @@
-# Oncology Assistant 0.2.6 · Windows 与 Linux 桌面预览
+# Oncology Assistant 0.2.7 · Windows 与 Linux 桌面预览
 
-在论文库选中 2–4 篇后右键点 **研究对比**，点击页码即可核对原句。切到 PDF 后，右侧阅读助手仍保留这组论文。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
+精读和提问默认复用已有 Agent。点右上角齿轮，在 **设置 → 阅读助手** 核对模型。也可以在本机检索、对比和预览材料。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
 
 ## 怎样核对版本和安装文件
 
-0.2.6 包含五个桌面安装包。Windows 标准版为 `Oncology-Assistant_0.2.6_x64-standard-setup.exe`，缺少 WebView2 时需联网安装。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
+0.2.7 包含五个桌面安装包。Windows 标准版为 `Oncology-Assistant_0.2.7_x64-standard-setup.exe`，缺少 WebView2 时需联网安装。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
 
 | 使用环境 | 打开方式 |
 | --- | --- |
-| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.2.6_x64-setup.exe`，按向导安装 |
-| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.2.6_amd64.deb` |
-| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.6-1-x86_64.pkg.tar.zst` |
-| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.6-x86_64.AppImage` 设为允许执行，直接打开 |
+| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.2.7_x64-setup.exe`，按向导安装 |
+| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.2.7_amd64.deb` |
+| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.7-1-x86_64.pkg.tar.zst` |
+| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.7-x86_64.AppImage` 设为允许执行，直接打开 |
 
-Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次编译结果。Windows 离线版包含 WebView2 离线安装程序，Linux 依赖系统提供 WebKitGTK、GTK 和字体。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。初次联网检索会向 NCBI 提交主题和日期。兼容模型服务需要单独配置，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
+Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次编译结果。Windows 离线版包含 WebView2 离线安装程序，Linux 依赖系统提供 WebKitGTK、GTK 和字体。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。初次联网检索会向 NCBI 提交主题和日期。使用已有 Agent 或自定义 API 时，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
 
 ## 版本变化
+
+### 0.2.7
+
+- 阅读助手默认复用已有 Agent。精读和跨篇对比跟随 **精读论文**，针对性提问、划词提问和知识库对话跟随 **PDF 划词提问**。升级后沿用已保存的直连 API 配置。
+- 临床研究、基础研究、综述等模板会显示各自的分析重点。点 **准备并预览材料**，核对接收方、问题和片段后再确认发送。没有可用模型时，可从预览点 **配置模型**，返回后保留问题和已选片段。
+- **设置 → 阅读助手** 集中管理模型。工作台导出和恢复移到 **研究工具 → ··· → 备份工作台**。升级前请导出完整工作台 JSON，退出应用后复制整个知识库。
 
 ### 0.2.6
 
@@ -99,6 +105,10 @@ Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次�
 **恢复会替换目标工作台。** 有研究档案时请保留 v3，旧版无法导入。v2 支持疑问、出处和已记录的笔记修改日期，但不含研究档案。给 0.1.5 的 v1 还会省略疑问和修改日期。参照[备份格式表](ONCOLOGY.md#备份迁移与恢复)，先在副本检查订阅、关联、摘录与页码。
 
 每个工作台最多保留 50 个检索主题、10,000 条题录、5,000 条疑问，序列化内容合计上限 48 MiB。导入文件上限为 64 MiB。接近上限时请导出备份，另建知识库存放新资料。
+
+## 0.2.7 本地验证
+
+在 Linux 桌面开发构建中用随包演练材料、本机模拟 Agent 和模拟 API 核对了设置入口、旧配置迁移、精读预览与确认发送、知识库对话。指定模型无法确认时停止发送。未使用真实模型账号，未在本机验证 Windows 安装包。
 
 ## 0.2.6 本地验证
 
