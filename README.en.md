@@ -1,6 +1,6 @@
 # Oncology Assistant
 
-**Desktop preview v0.2.5** includes **Library chat** and the **Research desk**. Find a paper by a phrase in your notes, check the meaning of a term in context, trace a relationship to its source and return to a saved question when new evidence arrives.
+**Desktop preview v0.2.6 (source)** brings comparison, evidence search and close reading into the reader. Follow a quote to the PDF and keep the same papers pinned for follow-up questions. The Research desk can scan a local library in batches and compare concepts across papers.
 
 [Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.5 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.5) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
 

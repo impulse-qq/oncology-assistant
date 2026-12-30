@@ -59,7 +59,7 @@ AppImage 需要系统提供 WebKitGTK 4.1、GTK 3、libsecret、glibc 2.36 或�
 
 $summary
 
-**第一次使用**　新建空知识库，在「本地文献」添加演练 PDF，加入待读并选中。在「证据检索」搜索 \`READ-204\`，可从摘录返回第 2 页。演练无需联网或配置模型。
+**第一次使用**　新建空知识库，从「研究工具 → ··· → 本地文献」添加演练 PDF。在论文库右键演练材料，点「证据检索」搜索 \`READ-204\`，可从摘录返回第 2 页。演练无需联网或配置模型。
 
 [安装与使用说明]($repo/blob/$tag/ONCOLOGY.md) · [部署与备份]($repo/blob/$tag/DEPLOYMENT.md) · [研究档案]($repo/blob/$tag/docs/oncology-research-desk.md) · [构建与验证记录]($repo/actions/runs/${GITHUB_RUN_ID:-0}) · [GitHub 构建证明]($repo/attestations)
 

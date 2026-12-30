@@ -1,21 +1,28 @@
-# Oncology Assistant 0.2.5 · Windows 与 Linux 桌面预览
+# Oncology Assistant 0.2.6 · Windows 与 Linux 桌面预览
 
-0.2.5 预览构建可以用自己的手记和旧疑问找回原文，核对研究关系，跟踪哪些依据需要重查。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
+在论文库选中 2–4 篇后右键点 **研究对比**，点击页码即可核对原句。切到 PDF 后，右侧阅读助手仍保留这组论文。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
 
 ## 怎样核对版本和安装文件
 
-0.2.5 计划提供五个安装包。Windows 标准版为 `Oncology-Assistant_0.2.5_x64-standard-setup.exe`，缺少 WebView2 时需联网安装。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
+0.2.6 包含五个桌面安装包。Windows 标准版为 `Oncology-Assistant_0.2.6_x64-standard-setup.exe`，缺少 WebView2 时需联网安装。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
 
 | 使用环境 | 打开方式 |
 | --- | --- |
-| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.2.5_x64-setup.exe`，按向导安装 |
-| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.2.5_amd64.deb` |
-| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.5-1-x86_64.pkg.tar.zst` |
-| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.5-x86_64.AppImage` 设为允许执行，直接打开 |
+| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.2.6_x64-setup.exe`，按向导安装 |
+| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.2.6_amd64.deb` |
+| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.6-1-x86_64.pkg.tar.zst` |
+| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.6-x86_64.AppImage` 设为允许执行，直接打开 |
 
 Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次编译结果。Windows 离线版包含 WebView2 离线安装程序，Linux 依赖系统提供 WebKitGTK、GTK 和字体。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。初次联网检索会向 NCBI 提交主题和日期。兼容模型服务需要单独配置，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
 
 ## 版本变化
+
+### 0.2.6
+
+- 新建本地知识库时打开论文库。单篇右键可精读、检索或提问。多选后可从右键菜单或底部操作栏对比。无需先加入待读。
+- 对比表按关键词并排列出本地 PDF 和摘要中的原句。右侧可查看引文并定位原页。选中 PDF 文字可检索、摘录或提问，切换到全库后可返回之前固定的论文。添加到 Agent 时先生成草稿。
+- 在左侧 **研究工具** 找到原有追踪、待读、复习、研究档案、本周简报和知识库对话。用旁边的省略号打开本地文献、设置与备份和使用说明。
+- 在研究档案中分批扫描本地论文，按保存的进度继续建模。合并不同论文中的概念前可对照两端证据。旧版可能无法读取新的扫描和融合记录，请保留升级前的备份。
 
 ### 0.2.5
 
@@ -92,6 +99,10 @@ Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次�
 **恢复会替换目标工作台。** 有研究档案时请保留 v3，旧版无法导入。v2 支持疑问、出处和已记录的笔记修改日期，但不含研究档案。给 0.1.5 的 v1 还会省略疑问和修改日期。参照[备份格式表](ONCOLOGY.md#备份迁移与恢复)，先在副本检查订阅、关联、摘录与页码。
 
 每个工作台最多保留 50 个检索主题、10,000 条题录、5,000 条疑问，序列化内容合计上限 48 MiB。导入文件上限为 64 MiB。接近上限时请导出备份，另建知识库存放新资料。
+
+## 0.2.6 本地验证
+
+用 Linux 桌面开发构建和虚构论文验证新建库、导入、卡片与表格多选、文件树右键、对比、定位到第 2 页、划词检索和保存证据。跨篇精读核对了发送前的材料覆盖范围，外部 Agent 核对了输入框中的两篇附件。没有向外部模型或 Agent 提交材料。前端原有测试通过 4,004 项，跳过 5 项，另有 18 项临时专项检查通过。
 
 ## 0.2.3 至 0.2.4 本地验证
 

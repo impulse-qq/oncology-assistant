@@ -1,6 +1,6 @@
 # Oncology Assistant · 肿瘤学文献工作台
 
-**桌面预览版 0.2.5 · 专业研究工作台**　在[知识库对话](ONCOLOGY.md#在新对话里接着查上次的疑问)用笔记找回论文，逐处核对术语和原文。在[研究档案](docs/oncology-research-desk.md)记录论文关系、审核提取的概念、跟进旧疑问。原文或依据变化时，可以回到当时的判断重新核实。
+**桌面预览版 0.2.6 源码 · 在阅读器中对比论文**　在论文库多选后右键对比，点页码回到 PDF 原句。右侧阅读助手会记住这一组论文，方便接着检索、精读和提问。到[研究档案](docs/oncology-research-desk.md)可分批扫描本地论文，核对跨篇概念。
 
 **[桌面安装与团队部署](DEPLOYMENT.md)** · [v0.2.5 发布说明](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.5) · [独立知识服务](services/knowledge/DEPLOYMENT.md) · [实测与局限](docs/oncology-dialogue-evaluation.md)
 

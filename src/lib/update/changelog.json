@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.2.6",
+			"releaseDate": "2026-12-30",
+			"summary": {
+				"zh-CN": "### 在阅读器里对比论文\n\n- 在论文库选中 2–4 篇，右键点「研究对比」。点击对比表中的页码，在右侧核对原句，再定位到 PDF 原文。\n- 右键 1–4 篇论文即可检索证据、精读或提问，无需先加入待读。也可以直接在 PDF 中选中一段文字进行检索或摘录。\n- 阅读助手会固定所选论文，切换标签后仍能继续追问。「添加到 Agent」会把论文附在输入框中，检查后再发送。\n- 左侧「研究工具」保留追踪、待读、复习、研究档案和简报。点旁边的省略号可以打开本地文献、设置与备份和使用说明。\n\n### 研究档案与升级\n\n- 在「研究档案 → 建模与审核」分批扫描本地论文，暂停后可以继续。跨篇合并概念前，可并排核对两处原文。\n- 升级前请导出完整工作台 JSON，退出应用后备份整个知识库。旧版可能无法读取新增的建模进度和融合记录。",
+				"en": "### Compare papers in the reader\n\n- Select two to four papers in the library and right-click **Comparison**. Click a page number to inspect the quote in the sidebar and jump to the original PDF.\n- Right-click one to four papers to find evidence, read closely or ask a question without adding them to the queue. Select text in a PDF to search or save a passage.\n- The reading assistant keeps your papers pinned as you switch tabs. **Add to Agent** attaches them to a draft for review before sending.\n- Find Discovery, Reading queue, Review, Research desk and Digest under **Research** in the sidebar. The adjacent menu opens Local papers, Settings and Quick guide.\n\n### Research records and upgrades\n\n- Scan the local library in batches and resume later. Review the source passages from both papers before merging concepts.\n- Export a full workspace backup, close the app and copy the entire vault before upgrading. Earlier builds may be unable to read new scan progress and entity decisions."
+			}
+		},
+		{
 			"tag": "v0.2.5",
 			"releaseDate": "2026-12-29",
 			"summary": {
