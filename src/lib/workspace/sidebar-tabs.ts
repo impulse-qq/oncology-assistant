@@ -91,6 +91,8 @@ export type SidebarTarget =
 	| SidebarSwarmTarget;
 export type SidebarPanelTarget =
 	| SidebarTarget
+	// Per-vault working material only. Like the launcher it is never restored.
+	| { kind: "reading" }
 	| { kind: "launcher"; notesPath?: string | null; focusSearch?: boolean };
 type SidebarTab = { viewId: string; target: SidebarTarget };
 type SidebarSnapshot = {
@@ -177,6 +179,8 @@ function targetOf(panel: IDockviewPanel): SidebarPanelTarget {
 
 function sameTarget(left: SidebarPanelTarget, right: SidebarPanelTarget) {
 	if (left.kind === "launcher" || right.kind === "launcher") return false;
+	if (left.kind === "reading" || right.kind === "reading")
+		return left.kind === right.kind;
 	// Every "new terminal" click opens its own shell, like VS Code.
 	if (left.kind === "terminal" || right.kind === "terminal") return false;
 	if (left.kind === "agent" || right.kind === "agent") {
@@ -594,7 +598,9 @@ function createSidebarDock(
 		if (!ready || !current() || uiStore.getState().immersiveReading) return;
 		const tabs = panels().flatMap((panel): SidebarTab[] => {
 			const target = targetOf(panel);
-			return target.kind === "launcher" ? [] : [{ viewId: panel.id, target }];
+			return target.kind === "launcher" || target.kind === "reading"
+				? []
+				: [{ viewId: panel.id, target }];
 		});
 		const targetById = new Map(
 			tabs.map((tab) => [tab.viewId, tab.target] as const),

@@ -571,6 +571,8 @@ export function splitActivePane(placement?: {
 			tabIsPaperNoteDocument(active) ||
 			active.kind === "trash" ||
 			active.kind === "zen" ||
+			active.kind === "research" ||
+			active.kind === "comparison" ||
 			active.kind === "plaza"
 		)
 			return;
@@ -663,7 +665,13 @@ function tabSupportsSecondPane(tab: DocTab): boolean {
 	if (tab.kind === "agent") return false;
 	if (isLibraryVirtualPath(tab.path)) return false;
 	if (tab.writingRoot || tabIsPaperNoteDocument(tab)) return false;
-	return tab.kind !== "trash" && tab.kind !== "zen" && tab.kind !== "plaza";
+	return (
+		tab.kind !== "trash" &&
+		tab.kind !== "zen" &&
+		tab.kind !== "plaza" &&
+		tab.kind !== "research" &&
+		tab.kind !== "comparison"
+	);
 }
 
 /**

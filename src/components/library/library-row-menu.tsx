@@ -28,6 +28,7 @@ import {
 	type PaperRow,
 } from "@/components/library/library-row-utils";
 import { paperSelectionKey } from "@/components/library/library-selection";
+import { ReadingMenuItems } from "@/components/library/oncology/reading-actions";
 import { PaperTagPickerPanel } from "@/components/paper/paper-tag-picker";
 import {
 	ContextMenu,
@@ -57,6 +58,7 @@ import {
 } from "@/lib/paper/export-prefs";
 import { downloadLibraryPaper } from "@/lib/paper/library-actions";
 import { setEditMetaDraft } from "@/lib/paper/library-store";
+import type { ReadingAction } from "@/lib/paper/oncology/reader";
 import { notifyError } from "@/lib/platform/notify";
 import type { MenuContext } from "@/lib/shell/commands/menu-contributions";
 import {
@@ -133,6 +135,7 @@ export type LibraryRowMenuProps = {
 	onReanalyzeLayout?: (papers: PaperLibraryRow[]) => void;
 	/** Batch actions shared with the floating selection bar. */
 	onAddToChat: (papers: PaperLibraryRow[]) => void;
+	onReadingAction?: (action: ReadingAction, papers: PaperLibraryRow[]) => void;
 	/** Open the "copy to folder" dialog for these papers. */
 	onCopyPapers: (papers: PaperLibraryRow[]) => void;
 	/** Open the "move to folder" dialog; absent on remote vaults. */
@@ -267,6 +270,7 @@ export function LibraryPaperMenuItems({
 		onRefreshMetadata,
 		onReanalyzeLayout,
 		onAddToChat,
+		onReadingAction,
 		onCopyPapers,
 		onMovePapers,
 		onCopyCitation,
@@ -306,6 +310,14 @@ export function LibraryPaperMenuItems({
 						count: selectedRows.length,
 					})}
 				</Label>
+				{onReadingAction && (
+					<ReadingMenuItems
+						Item={Item}
+						Separator={Separator}
+						count={selectedPapers.length}
+						run={(action) => onReadingAction(action, selectedPapers)}
+					/>
+				)}
 				<Item onSelect={() => onAddToChat(selectedPapers)}>
 					<MessageSquarePlus className="size-3.5" />
 					{t("fileTree.addToChat")}
@@ -362,6 +374,17 @@ export function LibraryPaperMenuItems({
 				<BookOpen className="size-3.5" />
 				{t("papersLibrary.rowOpen")}
 			</Item>
+			{onReadingAction && selectedRows.length === 0 && (
+				<>
+					<Separator />
+					<ReadingMenuItems
+						Item={Item}
+						Separator={Separator}
+						count={1}
+						run={(action) => onReadingAction(action, [p])}
+					/>
+				</>
+			)}
 			{canEditMeta && isMissingLocalPdf(p) ? (
 				<Item onSelect={() => void downloadLibraryPaper(p)}>
 					<Download className="size-3.5" />

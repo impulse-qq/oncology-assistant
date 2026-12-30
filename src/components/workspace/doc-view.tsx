@@ -1,6 +1,7 @@
 import { LoaderCircle } from "lucide-react";
 import { lazy, memo, Suspense, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { ReadingPanel } from "@/components/library/oncology/panels";
 import { PapersLibrary } from "@/components/library/papers-library";
 import { PlazaTabView } from "@/components/plaza/plaza-tab-view";
 import { PageSkeleton, Skeleton } from "@/components/ui/skeleton";
@@ -309,6 +310,7 @@ function docViewPropsEqual(
 			prev.trashReloadSignal === next.trashReloadSignal
 		);
 	}
+	if (tab.kind === "research" || tab.kind === "comparison") return true;
 	if (tab.kind === "plaza") return true;
 	if (tab.kind === "zen") return true;
 	// The Agent panel reads its title and session ref straight from the tab.
@@ -443,6 +445,8 @@ export const DocumentContent = memo(function DocumentContent({
 			/>
 		);
 	}
+	if (tab.kind === "research" || tab.kind === "comparison")
+		return <ReadingPanel slot={tab.kind} />;
 	if (tab.kind === "plaza") {
 		if (!plazaEnabled) return null;
 		// The tab owns its embedded page until close, independent of the editor LRU.

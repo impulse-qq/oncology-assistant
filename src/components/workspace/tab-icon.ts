@@ -5,6 +5,7 @@
  */
 
 import {
+	BookOpenCheck,
 	Bot,
 	FileCode2,
 	FileType2,
@@ -13,10 +14,12 @@ import {
 	Languages,
 	Library,
 	type LucideIcon,
+	Microscope,
 	Plus,
 	Share2,
 	Sparkles,
 	SquareTerminal,
+	Table2,
 	Trash2,
 } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
@@ -34,6 +37,10 @@ export function workspaceTabIcon(tab: DocTab): TabIcon {
 	switch (tab.kind) {
 		case "library":
 			return Library;
+		case "comparison":
+			return Table2;
+		case "research":
+			return Microscope;
 		case "trash":
 			return Trash2;
 		case "zen":
@@ -61,6 +68,8 @@ export function sidebarTabIcon(target: SidebarPanelTarget): TabIcon {
 			return FolderOpen;
 		case "graph":
 			return Share2;
+		case "reading":
+			return BookOpenCheck;
 		case "launcher":
 			return Plus;
 		case "terminal":

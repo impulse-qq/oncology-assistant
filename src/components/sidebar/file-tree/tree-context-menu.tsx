@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { type RefObject, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useReadingActions } from "@/components/library/oncology/reading-actions";
 import {
 	FloatingMenu,
 	FloatingMenuItem,
@@ -19,6 +20,7 @@ import {
 import { TREE_CREATE_ACTIONS } from "@/components/sidebar/tree-create-actions";
 import { cn } from "@/lib/core/utils";
 import { TRASH_VIRTUAL_PATH } from "@/lib/paper/api";
+import type { ReadingAction } from "@/lib/paper/oncology/reader";
 import {
 	PLAZA_VIRTUAL_PATH,
 	type PlazaSource,
@@ -111,6 +113,7 @@ export type TreeContextMenuPortalProps = {
 	onRereadPaper?: () => void;
 	/** Add the right-clicked file/paper to the Agent chat as a context chip. */
 	onAddToChat?: () => void;
+	onReadingAction?: (action: ReadingAction) => void;
 	onCreate?: (kind: TreeCreateKind) => void;
 	onCopyPath?: () => void;
 	onCut?: () => void;
@@ -149,6 +152,7 @@ export function TreeContextMenuPortal({
 	onEditMeta,
 	onRereadPaper,
 	onAddToChat,
+	onReadingAction,
 	onCreate,
 	onCopyPath,
 	onCut,
@@ -158,6 +162,7 @@ export function TreeContextMenuPortal({
 	onDelete,
 }: TreeContextMenuPortalProps) {
 	const { t } = useTranslation("sidebar");
+	const reading = useReadingActions(menuCount);
 
 	// Re-register only when the menu opens/changes (matches original deps).
 	// biome-ignore lint/correctness/useExhaustiveDependencies: intentional
@@ -362,6 +367,23 @@ export function TreeContextMenuPortal({
 				))
 			) : (
 				<>
+					{onReadingAction && (
+						<>
+							{reading.limit && (
+								<FloatingMenuItem disabled>{reading.limit}</FloatingMenuItem>
+							)}
+							{reading.menu.map(({ Icon, label, action }) => (
+								<FloatingMenuItem
+									key={action}
+									onClick={() => onReadingAction(action)}
+								>
+									<Icon className="size-3.5 shrink-0" />
+									{label}
+								</FloatingMenuItem>
+							))}
+							<FloatingMenuSeparator />
+						</>
+					)}
 					{menuCount === 1 && onAddToChat ? (
 						<FloatingMenuItem onClick={onAddToChat}>
 							<span>{t("fileTree.addToChat")}</span>

@@ -6,6 +6,8 @@ import type { CenterViewMode } from "@/lib/workspace/viewer";
 export type DocTabKind =
 	| "library"
 	| "trash"
+	| "research"
+	| "comparison"
 	| "plaza"
 	| "zen"
 	| "agent"

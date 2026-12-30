@@ -36,6 +36,10 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
+import {
+	usePaperReading,
+	useReadingActions,
+} from "@/components/library/oncology/reading-actions";
 import { PaperTitle } from "@/components/paper/paper-title";
 import { MathText } from "@/components/shared/math-text";
 import {
@@ -251,15 +255,22 @@ function WorkspaceTab({
 	tabLocation: _tabLocation,
 	...rest
 }: ComponentProps<typeof DockviewDefaultTab>) {
-	const { t } = useTranslation("app");
+	const { t } = useTranslation(["app", "sidebar", "oncology"]);
 	const { tabsById, activePanelId, onToggleHtmlMode, onClosePanel } =
 		useWorkspace();
 	const active = activePanelId === api.id;
-	const [title, setTitle] = useState(api.title);
+	const [panelTitle, setTitle] = useState(api.title);
 	const middleClickRef = useRef(false);
 	const tab = tabsById.get(api.id) ?? null;
 	// Library is the resident tab — no close affordance.
 	const isLibrary = Boolean(tab && isLibraryVirtualPath(tab.path));
+	const title = isLibrary
+		? t("sidebar:papersLibrary.title")
+		: tab?.kind === "comparison"
+			? t("oncology:comparison")
+			: tab?.kind === "research"
+				? t("oncology:reader.research")
+				: panelTitle;
 	// Only the paper body switches between its PDF and saved HTML views. A note
 	// inside the paper folder that happens to be HTML has no PDF counterpart.
 	const canToggleHtml =
@@ -498,6 +509,8 @@ export const DockWorkspace = memo(
 		ref,
 	) {
 		const { t } = useTranslation(["app", "viewer"]);
+		const { menu: paperActions } = useReadingActions(1);
+		const readPaper = usePaperReading();
 		const apiRef = useRef<DockviewApi | null>(null);
 		useEffect(
 			() =>
@@ -1089,8 +1102,11 @@ export const DockWorkspace = memo(
 					}),
 				];
 
+				// The host may have queued the resident library or another tab
+				// after render but before the dock could accept openPanel.
+				const list = getTabs();
+				tabsRef.current = list;
 				// Restore layout as the sole geometry source; rebuild only on failure.
-				const list = tabsRef.current;
 				const snap = layoutRef.current;
 				if (snap && typeof snap === "object") {
 					syncingRef.current = true;
@@ -1210,6 +1226,18 @@ export const DockWorkspace = memo(
 					return Boolean(found && isLibraryVirtualPath(found.path));
 				};
 				const leadingItems: TabContextMenuItem[] = [];
+				if (readPaper && tab?.kind === "paper" && tab.paperMeta) {
+					const paper = tab.paperMeta;
+					for (const { action, label } of paperActions) {
+						leadingItems.push(
+							buildTabContextMenuItem({
+								label,
+								action: () => readPaper(action, [paper]),
+							}),
+						);
+					}
+					leadingItems.push("separator");
+				}
 				if (tab && tabIsPaperNoteDocument(tab) && !isMainPaperNote(tab.path)) {
 					leadingItems.push(
 						buildTabContextMenuItem({
@@ -1247,6 +1275,8 @@ export const DockWorkspace = memo(
 					tab.kind !== "trash" &&
 					tab.kind !== "zen" &&
 					tab.kind !== "agent" &&
+					tab.kind !== "research" &&
+					tab.kind !== "comparison" &&
 					!isLibraryVirtualPath(tab.path) &&
 					!isTrashVirtualPath(tab.path);
 				let moveToMain: TabContextMenuOptions["moveToMain"];
@@ -1305,7 +1335,7 @@ export const DockWorkspace = memo(
 						: undefined,
 				});
 			},
-			[t, centerProps.vaultPath],
+			[t, centerProps.vaultPath, readPaper, paperActions],
 		);
 
 		const getTabGroupChipContextMenuItems = useCallback(

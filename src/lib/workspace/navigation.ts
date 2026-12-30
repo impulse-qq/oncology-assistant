@@ -381,7 +381,12 @@ function openPreparedTab(path: string, opts?: OpenTabOptions): void {
 			if (opts?.preferMode === "pdf") void refreshOpenPaperPdf(existing.path);
 		} else {
 			cacheActiveTabBeforeDock(id);
-			dockHandle()?.activatePanel(id);
+			const dock = dockHandle();
+			// A resident tab seeded during vault setup may not have a live
+			// panel yet. Make selecting the library idempotent in either case.
+			if (dock && isLibraryVirtualPath(path) && !dock.canActivatePanel(id))
+				dock.openPanel(existing);
+			else dock?.activatePanel(id);
 		}
 		return;
 	}

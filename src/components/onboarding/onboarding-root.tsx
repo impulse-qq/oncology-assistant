@@ -20,10 +20,11 @@ import { useSettings, useVaultStore } from "@/hooks/use-app-stores";
 import { cn } from "@/lib/core/utils";
 import { listenOnboardingRequest } from "@/lib/onboarding/api";
 import { importLocalPdf } from "@/lib/paper/import-actions";
+import { requestReading } from "@/lib/paper/library-store";
 import { perfActive } from "@/lib/platform/perf";
 import { isMobileApp, isTauri } from "@/lib/platform/tauri";
 import { patchSettings } from "@/lib/settings/store";
-import { setOncologyOpen, setZoteroOpen } from "@/lib/shell/ui-store";
+import { setZoteroOpen } from "@/lib/shell/ui-store";
 import { vaultStore } from "@/lib/vault/store";
 import {
 	createNewVault,
@@ -136,18 +137,20 @@ export function OnboardingRoot() {
 				}}
 				onImportPaper={() =>
 					finishVaultSetup(() => {
-						setOncologyOpen(false);
 						void importLocalPdf({ parentDir: "papers" });
 					})
 				}
 				onImport={() => {
 					closeOnboarding();
 					finishVaultSetup(() => {
-						setOncologyOpen(false);
 						setZoteroOpen(true);
 					});
 				}}
-				onOpenWorkspace={() => finishVaultSetup(() => setOncologyOpen(true))}
+				onOpenWorkspace={() => {
+					finishVaultSetup();
+					const vault = vaultStore.getState().vaultPath;
+					if (vault) requestReading({ kind: "desk", vault, page: "guide" });
+				}}
 			/>
 		</>
 	);

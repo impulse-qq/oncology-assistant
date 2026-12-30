@@ -1,6 +1,6 @@
 {
 	"title": "Welcome to Oncology Assistant",
-	"subtitle": "Read and annotate local PDFs. Open Oncology workspace in the sidebar to track PubMed, compare studies and review notes. AI services are optional.",
+	"subtitle": "Import local PDFs, find evidence, compare papers and review notes in the reader. AI services are optional.",
 	"recommended": "Recommended",
 	"steps": {
 		"welcome": "Welcome",
@@ -99,9 +99,9 @@
 		"restoreCloudDesc": "Sign in and download an existing Vault to this computer.",
 		"zotero": "Import from Zotero",
 		"readyTitle": "Your Vault is ready",
-		"readyDesc": "Import a PDF, or open Oncology and add the practice PDF from Local papers. Search for READ-204 to try jumping back to the page.",
+		"readyDesc": "Import PDFs and right-click a paper to read it closely, or select several to compare. Open the guide to try search and page navigation with a practice PDF.",
 		"importPaper": "Import PDF",
-		"explore": "Open Oncology workspace"
+		"explore": "Open the reading guide"
 	},
 	"actions": {
 		"start": "Start setup",

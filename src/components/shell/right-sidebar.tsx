@@ -41,6 +41,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
 import { contextPathIcon } from "@/components/agent/path-icon";
+import { ReadingPanel } from "@/components/library/oncology/panels";
 import { QuietIconButton } from "@/components/shared/quiet-icon-button";
 import { PaneHeader } from "@/components/shell/pane-header";
 import { sidebarTabContextMenuItems } from "@/components/shell/sidebar-tab-menu";
@@ -1038,6 +1039,7 @@ function SidebarLauncher({
 }
 
 const components = {
+	reading: () => <ReadingPanel slot="assistant" />,
 	agent: SidebarAgent,
 	launcher: SidebarLauncher,
 	files: SidebarFiles,
@@ -1054,7 +1056,7 @@ const components = {
 
 function SidebarDock({ vaultPath }: { vaultPath: string }) {
 	useEffect(startSidebarPdfSurface, []);
-	const { t } = useTranslation(["app", "viewer", "agent"]);
+	const { t } = useTranslation(["app", "viewer", "agent", "oncology"]);
 	const root = useRef<HTMLElement>(null);
 	const disconnect = useRef<(() => void) | null>(null);
 	const paperFolders = useVaultStore((store) => store.paperFolders);
@@ -1130,28 +1132,31 @@ function SidebarDock({ vaultPath }: { vaultPath: string }) {
 			});
 			const disconnectDock = connectSidebarDock(api, vaultPath, {
 				title: (target) =>
-					target.kind === "agent"
-						? target.sessionRef?.title || t("labels.agent")
-						: target.kind === "launcher"
-							? t("sidebarTabs.newTab")
-							: target.kind === "browser"
-								? target.url
-									? new URL(target.url).hostname
-									: t("sidebarBrowser.title")
-								: target.kind === "files"
-									? t("sidebarTabs.filesTab")
-									: target.kind === "graph"
-										? t("sidebarTabs.graph")
-										: target.kind === "terminal"
-											? t("sidebarTabs.terminal")
-											: target.kind === "swarm"
-												? swarmStore.getState().swarms[target.swarmId]?.title ||
-													t("agent:swarm.title")
-												: target.kind === "pdf" && target.pane === "translation"
-													? t("viewer:pdf.translation.tabTitle", {
-															title: basenameOf(target.vaultRelPath),
-														})
-													: basenameOf(target.vaultRelPath),
+					target.kind === "reading"
+						? t("oncology:reader.assistant")
+						: target.kind === "agent"
+							? target.sessionRef?.title || t("labels.agent")
+							: target.kind === "launcher"
+								? t("sidebarTabs.newTab")
+								: target.kind === "browser"
+									? target.url
+										? new URL(target.url).hostname
+										: t("sidebarBrowser.title")
+									: target.kind === "files"
+										? t("sidebarTabs.filesTab")
+										: target.kind === "graph"
+											? t("sidebarTabs.graph")
+											: target.kind === "terminal"
+												? t("sidebarTabs.terminal")
+												: target.kind === "swarm"
+													? swarmStore.getState().swarms[target.swarmId]
+															?.title || t("agent:swarm.title")
+													: target.kind === "pdf" &&
+															target.pane === "translation"
+														? t("viewer:pdf.translation.tabTitle", {
+																title: basenameOf(target.vaultRelPath),
+															})
+														: basenameOf(target.vaultRelPath),
 				restoreTarget: async (target) => {
 					if (
 						target.kind === "browser" ||

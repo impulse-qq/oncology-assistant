@@ -1,18 +1,25 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/core/error";
-import { checkTrials, exportText } from "@/lib/paper/oncology/api";
+import { checkTrials, exportText, readPages } from "@/lib/paper/oncology/api";
 import {
 	abstractColumn,
 	abstractKeys,
 	csv,
+	fields,
+	type PdfColumn,
+	type PdfCue,
+	pdfColumn,
 } from "@/lib/paper/oncology/comparison";
 import { sharedTrials, type TrialCheck } from "@/lib/paper/oncology/trials";
 import { linked, type Paper } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { EvidenceLocation } from "./evidence-location";
+import { feedback } from "./feedback";
+
+type LoadedColumn = PdfColumn & { error?: string };
 
 type OpenExcerpt = (p: Paper, page: number, quote: string) => void;
 export type TrialSession = {
@@ -77,7 +84,39 @@ export function Comparison({
 }) {
 	const { t, i18n } = useTranslation("oncology");
 	const zh = i18n.language.startsWith("zh");
-	const [preferNotes, setPreferNotes] = useState(true);
+	const [mode, setMode] = useState<"notes" | "pdf" | "abstracts">();
+	const [pdfs, setPdfs] = useState(new Map<string, LoadedColumn>());
+	const rowsByPaper = papers.map((p) => linked(p, library));
+	const hasPdfs = rowsByPaper.some((row) => row?.has_pdf);
+	const pending = rowsByPaper.some(
+		(row, i) => row?.has_pdf && !pdfs.has(papers[i].id),
+	);
+	// The parent keys this view by the exact source versions. Read only their
+	// text layers, serially. Opening a table never requests OCR or a model.
+	const loadText = useEffectEvent(async (cancelled: () => boolean) => {
+		for (const [i, paper] of papers.entries()) {
+			const row = rowsByPaper[i];
+			if (!row?.has_pdf) continue;
+			if (cancelled()) return;
+			let column: LoadedColumn;
+			try {
+				const pages = await readPages(vault, row.path, false);
+				if (cancelled()) return;
+				column = pdfColumn(pages);
+			} catch (error) {
+				if (cancelled()) return;
+				column = { cues: {}, error: errorText(error) };
+			}
+			setPdfs((current) => new Map(current).set(paper.id, column));
+		}
+	});
+	useEffect(() => {
+		let stale = false;
+		void loadText(() => stale);
+		return () => {
+			stale = true;
+		};
+	}, []);
 	const [checking, setChecking] = useState(false);
 	const generation = useRef(0);
 	useEffect(
@@ -104,7 +143,9 @@ export function Comparison({
 		}
 	}
 	const hasNotes = papers.some((p) => p.memo || p.evidence?.length);
-	const notes = hasNotes && preferNotes;
+	const view = mode ?? (hasPdfs ? "pdf" : hasNotes ? "notes" : "abstracts");
+	const notes = view === "notes";
+	const full = view === "pdf";
 	if (papers.length < 2)
 		return (
 			<p className="oa-empty">
@@ -114,7 +155,43 @@ export function Comparison({
 	const labelFor = (key: (typeof abstractKeys)[number]) =>
 		key === "PMID" || key === "DOI" ? key : t(key);
 	const labels = [t("paperTitle"), ...abstractKeys.map(labelFor)];
-	const columns = papers.map(abstractColumn);
+	const withAbstracts = papers.map((p, i) =>
+		p.summary ? p : { ...p, summary: rowsByPaper[i]?.abstract || null },
+	);
+	const columns = withAbstracts.map(abstractColumn);
+	const pdfValues = new Map<string, string>();
+	for (const [id, { cues }] of pdfs) {
+		pdfValues.set(
+			id,
+			fields
+				.flatMap((key) => {
+					const cue = cues[key];
+					return cue ? [`${t(key)} · PDF ${cue.page}\n${cue.quote}`] : [];
+				})
+				.join("\n\n"),
+		);
+	}
+	function quote(p: Paper, cue: PdfCue) {
+		return (
+			<div className="oa-stack" key={p.id}>
+				<blockquote>{cue.quote}</blockquote>
+				<Button
+					size="sm"
+					variant="outline"
+					className="self-start"
+					onClick={() => open(p, cue.page, cue.quote)}
+				>
+					PDF · {cue.page}
+				</Button>
+			</div>
+		);
+	}
+	const showFirst =
+		full &&
+		papers.some((p) => {
+			const column = pdfs.get(p.id);
+			return column && !Object.keys(column.cues).length;
+		});
 	const shared = checks && sharedTrials(checks);
 	const trialLabel = t("trialClues");
 	const values = new Map<string, string>();
@@ -175,62 +252,125 @@ export function Comparison({
 				</td>
 			);
 		});
-	const rows = notes
+	const rows = full
 		? [
-				{ label: t("myNotes"), cells: papers.map((p) => p.memo) },
-				{
-					label: t("savedRefs"),
-					cells: papers.map((p) => (
-						<SavedExcerpts key={p.id} paper={p} library={library} open={open} />
-					)),
-				},
+				...(showFirst
+					? [
+							{
+								label: t("reader.first"),
+								cells: papers.map((p, i) => {
+									const column = pdfs.get(p.id);
+									if (!column)
+										return rowsByPaper[i]?.has_pdf
+											? t("loading")
+											: withAbstracts[i].summary
+												? t("abstract")
+												: t("missing");
+									if (!column.first)
+										return (
+											<small key={p.id}>
+												{column.error
+													? feedback(column.error, t)
+													: t("reader.noText")}
+											</small>
+										);
+									return (
+										<div className="oa-stack" key={p.id}>
+											{!Object.keys(column.cues).length && (
+												<small>{t("reader.noCue")}</small>
+											)}
+											{quote(p, column.first)}
+										</div>
+									);
+								}),
+							},
+						]
+					: []),
+				...fields.map((key) => ({
+					label: t(key),
+					cells: papers.map((p, i) => {
+						const cue = pdfs.get(p.id)?.cues[key];
+						if (cue) return quote(p, cue);
+						if (rowsByPaper[i]?.has_pdf && !pdfs.has(p.id)) return null;
+						const line = columns[i][key];
+						return line ? (
+							<div key={p.id}>
+								<span className="oa-badge">{t("abstract")}</span> {line}
+							</div>
+						) : null;
+					}),
+				})),
 			]
-		: abstractKeys.map((key) => ({
-				label: labelFor(key),
-				cells: columns.map((column, index) => {
-					const value = column[key];
-					if (!value || key !== "source") return value;
-					return (
-						<Button
-							key={papers[index].id}
-							size="sm"
-							variant="outline"
-							onClick={() => openExternalUrl(value)}
-						>
-							{t("source")}
-						</Button>
-					);
-				}),
-			}));
+		: notes
+			? [
+					{ label: t("myNotes"), cells: papers.map((p) => p.memo) },
+					{
+						label: t("savedRefs"),
+						cells: papers.map((p) => (
+							<SavedExcerpts
+								key={p.id}
+								paper={p}
+								library={library}
+								open={open}
+							/>
+						)),
+					},
+				]
+			: abstractKeys.map((key) => ({
+					label: labelFor(key),
+					cells: columns.map((column, index) => {
+						const value = column[key];
+						if (!value || key !== "source") return value;
+						return (
+							<Button
+								key={papers[index].id}
+								size="sm"
+								variant="outline"
+								onClick={() => openExternalUrl(value)}
+							>
+								{t("source")}
+							</Button>
+						);
+					}),
+				}));
 	return (
 		<div className="oa-stack">
 			<div className="oa-line">
-				{hasNotes && (
-					<>
-						<Button
-							size="sm"
-							variant="outline"
-							aria-pressed={notes}
-							onClick={() => setPreferNotes(true)}
-						>
-							{t("compareNotes")}
-						</Button>
-						<Button
-							size="sm"
-							variant="outline"
-							aria-pressed={!notes}
-							onClick={() => setPreferNotes(false)}
-						>
-							{t("compareAbstracts")}
-						</Button>
-					</>
+				{hasPdfs && (
+					<Button
+						size="sm"
+						variant="outline"
+						aria-pressed={full}
+						onClick={() => setMode("pdf")}
+					>
+						{t("reader.pdf")}
+					</Button>
 				)}
-				<p className="flex-1 text-muted-foreground">
-					{notes ? t("compareNotesHint") : t("comparisonHint")}
-				</p>
+				{(hasPdfs || hasNotes) && (
+					<Button
+						size="sm"
+						variant="outline"
+						aria-pressed={view === "abstracts"}
+						onClick={() => setMode("abstracts")}
+					>
+						{t("compareAbstracts")}
+					</Button>
+				)}
+				{hasNotes && (
+					<Button
+						size="sm"
+						variant="outline"
+						aria-pressed={notes}
+						onClick={() => setMode("notes")}
+					>
+						{t("compareNotes")}
+					</Button>
+				)}
 				<Button
 					variant="outline"
-					disabled={checking}
+					className="ml-auto"
+					size="sm"
+					disabled={checking || pending}
 					aria-pressed={!!checks}
 					onClick={() => (checks ? cache(undefined) : void check())}
 				>
@@ -240,16 +380,20 @@ export function Comparison({
 				</Button>
 				<Button
 					variant="outline"
-					disabled={checking}
+					size="sm"
+					disabled={checking || pending}
 					onClick={() =>
 						void exportText(
 							"oncology-comparison",
 							"csv",
 							csv(
-								papers,
+								withAbstracts,
 								[...labels, t("myNotes"), t("savedRefs")],
 								zh,
 								checks ? { label: trialLabel, values } : undefined,
+								hasPdfs
+									? { label: t("reader.pdf"), values: pdfValues }
+									: undefined,
 							),
 						).catch((e) => report(errorText(e)))
 					}
@@ -257,16 +401,23 @@ export function Comparison({
 					{hasNotes ? t("exportWithNotes") : t("exportTable")}
 				</Button>
 			</div>
+			<p className="text-xs text-muted-foreground">
+				{pending && <span role="status">{t("reader.pdfLoading")} </span>}
+				{t(
+					notes
+						? "compareNotesHint"
+						: full
+							? "reader.pdfHint"
+							: "comparisonHint",
+				)}
+			</p>
 			{shared && (
 				<p role="status">
 					<strong>{t("trialMatches", { total: shared.size })}</strong>{" "}
 					{t("trialHint")}
 				</p>
 			)}
-			<div
-				className="oa-table agentero-scroll"
-				key={notes ? "notes" : "abstracts"}
-			>
+			<div className="oa-table agentero-scroll" key={view}>
 				<table>
 					<tbody>
 						<tr>

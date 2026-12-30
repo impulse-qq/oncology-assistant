@@ -8,21 +8,23 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocalLibrary } from "@/components/agent/hooks/use-local-library";
+import { useReadingTarget } from "@/components/library/oncology/reading-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAgentSessionScope } from "@/hooks/use-agent-scope";
 import { useImeGuard } from "@/hooks/use-ime-guard";
 import { matchesVault } from "@/lib/core/path";
-import { type OncologyQuery, openOncologyDialogue } from "@/lib/shell/ui-store";
+import { requestReading } from "@/lib/paper/library-store";
+import type { ReadingQuery } from "@/lib/paper/oncology/reader";
 import { getVaultPath } from "@/lib/vault/store";
 import { closeAgentWindow } from "@/lib/workspace/agent/agent-window";
 import { AGENT_COMPOSER_INPUT_ATTR } from "@/lib/workspace/agent/composer-focus";
 
-function openLocal(vault: string, query?: OncologyQuery) {
+function openLocal(vault: string, query?: ReadingQuery) {
 	if (!matchesVault(vault, getVaultPath())) return;
 	// The Agent overlay would conceal the PDF when following a citation.
 	closeAgentWindow();
-	openOncologyDialogue(vault, query);
+	requestReading({ kind: "dialogue", vault, query });
 }
 
 export function LibraryHome({
@@ -34,6 +36,8 @@ export function LibraryHome({
 }) {
 	const { t } = useTranslation("oncology", { keyPrefix: "kb.overview" });
 	const { scopeId } = useAgentSessionScope();
+	const target = useReadingTarget();
+	const { t: reading } = useTranslation("oncology");
 	const [value, setValue] = useState("");
 	const { compositionProps, isComposing, isBlockedByIme } = useImeGuard();
 	const query = value.trim();
@@ -85,6 +89,34 @@ export function LibraryHome({
 						<ArrowUp />
 					</Button>
 				</form>
+				{target && (
+					<div className="flex flex-col gap-2 border-b pb-3">
+						{target.kind === "paper" && (
+							<span className="truncate text-xs text-muted-foreground">
+								{target.title}
+							</span>
+						)}
+						<Button
+							variant="outline"
+							className="justify-start"
+							onClick={() => {
+								if (!matchesVault(vault, getVaultPath())) return;
+								requestReading({
+									kind: "papers",
+									vault,
+									refs: target.refs,
+									action: "question",
+									query: query || undefined,
+								});
+							}}
+						>
+							<BookOpenText />
+							{target.refs.length === 1
+								? reading("reader.askOne")
+								: reading("reader.askGroup", { count: target.refs.length })}
+						</Button>
+					</div>
+				)}
 				<div className="flex flex-col gap-2">
 					<Button
 						variant="outline"

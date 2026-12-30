@@ -1,4 +1,4 @@
-import { Bookmark, BookOpenCheck, MessageSquare } from "lucide-react";
+import { Bookmark, BookOpenCheck, MessageSquare, Search } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -39,7 +39,7 @@ type SelectionMenuProps = {
 	avoidBounds?: DOMRectReadOnly | HTMLElement;
 	onHighlight?: (color: HighlightColor, shape: PdfTextMarkupKind) => void;
 	onAsk?: () => void;
-	onExcerpt?: () => void;
+	onExcerpt?: (action: "excerpt" | "evidence") => void;
 	onAddToChat?: () => void;
 	onTranslate?: () => void;
 	selectionText?: string;
@@ -138,7 +138,7 @@ export function SelectionMenu({
 			collapsedWidth={highlightColorStackCollapsedWidth(colors.length)}
 			shortcutActions={showPalette ? shortcutActions : undefined}
 			beforeActions={
-				showHighlight && (showPalette || onNote) ? (
+				showHighlight && (showPalette || onNote || onExcerpt) ? (
 					<>
 						{showPalette && (
 							<HighlightColorStack
@@ -159,12 +159,20 @@ export function SelectionMenu({
 							</SelectionToolbarIconButton>
 						)}
 						{onExcerpt && (
-							<SelectionToolbarIconButton
-								label={oncology("selectionAction")}
-								onClick={onExcerpt}
-							>
-								<BookOpenCheck className="size-3.5" />
-							</SelectionToolbarIconButton>
+							<>
+								<SelectionToolbarIconButton
+									label={oncology("reader.searchText")}
+									onClick={() => onExcerpt("evidence")}
+								>
+									<Search className="size-3.5" />
+								</SelectionToolbarIconButton>
+								<SelectionToolbarIconButton
+									label={oncology("selectionAction")}
+									onClick={() => onExcerpt("excerpt")}
+								>
+									<BookOpenCheck className="size-3.5" />
+								</SelectionToolbarIconButton>
+							</>
 						)}
 						{(onCopy || (showTranslate && onTranslate)) && (
 							<SelectionToolbarDivider

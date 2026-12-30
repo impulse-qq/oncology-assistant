@@ -244,15 +244,21 @@ export function fromLibrary(row: PaperLibraryRow, now: string): Paper {
 export function paperForSelection(
 	papers: Paper[],
 	library: PaperLibraryRow[],
-	path: string,
+	selection: string | PaperLibraryRow,
 	now: string,
 ) {
-	const row = library.find((r) => r.path === path && r.has_pdf);
+	const row =
+		typeof selection === "string"
+			? library.find((r) => r.path === selection && r.has_pdf)
+			: selection;
 	if (!row) return;
 	const tracked =
 		papers.find((p) => p.libraryId === row.id) ??
 		papers.find((p) => matches(p, row));
-	if (!tracked) return fromLibrary(row, now);
+	if (!tracked) {
+		const paper = fromLibrary(row, now);
+		return papers.some((p) => p.id === paper.id) ? undefined : paper;
+	}
 	return linked(tracked, library)?.id === row.id ? tracked : undefined;
 }
 

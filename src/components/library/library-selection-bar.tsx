@@ -7,6 +7,7 @@ import {
 	Circle,
 	CircleCheck,
 	Copy,
+	Ellipsis,
 	FolderInput,
 	MessageSquarePlus,
 	Quote,
@@ -15,13 +16,28 @@ import {
 	X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { FloatingPill } from "@/components/shared/pill";
+import { useReadingActions } from "@/components/library/oncology/reading-actions";
+import {
+	FloatingPill,
+	PILL_SURFACE,
+	PillDivider,
+	PillLabel,
+} from "@/components/shared/pill";
 import { SelectionPill } from "@/components/shared/selection-pill";
+import { Button } from "@/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { ReadingAction } from "@/lib/paper/oncology/reader";
 
 export function LibrarySelectionBar({
 	count,
 	itemCount = count,
 	onAddToChat,
+	onReadingAction,
 	onMarkRead,
 	onMarkUnread,
 	onExportCitations,
@@ -35,6 +51,7 @@ export function LibrarySelectionBar({
 	/** Total selected cards/rows (keeps bar visible when selecting empty folders). */
 	itemCount?: number;
 	onAddToChat: () => void;
+	onReadingAction?: (action: ReadingAction) => void;
 	onMarkRead?: () => void;
 	onMarkUnread?: () => void;
 	/** Open the export panel scoped to the selected papers. */
@@ -46,6 +63,8 @@ export function LibrarySelectionBar({
 	onClear: () => void;
 }) {
 	const { t } = useTranslation("sidebar");
+	const { t: oa } = useTranslation("oncology");
+	const { primary, menu, limit } = useReadingActions(count);
 	const countLabel =
 		count > 0
 			? t("papersLibrary.selection.count", { count })
@@ -129,16 +148,117 @@ export function LibrarySelectionBar({
 	return (
 		<FloatingPill
 			show={count > 0 || itemCount > 0}
-			className="bottom-4 z-(--z-header) px-3"
+			className="@container bottom-4 z-(--z-header) px-2"
 		>
-			<SelectionPill
-				countLabel={countLabel}
-				ariaLabel={countLabel}
-				actions={actions}
-				onDismiss={onClear}
-				dismissLabel={t("papersLibrary.selection.clear")}
-				dismissIcon={<X className="size-3.5" />}
-			/>
+			{onReadingAction && count > 0 ? (
+				<div
+					role="toolbar"
+					aria-label={countLabel}
+					data-slot="selection-pill"
+					className={`${PILL_SURFACE} pointer-events-auto py-1 pl-2 pr-1`}
+				>
+					<PillLabel
+						aria-live="polite"
+						className="mr-1 whitespace-nowrap tabular-nums"
+					>
+						<span className="hidden @[18rem]:inline">{countLabel}</span>
+						<span className="@[18rem]:hidden">{count}</span>
+					</PillLabel>
+					<PillDivider className="mr-0.5" />
+					{limit ? (
+						<span
+							className="max-w-28 truncate px-1 text-xs text-muted-foreground @[25rem]:max-w-60"
+							title={limit}
+						>
+							{limit}
+						</span>
+					) : (
+						primary.map(({ action, label, Icon }, index) => (
+							<Button
+								key={action}
+								type="button"
+								variant={index === 0 ? "default" : "ghost"}
+								size="sm"
+								className="h-7 rounded-full px-1.5 @[24rem]:px-2"
+								title={label}
+								aria-label={label}
+								onClick={() => onReadingAction(action)}
+							>
+								<Icon className="size-3.5" />
+								<span
+									className={
+										index === 0
+											? "hidden @[18rem]:inline"
+											: "hidden @[31rem]:inline"
+									}
+								>
+									{label}
+								</span>
+							</Button>
+						))
+					)}
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon-sm"
+								className="rounded-full"
+								aria-label={oa("reader.more")}
+								title={oa("reader.more")}
+							>
+								<Ellipsis />
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent side="top" align="end" className="w-max">
+							{menu
+								.filter(
+									(item) =>
+										limit ||
+										!primary.some(({ action }) => action === item.action),
+								)
+								.map(({ action, label, Icon }) => (
+									<DropdownMenuItem
+										key={action}
+										onSelect={() => onReadingAction(action)}
+									>
+										<Icon />
+										{label}
+									</DropdownMenuItem>
+								))}
+							{actions.map(({ id, label, icon, onSelect, destructive }) => (
+								<DropdownMenuItem
+									key={id}
+									onSelect={onSelect}
+									variant={destructive ? "destructive" : "default"}
+								>
+									{icon}
+									{label}
+								</DropdownMenuItem>
+							))}
+						</DropdownMenuContent>
+					</DropdownMenu>
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-sm"
+						className="rounded-full"
+						aria-label={t("papersLibrary.selection.clear")}
+						onClick={onClear}
+					>
+						<X />
+					</Button>
+				</div>
+			) : (
+				<SelectionPill
+					countLabel={countLabel}
+					ariaLabel={countLabel}
+					actions={actions}
+					onDismiss={onClear}
+					dismissLabel={t("papersLibrary.selection.clear")}
+					dismissIcon={<X className="size-3.5" />}
+				/>
+			)}
 		</FloatingPill>
 	);
 }

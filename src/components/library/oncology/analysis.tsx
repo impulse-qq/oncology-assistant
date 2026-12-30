@@ -22,12 +22,15 @@ import { relatedTerms } from "@/lib/paper/oncology/related";
 import { linked, type Paper, sourceLink } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { openExternalUrl } from "@/lib/platform/open-external";
+import { feedback } from "./feedback";
 import { Findings } from "./findings";
 import { PassagePicker } from "./passage-picker";
 
 const modes = ["clinical", "basic", "review", "compare", "question"] as const;
 export type ReviewSession = {
 	contextKey: string;
+	initialQuestion?: string;
+	unavailable: string[];
 	question: string;
 	pdf: boolean;
 	includeOcr: boolean;
@@ -44,6 +47,8 @@ export function EvidencePanel({
 	vault,
 	contextKey,
 	excerpt,
+	initialQuestion,
+	questionOnly,
 	session,
 	cache,
 	offline,
@@ -53,11 +58,12 @@ export function EvidencePanel({
 	append,
 	open,
 	busy,
-	report,
 }: {
 	vault: string;
 	contextKey: string;
 	excerpt?: Passage;
+	initialQuestion?: string;
+	questionOnly?: boolean;
 	session?: ReviewSession;
 	cache?: (state: ReviewSession) => void;
 	offline: boolean;
@@ -67,16 +73,19 @@ export function EvidencePanel({
 	append: (entries: EvidenceEntry[]) => Promise<boolean>;
 	open: (p: Paper, page: number, quote: string) => void;
 	busy: boolean;
-	report: (msg: string) => void;
 }) {
 	const { t, i18n } = useTranslation("oncology");
 	const zh = i18n.language.startsWith("zh");
-	const [question, setQuestion] = useState(session?.question ?? "");
+	const [notice, report] = useState("");
+	const [unavailable, setUnavailable] = useState(session?.unavailable ?? []);
+	const [question, setQuestion] = useState(
+		session?.question ?? initialQuestion ?? "",
+	);
 	const [pdf, setPdf] = useState(session?.pdf ?? true);
 	const [includeOcr, setIncludeOcr] = useState(session?.includeOcr ?? false);
 	const [hop, setHop] = useState(session?.hop ?? false);
 	const [mode, setMode] = useState<ReadingMode>(
-		excerpt
+		excerpt || questionOnly
 			? "question"
 			: (session?.mode ?? (papers.length > 1 ? "compare" : "clinical")),
 	);
@@ -108,6 +117,8 @@ export function EvidencePanel({
 	useEffect(() => {
 		cache?.({
 			contextKey,
+			initialQuestion,
+			unavailable,
 			question,
 			pdf,
 			includeOcr,
@@ -122,6 +133,8 @@ export function EvidencePanel({
 	}, [
 		cache,
 		contextKey,
+		initialQuestion,
+		unavailable,
 		question,
 		pdf,
 		includeOcr,
@@ -140,6 +153,8 @@ export function EvidencePanel({
 		[],
 	);
 	function clear() {
+		report("");
+		setUnavailable([]);
 		token.current++;
 		setWorking(false);
 		setResult(null);
@@ -164,7 +179,6 @@ export function EvidencePanel({
 	}
 	async function prepare(alsoRelated = false) {
 		clear();
-		report("");
 		if (excerpt) {
 			setPassages([excerpt]);
 			return;
@@ -177,15 +191,15 @@ export function EvidencePanel({
 		setWorking(true);
 		try {
 			const all: Segment[] = [];
+			const missingPapers: string[] = [];
 			for (const p of papers) {
 				const parts = await material(vault, p, library, pdf, includeOcr);
 				if (token.current !== id) return;
-				if (!parts.length) {
-					report(`${p.title} · ${t("missing")}`);
-					return;
-				}
+				if (!parts.length) missingPapers.push(p.id);
 				all.push(...parts);
 			}
+			setUnavailable(missingPapers);
+			if (!all.length) return;
 			const missing = missingNamedTerms(all, question);
 			if (missing.length) {
 				report(t("missingTerms", { terms: missing.join(", ") }));
@@ -275,7 +289,7 @@ export function EvidencePanel({
 			<section className="oa-card">
 				<p>{t(excerpt ? "selectionHint" : "localHint")}</p>
 				<fieldset disabled={working} className="grid gap-3">
-					{!offline && !excerpt && (
+					{!offline && !excerpt && !questionOnly && (
 						<div className="oa-line">
 							{modes.map((m) => (
 								<Button
@@ -296,8 +310,8 @@ export function EvidencePanel({
 						rows={2}
 						maxLength={1000}
 						value={question}
-						aria-label={t("question")}
-						placeholder={t("ask")}
+						aria-label={t(offline ? "evidence" : "question")}
+						placeholder={t(offline ? "reader.searchHint" : "ask")}
 						onChange={(e) => {
 							clear();
 							setQuestion(e.target.value);
@@ -391,6 +405,14 @@ export function EvidencePanel({
 						</div>
 					)}
 				</fieldset>
+				{notice && (
+					<div className="oa-line oa-status" role="status">
+						<span className="flex-1">{feedback(notice, t)}</span>
+						<Button size="sm" variant="ghost" onClick={() => report("")}>
+							{t("dismiss")}
+						</Button>
+					</div>
+				)}
 				{working && (
 					<div role="status" className="oa-line">
 						{t("loading")}
@@ -398,8 +420,8 @@ export function EvidencePanel({
 							size="sm"
 							variant="outline"
 							onClick={() => {
-								if (preview) report(t("stopHint"));
 								clear();
+								if (preview) report(t("stopHint"));
 							}}
 						>
 							{t("discardResult")}
@@ -407,6 +429,18 @@ export function EvidencePanel({
 					</div>
 				)}
 			</section>
+			{unavailable.length > 0 && (
+				<div className="oa-status" role="status">
+					{papers
+						.filter((p) => unavailable.includes(p.id))
+						.map((p) => (
+							<strong className="block" key={p.id}>
+								{p.title}
+							</strong>
+						))}
+					{t("missing")}
+				</div>
+			)}
 			{related && !visible.length && (
 				<p className="oa-status">{t("emptySearch")}</p>
 			)}

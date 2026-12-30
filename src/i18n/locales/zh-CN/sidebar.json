@@ -11,7 +11,7 @@
 		"originalPaperMissing": "未找到原论文，请刷新论文库后重试。",
 		"referenceChanged": "无法确认这条引用，请刷新论文库后重试。",
 		"referenceRemoved": "已从「{{collection}}」移除引用，原论文已保留。",
-		"addToChat": "加入对话",
+		"addToChat": "添加到 Agent",
 		"newFolder": "新建文件夹",
 		"invalidName": "名称无效，请勿使用路径分隔符。",
 		"needsVault": "请先打开知识库再创建文件。",

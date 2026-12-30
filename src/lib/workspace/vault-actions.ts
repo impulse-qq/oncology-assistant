@@ -111,7 +111,7 @@ import {
 } from "@/lib/workspace/actions";
 import { syncMovedPaths } from "@/lib/workspace/actions/wiki-rename";
 import { dockHandle } from "@/lib/workspace/dock-registry";
-import { openWritingSourceAt } from "@/lib/workspace/navigation";
+import { openWritingSourceAt, selectLibrary } from "@/lib/workspace/navigation";
 import { prepareLeave } from "@/lib/workspace/prepare-leave";
 import {
 	clearClosedTabs,
@@ -1256,10 +1256,9 @@ export function createNewVault(): Promise<void> {
 		const result = await createVault(path, i18n.language);
 		const root = result.path || path;
 		if (!(await switchVault(root, ticket))) return;
-		const sep = root.includes("\\") ? "\\" : "/";
-		const openRel = result.openPath || "AGENTS.md";
-		const openAbs = `${root.replace(/[\\/]+$/, "")}${sep}${openRel.replace(/\//g, sep)}`;
-		openPath(openAbs);
+		// The starter notes are available in the tree. Start in the reader so
+		// the first import and the first selection happen in the same tab.
+		selectLibrary();
 	});
 }
 

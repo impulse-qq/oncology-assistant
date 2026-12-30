@@ -16,6 +16,7 @@ import {
 } from "@/app/bootstrap/refresh-wave";
 import { AgentHistorySidebar } from "@/components/agent/zen/agent-history-sidebar";
 import { AgentWorkspace } from "@/components/agent/zen/agent-workspace";
+import { ReadingPanels } from "@/components/library/oncology/panels";
 import { OncologyWorkspace } from "@/components/library/oncology/workspace";
 import { OnboardingRoot } from "@/components/onboarding/onboarding-root";
 import { AppDialogs } from "@/components/shell/app-dialogs";
@@ -280,11 +281,8 @@ export default function App() {
 	const agentWindowOpen = useUiStore((s) => s.agentWindowOpen);
 	const initialSidebarSize = useRef(sidebarCollapsed ? 0 : initialLeftPx);
 	const initialRightSidebarSize = useRef(rightSidebarOpen ? initialRightPx : 0);
-	const [launcher, setLauncher] = useState<HTMLDivElement | null>(null);
-	const oncologyOpen = useUiStore((s) => s.oncologyOpen);
 	const localVault =
 		vaultPath && !isRemoteVaultHandle(vaultPath) ? vaultPath : null;
-	const showHome = Boolean(localVault && oncologyOpen);
 	const [agentWindowMounted, setAgentWindowMounted] = useState(false);
 
 	useEffect(() => {
@@ -475,10 +473,19 @@ export default function App() {
 					{!immersiveReading && <AppTitleBar />}
 
 					<ErrorBoundary label="workspace">
-						<div className="relative min-h-0 flex-1">
+						<ReadingPanels
+							className="relative min-h-0 flex-1"
+							render={(slots) =>
+								localVault && (
+									<OncologyWorkspace
+										key={localVault}
+										vault={localVault}
+										slots={slots}
+									/>
+								)
+							}
+						>
 							<ResizableGroup
-								inert={showHome}
-								style={{ visibility: showHome ? "hidden" : "visible" }}
 								elementRef={groupElementRef}
 								orientation="horizontal"
 								className="h-full min-h-0 flex-1 overflow-hidden motion-safe:data-[animating-rail]:[&>[data-panel]]:transition-[flex-grow] motion-safe:data-[animating-rail]:[&>[data-panel]]:duration-(--motion-duration-normal) motion-safe:data-[animating-rail]:[&>[data-panel]]:ease-(--motion-ease-out)"
@@ -525,7 +532,7 @@ export default function App() {
 														agentWindowOpen ? "hidden" : "flex flex-col",
 													)}
 												>
-													<VaultSidebar launcherRef={setLauncher} />
+													<VaultSidebar />
 												</div>
 												{agentWindowMounted ? (
 													<div
@@ -635,14 +642,7 @@ export default function App() {
 									<RightSidebar />
 								</ResizablePanel>
 							</ResizableGroup>
-							{localVault && (
-								<OncologyWorkspace
-									key={localVault}
-									vault={localVault}
-									launcher={launcher}
-								/>
-							)}
-						</div>
+						</ReadingPanels>
 					</ErrorBoundary>
 
 					<AppDialogs />

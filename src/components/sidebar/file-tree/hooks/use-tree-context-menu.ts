@@ -10,6 +10,7 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { usePaperReading } from "@/components/library/oncology/reading-actions";
 import { useTreeCreateActions } from "@/hooks/use-tree-create-actions";
 import {
 	isPaperDirectory,
@@ -196,6 +197,7 @@ export function useTreeContextMenu({
 	skillLabels?: ReadonlyMap<string, { name: string }>;
 }): TreeContextMenuState {
 	const { t } = useTranslation("sidebar");
+	const readPaper = usePaperReading();
 	const [menu, setMenu] = useState<TreeContextMenu | null>(null);
 	const menuRef = useRef<HTMLDivElement>(null);
 
@@ -328,7 +330,31 @@ export function useTreeContextMenu({
 		? t("fileTree.vaultRoot.agents")
 		: (skillLabel ??
 			(rootFace ? t(VAULT_ROOT_LABEL_KEY[rootFace]) : menuNode?.name));
+	const selectedPapers: PaperMetadata[] = [];
+	if (readPaper && isPaperMenu) {
+		for (const path of targets) {
+			const node = byPath.get(path);
+			const paper = paperDirectoryMeta(
+				node?.kind === "directory" &&
+					isPaperDirectory(node.path, node.children),
+				vaultPath,
+				path,
+				paperMetaByRelPath,
+			);
+			if (!paper) break;
+			selectedPapers.push(paper);
+		}
+	}
 	const menuProps: TreeContextMenuPortalProps = {
+		onReadingAction:
+			readPaper &&
+			targets.length > 0 &&
+			selectedPapers.length === targets.length
+				? (action) => {
+						close();
+						readPaper(action, selectedPapers);
+					}
+				: undefined,
 		menu,
 		menuRef,
 		vaultPath,

@@ -169,6 +169,7 @@ export function canMoveSidebarPanelToMain(viewId: string): boolean {
 	if (!target) return false;
 	if (
 		target.kind === "launcher" ||
+		target.kind === "reading" ||
 		target.kind === "browser" ||
 		target.kind === "files" ||
 		target.kind === "graph" ||
@@ -283,6 +284,7 @@ export async function moveSidebarPanelToMain(args: {
 		}
 		if (
 			target.kind === "launcher" ||
+			target.kind === "reading" ||
 			target.kind === "browser" ||
 			target.kind === "files" ||
 			target.kind === "graph" ||

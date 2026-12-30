@@ -31,7 +31,7 @@ type PdfCardStackProps = {
 		state: SelectionMenuState | null;
 		onHighlight: (color: HighlightColor, shape: PdfTextMarkupKind) => void;
 		onAsk?: () => void;
-		onExcerpt?: () => void;
+		onExcerpt?: (action: "excerpt" | "evidence") => void;
 		onAddToChat: () => void;
 		onTranslate: () => void;
 		onCopy?: () => Promise<boolean>;

@@ -169,6 +169,7 @@ import { subscribeLiveJobs } from "@/lib/jobs/job-store";
 import { isPdfViewerSource } from "@/lib/paper";
 import { arxivUrls } from "@/lib/paper/arxiv";
 import { lookupSubmit } from "@/lib/paper/import-actions";
+import { requestReading } from "@/lib/paper/library-store";
 import type { PdfAskNormalizedRect } from "@/lib/pdf/ask/types";
 import { embedPdfDocumentId } from "@/lib/pdf/document-id";
 import { resolvePdfDragEndpoint } from "@/lib/pdf/drag-endpoint";
@@ -209,7 +210,6 @@ import { markOnce } from "@/lib/platform/perf";
 import { isWorkspaceWindowLabel } from "@/lib/platform/window-label";
 import { loadSettings } from "@/lib/settings";
 import { domSelectionSeed } from "@/lib/shell/find-seed";
-import { inspectOncologySelection } from "@/lib/shell/ui-store";
 import { isRemoteVaultHandle } from "@/lib/vault/remote/remote-vault";
 import { wikiTargetForPaper } from "@/lib/wiki/annotation-link";
 
@@ -2416,19 +2416,25 @@ function PdfViewerInner({
 											pdfKey === MAIN_PDF_KEY &&
 											vaultPath &&
 											paperRelPath &&
+											paperMeta?.id &&
 											!isRemotePaper &&
 											!isRemoteVaultHandle(vaultPath) &&
 											isWorkspaceWindowLabel()
-												? () => {
-														inspectOncologySelection({
+												? (action) => {
+														requestReading({
+															kind: "excerpt",
+															action,
 															vault: vaultPath,
-															path: paperRelPath,
-															page: selectionMenu.anchor.page,
-															ocr: usesOcrPage(
-																engine,
-																selectionMenu.anchor.page - 1,
-															),
-															text: selectionMenu.anchor.quote ?? "",
+															selection: {
+																libraryId: paperMeta.id,
+																path: paperRelPath,
+																page: selectionMenu.anchor.page,
+																ocr: usesOcrPage(
+																	engine,
+																	selectionMenu.anchor.page - 1,
+																),
+																text: selectionMenu.anchor.quote ?? "",
+															},
 														});
 														closeSelectionMenu();
 													}

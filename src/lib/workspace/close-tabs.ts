@@ -16,6 +16,7 @@ import {
 	needsSave,
 	prepareLeave,
 } from "@/lib/workspace/prepare-leave";
+import { isReadingToolPath } from "@/lib/workspace/reading-paths";
 import {
 	getActiveTabId,
 	getTabs,
@@ -174,6 +175,7 @@ function rememberClosedTabs(idsToClose: readonly string[]): void {
 					!isLibraryVirtualPath(tab.path) &&
 					!isTrashVirtualPath(tab.path) &&
 					!isZenVirtualPath(tab.path) &&
+					!isReadingToolPath(tab.path) &&
 					!isAgentDockPath(tab.path),
 			)
 			.map((tab) => ({

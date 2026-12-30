@@ -1,6 +1,7 @@
 import { Folder, FolderOpen, ScrollText } from "lucide-react";
 import { Fragment, useMemo, useState } from "react";
 import { contextPathIcon } from "@/components/agent/path-icon";
+import { PaperReadingMenu } from "@/components/library/oncology/reading-actions";
 import { PaperTitle } from "@/components/paper/paper-title";
 import {
 	Breadcrumb,
@@ -208,6 +209,9 @@ export function PaperPathBar({ tab, vaultPath }: PaperPathBarProps) {
 					</BreadcrumbItem>
 				</BreadcrumbList>
 			</Breadcrumb>
+			{showOpenWith && tab.paperMeta && (
+				<PaperReadingMenu paper={tab.paperMeta} />
+			)}
 			{showOpenWith ? (
 				<OpenWithMenu
 					path={tab.path}

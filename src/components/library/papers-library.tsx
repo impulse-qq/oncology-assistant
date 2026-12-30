@@ -82,6 +82,7 @@ import {
 	type LibraryViewMode,
 	LibraryViewToolbar,
 } from "@/components/library/library-view-toolbar";
+import { usePaperReading } from "@/components/library/oncology/reading-actions";
 import { PaperExportDialog } from "@/components/library/paper-export-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
@@ -130,6 +131,7 @@ import {
 	libraryStore,
 	setLibraryPaperIsRead,
 } from "@/lib/paper/library-store";
+import { libraryRef, READING_LIMIT } from "@/lib/paper/oncology/reader";
 import { heatmapCacheKey } from "@/lib/paper/reading-heatmap";
 import {
 	type ReadingState,
@@ -428,6 +430,7 @@ export function PapersLibrary({
 		onOpenPaper,
 	});
 
+	const openReading = usePaperReading();
 	const canEditMeta =
 		Boolean(vaultPath) && !isRemoteVaultHandle(vaultPath ?? "");
 
@@ -876,20 +879,45 @@ export function PapersLibrary({
 	}, [collectSelectedPapers, folders, scopedPapers]);
 
 	/** Total deduplicated papers represented by the active selection (incl. folder descendants). */
-	const selectedPaperCount = useMemo(() => {
-		if (selectedKeys.size === 0) return 0;
-		const directPapers = rows
-			.filter((row) => selectedKeys.has(paperSelectionKey(row.paper)))
-			.map((row) => row.paper);
-		const selectedFolderPaths = folders
-			.filter((folder) => selectedKeys.has(folderSelectionKey(folder.path)))
-			.map((folder) => folder.path);
-		if (selectedFolderPaths.length === 0) return directPapers.length;
-		return mergeSelectedPapers(
-			directPapers,
-			papersUnderLibraryFolders(scopedPapers, selectedFolderPaths),
-		).length;
-	}, [folders, rows, scopedPapers, selectedKeys]);
+	const { selectedPaperCount, onlyPapers, selectionForReading } =
+		useMemo(() => {
+			if (selectedKeys.size === 0)
+				return { selectedPaperCount: 0, onlyPapers: false };
+			const directPapers = rows
+				.filter((row) => selectedKeys.has(paperSelectionKey(row.paper)))
+				.map((row) => row.paper);
+			const selectedFolderPaths = folders
+				.filter((folder) => selectedKeys.has(folderSelectionKey(folder.path)))
+				.map((folder) => folder.path);
+			if (selectedFolderPaths.length === 0) {
+				const onlyPapers = directPapers.length === selectedKeys.size;
+				return {
+					selectedPaperCount: directPapers.length,
+					onlyPapers,
+					selectionForReading:
+						onlyPapers && directPapers.length <= READING_LIMIT
+							? directPapers.map(libraryRef)
+							: null,
+				};
+			}
+			return {
+				onlyPapers: false,
+				selectedPaperCount: mergeSelectedPapers(
+					directPapers,
+					papersUnderLibraryFolders(scopedPapers, selectedFolderPaths),
+				).length,
+			};
+		}, [folders, rows, scopedPapers, selectedKeys]);
+
+	useEffect(() => {
+		if (!active || !openReading || !selectionForReading || marqueeDragging)
+			return;
+		libraryStore.setState({ readingSelection: selectionForReading });
+		return () => {
+			if (libraryStore.getState().readingSelection === selectionForReading)
+				libraryStore.setState({ readingSelection: null });
+		};
+	}, [active, openReading, selectionForReading, marqueeDragging]);
 
 	const updateSelectedFinished = useCallback(
 		(finished: boolean) => {
@@ -1706,6 +1734,11 @@ export function PapersLibrary({
 					<LibrarySelectionBar
 						count={selectedPaperCount}
 						itemCount={selectedCount}
+						onReadingAction={
+							openReading && onlyPapers
+								? (action) => openReading(action, collectSelectedPapers())
+								: undefined
+						}
 						onAddToChat={() => {
 							const paths = collectSelectedPaths();
 							if (!paths.length) return;
@@ -1932,6 +1965,7 @@ export function PapersLibrary({
 							: undefined
 					}
 					onAddToChat={addPapersToChat}
+					onReadingAction={openReading}
 					onCopyPapers={openCopyDialog}
 					onMovePapers={canMovePapers ? openMoveDialog : undefined}
 					onDeletePapers={deletePapers}

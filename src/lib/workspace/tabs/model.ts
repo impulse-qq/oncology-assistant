@@ -10,6 +10,11 @@ import {
 } from "@/lib/paper/api";
 import { isPlazaVirtualPath, plazaTitleForPath } from "@/lib/plaza";
 import { basenameOf, joinVaultPath, normalizePathKey } from "@/lib/vault/path";
+import {
+	COMPARISON_PATH,
+	isReadingToolPath,
+	RESEARCH_PATH,
+} from "@/lib/workspace/reading-paths";
 import type {
 	DocTab,
 	TabPaneKind,
@@ -35,6 +40,7 @@ export function tabIdForPath(path: string): string {
 	if (isLibraryVirtualPath(path)) return LIBRARY_VIRTUAL_PATH;
 	if (isTrashVirtualPath(path)) return TRASH_VIRTUAL_PATH;
 	if (isZenVirtualPath(path)) return ZEN_VIRTUAL_PATH;
+	if (isReadingToolPath(path)) return path;
 	if (isPlazaVirtualPath(path)) return path;
 	return normalizePathKey(path);
 }
@@ -44,6 +50,7 @@ function isStableVirtualPath(path: string): boolean {
 		isLibraryVirtualPath(path) ||
 		isTrashVirtualPath(path) ||
 		isZenVirtualPath(path) ||
+		isReadingToolPath(path) ||
 		isPlazaVirtualPath(path)
 	);
 }
@@ -127,9 +134,7 @@ export function splitPaneIdForPath(
 
 /** Rewrite one absolute or Vault-relative path under the exact moved root. */
 export function remapPathUnder(path: string, from: string, to: string): string {
-	if (isLibraryVirtualPath(path) || isTrashVirtualPath(path)) return path;
-	if (isZenVirtualPath(path)) return path;
-	if (isPlazaVirtualPath(path)) return path;
+	if (isStableVirtualPath(path)) return path;
 	const current = normalizePath(path);
 	const oldRoot = normalizePath(from);
 	const newRoot = normalizePath(to);
@@ -204,6 +209,7 @@ export function createPlaceholderTab(
 	const resolvedId =
 		id ?? (isStableVirtualPath(path) ? tabIdForPath(path) : createViewId());
 	const legacyPane = legacyPaneKindFromId(resolvedId);
+	const reading = readingTool(path);
 	return {
 		id: resolvedId,
 		...(legacyPane ? { pane: legacyPane } : {}),
@@ -257,8 +263,22 @@ export function createPlaceholderTab(
 		htmlKey: 0,
 		// An Agent panel has no file resources to hydrate; the session ref comes
 		// from the persisted params / the rail target that created it.
-		loaded: isAgent,
+		loaded: isAgent || !!reading,
+		...reading,
 	};
+}
+
+export function readingTool(path: string) {
+	if (path === COMPARISON_PATH)
+		return {
+			kind: "comparison",
+			title: i18n.t("oncology:comparison"),
+		} as const;
+	if (path === RESEARCH_PATH)
+		return {
+			kind: "research",
+			title: i18n.t("oncology:reader.research"),
+		} as const;
 }
 
 /** Agent panel moved from the rail into the main workspace. */

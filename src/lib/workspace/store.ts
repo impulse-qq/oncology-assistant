@@ -13,6 +13,7 @@ import { isTauri } from "@/lib/platform/tauri";
 import { currentWindowLabel } from "@/lib/platform/window-label";
 import { isFreshWindow } from "@/lib/vault/session";
 import { getVaultPath } from "@/lib/vault/store";
+import { isReadingToolPath } from "@/lib/workspace/reading-paths";
 import {
 	createPlaceholderTab,
 	type DocTab,
@@ -67,8 +68,10 @@ function withPersistedPane(tab: DocTab, pane: DocTab["pane"]): DocTab {
 }
 
 function tabsFromPersisted(persisted: PersistedTabs): DocTab[] {
+	// Research selections live for one vault session. Restore the reader,
+	// never an empty comparison or a stale list of sources.
 	return persisted.tabs
-		.filter((pt) => !isZenVirtualPath(pt.path))
+		.filter((pt) => !isZenVirtualPath(pt.path) && !isReadingToolPath(pt.path))
 		.map((pt) => {
 			const tab = createPlaceholderTab(pt.path, pt.mode, pt.id);
 			if (isAgentDockPath(pt.path)) {

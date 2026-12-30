@@ -56,7 +56,7 @@ import {
 import { isRemoteVaultHandle } from "@/lib/vault/remote/remote-vault";
 import { readSeedCached } from "@/lib/vault/seed-cache";
 import { currentVaultSession } from "@/lib/vault/store";
-import { tabTitleForPath } from "@/lib/workspace/tabs/model";
+import { readingTool, tabTitleForPath } from "@/lib/workspace/tabs/model";
 import { paperNotePaneTitle } from "@/lib/workspace/tabs/notes-split";
 import {
 	type DocTab,
@@ -204,10 +204,11 @@ export async function loadTabResources(
 	paperFolders: string[],
 ): Promise<TabResources> {
 	const session = currentVaultSession();
-	if (isTrashVirtualPath(path)) {
+	const tool = readingTool(path);
+	if (isTrashVirtualPath(path) || tool) {
 		return {
-			kind: "trash",
-			title: "Recycle Bin",
+			kind: tool?.kind ?? "trash",
+			title: tool?.title ?? "Recycle Bin",
 			mode: "markdown",
 			paperMeta: null,
 			pdfUrl: null,

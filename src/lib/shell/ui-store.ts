@@ -22,16 +22,6 @@ export type FeatureViewType = "agent" | "annotations";
 /** Layout presets plus the free-form arrangement after any manual change. */
 export type LayoutMode = LayoutPresetMode | "custom";
 
-export type OncologySelection = {
-	vault: string;
-	path: string;
-	page: number;
-	ocr?: boolean;
-	text: string;
-};
-
-export type OncologyQuery = { input: string; action?: "overview" | "model" };
-
 type UiStore = {
 	sidebarCollapsed: boolean;
 	/** Last layout preset selected from the title-bar menu. */
@@ -61,9 +51,6 @@ type UiStore = {
 	featurePoppedOut: Partial<Record<FeatureViewType, boolean>>;
 	/** Increment to open magic-wand popover (⇧⌘I). */
 	lookupOpenSignal: number;
-	oncologyOpen: boolean;
-	oncologySelection: OncologySelection | null;
-	oncologyDialogue: { vault: string; query?: OncologyQuery } | null;
 	/** Zotero one-click migration dialog. */
 	zoteroOpen: boolean;
 	/**
@@ -117,9 +104,6 @@ export const uiStore = createStore<UiStore>(() => ({
 	agentPanelMounted: false,
 	featurePoppedOut: {},
 	lookupOpenSignal: 0,
-	oncologyOpen: true,
-	oncologySelection: null,
-	oncologyDialogue: null,
 	zoteroOpen: false,
 	zoteroParentDir: null,
 	alphaxivOpen: false,
@@ -217,32 +201,6 @@ export function setAgentWindowOpen(open: boolean): void {
 
 export function setAgentPanelMounted(mounted: boolean): void {
 	uiStore.setState({ agentPanelMounted: mounted });
-}
-
-export function setOncologyOpen(open: boolean) {
-	uiStore.setState({
-		oncologyOpen: open,
-		oncologySelection: null,
-		oncologyDialogue: null,
-	});
-}
-
-/** One-shot local query. Never transfer external session context or attachments. */
-export function openOncologyDialogue(vault: string, query?: OncologyQuery) {
-	uiStore.setState({
-		oncologyOpen: true,
-		oncologySelection: null,
-		oncologyDialogue: { vault, query },
-	});
-}
-
-/** In-memory handoff from the local reader. Never persist or send on selection. */
-export function inspectOncologySelection(selection: OncologySelection) {
-	uiStore.setState({
-		oncologyOpen: true,
-		oncologySelection: selection,
-		oncologyDialogue: null,
-	});
 }
 
 export function bumpLookupOpenSignal(): void {
@@ -359,9 +317,6 @@ export function clearUiVaultState(opts?: { keepAgentWindow?: boolean }): void {
 	if (!opts?.keepAgentWindow) setAgentWindowOpen(false);
 	uiStore.setState({
 		hoveredPaperPath: null,
-		oncologyOpen: true,
-		oncologySelection: null,
-		oncologyDialogue: null,
 		zoteroOpen: false,
 		zoteroParentDir: null,
 		alphaxivOpen: false,

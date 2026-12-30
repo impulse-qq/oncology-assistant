@@ -1,6 +1,6 @@
 {
 	"title": "欢迎使用 Oncology Assistant",
-	"subtitle": "在本地知识库中阅读和批注 PDF。进入侧栏的“肿瘤学工作台”，追踪 PubMed、比较研究并复习笔记。AI 服务可稍后选配。",
+	"subtitle": "导入本地 PDF，直接在阅读器里检索证据、比较论文和复习笔记。AI 服务可稍后选配。",
 	"recommended": "推荐",
 	"steps": {
 		"welcome": "欢迎",
@@ -99,9 +99,9 @@
 		"restoreCloudDesc": "登录账号，将云端已有的知识库下载到本机。",
 		"zotero": "从 Zotero 导入",
 		"readyTitle": "知识库已准备好",
-		"readyDesc": "可以直接导入本地 PDF，或进入工作台，在“本地文献”添加演练 PDF。用 READ-204 试试检索和页码回查。",
+		"readyDesc": "导入 PDF 后，右键一篇论文即可精读，多选即可对比。也可以打开使用说明，添加演练 PDF 试试检索和原文定位。",
 		"importPaper": "导入 PDF",
-		"explore": "进入肿瘤学工作台"
+		"explore": "打开阅读指南"
 	},
 	"actions": {
 		"start": "开始设置",

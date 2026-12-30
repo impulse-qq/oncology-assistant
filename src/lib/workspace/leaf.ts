@@ -24,6 +24,7 @@ import {
 	openFeatureWindow,
 } from "@/lib/workspace/feature-window";
 import { hasUnsavedChanges, prepareLeave } from "@/lib/workspace/prepare-leave";
+import { isReadingToolPath } from "@/lib/workspace/reading-paths";
 import { currentWindowLabel, getTabs } from "@/lib/workspace/store";
 
 /** Move (or open) a feature view in its singleton native window. */
@@ -55,6 +56,7 @@ function prepareDocMove(viewId: string): PreparedDocMove | null {
 		tab.kind === "trash" ||
 		tab.kind === "zen" ||
 		tab.kind === "agent" ||
+		isReadingToolPath(tab.path) ||
 		isLibraryVirtualPath(tab.path) ||
 		isTrashVirtualPath(tab.path) ||
 		isZenVirtualPath(tab.path)

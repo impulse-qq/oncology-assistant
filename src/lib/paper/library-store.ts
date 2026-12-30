@@ -16,6 +16,7 @@ import type {
 	PaperSearchGroup,
 	SkillDiscovery,
 } from "@/lib/paper/lookup";
+import type { ReadingIntent, ReadingRef } from "@/lib/paper/oncology/reader";
 import type { CitingScanResult } from "@/lib/paper/refs";
 import type { PaperTagInput } from "@/lib/paper/tags";
 import type { PaperLibraryRow, PaperMetadata } from "@/lib/paper/types";
@@ -53,6 +54,11 @@ type LibraryStore = {
 	paperSearchDraft: PaperSearchDraftGroup[] | null;
 
 	graphRequest?: GraphRequest;
+	readingIntent: ReadingIntent | null;
+	/** Only IDs and paths. The reader explicitly adopts a selection before
+	 * using it. A comparison survives switching documents within the vault. */
+	readingSelection: ReadingRef[] | null;
+	readingComparison: ReadingRef[];
 	papers: PaperLibraryRow[];
 	loading: boolean;
 	/** Title search query for the papers library view. */
@@ -89,6 +95,9 @@ function indexByRelPath(papers: PaperMetadata[]): Map<string, PaperMetadata> {
 }
 
 export const libraryStore = createStore<LibraryStore>(() => ({
+	readingIntent: null,
+	readingSelection: null,
+	readingComparison: [],
 	papers: [],
 	loading: false,
 	query: "",
@@ -329,6 +338,9 @@ export function clearLibraryVaultState(): void {
 		libraryRefreshTimer = null;
 	}
 	libraryStore.setState({
+		readingIntent: null,
+		readingSelection: null,
+		readingComparison: [],
 		papers: [],
 		paperMetaByRelPath: new Map(),
 		editMetaDraft: null,
@@ -339,6 +351,16 @@ export function clearLibraryVaultState(): void {
 		rescanning: false,
 		ioBusy: null,
 	});
+}
+
+/** A local one-shot request, never part of layout or session persistence. */
+export function requestReading(intent: ReadingIntent) {
+	libraryStore.setState({ readingIntent: intent });
+}
+
+export function consumeReadingIntent(intent: ReadingIntent) {
+	if (libraryStore.getState().readingIntent === intent)
+		libraryStore.setState({ readingIntent: null });
 }
 
 export function setSkillImportDraft(draft: SkillDiscovery[] | null): void {
