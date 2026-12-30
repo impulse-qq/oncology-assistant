@@ -16,14 +16,16 @@ The smaller [Windows x64 standard installer (123.0 MiB)](https://github.com/impu
 
 [Latest release](https://github.com/impulse-qq/oncology-assistant/releases/latest) · [v0.2.5 checksums](https://github.com/impulse-qq/oncology-assistant/releases/download/v0.2.5/SHA256SUMS) · [简体中文](README.md)
 
-A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. Opening a local vault takes you to the **Oncology workspace**. You can track PubMed searches, annotate local PDFs, pin quotations, compare notes and abstracts, revisit evidence and export your work. Always verify the source. This preview is for research and study.
+A desktop fork of [Agentero](https://github.com/poco-ai/Agentero) for oncology literature study. **The current source** opens in the reader. Right-click one to four papers in the library to search **Evidence** or read closely. Select two to four and choose **Comparison** to see them side by side. Click a page number to inspect the quote in the **Reading assistant** and open the PDF. The selected papers stay pinned as you switch tabs. **Add to Agent** attaches them to a draft for you to check before sending.
 
-The desktop preview uses its own application identifier, preferences and local workspace database. For a first run, choose a new vault. Go to **Library → Add practice PDF**, queue and select the example, search for `READ-204` under **Evidence**, then save the matching sentence and open page 2 from the saved entry. Reading, local search, notes and reviews work offline. No terminal or separately installed Agent is required.
+For a first run, choose a new vault and open **Research → ··· → Local papers → Add practice PDF**. Right-click the example in the library, choose **Evidence**, search for `READ-204`, save the matching sentence and open page 2 from the saved entry. Reading, local search, notes and reviews work offline. The **v0.2.5 downloads above** still open a separate Oncology workspace. In that version, queue and select the example before searching.
+
+The [selection menu](.github/readme/oncology-reader-menu.png), [comparison table](.github/readme/oncology-reader-comparison.png) and [highlighted PDF source](.github/readme/oncology-reader-source.png) show the current Chinese interface with two fictional reading exercises.
 
 ## Try Library chat offline
 
 1. In **Reading queue**, open **Reading notes** on the practice paper. Save a note such as `Blue clip — check how many readers found the paragraph`. Library chat works even if you deselect the paper.
-2. In **Library chat**, search for `Blue clip` with **Find locally**. Click **Choose paper**, then enter `READ-204` and select **Continue locally**. Click **PDF p. 2** to check the passage about the five readers in each group. Return via **Oncology** in the sidebar and click **Use excerpt**.
+2. In **Library chat**, search for `Blue clip` with **Find locally**. Click **Choose paper**, then enter `READ-204` and select **Continue locally**. Click **PDF p. 2** to check the passage about the five readers in each group. Click **Use excerpt** in the right sidebar. In v0.2.5, reopen **Oncology** first.
 3. Click **Save for next time** at the bottom or **Save for later** near the top. Enter a question such as `How many readers in each group found the paragraph?` and a **Next step** such as `Pencil — check the time limit`. Click **Confirm save**.
 4. Start a **New chat**, search for `Pencil` and click **Resume** next to your saved question. Open **Review or ask AI**, scroll to **Selected text** and click **PDF p. 2**. Look for the one-minute limit above the highlighted passage.
 
