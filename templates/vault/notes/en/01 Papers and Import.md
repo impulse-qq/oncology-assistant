@@ -8,7 +8,7 @@
 4. Open **Saved evidence** in the reading queue. Mark it reviewed after checking the original. Save a note and schedule a review in a week. The digest covers papers first added in the last seven days.
 5. In **Discovery**, try `"breast cancer" AND "quality of life" AND fatigue`. Select a date range and search. Subscribe to check automatically when the vault is open. If a PubMed record does not match a file automatically, choose **Link a local PDF** and check the source before confirming.
 
-Reading, local search and reviews work offline. Model analysis is optional. Configure a compatible service in Settings, then check the destination and preview before sending. A matching quotation does not guarantee a correct interpretation. For research and study only.
+Reading, local search and reviews work offline. Model analysis is optional. Choose **Use Agent** or **Custom API** in **Settings → Reading assistant**. Check the destination and preview before sending. A matching quotation does not guarantee a correct interpretation. For research and study only.
 
 Before upgrading, export the workspace backup and close the app. Separately copy the entire vault, including hidden files. Keep both backups.
 

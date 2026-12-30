@@ -24,6 +24,8 @@ For a first run, choose a new vault and open **Research → ··· → Local pap
 
 The [selection menu](.github/readme/oncology-reader-menu.png), [comparison table](.github/readme/oncology-reader-comparison.png) and [highlighted PDF source](.github/readme/oncology-reader-source.png) show the current Chinese interface with two fictional reading exercises.
 
+In development builds, open **Settings → Reading assistant** from the gear menu to reuse your Agent or choose a **Custom API**. The app keeps your saved API destination on upgrade. Review the recipient and selected text before confirming. **Research → ··· → Back up workspace** handles backup and restore. The v0.2.6 installer still groups the model settings and backup tools together.
+
 ## Try Library chat offline
 
 1. In **Reading queue**, open **Reading notes** on the practice paper. Save a note such as `Blue clip — check how many readers found the paragraph`. Library chat works even if you deselect the paper.
