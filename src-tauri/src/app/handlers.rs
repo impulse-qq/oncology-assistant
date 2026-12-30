@@ -40,6 +40,8 @@ macro_rules! command_list {
             $($desktop_only)*
             crate::features::oncology::oncology_key,
             $($desktop_only)*
+            crate::features::oncology::oncology_session_key,
+            $($desktop_only)*
             crate::features::oncology::oncology_complete,
             $($desktop_only)*
             crate::features::oncology::oncology_extract,

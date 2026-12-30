@@ -7,15 +7,14 @@ import {
 	MessageCircleQuestion,
 	Pin,
 	Search,
-	Settings2,
 	Table2,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import type { ReadingModels } from "@/hooks/use-reading-models";
 import { matchesVault } from "@/lib/core/path";
-import type { Profile } from "@/lib/paper/oncology/api";
 import { type EvidenceEntry, normalize } from "@/lib/paper/oncology/evidence";
 import {
 	type Excerpt,
@@ -62,7 +61,7 @@ type Props = {
 	refs: ReadingRef[];
 	workspacePapers: Paper[];
 	library: PaperLibraryRow[];
-	profile: Profile;
+	models: ReadingModels;
 	busy: boolean;
 	status: ReactNode;
 	children: ReactNode;
@@ -74,7 +73,6 @@ type Props = {
 		entries: EvidenceEntry[],
 	) => Promise<boolean>;
 	compare: (refs: ReadingRef[]) => void;
-	settings: () => void;
 };
 
 export function AttachToAgent({
@@ -114,14 +112,13 @@ export function ReadingAssistant({
 	refs,
 	workspacePapers,
 	library,
-	profile,
+	models,
 	busy,
 	status,
 	show,
 	open,
 	append,
 	compare,
-	settings,
 	children,
 }: Props) {
 	const { t } = useTranslation("oncology");
@@ -154,13 +151,9 @@ export function ReadingAssistant({
 			papers.length !== candidate.length ||
 			candidate.some((p, i) => p.id !== papers[i].id));
 	const query = "query" in focus ? focus.query : undefined;
-	const contextKey = JSON.stringify([
-		focus.view,
-		scopeKey,
-		selected,
-		profile.base,
-		profile.model,
-	]);
+	// Local drafts and excerpts belong to the source, even while configuring
+	// the recipient in the separate Settings window.
+	const contextKey = JSON.stringify([focus.view, scopeKey, selected]);
 	const pinned =
 		selected &&
 		single?.evidence?.some(
@@ -342,7 +335,7 @@ export function ReadingAssistant({
 						offline={focus.view === "evidence"}
 						papers={papers}
 						library={library}
-						profile={profile}
+						models={models}
 						busy={busy}
 						open={open}
 						append={save}
@@ -395,15 +388,6 @@ export function ReadingAssistant({
 							{t(focus.view === "dialogue" ? "dialogue" : "reader.assistant")}
 						</span>
 					)}
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						title={t("settings")}
-						aria-label={t("settings")}
-						onClick={settings}
-					>
-						<Settings2 />
-					</Button>
 				</div>
 				{offerSwitch && (
 					<button

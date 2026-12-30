@@ -2,7 +2,46 @@
 use crate::error::AppError;
 use reqwest::Url;
 use serde_json::{json, Value};
+use std::sync::Mutex;
 use std::time::Duration;
+
+/// One process-local credential, shared with the separate Settings window
+/// without serializing its contents into preferences or window events.
+#[derive(Default)]
+pub struct SessionKey(Mutex<Option<(Url, String)>>);
+
+impl SessionKey {
+    pub fn update(&self, base: &str, secret: Option<String>) -> Result<bool, AppError> {
+        let url = endpoint(base)?;
+        let mut slot = self
+            .0
+            .lock()
+            .map_err(|_| AppError::message("Model key unavailable"))?;
+        if let Some(secret) = secret {
+            let secret = secret.trim();
+            if !secret.is_empty() {
+                *slot = Some((url, secret.to_owned()));
+                return Ok(true);
+            }
+            if slot.as_ref().is_some_and(|(saved, _)| saved == &url) {
+                *slot = None;
+            }
+        }
+        Ok(slot.as_ref().is_some_and(|(saved, _)| saved == &url))
+    }
+
+    pub fn for_endpoint(&self, url: &Url) -> Result<String, AppError> {
+        let slot = self
+            .0
+            .lock()
+            .map_err(|_| AppError::message("Model key unavailable"))?;
+        Ok(slot
+            .as_ref()
+            .filter(|(saved, _)| saved == url)
+            .map(|(_, key)| key.clone())
+            .unwrap_or_default())
+    }
+}
 
 pub(super) fn service_base(base: &str) -> Result<Url, AppError> {
     let invalid = || AppError::message("Use an HTTPS API base URL or a loopback HTTP address");

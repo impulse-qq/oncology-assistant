@@ -1,3 +1,4 @@
+import type { ReadingModelSettings } from "@/generated/bindings";
 import type { EasyScholarRankId } from "@/lib/settings/easy-scholar-ranks";
 import type { HighlightPaletteId } from "@/lib/settings/highlight-palette";
 import type {
@@ -460,6 +461,8 @@ export type AppSettings = {
 	 * Empty = follow app default agent / that agent's model pref.
 	 */
 	paperReader: PaperReaderSettings;
+	/** Null follows Agent unless a pre-migration API profile is present. */
+	readingModel: ReadingModelSettings | null;
 	/**
 	 * OpenAI-compatible embedding endpoint (BYOK) for arxiv daily recommendation
 	 * and other semantic features. All fields empty = feature disabled.

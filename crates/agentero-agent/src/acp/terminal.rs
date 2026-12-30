@@ -31,6 +31,7 @@ const OUTPUT_DRAIN_TIMEOUT: Duration = Duration::from_millis(250);
 pub struct AcpTerminalManager {
     terminals: HashMap<String, Arc<AcpTerminal>>,
     default_cwd: Option<PathBuf>,
+    disabled: bool,
     turn: Option<TurnEnv>,
 }
 
@@ -103,15 +104,22 @@ impl AcpTerminalManager {
         Self {
             terminals: HashMap::new(),
             default_cwd: None,
+            disabled: false,
             turn: None,
         }
     }
 
     pub(crate) fn with_cwd(cwd: PathBuf) -> Self {
         Self {
-            terminals: HashMap::new(),
             default_cwd: Some(cwd),
-            turn: None,
+            ..Self::new()
+        }
+    }
+
+    pub(crate) fn disabled() -> Self {
+        Self {
+            disabled: true,
+            ..Self::new()
         }
     }
 
@@ -124,6 +132,9 @@ impl AcpTerminalManager {
         &mut self,
         request: CreateTerminalRequest,
     ) -> Result<CreateTerminalResponse, String> {
+        if self.disabled {
+            return Err("Terminals are disabled for this session".into());
+        }
         log::debug!(
             target: "agentero::agent::terminal",
             "create: command={} args={:?} cwd={:?} env_count={}",

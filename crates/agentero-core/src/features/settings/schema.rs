@@ -121,6 +121,17 @@ pub struct AlphaXivSettings {
     pub real_name: String,
 }
 
+/// The API endpoint may also be used independently by the research desk.
+/// Credentials stay in the native keyring or in process memory.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ReadingModelSettings {
+    pub use_agent: bool,
+    pub base: String,
+    pub model: String,
+    pub stored: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
@@ -304,6 +315,9 @@ pub struct AppSettings {
     /// agent and its last picked model.
     #[serde(default)]
     pub paper_reader: PaperReaderSettings,
+    /// Missing until the first edit or migration of the legacy reading service.
+    #[serde(default)]
+    pub reading_model: Option<ReadingModelSettings>,
     /// Decision-layer provider (System One: jEV / Cloudflare Clef / compatible).
     /// The legacy `jev` key is still read for backward compatibility.
     #[serde(default, alias = "jev")]
@@ -724,6 +738,7 @@ impl Default for AppSettings {
             agent_personal_prompt: String::new(),
             pdf_ask: PdfAskSettings::default(),
             paper_reader: PaperReaderSettings::default(),
+            reading_model: None,
             decision: DecisionSettings::default(),
             embedding: EmbeddingSettings::default(),
             translate: TranslateSettings::default(),

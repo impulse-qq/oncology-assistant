@@ -351,6 +351,8 @@ function workflowLabel(t: TFunction<"settings">, workflow: string): string {
 			return t("activity.workflow.related_work");
 		case "paper_reader":
 			return t("activity.workflow.paper_reader");
+		case "reading":
+			return t("nav.reading");
 		case "translate":
 			return t("activity.workflow.translate");
 		case "":

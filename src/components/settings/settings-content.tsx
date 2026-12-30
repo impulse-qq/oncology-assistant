@@ -1,4 +1,5 @@
 import {
+	BookOpen,
 	Bot,
 	ChartColumn,
 	CloudUpload,
@@ -69,6 +70,7 @@ const PANE_LOADERS = {
 	activity: () => import("@/components/settings/panes/activity-pane"),
 	appearance: () => import("@/components/settings/panes/appearance-pane"),
 	agent: () => import("@/components/settings/panes/agent-pane"),
+	reading: () => import("@/components/settings/panes/reading-pane"),
 	translate: () => import("@/components/settings/panes/translate-pane"),
 	layout: () => import("@/components/settings/panes/layout-pane"),
 	experimental: () => import("@/components/settings/panes/experimental-pane"),
@@ -117,6 +119,9 @@ const AppearancePane = memo(
 );
 const AgentPane = memo(
 	lazy(() => PANE_LOADERS.agent().then((m) => ({ default: m.AgentPane }))),
+);
+const ReadingPane = memo(
+	lazy(() => PANE_LOADERS.reading().then((m) => ({ default: m.ReadingPane }))),
 );
 const RemoteAgentPane = memo(
 	lazy(() =>
@@ -167,6 +172,7 @@ const NAV: {
 	{ id: "appearance", icon: Paintbrush },
 	{ id: "activity", icon: ChartColumn },
 	{ id: "agent", icon: Bot, dividerBefore: true },
+	{ id: "reading", icon: BookOpen },
 	{ id: "translate", icon: Languages },
 	{ id: "layout", icon: LayoutTemplate },
 	{ id: "remote-access", icon: Smartphone },
@@ -418,6 +424,8 @@ export function SettingsContent({
 				return;
 			}
 			flashed = row;
+			const details = row.closest("details");
+			if (details) details.open = true;
 			row.scrollIntoView({ block: "center", behavior: scrollBehavior() });
 			row.classList.add("settings-search-flash");
 			timer = setTimeout(() => {
@@ -738,6 +746,20 @@ export function SettingsContent({
 										patch={patch}
 									/>
 								)}
+							</Suspense>
+						</div>
+					)}
+					{visitedSections.includes("reading") && (
+						<div
+							data-settings-pane
+							data-active={activeSection === "reading" ? "true" : "false"}
+							hidden={activeSection !== "reading"}
+						>
+							<Suspense fallback={<PaneFallback />}>
+								<ReadingPane
+									active={activeSection === "reading"}
+									onOpenAgentSettings={() => selectSection("agent")}
+								/>
 							</Suspense>
 						</div>
 					)}

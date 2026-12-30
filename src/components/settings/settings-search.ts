@@ -137,6 +137,17 @@ const CATALOG = {
 			labels: ["agent.defaultAgent.label"],
 		},
 		{
+			group: "agent.paperReader.section",
+			labels: [
+				"agent.paperReader.agentId.label",
+				"agent.paperReader.modelId.label",
+			],
+		},
+		{
+			group: "agent.pdfAsk.section",
+			labels: ["agent.pdfAsk.agentId.label", "agent.pdfAsk.modelId.label"],
+		},
+		{
 			group: "agent.embedding.section",
 			labels: [
 				"agent.embedding.agentero",
@@ -149,6 +160,13 @@ const CATALOG = {
 		{
 			group: "agent.userAgent.section",
 			labels: ["agent.userAgent.label", "agent.userAgent.providerIdsLabel"],
+		},
+	],
+	reading: [
+		{ labels: ["reading.source", "reading.api"] },
+		{
+			group: "reading.api",
+			labels: ["reading.base", "reading.model", "reading.key"],
 		},
 	],
 	translate: [

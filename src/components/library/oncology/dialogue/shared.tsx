@@ -7,7 +7,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useImeGuard } from "@/hooks/use-ime-guard";
-import type { Profile } from "@/lib/paper/oncology/api";
+import type { ReadingTarget } from "@/lib/paper/oncology/api";
 import type { Dialogue } from "@/lib/paper/oncology/dialogue/controller";
 import type { LibraryIntent } from "@/lib/paper/oncology/dialogue/library";
 import type { PaperRef, Source } from "@/lib/paper/oncology/dialogue/notebook";
@@ -28,7 +28,7 @@ export type Props = {
 	vault: string;
 	workspace: Workspace;
 	library: PaperLibraryRow[];
-	profile: Profile;
+	profile: ReadingTarget | null;
 	service?: Service;
 	modelSources?: (sources: Source[]) => void;
 	modelTopic?: (topic: string) => void;

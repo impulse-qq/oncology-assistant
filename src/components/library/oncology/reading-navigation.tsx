@@ -5,13 +5,13 @@ import {
 	ChevronDown,
 	ChevronRight,
 	CircleHelp,
+	DatabaseBackup,
 	FileText,
 	Library,
 	MessagesSquare,
 	MoreHorizontal,
 	Network,
 	Radio,
-	Settings2,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ const shortcuts = {
 	research: Network,
 	digest: FileText,
 };
-const extra = { library: Library, settings: Settings2, guide: CircleHelp };
+const extra = { library: Library, backup: DatabaseBackup, guide: CircleHelp };
 const pages = { ...shortcuts, ...extra };
 type Counts = Partial<Record<ResearchPage, number>>;
 type Go = (page: ResearchPage | "dialogue") => void;
@@ -168,11 +168,11 @@ export function ResearchHeader({ page, go }: { page: ResearchPage; go: Go }) {
 				<Button
 					size="icon-sm"
 					variant="ghost"
-					title={t("settings")}
-					aria-label={t("settings")}
-					onClick={() => go("settings")}
+					title={t("backup")}
+					aria-label={t("backup")}
+					onClick={() => go("backup")}
 				>
-					<Settings2 />
+					<DatabaseBackup />
 				</Button>
 			</div>
 		</div>

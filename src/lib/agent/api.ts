@@ -12,6 +12,7 @@ import {
 import i18n from "@/i18n";
 import type { ChatVisualAnnotation, PromptImage } from "@/lib/agent/api-types";
 import type { AcpCommand } from "@/lib/agent/slash-commands";
+import { lifecycle } from "@/lib/lifecycle";
 import { callCommand } from "@/lib/platform/ipc";
 import { readJsonStorage, writeJsonStorage } from "@/lib/platform/storage";
 import { STORAGE_KEYS } from "@/lib/platform/storage-registry";
@@ -1273,15 +1274,18 @@ export function loadModelPref(agentId: string | null): string | null {
 
 export function saveModelPref(agentId: string, modelId: string): void {
 	const map = readJsonStorage<Record<string, string>>(MODEL_PREF_KEY, {});
+	if (map[agentId] === modelId) return;
 	map[agentId] = modelId;
-	writeJsonStorage(MODEL_PREF_KEY, map);
+	if (writeJsonStorage(MODEL_PREF_KEY, map))
+		lifecycle.emit("agent:model-preference", { agentId });
 }
 
 export function clearModelPref(agentId: string): void {
 	const map = readJsonStorage<Record<string, string>>(MODEL_PREF_KEY, {});
 	if (!(agentId in map)) return;
 	delete map[agentId];
-	writeJsonStorage(MODEL_PREF_KEY, map);
+	if (writeJsonStorage(MODEL_PREF_KEY, map))
+		lifecycle.emit("agent:model-preference", { agentId });
 }
 
 const COLLABORATION_PREF_KEY = STORAGE_KEYS.agentCollaborationPreference;

@@ -5,7 +5,7 @@ import type {
 	FileClue_Serialize as FileClue,
 } from "@/generated/bindings";
 import type { PaperLibraryRow } from "../../types";
-import type { Profile } from "../api";
+import type { ReadingTarget } from "../api";
 import {
 	connected,
 	verifyConnections,
@@ -84,14 +84,18 @@ type Environment = {
 	state: Workspace;
 	library: PaperLibraryRow[];
 	today: string;
-	profile: Profile;
+	profile: ReadingTarget | null;
 	zh: boolean;
 };
 export type Ports = {
 	read: Reader;
 	files: (scope: ClueScope, phrase: string) => Promise<ClueList>;
 	current: (rows: PaperLibraryRow[]) => boolean;
-	complete: (profile: Profile, input: string) => Promise<string>;
+	complete: (
+		profile: ReadingTarget,
+		input: string,
+		signal: AbortSignal,
+	) => Promise<string>;
 	commit: (change: (s: Workspace) => Workspace) => Promise<boolean>;
 	report: (error: unknown) => void;
 };
@@ -138,11 +142,14 @@ export class Dialogue {
 			prev?.state.notebook !== env.state.notebook ||
 			prev.today !== env.today;
 		const researched = prev?.state.research !== env.state.research;
-		const service = prev?.profile !== env.profile || prev.zh !== env.zh;
+		const languageChanged = prev?.zh !== env.zh;
 		if (changed) this.shelf = buildShelf(env.state, env.library);
 		const { thread, pending } = this.state;
 		if (pending === "writing") return;
-		if (changed || researched || service || returning) {
+		// Configuring a recipient in the Settings window does not edit the
+		// question or excerpts. In-flight sends belong to the old recipient.
+		if (pending === "model" && prev?.profile !== env.profile) this.cancel();
+		if (changed || researched || languageChanged || returning) {
 			this.cancel(false);
 			if (changed || researched)
 				this.set({ result: undefined, files: undefined });
@@ -154,7 +161,7 @@ export class Dialogue {
 							? { reading: undefined, related: undefined, clue: undefined }
 							: {}),
 						...(researched ? { related: undefined } : {}),
-						...(service ? { send: [] } : {}),
+						...(languageChanged ? { send: [] } : {}),
 					},
 					changed && !returning ? "updated" : undefined,
 				);
@@ -979,13 +986,7 @@ export class Dialogue {
 	send() {
 		const { thread } = this.state;
 		const request = thread?.preview;
-		if (
-			!thread ||
-			!request ||
-			request.missing.length ||
-			!this.env?.profile.base.trim() ||
-			!this.env.profile.model.trim()
-		)
+		if (!thread || !request || request.missing.length || !this.env?.profile)
 			return;
 		return this.run("checking", async (shelf, env, signal) => {
 			this.modify({ preview: undefined });
@@ -996,6 +997,7 @@ export class Dialogue {
 			const live = this.state.thread;
 			if (
 				!live ||
+				!env.profile ||
 				this.env?.profile !== env.profile ||
 				this.env?.zh !== request.zh
 			)
@@ -1011,7 +1013,7 @@ export class Dialogue {
 			// service returns late or with an error. Never resend by default.
 			this.modify({ send: [] });
 			this.set({ pending: "model" });
-			const raw = await this.ports.complete(env.profile, request.input);
+			const raw = await this.ports.complete(env.profile, request.input, signal);
 			if (!this.available(signal)) return;
 			let answer: ReturnType<typeof decodeReply>;
 			try {

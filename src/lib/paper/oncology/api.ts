@@ -5,6 +5,7 @@ import type { PaperLibraryRow } from "@/lib/paper/types";
 import { callCommand } from "@/lib/platform/ipc";
 import { type Segment, segment } from "./evidence";
 import { directoryLimit, localSnapshot } from "./knowledge/directory";
+import { completeWithAgent, type ReadingAgent } from "./reading-agent";
 import { trialNumbers } from "./trials";
 import {
 	collect,
@@ -95,10 +96,22 @@ export type Profile = {
 	key: string;
 	stored: boolean;
 };
+export type ReadingTarget = Profile | ReadingAgent;
+
 export function setKey(base: string, secret: string | null) {
 	return callCommand(() => commands.oncologyKey(base, secret));
 }
-export function complete(profile: Profile, input: string) {
+/** null checks for a temporary key, an empty string clears it. */
+export function sessionKey(base: string, secret: string | null) {
+	return callCommand(() => commands.oncologySessionKey(base, secret));
+}
+export function complete(
+	profile: ReadingTarget,
+	input: string,
+	signal?: AbortSignal,
+) {
+	signal?.throwIfAborted();
+	if ("agentId" in profile) return completeWithAgent(profile, input, signal);
 	return callCommand(() =>
 		commands.oncologyComplete(
 			profile.base,

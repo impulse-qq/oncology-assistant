@@ -581,6 +581,19 @@ pub(super) fn normalize(s: &mut AppSettings) {
     s.pdf_ask.model_id = s.pdf_ask.model_id.trim().to_string();
     s.paper_reader.agent_id = s.paper_reader.agent_id.trim().to_string();
     s.paper_reader.model_id = s.paper_reader.model_id.trim().to_string();
+    if let Some(reading) = &mut s.reading_model {
+        reading.base = reading.base.trim().to_owned();
+        reading.model = reading.model.trim().to_owned();
+        if reading.base.len() > 2048
+            || crate::features::oncology::model::endpoint(&reading.base).is_err()
+            || reading.model.is_empty()
+            || reading.model.len() > 200
+        {
+            reading.base.clear();
+            reading.model.clear();
+            reading.stored = false;
+        }
+    }
 
     // Keep trailing slashes on base_url (same reason as translate/layout configs):
     // normalize runs on every save and echoes back into the settings UI.

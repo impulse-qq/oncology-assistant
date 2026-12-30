@@ -35,6 +35,8 @@ export type LifecycleEventMap = {
 	"job:failed": JobFailedEvent_Deserialize;
 	/** Host-emitted after any agent registry mutation (probe/install/default). */
 	"agent:registry-changed": AgentRegistryChangedEvent;
+	/** Web Storage reports other windows only. Notify local model consumers too. */
+	"agent:model-preference": { agentId: string };
 };
 
 export type LifecycleEvent = keyof LifecycleEventMap;

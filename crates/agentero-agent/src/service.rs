@@ -181,6 +181,29 @@ pub async fn accept_run_once(
         op.finish_err(&err);
         return Err(err);
     }
+    // A reading preview authorizes one text-only turn, never a conversation
+    // resume, a vault attachment, or approval of an Agent's tool requests.
+    let reading = request.workflow.as_deref() == Some("reading");
+    if reading
+        && (request
+            .agent_id
+            .as_deref()
+            .is_none_or(|id| id.trim().is_empty())
+            || request.vault_path.is_some()
+            || request.context.is_some()
+            || request.target.is_some()
+            || request.session_id.is_some()
+            || request.resume_transcript.is_some()
+            || !request.skill_ids.is_empty()
+            || !request.images.is_empty()
+            || request.is_acp_command
+            || request.auto_approve
+            || request.permission_mode.as_deref() != Some("restricted"))
+    {
+        let err = AppError::message("Reading requires a new restricted text-only Agent session");
+        op.finish_err(&err);
+        return Err(err);
+    }
 
     let desc = match registry.resolve_default(request.agent_id.as_deref()) {
         Ok(d) => d,
@@ -267,7 +290,7 @@ pub async fn accept_run_once(
             run_controller: Some(run_controller),
             remote: remote_for_spawn,
             resume_session_id: request.session_id.clone(),
-            warm_pool: Some(warm_pool),
+            warm_pool: (!reading).then_some(warm_pool),
             context: request.context,
             resume_transcript: request.resume_transcript,
         })

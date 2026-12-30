@@ -48,6 +48,11 @@ import {
 	MAX_REMOTE_LAYOUT_CONCURRENCY,
 } from "@/lib/settings/pdf-layout";
 import { migrateBilingualViews } from "@/lib/settings/pdf-view-mode-storage";
+import {
+	clearLegacyReadingModel,
+	legacyReadingModel,
+	normalizeReadingModel,
+} from "@/lib/settings/reading-model";
 import { normalizeShortcutOverrides } from "@/lib/settings/shortcut-bindings";
 import { isKnownUiTheme } from "@/lib/settings/theme";
 import {
@@ -136,6 +141,7 @@ function cloneSettings(s: AppSettings): AppSettings {
 		easyScholarRanks: [...s.easyScholarRanks],
 		pdfAsk: { ...s.pdfAsk },
 		paperReader: { ...s.paperReader },
+		readingModel: s.readingModel && { ...s.readingModel },
 		embedding: { ...s.embedding },
 		translate: { ...s.translate },
 		layout: { ...s.layout, providerConfigs: { ...s.layout.providerConfigs } },
@@ -214,6 +220,18 @@ export async function ensureSettingsLoaded(): Promise<AppSettings> {
 							next,
 							normalizeSettings(fromSettingsWire(res.settings)),
 						);
+					}
+				}
+				const readingModel = !next.readingModel && legacyReadingModel();
+				if (readingModel) {
+					// Preserve the explicitly chosen recipient on upgrade, including
+					// when the host can't write settings yet. Never migrate a secret.
+					const migrated = { ...next, readingModel };
+					try {
+						next = await queueSave(migrated, next);
+						if (next.readingModel) clearLegacyReadingModel();
+					} catch {
+						next = migrated;
 					}
 				}
 				// Drop dual-source: file is authoritative after first load.
@@ -483,6 +501,7 @@ function normalizePartial(
 		...rest
 	} = parsed;
 	const merged = { ...DEFAULT_SETTINGS, ...rest };
+	merged.readingModel = normalizeReadingModel(merged.readingModel);
 	merged.shortcutOverrides = normalizeShortcutOverrides(
 		parsed.shortcutOverrides,
 	);

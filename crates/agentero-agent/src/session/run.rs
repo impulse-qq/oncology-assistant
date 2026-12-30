@@ -153,7 +153,7 @@ pub(crate) fn resolve_session_static_prompt(
     cli: Option<&Path>,
     is_acp_command: bool,
 ) -> (Option<String>, VaultInstructions) {
-    if is_acp_command || workflow == Some("translate") {
+    if is_acp_command || matches!(workflow, Some("translate" | "reading")) {
         return (None, VaultInstructions::Omit);
     }
     // Use the same file check for the session prompt and the fallback user
@@ -875,7 +875,11 @@ impl RunOnceContext {
             prompt_sent: Arc::new(AtomicBool::new(false)),
             stop_reason: Arc::new(Mutex::new(None)),
             tools: Arc::new(Mutex::new(ToolUpdateState::default())),
-            terminals: acp_terminals(Some(cwd)),
+            terminals: if params.workflow.as_deref() == Some("reading") {
+                Arc::new(tokio::sync::Mutex::new(AcpTerminalManager::disabled()))
+            } else {
+                acp_terminals(Some(cwd))
+            },
             context_fingerprint: None,
             prefetched_sources: Vec::new(),
             context_vault: None,
@@ -1293,6 +1297,20 @@ impl RunOnceContext {
         else {
             return Ok(self.cancel_completed(Some(session.acp_session_id.to_string())));
         };
+        // A normal chat can continue with the provider default. A reading
+        // preview names the recipient, so do not send excerpts on a mismatch.
+        if self.workflow == "reading" {
+            if let Some(expected) = preferences.model_id.as_deref().filter(|s| !s.is_empty()) {
+                let confirmed =
+                    models_from_config_options(&self.session_id, &self.agent_id, &config_options)
+                        .is_some_and(|models| models.current_id.trim() == expected.trim());
+                if !confirmed {
+                    return Err(PromptPhaseError::pre_prompt(acp_err(
+                        "Reading model could not be confirmed",
+                    )));
+                }
+            }
+        }
         emit_session_config_options(&self.app, &self.session_id, &self.agent_id, &config_options);
 
         if *cancellation.borrow() {
@@ -1447,10 +1465,17 @@ impl RunOnceContext {
         mcp_servers: Vec<agent_client_protocol::v1::schema::McpServer>,
         static_system_prompt: Option<&str>,
     ) -> Result<TurnPhase<ConnectedSession>, agent_client_protocol::Error> {
+        let request = if self.workflow == "reading" {
+            use agent_client_protocol::schema::ProtocolVersion;
+            use agent_client_protocol::v1::schema::InitializeRequest;
+            InitializeRequest::new(ProtocolVersion::V1)
+        } else {
+            client_initialize_request()
+        };
         let init = tokio::select! {
             result = timed_acp_initialize(
                 connection
-                    .send_request(client_initialize_request())
+                    .send_request(request)
                     .block_task(),
             ) => result?,
             () = wait_for_cancellation(&mut *cancellation) => {

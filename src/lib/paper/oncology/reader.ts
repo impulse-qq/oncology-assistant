@@ -24,7 +24,7 @@ export type ResearchPage =
 	| "library"
 	| "review"
 	| "digest"
-	| "settings"
+	| "backup"
 	| "guide";
 export type ReadingQuery = { input: string; action?: "overview" | "model" };
 export type Excerpt = {

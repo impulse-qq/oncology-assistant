@@ -207,6 +207,7 @@ pub fn register_services(
 
     builder = builder
         .manage(settings_store)
+        .manage(agentero_core::features::oncology::model::SessionKey::default())
         .manage(crate::features::system::layout::LayoutStore::load())
         .manage(AgentRegistry::load())
         .manage(AgentRunController::new())

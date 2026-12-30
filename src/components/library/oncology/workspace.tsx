@@ -6,13 +6,13 @@ import {
 	ChartNoAxesCombined,
 	ChevronRight,
 	CircleHelp,
+	DatabaseBackup,
 	FileText,
 	Library,
 	MessagesSquare,
 	Microscope,
 	Network,
 	Radio,
-	Settings2,
 	Table2,
 } from "lucide-react";
 import { useEffectEvent, useLayoutEffect, useState } from "react";
@@ -20,6 +20,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useLibraryStore } from "@/hooks/use-app-stores";
+import { useReadingModels } from "@/hooks/use-reading-models";
 import { errorText } from "@/lib/core/error";
 import { matchesVault } from "@/lib/core/path";
 import { enqueueLookup, importLocalPdf } from "@/lib/paper/import-actions";
@@ -47,7 +48,6 @@ import {
 import { type EvidenceEntry, normalize } from "@/lib/paper/oncology/evidence";
 import { restoreWorkspace } from "@/lib/paper/oncology/knowledge/restore";
 import { disconnected } from "@/lib/paper/oncology/knowledge/sharing";
-import { loadProfile } from "@/lib/paper/oncology/profile";
 import {
 	commitReading,
 	libraryRef,
@@ -75,6 +75,7 @@ import {
 	notifyWarning,
 } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
+import { openSettingsWindow } from "@/lib/shell/settings-window";
 import { joinVaultPath } from "@/lib/vault";
 import { getVaultPath } from "@/lib/vault/store";
 import { openPaper, openPath } from "@/lib/workspace/actions";
@@ -96,8 +97,8 @@ import {
 	type ReadingFocus,
 } from "./reading-assistant";
 import { ReadingNavigation, ResearchHeader } from "./reading-navigation";
-import { Settings } from "./settings";
 import { useReadingWorkspace } from "./use-workspace";
+import { WorkspaceBackup } from "./workspace-backup";
 import "./workspace.css";
 
 const sections = {
@@ -111,7 +112,7 @@ const sections = {
 	evidence: Microscope,
 	analysis: ChartNoAxesCombined,
 	digest: FileText,
-	settings: Settings2,
+	backup: DatabaseBackup,
 	guide: CircleHelp,
 };
 type Tab = keyof typeof sections;
@@ -124,7 +125,7 @@ const walkthrough = [
 	["discover", "guideDiscover"],
 	["comparison", "guideCompare"],
 	["analysis", "guideModel"],
-	["settings", "guideBackup"],
+	["backup", "guideBackup"],
 ] as const;
 
 function QuickGuide({ go }: { go: (to: Tab) => void }) {
@@ -212,7 +213,7 @@ export function OncologyWorkspace({
 	const [selected, select] = useState<string[]>([]);
 	const [trialSession, setTrialSession] = useState<TrialSession>();
 	const [message, setMessage] = useState("");
-	const [profile, setProfile] = useState(loadProfile);
+	const models = useReadingModels(!!slots.assistant);
 	const [service, setService] = useState(disconnected);
 	const [resume, setResume] = useState<{
 		id: string;
@@ -323,7 +324,7 @@ export function OncologyWorkspace({
 			return show({ view: "dialogue" });
 		}
 		if (!state) {
-			go("settings");
+			go("backup");
 			return;
 		}
 		if (intent.kind === "excerpt") {
@@ -598,7 +599,7 @@ export function OncologyWorkspace({
 										modelSources={modelSources}
 										modelTopic={modelTopic}
 										back={() => go("dialogue")}
-										settings={() => go("settings")}
+										settings={() => openSettingsWindow("reading")}
 										openSource={(row, page, quote) => {
 											if (library.includes(row)) openRow(row.path, page, quote);
 										}}
@@ -610,7 +611,7 @@ export function OncologyWorkspace({
 										library={library}
 										vault={vault}
 										today={today}
-										profile={profile}
+										profile={models.api}
 										current={() =>
 											matchesVault(vault, getVaultPath()) &&
 											libraryStore.getState().papers === library
@@ -1048,10 +1049,8 @@ export function OncologyWorkspace({
 									</>
 								)}
 								{tab === "guide" && <QuickGuide go={go} />}
-								{tab === "settings" && (
-									<Settings
-										profile={profile}
-										setProfile={setProfile}
+								{tab === "backup" && (
+									<WorkspaceBackup
 										state={state}
 										restore={restore}
 										report={(msg) => setMessage(feedback(msg, t))}
@@ -1202,14 +1201,13 @@ export function OncologyWorkspace({
 				refs={refs}
 				workspacePapers={papers}
 				library={library}
-				profile={profile}
+				models={models}
 				busy={busy}
 				status={storageIssue}
 				show={show}
 				open={openSource}
 				append={save}
 				compare={compare}
-				settings={() => go("settings")}
 			>
 				{state && (
 					<LibraryDialogue
@@ -1224,9 +1222,9 @@ export function OncologyWorkspace({
 						busy={busy}
 						library={library}
 						today={today}
-						profile={profile}
+						profile={models.question}
 						zh={zh}
-						settings={() => go("settings")}
+						settings={() => openSettingsWindow("reading")}
 						libraryTab={() => go("library")}
 						openNote={(path) => {
 							if (!matchesVault(vault, getVaultPath())) return;

@@ -26,7 +26,9 @@ import {
 	reviewWarning,
 	type Thread,
 } from "@/lib/paper/oncology/dialogue/session";
+import { readingAgentPrompt } from "@/lib/paper/oncology/reading-agent";
 import { useMonitor } from "../knowledge/impact";
+import { ReadingRecipient } from "../reading-recipient";
 import { AssociationForm } from "./association";
 import { Dependencies } from "./dependencies";
 import { ContextText, Location, Tag } from "./excerpts";
@@ -267,14 +269,9 @@ export function Selected({
 	);
 }
 
-function Preview({
-	thread,
-	configured,
-}: {
-	thread: Thread;
-	configured: boolean;
-}) {
+function Preview({ thread }: { thread: Thread }) {
 	const t = useLabels();
+	const { t: o } = useTranslation("oncology");
 	const { controller, profile, session, settings } = useDialogue();
 	const ref = useRef<HTMLElement>(null);
 	const { preview } = thread;
@@ -282,18 +279,15 @@ function Preview({
 		if (preview) ref.current?.focus();
 	}, [preview]);
 	if (!preview) return null;
+	const viaAgent = profile && "agentId" in profile;
 	return (
 		<section tabIndex={-1} ref={ref} className="kb-box kb-preview">
 			<h3>
 				<ShieldCheck size={16} />
 				{t("previewTitle")}
 			</h3>
-			{configured ? (
-				<div className="kb-preserve">
-					{t("service")} · {profile.base.trim()}
-					<br />
-					{t("model")} · {profile.model.trim()}
-				</div>
+			{profile ? (
+				<ReadingRecipient target={profile} />
 			) : (
 				<b>{t("offlinePreview")}</b>
 			)}
@@ -318,12 +312,19 @@ function Preview({
 				.map((item) => (
 					<CheckedTerms preview key={sourceKey(item.source)} item={item} />
 				))}
+			{viaAgent && <p>{o("agentPrivacy")}</p>}
 			<p>{t("dataNotice")}</p>
 			<div className="kb-prompts agentero-scroll">
-				<b>{t("system")}</b>
-				<pre>{SYSTEM}</pre>
+				{!viaAgent && (
+					<>
+						<b>{t("system")}</b>
+						<pre>{SYSTEM}</pre>
+					</>
+				)}
 				<b>{t("message")}</b>
-				<pre>{preview.input}</pre>
+				<pre>
+					{viaAgent ? readingAgentPrompt(preview.input) : preview.input}
+				</pre>
 			</div>
 			<div className="oa-line">
 				<Button
@@ -333,18 +334,17 @@ function Preview({
 				>
 					{t("backEdit")}
 				</Button>
-				<Button
-					type="button"
-					disabled={
-						!configured || !!session.pending || preview.missing.length > 0
-					}
-					onClick={() => void controller.send()}
-				>
-					{t("send")}
-					<ArrowUpRight />
-				</Button>
-				{!configured && (
-					<Button type="button" variant="outline" size="sm" onClick={settings}>
+				{profile ? (
+					<Button
+						type="button"
+						disabled={!!session.pending || preview.missing.length > 0}
+						onClick={() => void controller.send()}
+					>
+						{t("send")}
+						<ArrowUpRight />
+					</Button>
+				) : (
+					<Button type="button" onClick={settings}>
 						{t("configure")}
 					</Button>
 				)}
@@ -426,7 +426,7 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 	const eligible = thread.picked
 		.filter((c) => c.status === "current")
 		.map((c) => c.source);
-	const configured = !!profile.base.trim() && !!profile.model.trim();
+	const configured = !!profile;
 	const { ask, mode, draft, send, preview, answers } = thread;
 	const local = thread.follow.trim() || thread.localQuestion;
 	const last = thread.earlierOnly ? undefined : answers[0];
@@ -544,7 +544,7 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 					<p>{t(configured ? "private" : "withoutModel")}</p>
 				</div>
 			)}
-			<Preview thread={thread} configured={configured} />
+			<Preview thread={thread} />
 			{!!answers.length && (
 				<section ref={result} tabIndex={-1} className="oa-stack">
 					{last && <AIAnswer thread={thread} answer={last} />}

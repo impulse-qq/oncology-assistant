@@ -233,6 +233,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 	agentPersonalPrompt: "",
 	pdfAsk: { ...DEFAULT_PDF_ASK_SETTINGS },
 	paperReader: { ...DEFAULT_PAPER_READER_SETTINGS },
+	readingModel: null,
 	embedding: { ...DEFAULT_EMBEDDING_SETTINGS },
 	translate: { ...DEFAULT_TRANSLATE_SETTINGS },
 	layout: { ...DEFAULT_LAYOUT_SETTINGS, providerConfigs: {} },

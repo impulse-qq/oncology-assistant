@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import type { ReadingModels } from "@/hooks/use-reading-models";
 import { errorText } from "@/lib/core/error";
-import { complete, material, type Profile } from "@/lib/paper/oncology/api";
+import { complete, material } from "@/lib/paper/oncology/api";
 import {
 	type Analysis,
 	compactOmissions,
@@ -18,6 +19,7 @@ import {
 	type Segment,
 	verify,
 } from "@/lib/paper/oncology/evidence";
+import { readingAgentPrompt } from "@/lib/paper/oncology/reading-agent";
 import { relatedTerms } from "@/lib/paper/oncology/related";
 import { linked, type Paper, sourceLink } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
@@ -25,6 +27,7 @@ import { openExternalUrl } from "@/lib/platform/open-external";
 import { feedback } from "./feedback";
 import { Findings } from "./findings";
 import { PassagePicker } from "./passage-picker";
+import { ReadingRecipient } from "./reading-recipient";
 
 const modes = ["clinical", "basic", "review", "compare", "question"] as const;
 export type ReviewSession = {
@@ -54,7 +57,7 @@ export function EvidencePanel({
 	offline,
 	papers,
 	library,
-	profile,
+	models,
 	append,
 	open,
 	busy,
@@ -69,7 +72,7 @@ export function EvidencePanel({
 	offline: boolean;
 	papers: Paper[];
 	library: PaperLibraryRow[];
-	profile: Profile;
+	models: ReadingModels;
 	append: (entries: EvidenceEntry[]) => Promise<boolean>;
 	open: (p: Paper, page: number, quote: string) => void;
 	busy: boolean;
@@ -104,16 +107,33 @@ export function EvidencePanel({
 	const included = new Set(chosen.map((s) => s.paper)).size;
 	const partial = included > 0 && included < papers.length;
 	const enoughPapers = mode !== "compare" || included >= 2;
-	const hasModel = Boolean(profile.base.trim() && profile.model.trim());
+	const profile = mode === "question" ? models.question : models.reader;
+	const viaAgent = profile && "agentId" in profile;
+	const message = viaAgent && preview ? readingAgentPrompt(preview) : preview;
 	const absent =
 		!excerpt && chosen.length ? missingNamedTerms(chosen, question) : [];
 	const [result, setResult] = useState<Analysis | null>(
 		session?.result ?? null,
 	);
 	const [working, setWorking] = useState(false);
-	const canSend = Boolean(preview && enoughPapers && hasModel && !working);
+	const canSend = Boolean(preview && enoughPapers && profile && !working);
 	const [kept, setKept] = useState(session?.kept ?? []);
 	const token = useRef(0);
+	const activeRequest = useRef<AbortController | null>(null);
+	// Keep the local selection. A failure from the previous recipient no
+	// longer describes the current configuration.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only reset on recipient or language changes.
+	useLayoutEffect(() => {
+		if (!activeRequest.current) {
+			if (!offline && passages.length) report("");
+			return;
+		}
+		activeRequest.current.abort();
+		activeRequest.current = null;
+		token.current++;
+		setWorking(false);
+		report(t("stopHint"));
+	}, [profile, t]);
 	useEffect(() => {
 		cache?.({
 			contextKey,
@@ -148,11 +168,14 @@ export function EvidencePanel({
 	]);
 	useEffect(
 		() => () => {
+			activeRequest.current?.abort();
 			token.current++;
 		},
 		[],
 	);
 	function clear() {
+		activeRequest.current?.abort();
+		activeRequest.current = null;
 		report("");
 		setUnavailable([]);
 		token.current++;
@@ -226,14 +249,16 @@ export function EvidencePanel({
 		}
 	}
 	async function analyze() {
-		if (!canSend) return;
+		if (!canSend || !profile || activeRequest.current) return;
+		const request = new AbortController();
+		activeRequest.current = request;
 		const id = ++token.current;
 		report("");
 		setWorking(true);
 		setKept([]);
 		setResult(null);
 		try {
-			const answer = await complete(profile, preview);
+			const answer = await complete(profile, preview, request.signal);
 			if (id !== token.current) return;
 			try {
 				setResult(verify(answer, chosen));
@@ -243,6 +268,7 @@ export function EvidencePanel({
 		} catch (e) {
 			if (id === token.current) report(errorText(e));
 		} finally {
+			if (activeRequest.current === request) activeRequest.current = null;
 			if (id === token.current) setWorking(false);
 		}
 	}
@@ -287,24 +313,39 @@ export function EvidencePanel({
 	return (
 		<div className="oa-stack">
 			<section className="oa-card">
-				<p>{t(excerpt ? "selectionHint" : "localHint")}</p>
+				<p>
+					{t(excerpt ? "selectionHint" : offline ? "localHint" : "previewHint")}
+				</p>
+				{!offline && !profile && !passages.length && (
+					<ReadingRecipient
+						target={null}
+						useAgent={models.useAgent}
+						loading={models.loading}
+					/>
+				)}
 				<fieldset disabled={working} className="grid gap-3">
 					{!offline && !excerpt && !questionOnly && (
-						<div className="oa-line">
-							{modes.map((m) => (
-								<Button
-									key={m}
-									size="sm"
-									variant={m === mode ? "default" : "outline"}
-									onClick={() => {
-										clear();
-										setMode(m);
-									}}
-								>
-									{t(m === "review" ? "reviewMode" : m)}
-								</Button>
-							))}
-						</div>
+						<fieldset className="grid gap-2">
+							<legend className="mb-2 font-semibold">{t("mode")}</legend>
+							<div className="oa-line">
+								{modes.map((m) => (
+									<Button
+										key={m}
+										size="sm"
+										aria-pressed={m === mode}
+										variant={m === mode ? "default" : "outline"}
+										onClick={() => {
+											if (m === mode) return;
+											clear();
+											setMode(m);
+										}}
+									>
+										{t(m === "review" ? "reviewMode" : m)}
+									</Button>
+								))}
+							</div>
+							<p aria-live="polite">{t(`templateHint.${mode}`)}</p>
+						</fieldset>
 					)}
 					<textarea
 						rows={2}
@@ -457,9 +498,11 @@ export function EvidencePanel({
 				)}
 			{!offline && passages.length > 0 && (
 				<section className="oa-card">
-					<h3>
-						{hasModel ? `${profile.model} · ${profile.base}` : t("needModel")}
-					</h3>
+					<ReadingRecipient
+						target={profile}
+						useAgent={models.useAgent}
+						loading={models.loading}
+					/>
 					{(passages.length > 1 || papers.length > 1) && (
 						<fieldset disabled={working} className="grid gap-2">
 							<legend className="mb-2 font-semibold">
@@ -518,24 +561,26 @@ export function EvidencePanel({
 							{t("absentInPreview", { terms: absent.join(", ") })}
 						</p>
 					)}
-					{preview && <p>{t("privacy")}</p>}
+					{preview && <p>{t(viaAgent ? "agentPrivacy" : "privacy")}</p>}
 					{preview && (
 						<details>
 							<summary>
-								{t("preview")} ({preview.length})
+								{t("preview")} ({message.length})
 							</summary>
-							<pre className="oa-pre">{preview}</pre>
+							<pre className="oa-pre">{message}</pre>
 						</details>
 					)}
-					<Button
-						className="h-auto min-h-8 whitespace-normal"
-						disabled={!canSend}
-						onClick={() => void analyze()}
-					>
-						{partial && enoughPapers
-							? t("sendPartial", { included, total: papers.length })
-							: t("send")}
-					</Button>
+					{profile && (
+						<Button
+							className="h-auto min-h-8 whitespace-normal"
+							disabled={!canSend}
+							onClick={() => void analyze()}
+						>
+							{partial && enoughPapers
+								? t("sendPartial", { included, total: papers.length })
+								: t("send")}
+						</Button>
+					)}
 				</section>
 			)}
 			{result && (

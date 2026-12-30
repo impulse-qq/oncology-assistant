@@ -86,6 +86,7 @@ export const commands = {
 	oncologyPages: (vaultPath: string, path: string, includeOcr: boolean, options?: InvokeOptions) => typedError<PageText[], ErrorBody_Serialize>(__TAURI_INVOKE("oncology_pages", { vaultPath, path, includeOcr }, options)),
 	oncologyLocate: (vaultPath: string, path: string, page: number, quote: string, options?: InvokeOptions) => typedError<NormRect | null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_locate", { vaultPath, path, page, quote }, options)),
 	oncologyKey: (base: string, secret: string | null, options?: InvokeOptions) => typedError<null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_key", { base, secret }, options)),
+	oncologySessionKey: (base: string, secret: string | null, options?: InvokeOptions) => typedError<boolean, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_session_key", { base, secret }, options)),
 	oncologyComplete: (base: string, modelName: string, sessionKey: string, useKeyring: boolean, input: string, options?: InvokeOptions) => typedError<string, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_complete", { base, modelName, sessionKey, useKeyring, input }, options)),
 	oncologyExtract: (vaultPath: string, request: Extraction, onStarted: Channel<string>, options?: InvokeOptions) => typedError<string | null, ErrorBody_Serialize>(__TAURI_INVOKE("oncology_extract", { vaultPath, request, onStarted }, options)),
 	decisionGatewayDecide: (request: DecisionGatewayRequest, options?: InvokeOptions) => typedError<DecisionGatewayResponse_Serialize, ErrorBody_Serialize>(__TAURI_INVOKE("decision_gateway_decide", { request }, options)),
@@ -2240,6 +2241,8 @@ export type AppSettings_Deserialize = {
 	 *  agent and its last picked model.
 	 */
 	paperReader?: PaperReaderSettings_Deserialize,
+	/**  Missing until the first edit or migration of the legacy reading service. */
+	readingModel?: ReadingModelSettings | null,
 	embedding?: EmbeddingSettings_Deserialize,
 	translate?: TranslateSettings_Deserialize,
 	layout?: LayoutSettings_Deserialize,
@@ -2427,6 +2430,8 @@ export type AppSettings_Serialize = {
 	 *  agent and its last picked model.
 	 */
 	paperReader: PaperReaderSettings_Serialize,
+	/**  Missing until the first edit or migration of the legacy reading service. */
+	readingModel: ReadingModelSettings | null,
 	/**
 	 *  Decision-layer provider (System One: jEV / Cloudflare Clef / compatible).
 	 *  The legacy `jev` key is still read for backward compatibility.
@@ -7648,6 +7653,17 @@ export type ReadingActivityPoint = {
 	y: number | null,
 	/**  Contribution weight (≥ 1). */
 	weight: number | null,
+};
+
+/**
+ *  The API endpoint may also be used independently by the research desk.
+ *  Credentials stay in the native keyring or in process memory.
+ */
+export type ReadingModelSettings = {
+	useAgent: boolean,
+	base: string,
+	model: string,
+	stored: boolean,
 };
 
 /**  What the catalog knows about one paper's reading. */

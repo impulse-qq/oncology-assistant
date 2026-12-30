@@ -176,7 +176,17 @@ pub async fn oncology_key(base: String, secret: Option<String>) -> Result<(), Co
 }
 
 #[tauri::command]
+pub async fn oncology_session_key(
+    session: tauri::State<'_, model::SessionKey>,
+    base: String,
+    secret: Option<String>,
+) -> Result<bool, CommandError> {
+    Ok(session.update(&base, secret)?)
+}
+
+#[tauri::command]
 pub async fn oncology_complete(
+    session: tauri::State<'_, model::SessionKey>,
     base: String,
     model_name: String,
     session_key: String,
@@ -184,11 +194,12 @@ pub async fn oncology_complete(
     input: String,
 ) -> Result<String, CommandError> {
     let url = model::endpoint(&base)?;
-    let key = read_model_key(&base, session_key, use_keyring).await?;
+    let key = read_model_key(&session, &base, session_key, use_keyring).await?;
     Ok(model::complete(url, &model_name, &key, &input).await?)
 }
 
 async fn read_model_key(
+    session: &model::SessionKey,
     base: &str,
     session_key: String,
     use_keyring: bool,
@@ -201,6 +212,8 @@ async fn read_model_key(
                 .map_err(|_| AppError::message("Unlock the keyring or enter a session key"))?)
         })
         .await?
+    } else if session_key.is_empty() {
+        session.for_endpoint(&model::endpoint(base)?)?
     } else {
         session_key
     };
@@ -210,13 +223,20 @@ async fn read_model_key(
 #[tauri::command]
 pub async fn oncology_extract(
     app: tauri::AppHandle,
+    session: tauri::State<'_, model::SessionKey>,
     vault_path: String,
     request: model::Extraction,
     on_started: tauri::ipc::Channel<String>,
 ) -> Result<Option<String>, CommandError> {
     use crate::features::jobs::{JobCenter, JobKind, RunOutcome};
     let url = model::endpoint(&request.base)?;
-    let key = read_model_key(&request.base, request.session_key, request.use_keyring).await?;
+    let key = read_model_key(
+        &session,
+        &request.base,
+        request.session_key,
+        request.use_keyring,
+    )
+    .await?;
     JobCenter::run_command(
         app,
         JobKind::KnowledgeRequest,
