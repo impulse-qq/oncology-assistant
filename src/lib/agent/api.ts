@@ -18,7 +18,9 @@ import { readJsonStorage, writeJsonStorage } from "@/lib/platform/storage";
 import { STORAGE_KEYS } from "@/lib/platform/storage-registry";
 import {
 	listenWindowEventSafe,
+	type SafeDisposer,
 	type ScopableTypedEventBinding,
+	toSafeDisposer,
 } from "@/lib/platform/tauri-events";
 import { loadSettings } from "@/lib/settings";
 import type { CatalogAcpStatus, CatalogEntry, ProbeResult } from "./api-types";
@@ -1098,6 +1100,8 @@ export type WaitForAgentTerminalOptions<
 	TAccepted extends { sessionId: string },
 > = {
 	onAccepted?: (accepted: TAccepted) => void;
+	onStatus?: (event: AgentStatusEvent) => void;
+	onStream?: (event: AgentStreamEvent) => void;
 	onPlan?: (event: AgentPlanEvent) => void;
 	onTool?: (event: AgentToolEvent) => void;
 	fallbackError?: string;
@@ -1106,10 +1110,9 @@ export type WaitForAgentTerminalOptions<
 };
 
 /**
- * Subscribe to `agent:completed` / `agent:failed` (and optional plan/tool
- * progress) BEFORE invoking `start()`, buffering any terminal event that races
- * ahead of `start()` resolving. Guarantees zero missed terminal events and
- * deterministic listener cleanup on every exit path.
+ * Subscribe before submitting. Replay matching events in order, including a
+ * tool request or message that arrives before the host returns the run id.
+ * Cancellation settles even if subscribing or starting the run is still pending.
  */
 export async function waitForAgentTerminal<
 	TAccepted extends { sessionId: string },
@@ -1118,149 +1121,79 @@ export async function waitForAgentTerminal<
 	options: WaitForAgentTerminalOptions<TAccepted> = {},
 ): Promise<{ accepted: TAccepted; result: AgentResultPayload }> {
 	const {
-		onAccepted,
-		onPlan,
-		onTool,
-		fallbackError = "Agent run failed",
 		signal,
 		abortedError = "Cancelled",
+		fallbackError = "Agent run failed",
 	} = options;
-	if (signal?.aborted) {
-		throw new Error(abortedError);
-	}
+	if (signal?.aborted) throw new Error(abortedError);
 
-	let sessionId: string | null = null;
-	let acceptedValue: TAccepted | null = null;
-	let settled = false;
-	const earlyCompleted: AgentResultPayload[] = [];
-	const earlyFailed: AgentFailedEvent[] = [];
-	let unsubs: Array<() => void> = [];
-	let resolvePromise!: (value: {
-		accepted: TAccepted;
-		result: AgentResultPayload;
-	}) => void;
-	let rejectPromise!: (reason: Error) => void;
+	return new Promise((resolve, reject) => {
+		const listeners: SafeDisposer[] = [];
+		const early: Array<(run: TAccepted) => void> = [];
+		let accepted: TAccepted | undefined;
+		let settled = false;
 
-	const cleanup = () => {
-		if (signal) {
-			signal.removeEventListener("abort", onAbort);
+		function cleanup() {
+			settled = true;
+			signal?.removeEventListener("abort", abort);
+			early.length = 0;
+			for (const off of listeners) off();
 		}
-		const current = unsubs;
-		unsubs = [];
-		for (const unsub of current) {
-			try {
-				unsub();
-			} catch {
-				// ignore listener disposal errors
-			}
+		function fail(error: unknown) {
+			if (settled) return;
+			cleanup();
+			reject(error);
 		}
-	};
+		function abort() {
+			fail(new Error(abortedError));
+		}
 
-	const finishOk = (result: AgentResultPayload) => {
-		if (settled || !acceptedValue) return;
-		settled = true;
-		cleanup();
-		resolvePromise({ accepted: acceptedValue, result });
-	};
+		function subscribe<T extends { sessionId: string }>(
+			listen: (handler: (event: T) => void) => Promise<UnlistenFn>,
+			handle?: (event: T, run: TAccepted) => void,
+		) {
+			if (!handle) return;
+			const pending = listen((event) => {
+				if (settled) return;
+				const deliver = (run: TAccepted) => {
+					if (run.sessionId !== event.sessionId) return;
+					try {
+						handle(event, run);
+					} catch (error) {
+						fail(error);
+					}
+				};
+				if (accepted) deliver(accepted);
+				else early.push(deliver);
+			});
+			listeners.push(toSafeDisposer(pending));
+		}
 
-	const finishErr = (error: string | Error) => {
-		if (settled) return;
-		settled = true;
-		cleanup();
-		rejectPromise(error instanceof Error ? error : new Error(error));
-	};
+		async function submit() {
+			subscribe(listenAgentCompleted, (result, run) => {
+				cleanup();
+				resolve({ accepted: run, result });
+			});
+			subscribe(listenAgentFailed, (event) =>
+				fail(new Error(event.error?.trim() || fallbackError)),
+			);
+			subscribe(listenAgentPlan, options.onPlan);
+			subscribe(listenAgentTool, options.onTool);
+			subscribe(listenAgentStatus, options.onStatus);
+			subscribe(listenAgentStream, options.onStream);
+			await Promise.all(listeners.map((off) => off.ready));
+			if (settled) return;
 
-	const onAbort = () => {
-		finishErr(abortedError);
-	};
+			accepted = await start();
+			// Callers still need the id to cancel a run accepted after abort.
+			options.onAccepted?.(accepted);
+			for (const deliver of early) deliver(accepted);
+			early.length = 0;
+		}
 
-	const terminalPromise = new Promise<{
-		accepted: TAccepted;
-		result: AgentResultPayload;
-	}>((resolve, reject) => {
-		resolvePromise = resolve;
-		rejectPromise = reject;
+		signal?.addEventListener("abort", abort, { once: true });
+		void submit().catch(fail);
 	});
-
-	if (signal) {
-		signal.addEventListener("abort", onAbort, { once: true });
-	}
-
-	const subscribeTasks: Array<Promise<UnlistenFn>> = [
-		listenAgentCompleted((ev) => {
-			if (settled) return;
-			if (sessionId === null) {
-				earlyCompleted.push(ev);
-				return;
-			}
-			if (ev.sessionId !== sessionId) return;
-			finishOk(ev);
-		}),
-		listenAgentFailed((ev) => {
-			if (settled) return;
-			if (sessionId === null) {
-				earlyFailed.push(ev);
-				return;
-			}
-			if (ev.sessionId !== sessionId) return;
-			finishErr(ev.error || fallbackError);
-		}),
-	];
-	if (onPlan) {
-		subscribeTasks.push(
-			listenAgentPlan((ev) => {
-				if (settled || !sessionId || ev.sessionId !== sessionId) return;
-				onPlan(ev);
-			}),
-		);
-	}
-	if (onTool) {
-		subscribeTasks.push(
-			listenAgentTool((ev) => {
-				if (settled || !sessionId || ev.sessionId !== sessionId) return;
-				onTool(ev);
-			}),
-		);
-	}
-
-	try {
-		unsubs = await Promise.all(subscribeTasks);
-	} catch (error) {
-		cleanup();
-		throw error;
-	}
-
-	if (settled) {
-		cleanup();
-		return terminalPromise;
-	}
-
-	let accepted: TAccepted;
-	try {
-		accepted = await start();
-	} catch (error) {
-		cleanup();
-		throw error;
-	}
-
-	acceptedValue = accepted;
-	sessionId = accepted.sessionId;
-	onAccepted?.(accepted);
-
-	const earlyFail = earlyFailed.find((ev) => ev.sessionId === sessionId);
-	if (earlyFail) {
-		finishErr(earlyFail.error || fallbackError);
-		return terminalPromise;
-	}
-	const earlyOk = earlyCompleted.find((ev) => ev.sessionId === sessionId);
-	if (earlyOk) {
-		finishOk(earlyOk);
-		return terminalPromise;
-	}
-	earlyCompleted.length = 0;
-	earlyFailed.length = 0;
-
-	return terminalPromise;
 }
 
 const MODEL_PREF_KEY = STORAGE_KEYS.agentModelPreference;

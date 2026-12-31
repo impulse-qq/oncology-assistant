@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import type { ReadingModels } from "@/hooks/use-reading-models";
-import { errorText } from "@/lib/core/error";
+import { errorMessage, errorText } from "@/lib/core/error";
 import { complete, material } from "@/lib/paper/oncology/api";
 import {
 	type Analysis,
@@ -19,10 +20,14 @@ import {
 	type Segment,
 	verify,
 } from "@/lib/paper/oncology/evidence";
-import { readingAgentPrompt } from "@/lib/paper/oncology/reading-agent";
+import {
+	type ReadingProgress,
+	readingAgentPrompt,
+} from "@/lib/paper/oncology/reading-agent";
 import { relatedTerms } from "@/lib/paper/oncology/related";
 import { linked, type Paper, sourceLink } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
+import { notifyError } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { feedback } from "./feedback";
 import { Findings } from "./findings";
@@ -116,24 +121,36 @@ export function EvidencePanel({
 		session?.result ?? null,
 	);
 	const [working, setWorking] = useState(false);
+	const [progress, setProgress] = useState<ReadingProgress>("starting");
 	const canSend = Boolean(preview && enoughPapers && profile && !working);
 	const [kept, setKept] = useState(session?.kept ?? []);
 	const token = useRef(0);
 	const activeRequest = useRef<AbortController | null>(null);
-	// Keep the local selection. A failure from the previous recipient no
-	// longer describes the current configuration.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: only reset on recipient or language changes.
+	const statusRef = useRef<HTMLDivElement>(null);
+	const resultRef = useRef<HTMLDivElement>(null);
 	useLayoutEffect(() => {
-		if (!activeRequest.current) {
-			if (!offline && passages.length) report("");
-			return;
-		}
-		activeRequest.current.abort();
+		if (result) resultRef.current?.scrollIntoView({ block: "start" });
+	}, [result]);
+	useLayoutEffect(() => {
+		if (preview && (working || notice))
+			statusRef.current?.scrollIntoView({ block: "nearest" });
+	}, [preview, working, notice]);
+	function stopAnalysis() {
+		activeRequest.current?.abort();
 		activeRequest.current = null;
 		token.current++;
 		setWorking(false);
 		report(t("stopHint"));
-	}, [profile, t]);
+	}
+	// A registry refresh can replace the descriptor without changing the
+	// recipient. Keep that run and any feedback already shown for it.
+	const recipient = viaAgent ? profile.agentId : profile;
+	const modelId = viaAgent ? profile.modelId : undefined;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only reset on recipient or language changes.
+	useLayoutEffect(() => {
+		if (activeRequest.current) stopAnalysis();
+		else if (!offline && passages.length) report("");
+	}, [recipient, modelId, zh]);
 	useEffect(() => {
 		cache?.({
 			contextKey,
@@ -254,19 +271,31 @@ export function EvidencePanel({
 		activeRequest.current = request;
 		const id = ++token.current;
 		report("");
+		setProgress("starting");
 		setWorking(true);
 		setKept([]);
 		setResult(null);
+		function fail(message: string) {
+			report(message);
+			notifyError(feedback(message, t));
+		}
 		try {
-			const answer = await complete(profile, preview, request.signal);
+			const answer = await complete(
+				profile,
+				preview,
+				request.signal,
+				(phase) => {
+					if (id === token.current) setProgress(phase);
+				},
+			);
 			if (id !== token.current) return;
 			try {
 				setResult(verify(answer, chosen));
 			} catch (error) {
-				report(t(isQuoteLengthError(error) ? "badQuoteLength" : "badFormat"));
+				fail(t(isQuoteLengthError(error) ? "badQuoteLength" : "badFormat"));
 			}
 		} catch (e) {
-			if (id === token.current) report(errorText(e));
+			if (id === token.current) fail(errorMessage(e, t("modelUnavailable")));
 		} finally {
 			if (activeRequest.current === request) activeRequest.current = null;
 			if (id === token.current) setWorking(false);
@@ -310,6 +339,32 @@ export function EvidencePanel({
 		);
 	}
 	if (!papers.length) return <p className="oa-empty">{t("pick")}</p>;
+	const status = working ? (
+		<div ref={statusRef} role="status" className="oa-line scroll-mb-6">
+			<Spinner aria-hidden="true" />
+			<span className="flex-1">
+				{preview && viaAgent ? t(`agentProgress.${progress}`) : t("loading")}
+			</span>
+			<Button
+				size="sm"
+				variant="outline"
+				onClick={preview ? stopAnalysis : clear}
+			>
+				{t("discardResult")}
+			</Button>
+		</div>
+	) : notice ? (
+		<div
+			ref={statusRef}
+			className="oa-line oa-status scroll-mb-3"
+			role="status"
+		>
+			<span className="flex-1">{feedback(notice, t)}</span>
+			<Button size="sm" variant="ghost" onClick={() => report("")}>
+				{t("dismiss")}
+			</Button>
+		</div>
+	) : null;
 	return (
 		<div className="oa-stack">
 			<section className="oa-card">
@@ -446,29 +501,7 @@ export function EvidencePanel({
 						</div>
 					)}
 				</fieldset>
-				{notice && (
-					<div className="oa-line oa-status" role="status">
-						<span className="flex-1">{feedback(notice, t)}</span>
-						<Button size="sm" variant="ghost" onClick={() => report("")}>
-							{t("dismiss")}
-						</Button>
-					</div>
-				)}
-				{working && (
-					<div role="status" className="oa-line">
-						{t("loading")}
-						<Button
-							size="sm"
-							variant="outline"
-							onClick={() => {
-								clear();
-								if (preview) report(t("stopHint"));
-							}}
-						>
-							{t("discardResult")}
-						</Button>
-					</div>
-				)}
+				{!preview && status}
 			</section>
 			{unavailable.length > 0 && (
 				<div className="oa-status" role="status">
@@ -581,20 +614,23 @@ export function EvidencePanel({
 								: t("send")}
 						</Button>
 					)}
+					{preview && status}
 				</section>
 			)}
 			{result && (
-				<Findings
-					result={result}
-					papers={papers}
-					library={library}
-					selected={kept}
-					onSelect={setKept}
-					reference={reference}
-					busy={busy}
-					append={append}
-					report={report}
-				/>
+				<div ref={resultRef} className="scroll-mt-3">
+					<Findings
+						result={result}
+						papers={papers}
+						library={library}
+						selected={kept}
+						onSelect={setKept}
+						reference={reference}
+						busy={busy}
+						append={append}
+						report={report}
+					/>
+				</div>
 			)}
 			{!excerpt &&
 				visible.map((s) => {

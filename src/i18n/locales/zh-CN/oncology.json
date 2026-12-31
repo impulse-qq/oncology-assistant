@@ -206,6 +206,16 @@
 	"modelSettings": "模型设置",
 	"agentRecipient": "Agent · {{name}} · {{model}}",
 	"agentDefaultModel": "Agent 默认模型",
+	"agentProgress": {
+		"starting": "正在启动 Agent…",
+		"waiting": "已发送，正在等待模型回复…",
+		"thinking": "模型正在分析材料…",
+		"receiving": "正在接收回复，完成后将核对引文…",
+		"reconnecting": "连接中断，Agent 正在重新连接…"
+	},
+	"agentTimeout": "等待 Agent 回复超时。可减少所选片段后重试。已发送的请求仍可能计费。",
+	"agentEmpty": "Agent 已结束，但没有返回正文。请检查 Agent 登录状态和模型设置。",
+	"agentToolBlocked": "Agent 请求调用工具，本次分析已停止。请选择能直接根据所选片段作答的模型。",
 	"agentFailed": "Agent 未返回完整的纯文本结果。请检查登录状态和所选模型，或改用自定义 API。",
 	"agentModelChanged": "Agent 无法确认所选模型，材料尚未发送。请在「设置 → Agent」里重新选择可用模型。",
 	"agentPrivacy": "将下方消息交给所示 Agent 新建会话。应用不附加 PDF、知识库路径或历史对话。请确认信任该 Agent 及其模型服务，并有权提供所选内容。",

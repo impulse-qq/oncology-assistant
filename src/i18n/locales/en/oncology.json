@@ -207,6 +207,16 @@
 	"modelSettings": "Model settings",
 	"agentRecipient": "Agent · {{name}} · {{model}}",
 	"agentDefaultModel": "Agent default model",
+	"agentProgress": {
+		"starting": "Starting the Agent…",
+		"waiting": "Sent. Waiting for the model to respond…",
+		"thinking": "The model is analyzing the excerpts…",
+		"receiving": "Receiving the reply. Quotes will be checked when it finishes…",
+		"reconnecting": "Connection lost. The Agent is reconnecting…"
+	},
+	"agentTimeout": "Timed out waiting for the Agent. Try fewer excerpts. The submitted request may still incur charges.",
+	"agentEmpty": "The Agent finished without returning any text. Check your Agent sign-in and model settings.",
+	"agentToolBlocked": "Analysis stopped because the Agent requested a tool. Choose a model that can answer directly from the selected excerpts.",
 	"agentFailed": "The Agent did not return a complete text response. Check your sign-in and model, or use a custom API.",
 	"agentModelChanged": "The Agent could not confirm the selected model. No excerpts were sent. Choose an available model in Settings → Agent.",
 	"agentPrivacy": "This message will start a new session with the Agent shown above. The app attaches no PDF, vault path or chat history. Use a trusted Agent and provider and share only authorized content.",
