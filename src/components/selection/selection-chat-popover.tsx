@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useStore } from "zustand";
-import { agentSessionStore } from "@/lib/agent/agent-session-store";
 import { annotationRanges } from "@/lib/agent/selection-annotations";
 import {
 	dismissSelectionChat,
@@ -21,6 +20,7 @@ import type { SelectionContext } from "@/lib/agent/selection-store";
 import { copyTextToClipboard } from "@/lib/platform/clipboard";
 import { resolveMarkdownSelectionLinesForPath } from "@/lib/workspace/markdown-selection-lines-registry";
 import { SelectionActions } from "./selection-actions";
+import { selectionTranscriptState } from "./selection-surface";
 
 const SURFACE = "[data-selection-chat-source]";
 
@@ -48,16 +48,20 @@ export function SelectionChatPopover() {
 			const rect = range.getBoundingClientRect();
 			if (!rect.width && !rect.height) return;
 			const context = captureQuoteContext(source, range);
+			const sourcePath = source.dataset.selectionChatSource ?? "";
+			let chatSessionId: string | undefined;
 			if (origin === "chat") {
-				const state = agentSessionStore.getState();
+				const state = selectionTranscriptState(source);
+				const session = state.sessions.find(
+					(item) => `Chat ${item.id}` === sourcePath,
+				);
+				chatSessionId =
+					session?.transcriptId ||
+					session?.providerSessionId?.trim() ||
+					sourcePath.slice(5);
 				const lines =
-					state.sessions.find(
-						(session) =>
-							`Chat ${session.id}` === source.dataset.selectionChatSource,
-					)?.lines ??
-					(source.dataset.selectionChatSource === "Chat draft"
-						? state.draftLines
-						: []);
+					session?.lines ??
+					(sourcePath === "Chat draft" ? state.draftLines : []);
 				const index = lines.findIndex(
 					(line) => line.id === source.dataset.selectionChatMessage,
 				);
@@ -68,7 +72,6 @@ export function SelectionChatPopover() {
 				if (lines[index]?.kind !== "user" && question?.kind === "user")
 					context.question = question.text;
 			}
-			const sourcePath = source.dataset.selectionChatSource ?? "";
 			const markdownLines =
 				origin === "markdown"
 					? resolveMarkdownSelectionLinesForPath(sourcePath)
@@ -83,17 +86,7 @@ export function SelectionChatPopover() {
 						.selectionChatSurface as SelectionContext["surface"],
 					origin,
 					messageId: source.dataset.selectionChatMessage,
-					chatSessionId:
-						origin === "chat"
-							? (agentSessionStore
-									.getState()
-									.sessions.find(
-										(session) =>
-											`Chat ${session.id}` ===
-											source.dataset.selectionChatSource,
-									)?.providerSessionId ??
-								source.dataset.selectionChatSource?.slice(5))
-							: undefined,
+					chatSessionId,
 					context: normalizeQuoteContext(context),
 					textAnchor: captureTextAnchor(source, range),
 					...(markdownLines != null

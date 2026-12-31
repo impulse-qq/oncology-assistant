@@ -89,6 +89,7 @@ import { ConversationToc } from "@/components/agent/zen/conversation-toc";
 import {
 	selectionSurfaceProps,
 	useSelectionSource,
+	useSelectionTranscript,
 } from "@/components/selection/selection-surface";
 import { Shimmer } from "@/components/shared/shimmer";
 import { Button } from "@/components/ui/button";
@@ -105,7 +106,11 @@ import {
 } from "@/components/ui/message-scroller";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PresentedFile } from "@/generated/bindings";
-import { useActiveChatLines } from "@/hooks/use-agent-scope";
+import {
+	useActiveChatLines,
+	useAgentSessionStore,
+	useAgentSessionStoreApi,
+} from "@/hooks/use-agent-scope";
 import {
 	useMessageSelectionStore,
 	useVaultStore,
@@ -305,21 +310,6 @@ function cachedAskUserQuestions(input: unknown): AskUserQuestion[] | null {
 		askUserQuestionsCache.set(input, parseAskUserQuestions(input));
 	}
 	return askUserQuestionsCache.get(input) ?? null;
-}
-
-/** On tab switch, jump to the latest messages instead of keeping the old scroll position. */
-function TabScrollToBottom({ activeTabId }: { activeTabId: string }) {
-	const { scrollToEnd } = useMessageScroller();
-	const prevTabIdRef = useRef(activeTabId);
-
-	useEffect(() => {
-		if (prevTabIdRef.current !== activeTabId) {
-			prevTabIdRef.current = activeTabId;
-			scrollToEnd({ behavior: "instant" });
-		}
-	}, [activeTabId, scrollToEnd]);
-
-	return null;
 }
 
 function HistorySessionShimmer() {
@@ -577,6 +567,7 @@ type PartOpenChange = (row: string, key: string, open: boolean) => void;
 const ChatTranscriptRow = memo(function ChatTranscriptRow({
 	line,
 	activeTabId,
+	transcriptId,
 	activeTabIsRunning,
 	submitting,
 	switching,
@@ -590,6 +581,7 @@ const ChatTranscriptRow = memo(function ChatTranscriptRow({
 }: {
 	line: ChatLine;
 	activeTabId: string;
+	transcriptId: string;
 	activeTabIsRunning: boolean;
 	submitting: boolean;
 	switching: boolean;
@@ -831,10 +823,10 @@ const ChatTranscriptRow = memo(function ChatTranscriptRow({
 		);
 	}
 	if (line.kind === "agent") {
-		// Include activeTabId so per-part Reasoning/Tool state never
+		// Include the stable transcript id so per-part Reasoning/Tool state never
 		// leaks across sessions when history line ids collide
 		// (e.g. Codex thread message ids).
-		const rowKey = transcriptLineKey(line, activeTabId);
+		const rowKey = transcriptLineKey(line, transcriptId);
 		const onPartOpenChange = (key: string, open: boolean) =>
 			updateRow(rowKey, key, open);
 		const liveKey = `${rowKey}:__live__`;
@@ -1218,6 +1210,7 @@ const ChatTranscriptRow = memo(function ChatTranscriptRow({
 function TranscriptBody({
 	lines,
 	activeTabId,
+	transcriptId,
 	activeTabIsRunning,
 	submitting,
 	switching,
@@ -1234,6 +1227,7 @@ function TranscriptBody({
 }: {
 	lines: ChatLine[];
 	activeTabId: string;
+	transcriptId: string;
 	activeTabIsRunning: boolean;
 	submitting: boolean;
 	switching: boolean;
@@ -1252,35 +1246,52 @@ function TranscriptBody({
 }) {
 	const { rowVirtualizer, virtualized } = useTranscriptVirtualizer({
 		lines,
-		activeTabId,
+		activeTabId: transcriptId,
 		forceVirtualize,
 	});
 	useSelectionSource(`Chat ${activeTabId}`);
 
-	// PERF: narrow subscriptions — `nonce` only invalidates the navigation
-	// promise on the writer side, and a whole-store subscription re-rendered
-	// TranscriptBody on every re-navigation.
-	const navigationMessageId = useStore(
-		selectionNavigationStore,
-		(s) => s.messageId,
+	const transcriptRef = useSelectionTranscript();
+
+	const { scrollToStart } = useMessageScroller();
+	const store = useAgentSessionStoreApi();
+	const navigation = useStore(selectionNavigationStore, (s) =>
+		s.messageId && s.store === store && s.tabId === activeTabId ? s : null,
 	);
-	const navigationTabId = useStore(selectionNavigationStore, (s) => s.tabId);
+	const targetIndex = navigation
+		? lines.findIndex((line) => line.id === navigation.messageId)
+		: -1;
 	useEffect(() => {
-		if (!navigationMessageId || navigationTabId !== activeTabId || !virtualized)
-			return;
-		const index = lines.findIndex((line) => line.id === navigationMessageId);
-		if (index >= 0) {
-			rowVirtualizer.scrollToIndex(index, { align: "center" });
-			selectionNavigationStore.setState({ messageId: null });
-		}
-	}, [
-		navigationMessageId,
-		navigationTabId,
-		lines,
-		virtualized,
-		rowVirtualizer,
-		activeTabId,
-	]);
+		if (!navigation || targetIndex < 0) return;
+		// A newly mounted virtualizer applies its initial offset on the first
+		// layout. Wait for that layout and dynamic row measurements before
+		// centering the exact quote.
+		const frame = requestAnimationFrame(() => {
+			scrollToStart({ behavior: "instant" });
+			if (!virtualized) {
+				navigation.onSettled?.(true);
+				return;
+			}
+			rowVirtualizer.scrollToIndex(targetIndex, {
+				align: "center",
+				onSettled: navigation.onSettled,
+			});
+		});
+		// A wheel gesture can arrive before the first scroll event on WebKit.
+		const viewport = rowVirtualizer.scrollElement;
+		const interrupt = () => {
+			cancelAnimationFrame(frame);
+			rowVirtualizer.cancelScroll();
+			navigation.onSettled?.(false);
+		};
+		viewport?.addEventListener("wheel", interrupt, { passive: true });
+		viewport?.addEventListener("touchmove", interrupt, { passive: true });
+		return () => {
+			cancelAnimationFrame(frame);
+			viewport?.removeEventListener("wheel", interrupt);
+			viewport?.removeEventListener("touchmove", interrupt);
+		};
+	}, [navigation, targetIndex, virtualized, rowVirtualizer, scrollToStart]);
 
 	// The edit button can target turns far above the viewport; bring the row
 	// into the mounted window when windowed rendering is active.
@@ -1309,6 +1320,7 @@ function TranscriptBody({
 			<ChatTranscriptRow
 				line={line}
 				activeTabId={activeTabId}
+				transcriptId={transcriptId}
 				activeTabIsRunning={activeTabIsRunning}
 				submitting={submitting}
 				switching={switching}
@@ -1316,7 +1328,7 @@ function TranscriptBody({
 				editingText={isEditing ? editingText : ""}
 				editTextareaRef={editTextareaRef}
 				handlers={handlers}
-				partOpenState={partOpenState[transcriptLineKey(line, activeTabId)]}
+				partOpenState={partOpenState[transcriptLineKey(line, transcriptId)]}
 				onPartOpenChange={onPartOpenChange}
 				phase={phase && line.id === lastStreamingAgentId ? phase : null}
 			/>
@@ -1333,12 +1345,16 @@ function TranscriptBody({
 						rowVirtualizer={rowVirtualizer}
 					/>
 				)}
-				<MessageScrollerContent className="w-full min-h-0">
+				<MessageScrollerContent
+					ref={transcriptRef}
+					data-selection-transcript
+					className="w-full min-h-0"
+				>
 					{lines.map((line, index) => (
 						<MessageScrollerItem
 							data-toc-row={index}
-							key={transcriptLineKey(line, activeTabId)}
-							messageId={transcriptLineKey(line, activeTabId)}
+							key={transcriptLineKey(line, transcriptId)}
+							messageId={transcriptLineKey(line, transcriptId)}
 							className={
 								editingLineId === line.id ||
 								(line.kind === "agent" && line.streaming)
@@ -1351,7 +1367,7 @@ function TranscriptBody({
 					))}
 					{transcriptFooter ? (
 						<MessageScrollerItem
-							messageId={`footer:${activeTabId}`}
+							messageId={`footer:${transcriptId}`}
 							className="[contain:layout_style]"
 						>
 							{transcriptFooter}
@@ -1371,9 +1387,13 @@ function TranscriptBody({
 					rowVirtualizer={rowVirtualizer}
 				/>
 			)}
-			<MessageScrollerContent className="min-h-0 gap-0">
+			<MessageScrollerContent
+				ref={transcriptRef}
+				data-selection-transcript
+				className="min-h-0 gap-0"
+			>
 				<MessageScrollerItem
-					messageId={`virtual:${activeTabId}`}
+					messageId={`virtual:${transcriptId}`}
 					className="relative w-full [content-visibility:visible] [contain-intrinsic-size:none]"
 					style={{ height: rowVirtualizer.getTotalSize() }}
 				>
@@ -1393,7 +1413,7 @@ function TranscriptBody({
 				</MessageScrollerItem>
 				{transcriptFooter ? (
 					<MessageScrollerItem
-						messageId={`footer:${activeTabId}`}
+						messageId={`footer:${transcriptId}`}
 						className="pt-1 [contain:layout_style]"
 					>
 						{transcriptFooter}
@@ -1493,6 +1513,13 @@ export const ChatTranscript = memo(function ChatTranscript({
 	// lines array identity every rAF frame, and a panel-level subscription
 	// re-rendered the whole shell (composer, config bar, switcher) per frame.
 	const lines = useActiveChatLines();
+	// A new runtime id on each follow-up must not reset the scroll position,
+	// virtual measurements or open disclosures in the same conversation.
+	const transcriptId = useAgentSessionStore(
+		(state) =>
+			state.sessions.find((row) => row.id === activeTabId)?.transcriptId ??
+			activeTabId,
+	);
 	const restoringHistorySession =
 		restoring || (hydratingSessionId === activeTabId && lines.length === 0);
 	const showWelcome = Boolean(welcome) && activeTabId === "draft";
@@ -1504,7 +1531,7 @@ export const ChatTranscript = memo(function ChatTranscript({
 	// biome-ignore lint/correctness/useExhaustiveDependencies: reset on tab switch
 	useEffect(() => {
 		setPartOpenState({});
-	}, [activeTabId]);
+	}, [transcriptId]);
 	const handlePartOpenChange = useCallback<PartOpenChange>((row, key, open) => {
 		setPartOpenState((prev) =>
 			prev[row]?.[key] === open
@@ -1658,6 +1685,7 @@ export const ChatTranscript = memo(function ChatTranscript({
 
 	return (
 		<Conversation
+			key={restoringHistorySession ? "loading" : transcriptId}
 			className="min-h-0 flex-1"
 			defaultScrollPosition={showWelcome ? "start" : "end"}
 		>
@@ -1674,7 +1702,6 @@ export const ChatTranscript = memo(function ChatTranscript({
 						: undefined
 				}
 			>
-				<TabScrollToBottom activeTabId={activeTabId} />
 				{restoringHistorySession ? (
 					<MessageScrollerContent>
 						<MessageScrollerItem>
@@ -1736,6 +1763,7 @@ export const ChatTranscript = memo(function ChatTranscript({
 					<TranscriptBody
 						lines={lines}
 						activeTabId={activeTabId}
+						transcriptId={transcriptId}
 						activeTabIsRunning={activeTabIsRunning}
 						submitting={submitting}
 						switching={switching}

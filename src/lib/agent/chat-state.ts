@@ -190,7 +190,10 @@ export type ChatLine =
 	| { id: string; kind: "system"; text: string };
 
 export type ChatSessionHistoryItem = {
+	/** Current turn runtime id (or the initial imported history id). */
 	id: string;
+	/** Stable UI and quote identity across runtime and provider replacements. */
+	transcriptId?: string;
 	agentId: string;
 	source: "local" | "indexed" | "external";
 	title: string;
@@ -243,7 +246,11 @@ export function upsertChatSessionTurn(
 		next,
 		...sessions.filter((item) => {
 			if (item.id === next.id || item.id === previous?.id) return false;
-			if (providerId && item.providerSessionId?.trim() === providerId) {
+			if (
+				providerId &&
+				item.agentId === next.agentId &&
+				item.providerSessionId?.trim() === providerId
+			) {
 				return false;
 			}
 			return true;
