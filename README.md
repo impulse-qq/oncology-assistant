@@ -2,7 +2,7 @@
 
 **[项目原则与路线图](docs/ROADMAP.md)**　以领域本体为基础，以原始文献为依据，以知识图谱组织关联，以证据体系保障可信度，构建面向 AI Agent 的企业级知识基础设施。
 
-**桌面预览版 0.2.7 源码 · 阅读助手复用已有 Agent**　精读、跨篇对比和提问可直接使用已配置的 Agent。选好模板后，先在本机预览问题和原文片段，核对接收方再发送。
+**桌面预览版 0.2.8 源码 · 在 Agent 窗口继续追问**　用已有 Agent 精读或提问时，核对预览后点 **确认发送并分析**，即可在新对话里查看进度和回答。回到论文核对原文后，点 **回到 Agent 继续追问** 可切回仍打开的对话。
 
 **[桌面安装与团队部署](DEPLOYMENT.md)** · [v0.2.6 发布说明](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.6) · [独立知识服务](services/knowledge/DEPLOYMENT.md) · [实测与局限](docs/oncology-dialogue-evaluation.md)
 

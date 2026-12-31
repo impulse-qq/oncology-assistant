@@ -2,7 +2,7 @@
 
 **[Project principles and roadmap (Chinese)](docs/ROADMAP.md)**　Our goal is enterprise knowledge infrastructure for AI agents, grounded in a domain ontology and original publications. A knowledge graph connects claims, and an evidence trail makes them verifiable.
 
-**Desktop preview v0.2.7 (source)** lets the reading assistant use your existing Agent for close reading, comparisons and questions. Choose a reading template, preview your question and excerpts locally, then check the recipient before sending.
+**Desktop preview v0.2.8 (source)** opens a new Agent conversation when you confirm a reading request with **Send and analyze**. View progress and replies there. After checking the paper, choose **Continue in Agent** to return to the open chat and ask a follow-up question.
 
 [Installation and deployment (Chinese)](DEPLOYMENT.md) · [v0.2.6 release notes](https://github.com/impulse-qq/oncology-assistant/releases/tag/v0.2.6) · [Optional knowledge service (Chinese)](services/knowledge/DEPLOYMENT.md)
 

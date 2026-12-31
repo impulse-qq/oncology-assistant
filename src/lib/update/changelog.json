@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.2.8",
+			"releaseDate": "2026-12-31",
+			"summary": {
+				"zh-CN": "### 在 Agent 窗口继续追问\n\n- 阅读助手使用「复用 Agent」时，精读或提问前先核对预览。点「确认发送并分析」会直接打开新对话，可查看进度、停止生成、阅读回答或查看错误。\n- 在同一对话里追问时，Agent 可以参考已选片段和前面的回答。回到论文核对原文后，点「回到 Agent 继续追问」可切回仍打开的对话，无需再次发送材料。\n- 首条消息只提交预览内容。请按 E1、E2 等片段编号核对引文。使用自定义 API 时，仍可在阅读助手中逐条核查和导出解读。\n\n### 在知识库对话中核对已采纳的关系\n\n- 勾选「查我的工作台记录」，按实体名或已核实的别名查找已采纳的直接关系。点页码查看 PDF 原文，也可以展开摘要证据。\n- 应用在本机重新核对出处，隐藏无法核实的关系。同名实体尚未合并时，会提示按论文分别核对。",
+				"en": "### Continue a discussion in the Agent window\n\n- When the reading assistant uses your Agent, preview the excerpts and choose **Send and analyze**. A new conversation opens with progress, a stop button, replies and any errors.\n- Ask follow-up questions in the same chat to keep the selected excerpts and earlier answers in context. After checking the paper, choose **Continue in Agent** to return to the open conversation without resending the material.\n- The first message contains only the preview. Check quotes against excerpt IDs such as E1 and E2. With a custom API, you can still review and export individual findings in the reading assistant.\n\n### Check approved relations in Library chat\n\n- Select **Include personal workspace records** to find approved direct relations by entity name or verified alias. Follow page numbers to the PDF or expand the supporting abstract.\n- The app rechecks sources locally and hides relations it cannot verify. When separate entities share a name, a reminder directs you to check each paper."
+			}
+		},
+		{
 			"tag": "v0.2.7",
 			"releaseDate": "2026-12-30",
 			"summary": {
