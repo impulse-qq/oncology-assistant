@@ -408,6 +408,7 @@ export const AgentPanel = memo(function AgentPanel({
 		selectedAgentHasRunningSessions,
 		selectAgent,
 		agentListenersReady,
+		draftKey,
 		composerText,
 		setComposerCaret,
 		onComposerTextChangeFromUser,
@@ -960,6 +961,7 @@ export const AgentPanel = memo(function AgentPanel({
 									activeTabIsRunning={activeTabIsRunning}
 									switching={switching}
 									submitting={submitting}
+									draftKey={draftKey}
 									composerText={composerText}
 									onComposerCaretChange={setComposerCaret}
 									onComposerTextChange={(text) => {

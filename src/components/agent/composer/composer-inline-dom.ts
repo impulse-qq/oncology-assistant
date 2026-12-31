@@ -12,6 +12,7 @@ import {
 	commandPrefix,
 	displaySkillName,
 	encodeCommandToken,
+	encodeImageToken,
 	encodeMentionToken,
 	encodeSelectionToken,
 	encodeSkillToken,
@@ -27,6 +28,13 @@ import { selectionLineLabel } from "@/lib/agent/selection-line-label";
 import type { VisualDraft } from "@/lib/agent/visual-context-store";
 import { basenameOf } from "@/lib/core/path";
 import { cn, truncateToChars } from "@/lib/core/utils";
+
+export type ComposerInlineImage = {
+	id: string;
+	url?: string;
+	filename?: string;
+	mediaType?: string;
+};
 
 export const CHIP_ATTR = "data-composer-chip";
 const MAX_CHIP_TITLE_CHARS = 9;
@@ -180,6 +188,11 @@ export function serializeEditor(root: HTMLElement): string {
 		if (chip === "selection") {
 			const selectionToken = el.dataset.selectionToken ?? "";
 			if (selectionToken) out += selectionToken;
+			return;
+		}
+		if (chip === "image") {
+			const imageId = el.dataset.imageId ?? "";
+			if (imageId) out += encodeImageToken(imageId);
 			return;
 		}
 		if (el.tagName === "BR") {
@@ -802,6 +815,8 @@ export function chipToken(part: InlineTokenPart): string {
 			return encodeSelectionToken(part.selection);
 		case "visual":
 			return encodeVisualToken(part.id);
+		case "image":
+			return encodeImageToken(part.id);
 		default:
 			return "";
 	}
@@ -817,6 +832,23 @@ export function visualReferenceSnippet(
 	return draft?.comment.replace(/\s+/g, " ").trim() || fallback;
 }
 
+/** Icon and filename of an attached-image chip. Safe to repeat as attachments update. */
+export function paintImageChip(
+	chip: HTMLElement,
+	image: ComposerInlineImage | undefined,
+	t: TFunction<"agent", undefined>,
+): void {
+	const label = image?.filename?.trim() || t("composer.attachedImage");
+	if (chip.dataset.imageLabel !== label) {
+		chip.dataset.imageLabel = label;
+		chip.replaceChildren();
+		const row = referenceRow(chip);
+		appendImageIcon(row);
+		row.appendChild(referenceLabel(label));
+	}
+	chip.setAttribute("aria-label", label);
+}
+
 export function renderChip(
 	part: InlineTokenPart,
 	{
@@ -827,6 +859,7 @@ export function renderChip(
 		directoryPaths,
 		paperPaths,
 		visualDrafts,
+		attachedImages = [],
 		t,
 		isNew,
 	}: {
@@ -837,6 +870,7 @@ export function renderChip(
 		directoryPaths?: ReadonlySet<string>;
 		paperPaths?: ReadonlySet<string>;
 		visualDrafts: readonly VisualDraft[];
+		attachedImages?: readonly ComposerInlineImage[];
 		t: TFunction<"agent", undefined>;
 		isNew?: boolean;
 	},
@@ -846,7 +880,10 @@ export function renderChip(
 	// Chips are rebuilt on every render; a tooltip anchored to a removed chip
 	// would stay on screen.
 	hideChipTooltip();
-	const isReference = part.type === "selection" || part.type === "visual";
+	const isReference =
+		part.type === "selection" ||
+		part.type === "visual" ||
+		part.type === "image";
 	chip.className = cn(
 		isReference ? REFERENCE_CHIP_CLASS : INLINE_CHIP_CLASS,
 		isNew ? CHIP_ANIMATION_CLASS : undefined,
@@ -967,6 +1004,16 @@ export function renderChip(
 		chip.setAttribute(
 			"aria-label",
 			draft?.kind === "browser" ? `${snippet} · ${draft.source.url}` : snippet,
+		);
+	} else if (part.type === "image") {
+		chip.setAttribute(CHIP_ATTR, "image");
+		const token = encodeImageToken(part.id);
+		chip.dataset.imageId = part.id;
+		chip.setAttribute(TOKEN_ATTR, token);
+		paintImageChip(
+			chip,
+			attachedImages.find((item) => item.id === part.id),
+			t,
 		);
 	}
 

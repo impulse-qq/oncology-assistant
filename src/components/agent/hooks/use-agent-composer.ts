@@ -35,6 +35,7 @@ import {
 	encodeSelectionToken,
 	encodeSkillToken,
 	encodeVisualToken,
+	extractImageIds,
 	extractMentionPaths,
 	extractSelectionTokens,
 	extractSkillIds,
@@ -42,6 +43,7 @@ import {
 	insertTokensAt,
 	plainTriggerSuffix,
 	referenceInsertionOffset,
+	removeImageToken,
 	removeVisualToken,
 	replaceSelectionToken,
 	replaceTrailingTriggerWithToken,
@@ -192,8 +194,8 @@ export type AgentComposer = {
 
 const EMPTY_VISUAL_DRAFTS: VisualDraft[] = [];
 
-const INLINE_TOKEN_SPAN_RE = /\{\{(?:m|s|c|sel|vis):[^}]+\}\}/g;
-const INLINE_TOKEN_END_RE = /\{\{(?:m|s|c|sel|vis):[^}]+\}\}$/;
+const INLINE_TOKEN_SPAN_RE = /\{\{(?:m|s|c|sel|vis|img):[^}]+\}\}/g;
+const INLINE_TOKEN_END_RE = /\{\{(?:m|s|c|sel|vis|img):[^}]+\}\}$/;
 
 /** Insert snippet text at a caret offset without splitting an inline chip marker. */
 function insertPromptTextAt(
@@ -299,12 +301,6 @@ export function useAgentComposer({
 		}
 		return labeled || contextPathDisplayName(currentFilePath);
 	}, [currentFilePath, labelForPath, paperPathSet, selectedPaperTitle]);
-
-	// Re-attach when the focused document/paper changes (user can still remove via X).
-	useEffect(() => {
-		if (!selectedVaultPath) return;
-		setIncludeSelectedFile(true);
-	}, [selectedVaultPath, setIncludeSelectedFile]);
 
 	const mentionChipPaths = useMemo(
 		() => contextPaths.filter((path) => path !== selectedVaultPath),
@@ -1086,6 +1082,9 @@ export function useAgentComposer({
 				if (!visualDrafts.some((draft) => draft.id === id)) {
 					next = removeVisualToken(next, id);
 				}
+			}
+			for (const id of extractImageIds(next)) {
+				next = removeImageToken(next, id);
 			}
 			return next.trim();
 		};

@@ -220,6 +220,7 @@
 			"showInAddMenuAria": "在 + 菜单中显示{{label}}"
 		},
 		"imageFilter": "图片",
+		"attachmentReadFailed": "无法读取附件，消息未发送。请移除附件后重新添加。",
 		"attachedImage": "图片",
 		"attachedImagesTitle": "图片（{{count}}）",
 		"removeAttachedImage": "移除图片",

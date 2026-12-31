@@ -20,6 +20,7 @@ import { browserSourceLabel } from "@/lib/agent/browser-reference";
 import type { VisualDraft } from "@/lib/agent/visual-context-store";
 import { basenameOf } from "@/lib/core/path";
 import { cn } from "@/lib/core/utils";
+import type { ComposerInlineImage } from "./composer-inline-dom";
 
 /** Matches `normalizeComment` in the visual draft store. */
 const MAX_VISUAL_COMMENT_CHARS = 2000;
@@ -308,38 +309,15 @@ function VisualReferenceCardBody({
 					</Button>
 				</div>
 				{thumb ? (
-					<>
-						<button
-							type="button"
-							className="mt-2 block w-full cursor-zoom-in rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-							title={zoomLabel}
-							aria-label={zoomLabel}
-							onClick={() => onZoomOpenChange(true)}
-						>
-							<img
-								src={thumb}
-								alt={draft.kind === "browser" ? previewAlt : ""}
-								draggable={false}
-								className="max-h-40 w-full rounded-md border border-border/70 bg-muted/30 object-contain"
-							/>
-						</button>
-						<Dialog open={zoomOpen} onOpenChange={onZoomOpenChange}>
-							<DialogContent
-								className="sm:max-w-[min(92vw,56rem)]"
-								aria-describedby={undefined}
-							>
-								<DialogHeader>
-									<DialogTitle>{previewAlt}</DialogTitle>
-								</DialogHeader>
-								<img
-									src={thumb}
-									alt={previewAlt}
-									draggable={false}
-									className="max-h-[min(80vh,48rem)] w-full object-contain"
-								/>
-							</DialogContent>
-						</Dialog>
-					</>
+					<ZoomableCrop
+						src={thumb}
+						alt={draft.kind === "browser" ? previewAlt : ""}
+						previewAlt={previewAlt}
+						zoomLabel={zoomLabel}
+						className="mt-2"
+						open={zoomOpen}
+						onOpenChange={onZoomOpenChange}
+					/>
 				) : null}
 				<label
 					className="mt-3 mb-1 block text-xs text-muted-foreground"
@@ -359,5 +337,179 @@ function VisualReferenceCardBody({
 				/>
 			</div>
 		</div>
+	);
+}
+
+/** Hover preview card for one inline attached image in the composer. */
+export function ImageReferenceCard({
+	image,
+	anchor,
+	onHoverHold,
+	onHoverRelease,
+	onRemove,
+}: {
+	image: ComposerInlineImage;
+	anchor: HTMLElement;
+	onHoverHold: () => void;
+	onHoverRelease: () => void;
+	onRemove: (id: string) => void;
+}) {
+	const { t } = useTranslation(["agent", "common"]);
+	const [zoomOpen, setZoomOpenState] = useState(false);
+	const zoomOpenRef = useRef(false);
+	const setZoomOpen = (next: boolean) => {
+		const wasOpen = zoomOpenRef.current;
+		zoomOpenRef.current = next;
+		setZoomOpenState(next);
+		if (!next && wasOpen) onHoverRelease();
+	};
+	const [rect, setRect] = useState(() => anchor.getBoundingClientRect());
+	useLayoutEffect(() => {
+		const update = () => {
+			if (!anchor.isConnected) {
+				onHoverRelease();
+				return;
+			}
+			const next = anchor.getBoundingClientRect();
+			setRect((prev) => (clientRectMoved(prev, next) ? next : prev));
+		};
+		update();
+		window.addEventListener("scroll", update, true);
+		window.addEventListener("resize", update);
+		return () => {
+			window.removeEventListener("scroll", update, true);
+			window.removeEventListener("resize", update);
+		};
+	}, [anchor, onHoverRelease]);
+	useLayoutEffect(() => {
+		if (!anchor.isConnected) onHoverRelease();
+	});
+	const placeBelow = rect.top < 320;
+	if (typeof document === "undefined") return null;
+	const position = placeAnchoredPopover(rect, {
+		width: remToPx(20),
+		viewportWidth: window.innerWidth,
+		placeBelow,
+	});
+	const label = image.filename?.trim() || t("composer.attachedImage");
+	return createPortal(
+		// biome-ignore lint/a11y/noStaticElementInteractions: pointer bridge so the preview stays open between the chip and its actions
+		<div
+			data-annotation-ui
+			className="fixed z-50 max-h-[min(24rem,calc(100vh-2rem))] overflow-y-auto rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-overlay ring-1 ring-foreground/10"
+			style={{
+				left: position.left,
+				top: position.top,
+				width: position.width,
+				transform: position.transform,
+			}}
+			onMouseEnter={onHoverHold}
+			onMouseLeave={() => {
+				if (zoomOpenRef.current) return;
+				onHoverRelease();
+			}}
+			onMouseDown={(event) => {
+				const target = event.target as HTMLElement | null;
+				if (target?.closest("button, input, a")) return;
+				event.preventDefault();
+			}}
+		>
+			<div className="flex items-center gap-2">
+				<p
+					className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+					title={label}
+				>
+					{label}
+				</p>
+				<Button
+					type="button"
+					size="icon-sm"
+					variant="ghost"
+					className="shrink-0"
+					aria-label={t("composer.removeAttachedImage")}
+					onClick={() => {
+						onRemove(image.id);
+						onHoverRelease();
+					}}
+				>
+					<Trash2 className="size-4" />
+				</Button>
+			</div>
+			{image.url ? (
+				<ZoomableCrop
+					src={image.url}
+					alt={label}
+					previewAlt={label}
+					zoomLabel={t("composer.attachedImageOpen")}
+					className="mt-2"
+					open={zoomOpen}
+					onOpenChange={setZoomOpen}
+				/>
+			) : null}
+		</div>,
+		document.body,
+	);
+}
+
+/** Crop thumbnail that opens the full image in a dialog. */
+function ZoomableCrop({
+	src,
+	alt,
+	previewAlt,
+	className,
+	zoomLabel,
+	open,
+	onOpenChange,
+}: {
+	src: string;
+	alt: string;
+	previewAlt: string;
+	className?: string;
+	zoomLabel: string;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) {
+	return (
+		<>
+			<button
+				type="button"
+				className={cn(
+					"block w-full cursor-zoom-in rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+					className,
+				)}
+				title={zoomLabel}
+				aria-label={zoomLabel}
+				onClick={() => onOpenChange(true)}
+			>
+				<img
+					src={src}
+					alt={alt}
+					draggable={false}
+					className={cn(
+						"max-h-40 w-full rounded-md border border-border/70 bg-muted/30 object-contain",
+						zoomLabel,
+					)}
+				/>
+			</button>
+			<Dialog open={open} onOpenChange={onOpenChange}>
+				<DialogContent
+					className="sm:max-w-[min(92vw,56rem)]"
+					aria-describedby={undefined}
+				>
+					<DialogHeader>
+						<DialogTitle>{previewAlt}</DialogTitle>
+					</DialogHeader>
+					<img
+						src={src}
+						alt={previewAlt}
+						draggable={false}
+						className={cn(
+							"max-h-[min(80vh,48rem)] w-full object-contain",
+							zoomLabel,
+						)}
+					/>
+				</DialogContent>
+			</Dialog>
+		</>
 	);
 }

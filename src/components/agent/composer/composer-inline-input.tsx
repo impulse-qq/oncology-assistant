@@ -31,11 +31,13 @@ import { AGENT_COMPOSER_INPUT_ATTR } from "@/lib/workspace/agent/composer-focus"
 import {
 	CARET_PAD,
 	CHIP_ATTR,
+	type ComposerInlineImage,
 	chipToken,
 	deleteChipElement,
 	findChipAfter,
 	findChipBefore,
 	hideChipTooltip,
+	paintImageChip,
 	placeCaretAfter,
 	placeCaretAtEnd,
 	placeCaretAtSerializedOffset,
@@ -44,6 +46,8 @@ import {
 	serializeEditor,
 	visualReferenceSnippet,
 } from "./composer-inline-dom";
+
+export type { ComposerInlineImage };
 
 export type ComposerInlineInputHandle = {
 	/**
@@ -92,6 +96,11 @@ export type ComposerInlineInputProps = {
 	directoryPaths?: ReadonlySet<string>;
 	paperPaths?: ReadonlySet<string>;
 	visualDrafts?: readonly VisualDraft[];
+	/**
+	 * Inline image attachments for `{{img:id}}` chips. When omitted outside
+	 * `standalone` mode, reads live files from `PromptInput` attachment context.
+	 */
+	attachedImages?: readonly ComposerInlineImage[];
 	/** Hover a text-annotation reference. `leave` starts the card's close delay. */
 	onSelectionPointer?: (
 		phase: "enter" | "leave",
@@ -100,6 +109,12 @@ export type ComposerInlineInputProps = {
 	) => void;
 	/** Hover a visual reference. `leave` starts the card's close delay. */
 	onVisualPointer?: (
+		phase: "enter" | "leave",
+		id: string,
+		anchor: HTMLElement,
+	) => void;
+	/** Hover an attached-image chip. `leave` starts the card's close delay. */
+	onImagePointer?: (
 		phase: "enter" | "leave",
 		id: string,
 		anchor: HTMLElement,
@@ -139,8 +154,10 @@ export const ComposerInlineInput = forwardRef<
 			directoryPaths,
 			paperPaths,
 			visualDrafts = [],
+			attachedImages,
 			onSelectionPointer,
 			onVisualPointer,
+			onImagePointer,
 			onOpenMention,
 			className,
 			...aria
@@ -150,6 +167,8 @@ export const ComposerInlineInput = forwardRef<
 		const { t } = useTranslation("agent");
 		const { scopeId } = useAgentSessionScope();
 		const attachments = useOptionalPromptInputAttachments();
+		const effectiveImages =
+			attachedImages ?? (standalone ? [] : (attachments?.files ?? []));
 		const editorRef = useRef<HTMLDivElement>(null);
 		/** null until first paint so the initial `value` always hydrates into the DOM. */
 		const lastValueRef = useRef<string | null>(null);
@@ -238,6 +257,7 @@ export const ComposerInlineInput = forwardRef<
 						directoryPaths,
 						paperPaths,
 						visualDrafts,
+						attachedImages: effectiveImages,
 						t,
 						isNew,
 					});
@@ -248,6 +268,7 @@ export const ComposerInlineInput = forwardRef<
 				isFirstRenderRef.current = false;
 			},
 			[
+				effectiveImages,
 				labelForPath,
 				skillLabel,
 				skillDescription,
@@ -332,6 +353,7 @@ export const ComposerInlineInput = forwardRef<
 							directoryPaths,
 							paperPaths,
 							visualDrafts,
+							attachedImages: effectiveImages,
 							t,
 							isNew: true,
 						});
@@ -364,6 +386,7 @@ export const ComposerInlineInput = forwardRef<
 				},
 			}),
 			[
+				effectiveImages,
 				emitFromDom,
 				labelForPath,
 				scrollEditorToBottom,
@@ -523,6 +546,7 @@ export const ComposerInlineInput = forwardRef<
 			if (!standalone && attachments?.enabled) {
 				const files = filesFromDataTransfer(event.clipboardData);
 				if (files.length > 0) {
+					syncCaret();
 					attachments.add(files);
 					return;
 				}
@@ -564,6 +588,20 @@ export const ComposerInlineInput = forwardRef<
 			}
 		}, [t, visualDrafts]);
 
+		useEffect(() => {
+			const root = editorRef.current;
+			if (!root) return;
+			for (const node of root.querySelectorAll<HTMLElement>(
+				`[${CHIP_ATTR}="image"]`,
+			)) {
+				paintImageChip(
+					node,
+					effectiveImages.find((item) => item.id === node.dataset.imageId),
+					t,
+				);
+			}
+		}, [effectiveImages, t]);
+
 		const handleChipClick = (event: MouseEvent<HTMLDivElement>) => {
 			const target = event.target as HTMLElement | null;
 			const chip = target?.closest?.(`[${CHIP_ATTR}]`) as HTMLElement | null;
@@ -585,7 +623,7 @@ export const ComposerInlineInput = forwardRef<
 		) => {
 			const target = event.target as HTMLElement | null;
 			const chip = target?.closest?.(
-				`[${CHIP_ATTR}="selection"], [${CHIP_ATTR}="visual"]`,
+				`[${CHIP_ATTR}="selection"], [${CHIP_ATTR}="visual"], [${CHIP_ATTR}="image"]`,
 			) as HTMLElement | null;
 			if (!chip || !editorRef.current?.contains(chip)) return;
 			const kind = chip.getAttribute(CHIP_ATTR);
@@ -595,7 +633,7 @@ export const ComposerInlineInput = forwardRef<
 				if (
 					next instanceof Element &&
 					next.closest(
-						"[data-annotation-ui], [data-composer-chip='selection'], [data-composer-chip='visual']",
+						"[data-annotation-ui], [data-composer-chip='selection'], [data-composer-chip='visual'], [data-composer-chip='image']",
 					)
 				) {
 					return;
@@ -609,6 +647,11 @@ export const ComposerInlineInput = forwardRef<
 			if (kind === "visual") {
 				const id = chip.dataset.visualId;
 				if (id) onVisualPointer?.(phase, id, chip);
+				return;
+			}
+			if (kind === "image") {
+				const id = chip.dataset.imageId;
+				if (id) onImagePointer?.(phase, id, chip);
 			}
 		};
 

@@ -220,6 +220,7 @@
 			"showInAddMenuAria": "Show {{label}} in + menu"
 		},
 		"imageFilter": "Images",
+		"attachmentReadFailed": "Could not read an attachment. Your message was not sent. Remove the file and attach it again.",
 		"attachedImage": "Image",
 		"attachedImagesTitle": "Images ({{count}})",
 		"removeAttachedImage": "Remove image",

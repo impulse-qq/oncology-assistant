@@ -236,6 +236,7 @@ export function useAgentPanel({
 
 	const composerState = useSessionComposerState({
 		vaultPath,
+		selectedVaultPath,
 		agentId: selectedAgentId,
 		sessionId: activeTabId,
 		// Current paper/file is always in context by default (no click-to-add).
@@ -1016,6 +1017,7 @@ export function useAgentPanel({
 		selectAgent,
 		agentListenersReady,
 		// Composer
+		draftKey: composerState.draftKey,
 		composerText,
 		setComposerText,
 		setComposerCaret,
