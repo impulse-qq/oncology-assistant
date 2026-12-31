@@ -2,7 +2,9 @@
 
 The workbench started as a personal tool for studying papers. Pharmaceutical research teams brought a need for traceable evidence across reports. Oncology was the first example. Literature search, notes, source verification and review are shared across disciplines.
 
-**Source version 0.3.0**　Choose **Research → Paper domain** for the current vault. General research, pharmaceutical research, oncology and AI – large language models share the same reader. New vaults start in General research. Previously saved workspaces without a domain keep Oncology. To try the AI module offline, select **AI – large language models → Switch domain**, then go to **Discovery → Add both practice PDFs**. Compare the two fictional papers and check their prompts before interpreting their accuracy scores. See the [domain guide (Chinese)](docs/paper-domains.md) for examples and upgrade behavior.
+**Source version 0.3.1**　Press Enter to queue a follow-up while an external Agent replies. You can edit pending messages or switch to another Agent while the original reply continues. Queued messages are cleared when you quit the app.
+
+**Paper domains since 0.3.0**　Choose **Research → Paper domain** for the current vault. General research, pharmaceutical research, oncology and AI – large language models share the same reader. New vaults start in General research. Previously saved workspaces without a domain keep Oncology. To try the AI module offline, select **AI – large language models → Switch domain**, then go to **Discovery → Add both practice PDFs**. Compare the two fictional papers and check their prompts before interpreting their accuracy scores. See the [domain guide (Chinese)](docs/paper-domains.md) for examples and upgrade behavior.
 
 **[Project principles and roadmap (Chinese)](docs/ROADMAP.md)**　Our goal is enterprise knowledge infrastructure for AI agents, grounded in a domain ontology and original publications. A knowledge graph connects claims, and an evidence trail makes them verifiable.
 

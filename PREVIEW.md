@@ -1,21 +1,27 @@
-# Oncology Assistant 0.3.0 · Windows 与 Linux 桌面预览
+# Oncology Assistant 0.3.1 · Windows 与 Linux 桌面预览
 
 在 **研究工具 → 论文领域** 为当前知识库选择阅读方式。新建的工作台默认使用通用科研，未标注领域的旧工作台沿用肿瘤学。想离线试读大模型论文，可按[两篇论文演练](docs/paper-domains.md#用两篇大模型论文试一次)对照评测条件、核对原句，再从已审核的关系找到出处。另见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
 
 ## 怎样核对版本和安装文件
 
-0.3.0 包含五个桌面安装包。Windows 标准版为 `Oncology-Assistant_0.3.0_x64-standard-setup.exe`，缺少 WebView2 时需联网安装。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
+0.3.1 包含五个桌面安装包。Windows 标准版为 `Oncology-Assistant_0.3.1_x64-standard-setup.exe`，缺少 WebView2 时需联网安装。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
 
 | 使用环境 | 打开方式 |
 | --- | --- |
-| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.3.0_x64-setup.exe`，按向导安装 |
-| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.3.0_amd64.deb` |
-| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.3.0-1-x86_64.pkg.tar.zst` |
-| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.3.0-x86_64.AppImage` 设为允许执行，直接打开 |
+| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.3.1_x64-setup.exe`，按向导安装 |
+| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.3.1_amd64.deb` |
+| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.3.1-1-x86_64.pkg.tar.zst` |
+| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.3.1-x86_64.AppImage` 设为允许执行，直接打开 |
 
 Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次编译结果。Windows 离线版包含 WebView2 离线安装程序，Linux 依赖系统提供 WebKitGTK、GTK 和字体。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。使用 PubMed 检索时会向 NCBI 提交检索式和日期，点击「在 arXiv 检索」会向 arXiv 提交当前输入。使用已有 Agent 或自定义 API 时，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
 
 ## 版本变化
+
+### 0.3.1
+
+- 外部 Agent 回答时，按 Enter 加入追问。可以在 **等待发送** 中编辑或移除消息。切换 Agent 后，原来的回答在后台继续，回到原对话后按顺序发送追问。退出应用会清空队列。
+- 在普通对话中用 `@` 引用的文件按出现顺序编号。编辑时保留文件和图片引用，核查 PDF 划选时可回到原附件的对应页。
+- 从历史记录追问时优先恢复原会话。继续同一会话时，支持该功能的 Agent 可省略未变的背景文件说明。若无法恢复原会话或读取范围改变，应用可能随新问题发送之前的对话文字。阅读助手保留发送前的预览确认。
 
 ### 0.3.0
 
@@ -122,6 +128,10 @@ Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次�
 **恢复会替换目标工作台。** 完整 v3 备份包含当前领域和各领域的研究档案。写入领域信息后请用 0.3.0 或更新版本恢复。兼容副本省略领域选择与全部研究档案，恢复时按肿瘤学读取。v2 支持疑问、出处和已记录的笔记修改日期，但不含研究档案。给 0.1.5 的 v1 还会省略疑问和修改日期。参照[备份格式表](ONCOLOGY.md#备份迁移与恢复)，先在副本检查订阅、关联、摘录与页码。
 
 每个工作台最多保留 50 个检索主题、10,000 条题录、5,000 条疑问，序列化内容合计上限 48 MiB。导入文件上限为 64 MiB。接近上限时请导出备份，另建知识库存放新资料。
+
+## 0.3.1 本地验证
+
+在 Linux 桌面开发版的临时知识库中，用两个模拟 Agent 验证后台回答、追问顺序和编辑。模拟端只收到修改后的追问。服务明确不支持恢复时，下一次请求包含先前对话文字。认证失败时没有再次发送问题。未使用真实模型服务，未在本机验收 Windows 或 Linux 安装包。
 
 ## 0.3.0 本地验证
 

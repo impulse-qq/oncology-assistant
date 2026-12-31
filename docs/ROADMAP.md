@@ -217,7 +217,7 @@ Windows 用户双击安装包，选择简体中文，在开始菜单打开 **Onc
 
 2026-12-28 已审查 [基线至 3ba6adb74 的差异](https://github.com/poco-ai/Agentero/compare/bbd017fb74911d36c0332e57856c1c6944460c1b...3ba6adb74b83bfec5c513760cf52254c2c32bcce)。0.2.3 优先修复阅读和笔记，0.2.4 处理文献身份和出版日期。同步协议、通用证据引用、云端解析与 Agent 布局留待专项验证。各版范围见[桌面预览记录](../PREVIEW.md#版本变化)。
 
-2027-01-01 已审查 [3ba6adb74 至 bf2ddfc32 的差异](https://github.com/poco-ai/Agentero/compare/3ba6adb74b83bfec5c513760cf52254c2c32bcce...bf2ddfc32c3bc3954a28e03c18524eaf75768b99)。开发版选择性引入 [Agent 会话重构 #1540](https://github.com/poco-ai/Agentero/pull/1540) 及相关修复。以下范围可按本地提交说明追溯到上游补丁。
+2027-01-01 已审查 [3ba6adb74 至 bf2ddfc32 的差异](https://github.com/poco-ai/Agentero/compare/3ba6adb74b83bfec5c513760cf52254c2c32bcce...bf2ddfc32c3bc3954a28e03c18524eaf75768b99)。v0.3.1 选择性引入 [Agent 会话重构 #1540](https://github.com/poco-ai/Agentero/pull/1540) 及相关修复。以下范围可按本地提交说明追溯到上游补丁。
 
 - **会话与追问**（`1482ab3cf`、`cbe20216e`、`a51f57035`）。区分界面对话、运行任务和服务端会话。切换 Agent 时原回答继续，追问和编辑内容归原对话。跨窗交接结果不明时暂停重发。保留本地侧栏和附件标签。
 - **引用与原文**（`b2ca695a3`、`1290b8465`、`10fce6313`、`925e2f12a`）。显式引用按顺序编号，编辑和回看时保留来源。附件 PDF 的划选、页码读取和回跳指向同一文件。文件版本变化后需重新核对。沿用各论文领域的本体约束，回答不自动转为已采纳证据。
