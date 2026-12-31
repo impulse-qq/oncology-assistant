@@ -397,6 +397,7 @@ export function useAgentSend({
 		const state = sessionStore.getState();
 		if (
 			state.activeTabId !== activeTabId ||
+			state.hydratingSessionId === state.activeTabId ||
 			state.handingOff ||
 			isActiveSessionDeleting(state)
 		)
@@ -486,7 +487,8 @@ export function useAgentSend({
 	/** NEED_FULLTEXT auto-continuation for plaza-catalog turns. */
 	const handledNeedFulltextRef = useRef(new Set<string>());
 	useEffect(() => {
-		if (activeTabIsRunning || submitting || switching || deleting) return;
+		if (activeTabIsRunning || submitting || switching || deleting || hydrating)
+			return;
 		if (messageQueue.length > 0) return;
 		const paths = extractNeedFulltextPaths(lines);
 		if (!paths) return;
@@ -501,6 +503,7 @@ export function useAgentSend({
 		activeTabId,
 		activeTabIsRunning,
 		deleting,
+		hydrating,
 		lines,
 		messageQueue.length,
 		submitting,

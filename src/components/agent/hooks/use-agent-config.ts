@@ -383,10 +383,15 @@ export function useAgentConfig({
 		};
 	}, [refresh]);
 
-	// Restore last model catalog / preference for the selected agent.
+	// Replaying mount effects must not invalidate the pending session/load
+	// for the same agent. The selection ref can be changed eagerly by callers.
+	const historyAgentRef = useRef(selectedAgentId);
 	useEffect(() => {
 		selectedAgentIdRef.current = selectedAgentId;
-		historyHydrationGenRef.current += 1;
+		if (historyAgentRef.current !== selectedAgentId) {
+			historyAgentRef.current = selectedAgentId;
+			historyHydrationGenRef.current += 1;
+		}
 		if (!selectedAgentId) {
 			setModels([]);
 			setModelId(null);

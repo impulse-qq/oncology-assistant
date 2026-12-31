@@ -959,7 +959,11 @@ export const AgentPanel = memo(function AgentPanel({
 									compact={composerCompact}
 									activeTabIsRunning={activeTabIsRunning}
 									switching={switching}
-									submitting={submitting}
+									submitting={
+										submitting ||
+										restoringHistory ||
+										hydratingSessionId === activeTabId
+									}
 									draftKey={draftKey}
 									composerText={composerText}
 									onComposerCaretChange={setComposerCaret}
