@@ -28,11 +28,23 @@ export type AgentSessionRecord = ChatSessionHistoryItem & {
 	paperAbsPath?: string;
 };
 
+/** A single text-only turn authorized in the reading assistant preview. */
+export type ConfirmedReading = {
+	slotId: string;
+	vault: string;
+	agentId: string;
+	agentName: string;
+	modelId?: string;
+	prompt: string;
+};
+
 /** One turn requested from outside the Agent panel (e.g. PDF pin modal). */
 export type AgentTurnRequest = {
 	nonce: number;
 	/** User-visible text (and/or visual drafts via images + prompt). */
 	text: string;
+	/** The visible question is short. Only this frozen prompt goes to the agent. */
+	reading?: ConfirmedReading;
 	/**
 	 * When set, continue/create the session bound to this visual mark id.
 	 * Modal and sidebar share that session.
@@ -125,6 +137,8 @@ export function getActiveLines(
 export type AgentSessionStore = {
 	sessions: AgentSessionRecord[];
 	activeTabId: string;
+	/** Keep an explicitly chosen reading model local to this conversation. */
+	readingTarget?: Pick<ConfirmedReading, "agentId" | "modelId">;
 	/** Active session id whose transcript is being restored via session/load. */
 	hydratingSessionId: string | null;
 	/**
@@ -244,6 +258,7 @@ export function createAgentSessionStore(): AgentSessionStoreApi {
 		startDraft: () =>
 			set({
 				activeTabId: "draft",
+				readingTarget: undefined,
 				hydratingSessionId: null,
 				draftLines: EMPTY_CHAT_LINES,
 			}),
@@ -347,11 +362,10 @@ export function createAgentSessionStore(): AgentSessionStoreApi {
 			get()._sendHandler = handler;
 			const pending = get().turnRequest;
 			if (handler && pending) {
-				void handler(pending).finally(() => {
-					if (get().turnRequest?.nonce === pending.nonce) {
-						set({ turnRequest: null });
-					}
-				});
+				// Claim before invoking. A StrictMode remount or dock move can
+				// register another panel while the first IPC is still pending.
+				set({ turnRequest: null });
+				void handler(pending);
 			}
 		},
 
@@ -366,15 +380,14 @@ export function createAgentSessionStore(): AgentSessionStoreApi {
 		requestTurn: (input) => {
 			turnNonce += 1;
 			const req: AgentTurnRequest = { ...input, nonce: turnNonce };
-			const handler = sendHandlerSlot ?? get()._sendHandler;
-			set({ turnRequest: req });
-			if (handler) {
-				void handler(req).finally(() => {
-					if (get().turnRequest?.nonce === req.nonce) {
-						set({ turnRequest: null });
-					}
-				});
+			if (req.reading) {
+				const { agentId, modelId } = req.reading;
+				set({ readingTarget: { agentId, modelId } });
 			}
+			const handler = sendHandlerSlot ?? get()._sendHandler;
+			if (handler) {
+				void handler(req);
+			} else set({ turnRequest: req });
 			return req.nonce;
 		},
 
@@ -509,6 +522,7 @@ export function resetAgentSessionHandoffApplied(): void {
 export function clearAgentVaultState(): void {
 	clearSelectionChatVaultState();
 	agentSessionStore.setState({
+		readingTarget: undefined,
 		sessions: [],
 		activeTabId: "draft",
 		hydratingSessionId: null,

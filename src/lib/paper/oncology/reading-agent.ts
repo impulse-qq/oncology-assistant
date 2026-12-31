@@ -2,7 +2,7 @@ import i18n from "@/i18n";
 import {
 	type AgentListResponse,
 	cancelAgentRun,
-	runOnce,
+	runReadingTurn,
 	waitForAgentTerminal,
 } from "@/lib/agent/api";
 import { createLinkedAbortController } from "@/lib/lifecycle/scope";
@@ -35,13 +35,6 @@ export function readingAgentPrompt(input: string) {
 	return `${READING_INSTRUCTIONS}\n\n${input}`;
 }
 
-export type ReadingProgress =
-	| "starting"
-	| "waiting"
-	| "thinking"
-	| "receiving"
-	| "reconnecting";
-
 const MAX_REPLY_BYTES = 2 * 1024 * 1024;
 
 // Some Agents introduce the answer before a Markdown code block. Only unwrap
@@ -57,7 +50,6 @@ export async function completeWithAgent(
 	agent: ReadingAgent,
 	input: string,
 	stop?: AbortSignal,
-	onProgress?: (phase: ReadingProgress) => void,
 ) {
 	const { controller, signal, dispose } = createLinkedAbortController(stop);
 	const failed = i18n.t("oncology:agentFailed");
@@ -82,14 +74,9 @@ export async function completeWithAgent(
 	try {
 		const { result } = await waitForAgentTerminal(
 			() =>
-				runOnce({
+				runReadingTurn({
 					agentId: agent.agentId,
 					modelId: agent.modelId,
-					forceModel: !!agent.modelId,
-					workflow: "reading",
-					permissionMode: "restricted",
-					personalPrompt: "",
-					responseLanguage: "auto",
 					hideFromChatHistory: true,
 					prompt: readingAgentPrompt(input),
 				}),
@@ -101,22 +88,12 @@ export async function completeWithAgent(
 					session = accepted.sessionId;
 					if (signal.aborted) cancel();
 				},
-				onStatus({ phase }) {
-					if (phase === "waiting-model") onProgress?.("waiting");
-					if (phase === "reconnecting") onProgress?.("reconnecting");
-				},
 				onStream({ kind, chunk }) {
-					if (!chunk) return;
-					if (kind === "thought") {
-						onProgress?.("thinking");
-						return;
-					}
-					if (kind !== undefined && kind !== "message") return;
+					if (!chunk || (kind !== undefined && kind !== "message")) return;
 					bytes += encoder.encode(chunk).length;
 					if (bytes > MAX_REPLY_BYTES)
 						return interrupt(i18n.t("oncology:modelTooLong"));
 					streamed += chunk;
-					onProgress?.("receiving");
 				},
 				onTool: () => interrupt(i18n.t("oncology:agentToolBlocked")),
 			},

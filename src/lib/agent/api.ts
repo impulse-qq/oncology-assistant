@@ -755,6 +755,26 @@ export async function runOnce(request: {
 	);
 }
 
+/** Both chat and structured reading start with just the confirmed text. */
+export function runReadingTurn(request: {
+	agentId: string;
+	modelId?: string;
+	prompt: string;
+	hideFromChatHistory?: boolean;
+}) {
+	return runOnce({
+		agentId: request.agentId,
+		modelId: request.modelId,
+		forceModel: !!request.modelId,
+		prompt: request.prompt,
+		workflow: "reading",
+		permissionMode: "restricted",
+		personalPrompt: "",
+		responseLanguage: "auto",
+		hideFromChatHistory: request.hideFromChatHistory,
+	});
+}
+
 /** List ACP sessions for an agent via `session/list`. */
 export async function listSessions(request: {
 	agentId?: string;

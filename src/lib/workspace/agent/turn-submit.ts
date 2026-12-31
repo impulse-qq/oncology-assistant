@@ -19,6 +19,7 @@ import {
 	markModelPicked,
 	type PromptImage,
 	runOnce,
+	runReadingTurn,
 	steerAgentRun,
 	takeModelPickForce,
 } from "@/lib/agent";
@@ -27,6 +28,7 @@ import type {
 	AgentSessionRecord,
 	AgentSessionStoreApi,
 	AgentTurnRequest,
+	ConfirmedReading,
 } from "@/lib/agent/agent-session-store";
 import {
 	planAnnotationRefs,
@@ -60,9 +62,10 @@ import {
 	plazaMentionPathForArxivId,
 } from "@/lib/agent/plaza-mention";
 import { preparePlazaScratch } from "@/lib/agent/plaza-scratch";
-import type {
-	MutableBox,
-	StateSetter,
+import {
+	ensureAgentRuntimeListeners,
+	type MutableBox,
+	type StateSetter,
 } from "@/lib/agent/runtime/session-controller";
 import {
 	consumeSelections,
@@ -82,6 +85,8 @@ import {
 	visualDraftSessionKey,
 	visualDraftsForSession,
 } from "@/lib/agent/visual-context-store";
+import { zenStore } from "@/lib/agent/zen-store";
+import { matchesVault } from "@/lib/core/path";
 import type { PaperMetadata } from "@/lib/paper";
 import {
 	bindVisualTracesForTurn,
@@ -92,6 +97,7 @@ import { bindAskThreadsForTurn } from "@/lib/pdf/ask";
 import { notifyError } from "@/lib/platform/notify";
 import { isTauri } from "@/lib/platform/tauri";
 import { loadSettings } from "@/lib/settings";
+import { getVaultPath } from "@/lib/vault/store";
 import { assembleTurnPrompt } from "@/lib/workspace/agent/turn-prompt";
 
 /** Follow-up prompts waiting until the active run finishes. */
@@ -112,6 +118,8 @@ export type QueuedPrompt = {
 };
 
 export type SendOptions = {
+	/** Only the first turn from a confirmed reading preview uses this payload. */
+	reading?: ConfirmedReading;
 	baseLines?: ChatLine[];
 	workflow?: string;
 	/** Frozen context from a waitlisted follow-up (else live composer). */
@@ -334,6 +342,8 @@ export function replayDeferredEvents(
 
 /** Extract `NEED_FULLTEXT <id>…` plaza paths from the last assistant line. */
 export function extractNeedFulltextPaths(lines: ChatLine[]): string[] | null {
+	// A quote from a paper must never trigger a Plaza full-text submission.
+	if (lines[0]?.kind === "user" && lines[0].readingPrompt) return null;
 	const last = lines[lines.length - 1];
 	if (last?.kind !== "agent") return null;
 	const replyText = last.parts
@@ -514,9 +524,18 @@ async function resolveTurnAgentAndModel(
 	};
 }
 
+function readingSlotActive(reading: ConfirmedReading) {
+	return (
+		matchesVault(getVaultPath(), reading.vault) &&
+		zenStore.getState().slots.some((slot) => slot.id === reading.slotId)
+	);
+}
+
 async function dispatchTurnRunOnce(
 	ctx: ExecuteSendTurnContext,
 	turn: {
+		reading?: ConfirmedReading;
+		readingSession: boolean;
 		agentId: string;
 		resumeSessionId: string | undefined;
 		prompt: string;
@@ -532,6 +551,14 @@ async function dispatchTurnRunOnce(
 	},
 ) {
 	const { refs, vaultPath, turnConfig } = ctx;
+	const reading = turn.reading;
+	if (reading) {
+		// A new window can mount its first chat before Tauri has finished
+		// subscribing. Never enrich this first turn with a role, file or draft.
+		await ensureAgentRuntimeListeners();
+		if (!readingSlotActive(reading)) return null;
+		return runReadingTurn(reading);
+	}
 	const {
 		selected,
 		collaborationModeId,
@@ -567,7 +594,7 @@ async function dispatchTurnRunOnce(
 			prompt: turn.prompt,
 			isAcpCommand: turn.isAcpCommand,
 			images: turn.images,
-			vaultPath: vaultPath ?? undefined,
+			vaultPath: turn.readingSession ? undefined : (vaultPath ?? undefined),
 			workflow: turn.workflow ?? "free",
 			target: turn.workflowTarget,
 			modelId: turn.modelId,
@@ -586,7 +613,9 @@ async function dispatchTurnRunOnce(
 			preferHighestReasoningEffort: turn.preferredEffort === null,
 			fastMode: fastAvailable ? fastEnabled : undefined,
 			skillIds: turn.skillIds,
-			permissionMode: settings.agentPermissionMode,
+			permissionMode: turn.readingSession
+				? "restricted"
+				: settings.agentPermissionMode,
 			personalPrompt: mergedPersonalPrompt || undefined,
 			context: turn.context ?? undefined,
 			resumeTranscript: turn.resumeTranscript,
@@ -604,6 +633,8 @@ function publishAcceptedTurn(
 	turn: {
 		sessionId: string;
 		agentId: string;
+		agentName?: string;
+		readingSession: boolean;
 		activeHistory: ChatSessionHistoryItem | undefined;
 		historyTitle: string | undefined;
 		binding: VisualTraceBinding;
@@ -647,7 +678,10 @@ function publishAcceptedTurn(
 		agentId: turn.agentId,
 		source: "local",
 		title: turn.activeHistory?.title || turn.historyTitle || t("defaultName"),
-		agentName: turnConfig.selected?.name ?? t("defaultName"),
+		// Some providers use the first line of the instructions as a title.
+		// Keep the reader's question, including after subsequent turns.
+		...(turn.readingSession ? { readingSession: true, titleLocked: true } : {}),
+		agentName: turn.agentName ?? turnConfig.selected?.name ?? t("defaultName"),
 		startedAt:
 			turn.activeHistory?.startedAt ||
 			formatLocaleTimestamp(new Date(), i18nLanguage),
@@ -655,7 +689,10 @@ function publishAcceptedTurn(
 		lines: historyLines,
 		status: "running",
 		// Carry over pin session provider id until completed event.
-		providerSessionId: turn.activeHistory?.providerSessionId ?? null,
+		providerSessionId:
+			turn.activeHistory?.readingSession && !turn.readingSession
+				? null
+				: (turn.activeHistory?.providerSessionId ?? null),
 		resumeable: true,
 		...(turn.binding.boundVisualTraceId
 			? { visualTraceId: turn.binding.boundVisualTraceId }
@@ -716,14 +753,16 @@ export async function executeSendTurn(
 	} = ctx;
 
 	// ACP body is plain text. `markup` keeps the chips for the user bubble.
-	const text = stripInlineTokens(textRaw).trim();
-	const markup = transcriptMarkup(textRaw);
+	const reading = options?.reading;
+	const draft = reading ? "" : textRaw;
+	const text = reading ? textRaw : stripInlineTokens(draft).trim();
+	const markup = transcriptMarkup(draft);
 	const identity = composerIdentity();
 	const draftSessionKey = visualDraftSessionKey(
 		identity.scopeKey,
 		identity.sessionId,
 	);
-	const annotationRefs = planAnnotationRefs(textRaw);
+	const annotationRefs = planAnnotationRefs(draft);
 	const resolvedVisualDrafts =
 		options?.visualDrafts ??
 		visualDraftsForTurn(
@@ -766,18 +805,17 @@ export async function executeSendTurn(
 	const resolvedContextPaths = [
 		...new Set([
 			...(options?.contextPaths ?? contextPaths),
-			...extractMentionPaths(textRaw),
+			...extractMentionPaths(draft),
 		]),
 	];
-	const inlineSelections = extractSelectionTokens(textRaw);
-	const storeSelections = currentSelections();
+	const inlineSelections = extractSelectionTokens(draft);
 	const resolvedSelections =
 		options?.selections ??
-		(inlineSelections.length > 0 ? inlineSelections : storeSelections);
+		(inlineSelections.length > 0 ? inlineSelections : currentSelections());
 	const resolvedSkillIds = [
 		...new Set([
 			...(options?.skillIds ?? submittedComposerState.selectedSkillIds),
-			...extractSkillIds(textRaw),
+			...extractSkillIds(draft),
 		]),
 	];
 	const submissionGeneration = ++refs.submissionGenRef.current;
@@ -796,7 +834,7 @@ export async function executeSendTurn(
 
 		const acpCommand = matchAcpCommandText(
 			turnConfig.acpCommandsByAgent[agent.agentId] ?? [],
-			text,
+			reading ? "" : text,
 		);
 		const isAcpCommand = acpCommand !== null;
 		const turnText = acpCommand?.text ?? text;
@@ -818,7 +856,7 @@ export async function executeSendTurn(
 		);
 		const { prompt, images, visualAnnotations, historyTitle } =
 			assembleTurnPrompt({
-				text: isAcpCommand ? turnText : textRaw,
+				text: isAcpCommand ? turnText : draft,
 				contextPaths: resolvedContextPaths,
 				visualDrafts: resolvedVisualDrafts,
 				attachedImages,
@@ -826,10 +864,25 @@ export async function executeSendTurn(
 				plazaScratchByPath,
 				t,
 			});
+		// ACP providers such as CodeBuddy key history by working directory.
+		// Continue in the original directory. If the user adds vault context,
+		// start a provider session there with the local transcript instead.
+		const workflow = isAcpCommand ? undefined : options?.workflow;
+		const readingSession =
+			!!reading ||
+			(!!target.activeHistory?.readingSession &&
+				!workflow &&
+				!resolvedContextPaths.length &&
+				!resolvedSkillIds.length &&
+				!resolvedSelections.length &&
+				!hasVisualDrafts);
+		const resumeAllowed =
+			target.resumeAllowed &&
+			(!target.activeHistory?.readingSession || readingSession);
 		const attachTranscript =
 			!isAcpCommand &&
 			shouldAttachLocalTranscript({
-				resumeAllowed: target.resumeAllowed,
+				resumeAllowed,
 				historyStatus: target.activeHistory?.status,
 			});
 		const priorTranscript = isAcpCommand
@@ -843,11 +896,11 @@ export async function executeSendTurn(
 		// Hold the transcript aside so a refused resume can still show it.
 		const resumeTranscript =
 			!attachTranscript && priorTranscript ? priorTranscript : undefined;
-		const workflow = isAcpCommand ? undefined : options?.workflow;
 		const userLine: ChatLine = {
 			id: nextLineId("user"),
 			kind: "user",
 			text: turnText,
+			...(reading ? { readingPrompt: reading.prompt } : {}),
 			...(markup ? { markup } : {}),
 			...(visualAnnotations?.length ? { visualAnnotations } : {}),
 			...(resolvedSelections.length
@@ -866,8 +919,10 @@ export async function executeSendTurn(
 		// host accepts the request, then bind it to accepted.sessionId below.
 		refs.pendingSubmissionSessionIdRef.current = null;
 		const accepted = await dispatchTurnRunOnce(ctx, {
+			reading,
+			readingSession,
 			agentId: agent.agentId,
-			resumeSessionId: target.resumeAllowed
+			resumeSessionId: resumeAllowed
 				? (target.providerContinueId ?? undefined)
 				: undefined,
 			prompt: promptWithHistory,
@@ -897,9 +952,11 @@ export async function executeSendTurn(
 					}),
 			resumeTranscript,
 		});
+		if (!accepted) return false;
 		if (
 			sessionContextGeneration !== refs.sessionContextGenRef.current ||
-			requestVaultPath !== refs.vaultPathRef.current
+			requestVaultPath !== refs.vaultPathRef.current ||
+			(reading && !readingSlotActive(reading))
 		) {
 			refs.pendingTerminalEventsRef.current.delete(accepted.sessionId);
 			refs.pendingSessionEventsRef.current.delete(accepted.sessionId);
@@ -956,8 +1013,10 @@ export async function executeSendTurn(
 		publishAcceptedTurn(ctx, {
 			sessionId: accepted.sessionId,
 			agentId: agent.agentId,
+			agentName: reading?.agentName,
+			readingSession,
 			activeHistory: target.activeHistory,
-			historyTitle,
+			historyTitle: reading ? turnText : historyTitle,
 			binding,
 			sessionStartLines,
 			submittedComposerState,
@@ -1088,6 +1147,27 @@ export async function executeExternalTurnRequest(
 	},
 ): Promise<boolean> {
 	const store = args.sessionStore.getState();
+	if (req.reading) {
+		const { reading } = req;
+		if (
+			!readingSlotActive(reading) ||
+			store.activeTabId !== "draft" ||
+			store.sessions.length
+		)
+			return false;
+		return args.send(req.text, {
+			reading,
+			agentId: reading.agentId,
+			modelId: reading.modelId,
+			forceNewSession: true,
+			fromQueue: true,
+			baseLines: [],
+			contextPaths: [],
+			skillIds: [],
+			selections: [],
+			visualDrafts: [],
+		});
+	}
 	let existing = req.visualTraceId
 		? store.findByVisualTraceId(req.visualTraceId)
 		: undefined;

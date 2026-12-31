@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { useZenStore } from "@/hooks/use-app-stores";
 import type { ReadingModels } from "@/hooks/use-reading-models";
 import { errorMessage, errorText } from "@/lib/core/error";
 import { complete, material } from "@/lib/paper/oncology/api";
@@ -20,15 +21,15 @@ import {
 	type Segment,
 	verify,
 } from "@/lib/paper/oncology/evidence";
-import {
-	type ReadingProgress,
-	readingAgentPrompt,
-} from "@/lib/paper/oncology/reading-agent";
 import { relatedTerms } from "@/lib/paper/oncology/related";
 import { linked, type Paper, sourceLink } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { notifyError } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
+import {
+	resumeReadingChat,
+	startReadingChat,
+} from "@/lib/workspace/agent/agent-window";
 import { feedback } from "./feedback";
 import { Findings } from "./findings";
 import { PassagePicker } from "./passage-picker";
@@ -47,6 +48,7 @@ export type ReviewSession = {
 	passages: Passage[];
 	related?: { active: boolean; hits: Passage[] };
 	omitted: string[];
+	chat?: { slotId: string; agentId: string; modelId?: string; zh: boolean };
 	result: Analysis | null;
 	kept: string[];
 };
@@ -106,25 +108,45 @@ export function EvidencePanel({
 	const [omitted, setOmitted] = useState(session?.omitted ?? []);
 	const chosen = offline ? [] : passages.filter((s) => !omitted.includes(s.id));
 	const compact = offline ? [] : compactOmissions(passages);
-	const preview = chosen.length
-		? prompt(papers, chosen, mode, question, zh)
-		: "";
 	const included = new Set(chosen.map((s) => s.paper)).size;
 	const partial = included > 0 && included < papers.length;
 	const enoughPapers = mode !== "compare" || included >= 2;
 	const profile = mode === "question" ? models.question : models.reader;
 	const viaAgent = profile && "agentId" in profile;
-	const message = viaAgent && preview ? readingAgentPrompt(preview) : preview;
+	const requestText =
+		question.trim().slice(0, 1000) ||
+		(viaAgent ? t(`templateHint.${mode}`) : "");
+	const preview = chosen.length
+		? prompt(
+				papers,
+				chosen,
+				mode,
+				requestText,
+				zh,
+				viaAgent ? "chat" : "structured",
+			)
+		: "";
 	const absent =
 		!excerpt && chosen.length ? missingNamedTerms(chosen, question) : [];
 	const [result, setResult] = useState<Analysis | null>(
 		session?.result ?? null,
 	);
 	const [working, setWorking] = useState(false);
-	const [progress, setProgress] = useState<ReadingProgress>("starting");
+	const [chat, setChat] = useState(session?.chat);
+	const chatId = useZenStore((s) =>
+		viaAgent &&
+		chat &&
+		chat.agentId === profile.agentId &&
+		chat.modelId === profile.modelId &&
+		chat.zh === zh &&
+		s.slots.some((slot) => slot.id === chat.slotId)
+			? chat.slotId
+			: null,
+	);
 	const canSend = Boolean(preview && enoughPapers && profile && !working);
 	const [kept, setKept] = useState(session?.kept ?? []);
 	const token = useRef(0);
+	const mounted = useRef(true);
 	const activeRequest = useRef<AbortController | null>(null);
 	const statusRef = useRef<HTMLDivElement>(null);
 	const resultRef = useRef<HTMLDivElement>(null);
@@ -164,6 +186,7 @@ export function EvidencePanel({
 			passages,
 			related,
 			omitted,
+			chat,
 			result,
 			kept,
 		});
@@ -180,17 +203,24 @@ export function EvidencePanel({
 		passages,
 		related,
 		omitted,
+		chat,
 		result,
 		kept,
 	]);
-	useEffect(
-		() => () => {
+	// A StrictMode effect replay may follow a fast click. Suspend callbacks
+	// while detached, but only invalidate a preview on an actual edit or stop.
+	useLayoutEffect(() => {
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
 			activeRequest.current?.abort();
-			token.current++;
-		},
-		[],
-	);
+		};
+	}, []);
+	function isCurrent(id: number) {
+		return mounted.current && token.current === id;
+	}
 	function clear() {
+		setChat(undefined);
 		activeRequest.current?.abort();
 		activeRequest.current = null;
 		report("");
@@ -205,6 +235,7 @@ export function EvidencePanel({
 	}
 	function omit(ids: string[]) {
 		if (working) return;
+		setChat(undefined);
 		setOmitted(ids);
 		setResult(null);
 		setKept([]);
@@ -234,7 +265,7 @@ export function EvidencePanel({
 			const missingPapers: string[] = [];
 			for (const p of papers) {
 				const parts = await material(vault, p, library, pdf, includeOcr);
-				if (token.current !== id) return;
+				if (!isCurrent(id)) return;
 				if (!parts.length) missingPapers.push(p.id);
 				all.push(...parts);
 			}
@@ -260,18 +291,41 @@ export function EvidencePanel({
 			if (alsoRelated && hints.length)
 				setRelated({ active: extra.length > 0, hits: extra });
 		} catch (e) {
-			if (token.current === id) report(errorText(e));
+			if (isCurrent(id)) report(errorText(e));
 		} finally {
-			if (token.current === id) setWorking(false);
+			if (isCurrent(id)) setWorking(false);
 		}
 	}
 	async function analyze() {
 		if (!canSend || !profile || activeRequest.current) return;
+		if (viaAgent) {
+			const id = startReadingChat(
+				{
+					vault,
+					agentId: profile.agentId,
+					agentName: profile.name,
+					modelId: profile.modelId,
+					prompt: preview,
+				},
+				requestText,
+			);
+			if (!id) {
+				notifyError(t("readingChatUnavailable"));
+				return;
+			}
+			setChat({
+				slotId: id,
+				agentId: profile.agentId,
+				modelId: profile.modelId,
+				zh,
+			});
+			report("");
+			return;
+		}
 		const request = new AbortController();
 		activeRequest.current = request;
 		const id = ++token.current;
 		report("");
-		setProgress("starting");
 		setWorking(true);
 		setKept([]);
 		setResult(null);
@@ -280,25 +334,18 @@ export function EvidencePanel({
 			notifyError(feedback(message, t));
 		}
 		try {
-			const answer = await complete(
-				profile,
-				preview,
-				request.signal,
-				(phase) => {
-					if (id === token.current) setProgress(phase);
-				},
-			);
-			if (id !== token.current) return;
+			const answer = await complete(profile, preview, request.signal);
+			if (!isCurrent(id)) return;
 			try {
 				setResult(verify(answer, chosen));
 			} catch (error) {
 				fail(t(isQuoteLengthError(error) ? "badQuoteLength" : "badFormat"));
 			}
 		} catch (e) {
-			if (id === token.current) fail(errorMessage(e, t("modelUnavailable")));
+			if (isCurrent(id)) fail(errorMessage(e, t("modelUnavailable")));
 		} finally {
 			if (activeRequest.current === request) activeRequest.current = null;
-			if (id === token.current) setWorking(false);
+			if (isCurrent(id)) setWorking(false);
 		}
 	}
 	function reference(s: Passage, quote = s.text) {
@@ -342,9 +389,7 @@ export function EvidencePanel({
 	const status = working ? (
 		<div ref={statusRef} role="status" className="oa-line scroll-mb-6">
 			<Spinner aria-hidden="true" />
-			<span className="flex-1">
-				{preview && viaAgent ? t(`agentProgress.${progress}`) : t("loading")}
-			</span>
+			<span className="flex-1">{t("loading")}</span>
 			<Button
 				size="sm"
 				variant="outline"
@@ -577,7 +622,7 @@ export function EvidencePanel({
 								omitted={omitted}
 								toggle={toggle}
 							/>
-							<small>{t("passageHint")}</small>
+							<small>{t(viaAgent ? "chatPassageHint" : "passageHint")}</small>
 						</fieldset>
 					)}
 					{papers.length > 1 && (
@@ -594,24 +639,37 @@ export function EvidencePanel({
 							{t("absentInPreview", { terms: absent.join(", ") })}
 						</p>
 					)}
-					{preview && <p>{t(viaAgent ? "agentPrivacy" : "privacy")}</p>}
+					{preview && <p>{t(viaAgent ? "readingChatPrivacy" : "privacy")}</p>}
 					{preview && (
 						<details>
 							<summary>
-								{t("preview")} ({message.length})
+								{t("preview")} ({preview.length})
 							</summary>
-							<pre className="oa-pre">{message}</pre>
+							<pre className="oa-pre">{preview}</pre>
 						</details>
 					)}
 					{profile && (
 						<Button
 							className="h-auto min-h-8 whitespace-normal"
 							disabled={!canSend}
+							onClick={() =>
+								chatId ? resumeReadingChat(vault, chatId) : void analyze()
+							}
+						>
+							{chatId
+								? t("resumeReadingChat")
+								: partial && enoughPapers
+									? t("sendPartial", { included, total: papers.length })
+									: t("send")}
+						</Button>
+					)}
+					{chatId && (
+						<Button
+							variant="outline"
+							disabled={!canSend}
 							onClick={() => void analyze()}
 						>
-							{partial && enoughPapers
-								? t("sendPartial", { included, total: papers.length })
-								: t("send")}
+							{t("newReadingChat")}
 						</Button>
 					)}
 					{preview && status}

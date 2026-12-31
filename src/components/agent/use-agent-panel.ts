@@ -196,6 +196,10 @@ export function useAgentPanel({
 	const [selectedAgentId, setSelectedAgentId] = useState<string | null>(
 		initialAgentId,
 	);
+	const readingTarget = useAgentSessionStore((s) => s.readingTarget);
+	const readingChat =
+		!!readingTarget && readingTarget.agentId === selectedAgentId;
+	const readingModel = readingChat ? readingTarget.modelId : undefined;
 	const [switching, setSwitching] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
 	const [historyOpen, setHistoryOpen] = useState(false);
@@ -318,7 +322,7 @@ export function useAgentPanel({
 		catalog,
 		skills,
 		models,
-		modelId,
+		modelId: defaultModelId,
 		favoriteIds,
 		modelSelectorOpen,
 		setModelSelectorOpen,
@@ -344,19 +348,31 @@ export function useAgentPanel({
 		applyEffortEvent,
 		applyFastModeEvent,
 		refresh,
-		selectedModelName,
+		selectedModelName: defaultModelName,
 		groupedModels,
-		pickModel,
+		pickModel: selectModel,
 		toggleFavorite,
 	} = useAgentConfig({
 		vaultPath,
-		deferWarm: localHome,
+		// The confirmed reading turn starts its own restricted process.
+		deferWarm: localHome || readingChat,
 		selectedAgentId,
 		setSelectedAgentId,
 		refs,
 		t,
 		setLines,
 	});
+	const modelId = readingModel ?? defaultModelId;
+	const selectedModelName = readingModel
+		? (models.find((m) => m.id === readingModel)?.name ?? readingModel)
+		: defaultModelName;
+	const pickModel = (next: string) => {
+		if (readingChat && next.trim())
+			sessionStore.setState({
+				readingTarget: { ...readingTarget, modelId: next.trim() },
+			});
+		selectModel(next);
+	};
 
 	const options = buildOptions(registry, catalog);
 	const selected = resolveSelected(options, selectedAgentId, registry);
@@ -827,6 +843,7 @@ export function useAgentPanel({
 				Boolean(currentSession && currentSession.lines.length > 0);
 
 			selectedAgentIdRef.current = agentId;
+			if (readingTarget) sessionStore.setState({ readingTarget: undefined });
 			activeConversationRef.current = null;
 			if (shouldPreserve && currentSession) {
 				// Seamless cross-agent handoff: retain visible transcript and drop

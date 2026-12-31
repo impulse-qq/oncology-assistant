@@ -5,11 +5,7 @@ import type { PaperLibraryRow } from "@/lib/paper/types";
 import { callCommand } from "@/lib/platform/ipc";
 import { type Segment, segment } from "./evidence";
 import { directoryLimit, localSnapshot } from "./knowledge/directory";
-import {
-	completeWithAgent,
-	type ReadingAgent,
-	type ReadingProgress,
-} from "./reading-agent";
+import { completeWithAgent, type ReadingAgent } from "./reading-agent";
 import { trialNumbers } from "./trials";
 import {
 	collect,
@@ -113,11 +109,9 @@ export function complete(
 	profile: ReadingTarget,
 	input: string,
 	signal?: AbortSignal,
-	onProgress?: (phase: ReadingProgress) => void,
 ) {
 	signal?.throwIfAborted();
-	if ("agentId" in profile)
-		return completeWithAgent(profile, input, signal, onProgress);
+	if ("agentId" in profile) return completeWithAgent(profile, input, signal);
 	return callCommand(() =>
 		commands.oncologyComplete(
 			profile.base,

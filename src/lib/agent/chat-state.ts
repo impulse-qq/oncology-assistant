@@ -150,6 +150,8 @@ export type ChatLine =
 			kind: "user";
 			/** Free-form composer text (may be empty when only visual annotations / images). */
 			text: string;
+			/** Confirmed excerpts for transcript fallback, separate from the visible question. */
+			readingPrompt?: string;
 			/**
 			 * Composer draft with inline tokens, so the bubble and queue can redraw
 			 * @ / $ / / chips. Persisted locally via `sessionMetaStore.turnMarkups` for reload.
@@ -198,6 +200,8 @@ export type ChatSessionHistoryItem = {
 	status: "running" | "completed" | "cancelled" | "failed";
 	/** Durable ACP provider session id used to resume this conversation. */
 	providerSessionId?: string | null;
+	/** The provider session was started in the reading assistant's non-vault directory. */
+	readingSession?: boolean;
 	/**
 	 * When true, the title was set by the user (#710) and must not be replaced
 	 * by ACP `session/list` titles or `session_info_update` pushes.
@@ -270,9 +274,10 @@ export function buildLocalTranscriptPrompt(
 	for (const line of lines) {
 		if (line.kind === "user") {
 			const text = (
-				line.markup && hasTranscriptChips(line.markup)
+				line.readingPrompt ??
+				(line.markup && hasTranscriptChips(line.markup)
 					? inlineMarkupToPlain(line.markup)
-					: line.text
+					: line.text)
 			).trim();
 			const hasVisual = Boolean(line.visualAnnotations?.length);
 			const hasImages = Boolean(line.images?.length);
