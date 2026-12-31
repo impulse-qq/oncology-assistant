@@ -1,6 +1,6 @@
 # Oncology Assistant 0.2.8 · Windows 与 Linux 桌面预览
 
-使用已有 Agent 精读和提问时，核对材料后点 **确认发送并分析**，即可在 Agent 窗口查看回答、继续追问。点右上角齿轮，在 **设置 → 阅读助手** 核对模型。也可以在本机检索、对比和预览材料。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
+使用已有 Agent 精读和提问时，核对材料后点 **确认发送并分析**，即可在新对话里查看回答、继续追问。当前源码会在右侧打开对话，方便对照原文。点右上角齿轮，在 **设置 → 阅读助手** 核对模型。也可以在本机检索、对比和预览材料。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
 
 ## 怎样核对版本和安装文件
 

@@ -7,48 +7,15 @@
  */
 
 import { agentDock } from "@/lib/agent/agent-dock-registry";
-import type { ConfirmedReading } from "@/lib/agent/agent-session-store";
 import { zenStore } from "@/lib/agent/zen-store";
-import { matchesVault } from "@/lib/core/path";
 import { setAgentWindowOpen, uiStore } from "@/lib/shell/ui-store";
 import { getVaultPath } from "@/lib/vault/store";
-import { focusZenComposer } from "./composer-focus";
 
 export function openAgentWindow(): void {
 	const vaultPath = getVaultPath();
 	if (!vaultPath || uiStore.getState().agentWindowOpen) return;
 	if (!zenStore.getState().slots.length) zenStore.getState().addSlot();
 	setAgentWindowOpen(true);
-}
-
-/** Give the confirmed message its own conversation, even with a busy dock. */
-export function startReadingChat(
-	reading: Omit<ConfirmedReading, "slotId">,
-	question: string,
-): string | null {
-	if (!matchesVault(getVaultPath(), reading.vault)) return null;
-	const slotId = zenStore.getState().addSlot({
-		agentId: reading.agentId,
-		agentName: reading.agentName,
-	});
-	const slot = zenStore.getState().slots.find((item) => item.id === slotId);
-	if (!slot) return null;
-	slot.store.getState().requestTurn({
-		text: question,
-		reading: { ...reading, slotId },
-	});
-	openAgentWindow();
-	return slotId;
-}
-
-export function resumeReadingChat(vault: string, slotId: string): void {
-	if (!matchesVault(getVaultPath(), vault)) return;
-	const zen = zenStore.getState();
-	if (!zen.slots.some((slot) => slot.id === slotId)) return;
-	zen.activateSlot(slotId);
-	openAgentWindow();
-	agentDock()?.focusSlot(slotId);
-	focusZenComposer();
 }
 
 export function closeAgentWindow(): void {

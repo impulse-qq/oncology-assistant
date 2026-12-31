@@ -12,6 +12,7 @@
 
 import {
 	type AgentSessionScope,
+	activeReadingTarget,
 	agentSessionStore,
 	createAgentSessionStore,
 } from "@/lib/agent/agent-session-store";
@@ -35,6 +36,12 @@ const DEFAULT_SCOPE: AgentSessionScope = {
 };
 
 const entries = new Map<string, RegistryEntry>();
+
+/** Check that the tab still owns the reading chat without recreating its store. */
+export function isReadingScope(scopeId: string | null): boolean {
+	const entry = scopeId && entries.get(scopeId);
+	return !!entry && !!activeReadingTarget(entry.scope.store.getState());
+}
 
 /** Stable scope object for a scope id; creates the per-session store lazily. */
 export function agentScopeFor(scopeId: string | null): AgentSessionScope {

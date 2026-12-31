@@ -1,8 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { useZenStore } from "@/hooks/use-app-stores";
 import type { ReadingModels } from "@/hooks/use-reading-models";
 import { errorMessage, errorText } from "@/lib/core/error";
 import { complete, material } from "@/lib/paper/oncology/api";
@@ -27,9 +32,11 @@ import type { PaperLibraryRow } from "@/lib/paper/types";
 import { notifyError } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import {
+	canResumeReadingChat,
 	resumeReadingChat,
 	startReadingChat,
-} from "@/lib/workspace/agent/agent-window";
+} from "@/lib/workspace/agent/reading-chat";
+import { subscribeSidebarLayout } from "@/lib/workspace/sidebar-tabs";
 import { feedback } from "./feedback";
 import { Findings } from "./findings";
 import { PassagePicker } from "./passage-picker";
@@ -48,7 +55,7 @@ export type ReviewSession = {
 	passages: Passage[];
 	related?: { active: boolean; hits: Passage[] };
 	omitted: string[];
-	chat?: { slotId: string; agentId: string; modelId?: string; zh: boolean };
+	chat?: { scopeId: string; agentId: string; modelId?: string; zh: boolean };
 	result: Analysis | null;
 	kept: string[];
 };
@@ -133,14 +140,14 @@ export function EvidencePanel({
 	);
 	const [working, setWorking] = useState(false);
 	const [chat, setChat] = useState(session?.chat);
-	const chatId = useZenStore((s) =>
+	const chatId = useSyncExternalStore(subscribeSidebarLayout, () =>
 		viaAgent &&
 		chat &&
 		chat.agentId === profile.agentId &&
 		chat.modelId === profile.modelId &&
 		chat.zh === zh &&
-		s.slots.some((slot) => slot.id === chat.slotId)
-			? chat.slotId
+		canResumeReadingChat(vault, chat.scopeId)
+			? chat.scopeId
 			: null,
 	);
 	const canSend = Boolean(preview && enoughPapers && profile && !working);
@@ -298,42 +305,30 @@ export function EvidencePanel({
 	}
 	async function analyze() {
 		if (!canSend || !profile || activeRequest.current) return;
-		if (viaAgent) {
-			const id = startReadingChat(
-				{
-					vault,
-					agentId: profile.agentId,
-					agentName: profile.name,
-					modelId: profile.modelId,
-					prompt: preview,
-				},
-				requestText,
-			);
-			if (!id) {
-				notifyError(t("readingChatUnavailable"));
-				return;
-			}
-			setChat({
-				slotId: id,
-				agentId: profile.agentId,
-				modelId: profile.modelId,
-				zh,
-			});
-			report("");
-			return;
-		}
 		const request = new AbortController();
 		activeRequest.current = request;
 		const id = ++token.current;
 		report("");
 		setWorking(true);
-		setKept([]);
-		setResult(null);
 		function fail(message: string) {
 			report(message);
 			notifyError(feedback(message, t));
 		}
 		try {
+			if (viaAgent) {
+				const { agentId, modelId, name: agentName } = profile;
+				const scopeId = await startReadingChat(
+					{ vault, agentId, agentName, modelId, prompt: preview },
+					requestText,
+					request.signal,
+				);
+				if (!isCurrent(id)) return;
+				if (!scopeId) return fail(t("readingChatUnavailable"));
+				setChat({ scopeId, agentId, modelId, zh });
+				return;
+			}
+			setKept([]);
+			setResult(null);
 			const answer = await complete(profile, preview, request.signal);
 			if (!isCurrent(id)) return;
 			try {

@@ -42,6 +42,7 @@ import {
 	setDefaultAgent,
 } from "@/lib/agent";
 import {
+	activeReadingTarget,
 	applyAgentSessionHandoffOnce,
 	getActiveLines,
 	isActiveTabRunning,
@@ -123,6 +124,7 @@ export function useAgentPanel({
 }: UseAgentPanelArgs) {
 	const { t, i18n } = useTranslation("agent");
 	const { store: sessionStore, scopeId } = useAgentSessionScope();
+	const readingTarget = useAgentSessionStore(activeReadingTarget);
 	/** The shared rail store also drives app chrome and cross-window handoff. */
 	const isRailScope = scopeId === null;
 
@@ -137,7 +139,9 @@ export function useAgentPanel({
 		resetSessionContext,
 	} = useAgentPanelContext({
 		vaultPath,
-		selectedPath,
+		// Comparing documents must not attach the focused paper to a
+		// reading follow-up or change its restricted session directory.
+		selectedPath: readingTarget ? null : selectedPath,
 		selectedPaperTitle,
 		vaultFilePaths,
 		vaultDirectoryPaths,
@@ -196,7 +200,6 @@ export function useAgentPanel({
 	const [selectedAgentId, setSelectedAgentId] = useState<string | null>(
 		initialAgentId,
 	);
-	const readingTarget = useAgentSessionStore((s) => s.readingTarget);
 	const readingChat =
 		!!readingTarget && readingTarget.agentId === selectedAgentId;
 	const readingModel = readingChat ? readingTarget.modelId : undefined;

@@ -208,7 +208,7 @@
 	"agentRecipient": "Agent · {{name}} · {{model}}",
 	"agentDefaultModel": "Agent default model",
 	"chatPassageHint": "Select excerpts by ID or below. Removing excerpts may omit conflicting evidence. Changes leave existing chats intact.",
-	"readingChatPrivacy": "Confirm to open the Agent window and ask follow-up questions. The first message contains only the preview, without the PDF, vault path or previous chats. The Agent may retain this chat. Share only authorized material with trusted services and check the quotes.",
+	"readingChatPrivacy": "Confirm to open a new Agent tab in the right sidebar and ask follow-up questions alongside the paper. The first message contains only the preview, without the PDF, vault path or previous chats. The Agent may retain this chat. Share only authorized material with trusted services and check the quotes.",
 	"resumeReadingChat": "Continue in Agent",
 	"newReadingChat": "Resend in a new chat",
 	"readingChatUnavailable": "The active vault changed. Reopen the paper and confirm the excerpts again.",

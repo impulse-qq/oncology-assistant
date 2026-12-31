@@ -70,6 +70,8 @@ export type SidebarAgentTarget = {
 	scopeId: string | null;
 	sessionRef?: AgentSessionRef;
 	agentId?: string;
+	/** This chat cannot be restored through the vault's Agent history. */
+	transient?: boolean;
 };
 /** Vault file browser: left preview, right tree. */
 export type SidebarFilesTarget = { kind: "files" };
@@ -598,7 +600,9 @@ function createSidebarDock(
 		if (!ready || !current() || uiStore.getState().immersiveReading) return;
 		const tabs = panels().flatMap((panel): SidebarTab[] => {
 			const target = targetOf(panel);
-			return target.kind === "launcher" || target.kind === "reading"
+			return target.kind === "launcher" ||
+				target.kind === "reading" ||
+				(target.kind === "agent" && target.transient)
 				? []
 				: [{ viewId: panel.id, target }];
 		});
@@ -797,6 +801,7 @@ function createSidebarDock(
 	return {
 		vaultPath,
 		restore,
+		onDidLayoutChange: api.onDidLayoutChange,
 		get ready() {
 			return ready;
 		},
@@ -1100,6 +1105,12 @@ export function settleSidebarComparisons(width: number) {
 
 export function sidebarAgentTargets(): SidebarAgentTarget[] {
 	return dock?.agents() ?? [];
+}
+
+/** Follow tab closures even when the last active Agent did not change. */
+export function subscribeSidebarLayout(listener: () => void) {
+	const subscription = dock?.onDidLayoutChange(listener);
+	return () => subscription?.dispose();
 }
 
 export function remapSidebarPaths(

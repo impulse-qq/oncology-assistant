@@ -207,7 +207,7 @@
 	"agentRecipient": "Agent · {{name}} · {{model}}",
 	"agentDefaultModel": "Agent 默认模型",
 	"chatPassageHint": "点编号或在下方逐段勾选。减少片段可能遗漏相反证据。修改勾选不会改变已发送的对话。",
-	"readingChatPrivacy": "确认后会打开 Agent 窗口，可继续追问。首条消息只发送预览内容，不附加 PDF、知识库路径或历史对话。Agent 可能保存会话。请仅向可信服务发送有权分享的材料，并核对回答中的引文。",
+	"readingChatPrivacy": "确认后会在右侧新建 Agent 标签页，可对照论文继续追问。首条消息只发送预览内容，不附加 PDF、知识库路径或历史对话。Agent 可能保存会话。请仅向可信服务发送有权分享的材料，并核对回答中的引文。",
 	"resumeReadingChat": "回到 Agent 继续追问",
 	"newReadingChat": "重新发送并新建对话",
 	"readingChatUnavailable": "当前知识库已切换，请重新打开论文并确认材料。",

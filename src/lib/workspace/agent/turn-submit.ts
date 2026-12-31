@@ -85,8 +85,6 @@ import {
 	visualDraftSessionKey,
 	visualDraftsForSession,
 } from "@/lib/agent/visual-context-store";
-import { zenStore } from "@/lib/agent/zen-store";
-import { matchesVault } from "@/lib/core/path";
 import type { PaperMetadata } from "@/lib/paper";
 import {
 	bindVisualTracesForTurn,
@@ -97,7 +95,7 @@ import { bindAskThreadsForTurn } from "@/lib/pdf/ask";
 import { notifyError } from "@/lib/platform/notify";
 import { isTauri } from "@/lib/platform/tauri";
 import { loadSettings } from "@/lib/settings";
-import { getVaultPath } from "@/lib/vault/store";
+import { readingChatActive } from "@/lib/workspace/agent/reading-chat";
 import { assembleTurnPrompt } from "@/lib/workspace/agent/turn-prompt";
 
 /** Follow-up prompts waiting until the active run finishes. */
@@ -524,13 +522,6 @@ async function resolveTurnAgentAndModel(
 	};
 }
 
-function readingSlotActive(reading: ConfirmedReading) {
-	return (
-		matchesVault(getVaultPath(), reading.vault) &&
-		zenStore.getState().slots.some((slot) => slot.id === reading.slotId)
-	);
-}
-
 async function dispatchTurnRunOnce(
 	ctx: ExecuteSendTurnContext,
 	turn: {
@@ -553,10 +544,10 @@ async function dispatchTurnRunOnce(
 	const { refs, vaultPath, turnConfig } = ctx;
 	const reading = turn.reading;
 	if (reading) {
-		// A new window can mount its first chat before Tauri has finished
+		// A new tab can mount its first chat before Tauri has finished
 		// subscribing. Never enrich this first turn with a role, file or draft.
 		await ensureAgentRuntimeListeners();
-		if (!readingSlotActive(reading)) return null;
+		if (!readingChatActive(reading)) return null;
 		return runReadingTurn(reading);
 	}
 	const {
@@ -956,7 +947,7 @@ export async function executeSendTurn(
 		if (
 			sessionContextGeneration !== refs.sessionContextGenRef.current ||
 			requestVaultPath !== refs.vaultPathRef.current ||
-			(reading && !readingSlotActive(reading))
+			(reading && !readingChatActive(reading))
 		) {
 			refs.pendingTerminalEventsRef.current.delete(accepted.sessionId);
 			refs.pendingSessionEventsRef.current.delete(accepted.sessionId);
@@ -1150,7 +1141,7 @@ export async function executeExternalTurnRequest(
 	if (req.reading) {
 		const { reading } = req;
 		if (
-			!readingSlotActive(reading) ||
+			!readingChatActive(reading) ||
 			store.activeTabId !== "draft" ||
 			store.sessions.length
 		)

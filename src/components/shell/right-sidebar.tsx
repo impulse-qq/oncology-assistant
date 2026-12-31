@@ -79,6 +79,7 @@ import {
 	useWorkspaceStore,
 } from "@/hooks/use-app-stores";
 import { useShortcutLabel } from "@/hooks/use-shortcut-label";
+import { activeReadingTarget } from "@/lib/agent/agent-session-store";
 import { listAgents } from "@/lib/agent/api";
 import type { ChatSessionHistoryItem } from "@/lib/agent/chat-state";
 import { isDismissedAcpSession } from "@/lib/agent/history-title-cache";
@@ -382,6 +383,7 @@ function SidebarAgent({
 					scopeId: scope.scopeId,
 					sessionRef: sessionReference(current),
 					agentId: agentId.current,
+					transient: !!activeReadingTarget(state),
 				});
 			}),
 		[api.id, scope],
@@ -399,6 +401,7 @@ function SidebarAgent({
 				scopeId: scope.scopeId,
 				agentId: id,
 				sessionRef,
+				transient: !!activeReadingTarget(state),
 			});
 		},
 		[api.id, historyItem, scope],

@@ -30,7 +30,8 @@ export type AgentSessionRecord = ChatSessionHistoryItem & {
 
 /** A single text-only turn authorized in the reading assistant preview. */
 export type ConfirmedReading = {
-	slotId: string;
+	scopeId: string;
+	vaultGeneration: number;
 	vault: string;
 	agentId: string;
 	agentName: string;
@@ -406,6 +407,15 @@ export type AgentSessionScope = {
 	 */
 	scopeId: string | null;
 };
+
+/** Opening a different history item in the same tab leaves the reading chat. */
+export function activeReadingTarget(s: AgentSessionStore) {
+	if (!s.readingTarget || s.activeTabId === "draft") return s.readingTarget;
+	const first = getActiveLines(s.sessions, s.activeTabId)[0];
+	return first?.kind === "user" && first.readingPrompt
+		? s.readingTarget
+		: undefined;
+}
 
 /** Whether the active tab's session has a turn in flight. */
 export function isActiveTabRunning(s: AgentSessionStore): boolean {
