@@ -113,7 +113,7 @@ run='<本次 Desktop release 运行编号>'
 | `latest.json` | 正式发布时提供。客户端通过 `releases/latest/download/latest.json` 读取，按系统和安装包类型选择下载。 |
 | `SHA256SUMS` | 列出五个安装包，正式发布时还包含 `latest.json`。公开发行时，每个文件的 SHA-256 均用于[构建证明](https://github.com/impulse-qq/oncology-assistant/attestations)。 |
 
-[桌面验收脚本](scripts/release/check-desktop.mjs)让已安装的桌面程序和内部助手各自用新的缓存目录解析两份随包 PDF，检查普通页与扫描页中的 `READ-204`、扫描页中文和识别索引、词典、语言文件散列及第三方声明。内部助手另测导入、回查与抽取。[Linux 包比对](scripts/verify-linux-preview.sh)解出三份包，除类型标记和便携运行时许可外，要求所有共享文件相同。
+[桌面验收脚本](scripts/release/check-desktop.mjs)让已安装的桌面程序和内部助手各自用新的缓存目录解析四份随包 PDF，检查普通页与扫描页中的 `READ-204`、扫描页中文和识别索引、两篇大模型演练中的 `Orion-7B` 与 `Vega-3B`、词典、语言文件散列及第三方声明。内部助手另测导入、回查与抽取。[Linux 包比对](scripts/verify-linux-preview.sh)解出三份包，除类型标记和便携运行时许可外，要求所有共享文件相同。
 
 Windows 云端构建用一次 Cargo 调用编译桌面程序和内部助手，共享依赖的编译结果。Tauri 在打包前通过 `beforeBundleCommand` 把独立的 `agentero-cli.exe` 放入资源目录。OCR 语言文件按清单缓存，每次构建都核对 SHA-256。ACP 适配器按系统、架构、Node 版本、依赖清单和准备脚本缓存，命中后复核依赖树摘要，异常时重新安装。Actions 摘要列出各阶段秒数，下载 `windows-cargo-timings` 可查看各 crate 的编译耗时。工作流已统一关闭 LTO，使用 16 个代码生成单元和优化级别 2。Windows 试打包只调整工作区 crate，完整试用安装包用级别 1，快速 ZIP 用级别 0，外部依赖仍用级别 2。快速 ZIP 适合功能验证，性能测试请使用正式配置。Tesseract 和 Leptonica 的原生构建目录在 Cargo 之外，按架构、MSVC 版本、Rust 编译参数和 Cargo.lock 单独缓存。试打包与正式构建分开缓存 Rust 依赖，首次运行可能较慢，摘要会标明是否精确命中。`build/desktop` 的 NSIS 试用包用 zlib 加快压缩，体积可能略大。正式发布沿用 LZMA，两种流程都用同一份编译结果依次封装离线版和标准版。仅离线版包含 WebView2 离线安装程序。若标准版没有变小则停止上传。
 
