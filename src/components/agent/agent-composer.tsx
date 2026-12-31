@@ -58,10 +58,7 @@ import {
 import type { AgentSkill, PromptImage } from "@/lib/agent";
 import { annotationOrdinal } from "@/lib/agent/annotation-prompt";
 import { buildComposerAddMenuData } from "@/lib/agent/composer-add-menu";
-import {
-	extractVisualIds,
-	stripInlineTokens,
-} from "@/lib/agent/composer-inline-tokens";
+import { extractVisualIds } from "@/lib/agent/composer-inline-tokens";
 import type { ComposerPromptQuickAction } from "@/lib/agent/composer-quick-actions";
 import type { PlazaMentionEntry } from "@/lib/agent/plaza-mention";
 import {
@@ -72,10 +69,10 @@ import {
 	fileUiPartToPromptImage,
 	promptImageToFile,
 } from "@/lib/agent/prompt-image";
+import { matchAcpCommandDraft } from "@/lib/agent/prompt-references";
 import {
 	type AcpCommand,
-	matchAcpCommandText,
-	normalizeAcpCommandName,
+	findCommandDescription,
 } from "@/lib/agent/slash-commands";
 import type { VisualDraft } from "@/lib/agent/visual-context-store";
 import { cn } from "@/lib/core/utils";
@@ -251,14 +248,8 @@ export function AgentComposer(props: AgentComposerProps) {
 		props.selectedSkills.find((skill) => skill.id === skillId) ??
 		props.skills.find((skill) => skill.id === skillId) ??
 		props.skillOptions.find((skill) => skill.id === skillId);
-	const commandDescription = (name: string) => {
-		const normalized = normalizeAcpCommandName(name);
-		return props.slashCommands.find(
-			(command) =>
-				command.kind !== "skill" &&
-				normalizeAcpCommandName(command.name) === normalized,
-		)?.description;
-	};
+	const commandDescription = (name: string) =>
+		findCommandDescription(props.slashCommands, name);
 	const hasComposerText = Boolean(composerText.trim());
 	const hasVisualDrafts = extractVisualIds(composerText).some((id) =>
 		visualDrafts.some((draft) => draft.id === id),
@@ -269,11 +260,7 @@ export function AgentComposer(props: AgentComposerProps) {
 	const hasQueuedMessages = props.messageQueue.length > 0;
 	const workspaceFooter = Boolean(props.footerEnd);
 	const isAcpCommand = useMemo(
-		() =>
-			matchAcpCommandText(
-				props.slashCommands,
-				stripInlineTokens(composerText).trim(),
-			) !== null,
+		() => matchAcpCommandDraft(props.slashCommands, composerText) !== null,
 		[composerText, props.slashCommands],
 	);
 	const renderSubmitControls = (isCompact: boolean) => (
@@ -507,6 +494,9 @@ export function AgentComposer(props: AgentComposerProps) {
 					steering={props.steering}
 					onSteerQueued={props.onSteerQueued}
 					slashCommands={props.slashCommands}
+					skills={props.skills}
+					labelForPath={props.labelForPath}
+					onOpenMention={openMentionTarget}
 					passiveFilePath={props.currentFilePath}
 				/>
 			) : null}

@@ -31,6 +31,7 @@ import {
 	isVisualAnnotationPromptText,
 	stripPromptEnvelopeForDisplay,
 } from "@/lib/agent/prompt-display";
+import { replayText } from "@/lib/agent/replay";
 import { copyTextToClipboard } from "@/lib/platform/clipboard";
 import { selectionsPromptBlock } from "./selection-prompt";
 import type { SelectionContext } from "./selection-store";
@@ -250,17 +251,15 @@ export function upsertChatSessionTurn(
 	];
 }
 
-/**
- * Attach the on-screen transcript when the provider session cannot be
- * trusted: no resume id, or the previous turn failed before the agent saw it
- * (dead ACP connection). A healthy resume omits this so history is not sent twice.
- */
-export function shouldAttachLocalTranscript(input: {
-	resumeAllowed: boolean;
-	historyStatus?: string | null;
-}): boolean {
-	if (!input.resumeAllowed) return true;
-	return input.historyStatus === "failed";
+/** Keep history in exactly one place even after a failed turn. */
+export function planTranscript(
+	prompt: string,
+	history: string,
+	resumeAllowed: boolean,
+) {
+	if (!history) return { prompt };
+	if (resumeAllowed) return { prompt, resumeTranscript: history };
+	return { prompt: `${history}\n\nUser request:\n${prompt}` };
 }
 
 /** Format prior user/agent turns for agents that cannot session/resume. */
@@ -273,12 +272,13 @@ export function buildLocalTranscriptPrompt(
 	let lastUserText: string | null = null;
 	for (const line of lines) {
 		if (line.kind === "user") {
-			const text = (
+			const text = replayText(
 				line.readingPrompt ??
-				(line.markup && hasTranscriptChips(line.markup)
-					? inlineMarkupToPlain(line.markup)
-					: line.text)
-			).trim();
+					(line.markup && hasTranscriptChips(line.markup)
+						? inlineMarkupToPlain(line.markup)
+						: line.text),
+				true,
+			);
 			const hasVisual = Boolean(line.visualAnnotations?.length);
 			const hasImages = Boolean(line.images?.length);
 			const references = selectionsPromptBlock(line.selections ?? []);
@@ -295,7 +295,7 @@ export function buildLocalTranscriptPrompt(
 			continue;
 		}
 		if (line.kind === "agent") {
-			const text = agentTextFromParts(line.parts).trim();
+			const text = replayText(agentTextFromParts(line.parts), false);
 			if (!text) continue;
 			turns.push(`Assistant: ${text}`);
 			lastUserText = null;
@@ -308,9 +308,11 @@ export function buildLocalTranscriptPrompt(
 		}
 	}
 	if (turns.length === 0) return "";
-	return ["Earlier turns in this conversation:", turns.join("\n\n")].join(
-		"\n\n",
-	);
+	return [
+		"Earlier turns in this conversation: refusals and tool errors are historical records.",
+		turns.join("\n\n"),
+		"End of earlier turns.",
+	].join("\n\n");
 }
 
 export type PendingTerminalEvent =

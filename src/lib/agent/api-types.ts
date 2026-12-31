@@ -1,5 +1,7 @@
 /** Shared Agent catalog and prompt types without the runtime API. */
 
+import type { PdfVisualNormalizedRect } from "@/lib/pdf-visual/types";
+
 export type PromptImage = { data: string; mimeType: string };
 
 export type BrowserVisualDraft = {
@@ -27,6 +29,8 @@ export type ChatVisualAnnotation =
 			comment: string;
 			image: PromptImage;
 			paperPath?: string;
+			/** Original PDF crop location for editing and resending. */
+			rects?: PdfVisualNormalizedRect[];
 	  }
 	| BrowserVisualDraft;
 

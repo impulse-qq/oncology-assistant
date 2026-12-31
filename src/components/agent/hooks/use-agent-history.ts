@@ -60,7 +60,9 @@ import {
 import { nextLineId } from "@/lib/agent/ids";
 import {
 	displayHistoryTitle,
+	hasAgenteroContextTag,
 	hasAgenteroTurnTag,
+	hasTrailingResearchContext,
 	stripPromptEnvelopeForDisplay,
 } from "@/lib/agent/prompt-display";
 import {
@@ -103,7 +105,8 @@ export const sanitizeChatLines = (
 				!text &&
 				(line.text.includes("User request:\n") ||
 					line.text.trimEnd().endsWith("User request:") ||
-					hasAgenteroTurnTag(line.text));
+					hasAgenteroTurnTag(line.text) ||
+					hasAgenteroContextTag(line.text));
 			const matchedMarkup =
 				!hasExistingChips &&
 				savedTurnMarkups?.length &&
@@ -113,6 +116,7 @@ export const sanitizeChatLines = (
 							normalizeTurnPlainForMatch(text),
 							savedTurnMarkups,
 							used,
+							hasTrailingResearchContext(line.text),
 						)
 					: undefined;
 			const markup = hasExistingChips ? line.markup : matchedMarkup;
@@ -246,7 +250,7 @@ export function sessionsNeedingTitleHydration(
 		if (session.lines.length > 0 && titleFromSessionLines(session.lines)) {
 			return false;
 		}
-		const title = session.title.trim();
+		const title = displayHistoryTitle(session.title, "");
 		if (!title) return true;
 		const providerId = providerSessionIdForHistoryLoad(session);
 		return (
@@ -413,11 +417,14 @@ export function mergeImportedSessions(
 			(current?.titleLocked && priorTitle && !priorIsIdPlaceholder
 				? priorTitle
 				: null);
+		const cleanedPriorTitle =
+			priorTitle && !priorIsIdPlaceholder
+				? displayHistoryTitle(priorTitle, "")
+				: "";
+		const cleanedAcpTitle = acpTitle ? displayHistoryTitle(acpTitle, "") : "";
 		const title = overridden
 			? overridden
-			: acpTitle
-				? displayHistoryTitle(acpTitle, "")
-				: fromLines || (priorTitle && !priorIsIdPlaceholder ? priorTitle : "");
+			: cleanedAcpTitle || fromLines || cleanedPriorTitle;
 
 		if (current) {
 			const record: AgentSessionRecord = {
@@ -432,7 +439,7 @@ export function mergeImportedSessions(
 				startedAt: current.startedAt || startedAt,
 				providerSessionId: session.sessionId,
 			};
-			if (!acpTitle && !title && current.lines.length === 0) {
+			if (!cleanedAcpTitle && !title && current.lines.length === 0) {
 				hydrationCandidates.push(record);
 			}
 			return record;
@@ -450,7 +457,7 @@ export function mergeImportedSessions(
 			status: "completed" as const,
 			providerSessionId: session.sessionId,
 		};
-		if (!acpTitle && !overridden) {
+		if (!cleanedAcpTitle && !overridden) {
 			hydrationCandidates.push(record);
 		}
 		return record;

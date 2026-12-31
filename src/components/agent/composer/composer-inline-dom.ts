@@ -1,6 +1,12 @@
 import type { TFunction } from "i18next";
 import type { IconNode } from "lucide-react";
-import { REFERENCE_CHIP_CLASS } from "@/components/agent/reference-chip-style";
+import {
+	CHIP_TOOLTIP_CONTENT_CLASS,
+	CHIP_TOOLTIP_DELAY_MS,
+	CHIP_TOOLTIP_DESCRIPTION_CLASS,
+	CHIP_TOOLTIP_ICON_CLASS,
+	REFERENCE_CHIP_CLASS,
+} from "@/components/agent/reference-chip-style";
 import {
 	commandInvocationLabel,
 	commandPrefix,
@@ -31,8 +37,6 @@ export const CARET_PAD = "\u2060";
 const INLINE_CHIP_CLASS =
 	"composer-inline-chip -mx-0.5 rounded-md px-1 py-0.5 text-(--composer-token-ink) transition-colors duration-150 hover:bg-primary/10";
 const INLINE_CHIP_ICON_CLASS = "inline-block size-3 align-[-0.05em]";
-
-const CHIP_TOOLTIP_DELAY_MS = 250;
 
 type ChipTooltipKind = "skill" | "command";
 
@@ -83,10 +87,7 @@ function renderChipTooltipContent(
 	el.replaceChildren();
 	const header = document.createElement("div");
 	header.className = "flex items-center gap-1.5";
-	const icon = createChipTooltipIcon(
-		content.icon,
-		"size-3.5 shrink-0 opacity-80",
-	);
+	const icon = createChipTooltipIcon(content.icon, CHIP_TOOLTIP_ICON_CLASS);
 	const title = document.createElement("span");
 	title.className = "min-w-0 break-words font-medium";
 	title.textContent = content.title;
@@ -95,8 +96,7 @@ function renderChipTooltipContent(
 	const description = content.description?.trim();
 	if (description) {
 		const body = document.createElement("div");
-		body.className =
-			"mt-1.5 line-clamp-4 break-words text-muted-foreground text-xs leading-relaxed";
+		body.className = CHIP_TOOLTIP_DESCRIPTION_CLASS;
 		body.textContent = description;
 		el.appendChild(body);
 	}
@@ -106,8 +106,7 @@ function showChipTooltip(chip: HTMLElement, content: ChipTooltipContent) {
 	if (!chipTooltipEl) {
 		chipTooltipEl = document.createElement("div");
 		chipTooltipEl.setAttribute("role", "tooltip");
-		chipTooltipEl.className =
-			"pointer-events-none fixed top-0 left-0 z-50 max-w-[min(20rem,calc(100vw-1rem))] rounded-md bg-popover px-3 py-2 text-popover-foreground text-xs shadow-raised ring-1 ring-foreground/10";
+		chipTooltipEl.className = `pointer-events-none fixed top-0 left-0 z-50 ${CHIP_TOOLTIP_CONTENT_CLASS}`;
 		document.body.appendChild(chipTooltipEl);
 	}
 	const el = chipTooltipEl;

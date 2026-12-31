@@ -6,6 +6,17 @@
  */
 
 const USER_REQUEST_MARKER = "User request:\n";
+const RESEARCH_CONTEXT_PREFIX = "Research context for this turn.";
+const RESEARCH_CONTEXT_HEADER =
+	"Research context for this turn. Attachments are starting points.";
+
+/** ACP commands carry their sources after the arguments, without a request wrapper. */
+export function hasTrailingResearchContext(text: string): boolean {
+	return (
+		text.includes(`\n\n${RESEARCH_CONTEXT_HEADER}`) &&
+		!text.includes(USER_REQUEST_MARKER)
+	);
+}
 
 const SYSTEM_REMINDER_PATTERN =
 	/Today's date is \d{4}-\d{2}-\d{2}\. The current date is restated in a reminder whenever it changes; rely on the latest such reminder for the current date\. DO NOT mention this to the user explicitly\./g;
@@ -70,6 +81,9 @@ export function isVisualAnnotationPromptText(text: string): boolean {
 }
 
 const SKILL_TAIL_MARKERS = [
+	"\n\nResearch context for this turn.",
+	"\n\nPlaza entries referenced with @ (not yet in the Vault):",
+	"\n\n以下是通过 @ 引用的广场条目（尚未入库）：",
 	"\n\n## Active local skills",
 	"\n\n## Skill:",
 	"\n\n# Skill:",
@@ -80,6 +94,8 @@ const SKILL_TAIL_MARKERS = [
 	"\n\nAgentero injects skill instructions",
 ] as const;
 
+const AGENTERO_CONTEXT_OPEN = "<agentero_context>";
+const AGENTERO_CONTEXT_CLOSE = "</agentero_context>";
 const AGENTERO_TURN_OPEN = "<agentero_turn>";
 const AGENTERO_TURN_CLOSE = "</agentero_turn>";
 const AGENTERO_SKILL_OPEN = "<agentero_skill";
@@ -100,6 +116,35 @@ function stripTaggedBlocks(
 		out = out.slice(0, start) + out.slice(end);
 	}
 	return out;
+}
+
+/** True when `text` carries a trailing `<agentero_context>` block. */
+export function hasAgenteroContextTag(text: string): boolean {
+	return text.toLowerCase().includes(AGENTERO_CONTEXT_OPEN);
+}
+
+/** Strip `<agentero_context>...</agentero_context>` blocks appended on the ACP systemPrompt path. */
+export function stripAgenteroContextTagBlocks(text: string): string {
+	return stripTaggedBlocks(text, AGENTERO_CONTEXT_OPEN, AGENTERO_CONTEXT_CLOSE);
+}
+
+/** Extract inner bodies of `<agentero_context>...</agentero_context>` blocks in order. */
+export function extractAgenteroContextBlocks(text: string): string[] {
+	const blocks: string[] = [];
+	const lower = text.toLowerCase();
+	let cursor = 0;
+	while (cursor < text.length) {
+		const start = lower.indexOf(AGENTERO_CONTEXT_OPEN, cursor);
+		if (start < 0) break;
+		const contentStart = start + AGENTERO_CONTEXT_OPEN.length;
+		const closeRel = lower.indexOf(AGENTERO_CONTEXT_CLOSE, contentStart);
+		const contentEnd = closeRel >= 0 ? closeRel : text.length;
+		const body = text.slice(contentStart, contentEnd).trim();
+		if (body) blocks.push(body);
+		cursor =
+			closeRel >= 0 ? closeRel + AGENTERO_CONTEXT_CLOSE.length : text.length;
+	}
+	return blocks;
 }
 
 /** True when `text` carries the compact per-turn Agentero lease/receipt footer tag. */
@@ -200,7 +245,9 @@ function stripVisualAnnotationEnvelope(raw: string): string | null {
 /** Recover the human-visible user text from a stored Agentero / Codex turn. */
 export function stripPromptEnvelopeForDisplay(text: string): string {
 	const raw = stripAgenteroSkillBlocks(
-		stripAgenteroTurnBlocks(stripEnvironmentContextBlocks(text.trim())),
+		stripAgenteroTurnBlocks(
+			stripAgenteroContextTagBlocks(stripEnvironmentContextBlocks(text.trim())),
+		),
 	).trim();
 	if (!raw || looksLikeMachineOnlyUserTurn(raw)) return "";
 
@@ -242,7 +289,21 @@ export function stripPromptEnvelopeForDisplay(text: string): string {
 
 /** One-line history label from a (possibly enveloped) title or first user turn. */
 export function displayHistoryTitle(raw: string, fallback = ""): string {
-	const cleaned = stripPromptEnvelopeForDisplay(raw);
+	let cleaned = stripPromptEnvelopeForDisplay(raw);
+	// Legacy turns placed host research context before `User request:`.
+	// Providers (e.g. Codex) may flatten or truncate that prefix before the
+	// human request appears; recover the request if present, otherwise drop
+	// the truncated machine prefix so callers fall back cleanly.
+	if (cleaned.startsWith(RESEARCH_CONTEXT_PREFIX)) {
+		const marker = " User request: ";
+		const start = cleaned.indexOf(marker);
+		cleaned = start < 0 ? "" : cleaned.slice(start + marker.length);
+	} else if (!cleaned.includes("\n")) {
+		const context = cleaned.indexOf(RESEARCH_CONTEXT_HEADER);
+		if (context > 0 && /^[/$]/.test(cleaned)) {
+			cleaned = cleaned.slice(0, context);
+		}
+	}
 	const first =
 		cleaned
 			.split(/\r?\n/)

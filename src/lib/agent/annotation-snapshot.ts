@@ -14,6 +14,8 @@ import { ANNOTATION_APPENDIX_LEAD } from "@/lib/agent/annotation-prompt";
 import type { BrowserVisualDraft } from "@/lib/agent/api-types";
 import { browserSourceLabel } from "@/lib/agent/browser-reference";
 import {
+	extractAgenteroContextBlocks,
+	stripAgenteroContextTagBlocks,
 	stripAgenteroSkillBlocks,
 	stripAgenteroTurnBlocks,
 } from "@/lib/agent/prompt-display";
@@ -105,14 +107,15 @@ export function annotationSnapshotsFromMessage(
 	).trim();
 	if (!text) return [];
 	const byN = new Map<number, AnnotationSnapshot>();
+	const appendixSource = stripAgenteroContextTagBlocks(text);
 	const appendixAt =
-		[...text.matchAll(/^Annotations marked \[Annotation N\].*$/gm)]
+		[...appendixSource.matchAll(/^Annotations marked \[Annotation N\].*$/gm)]
 			.filter((match) => match[0].startsWith(ANNOTATION_APPENDIX_LEAD))
 			.at(-1)?.index ?? -1;
 	if (appendixAt >= 0) {
-		parseAppendixSections(cutSkillTail(text.slice(appendixAt)), byN);
+		parseAppendixSections(cutSkillTail(appendixSource.slice(appendixAt)), byN);
 	}
-	parseHostAnnotationBlocks(text, byN);
+	parseHostAnnotationBlocks(text, appendixSource, byN);
 	return [...byN.values()].sort((a, b) => a.n - b.n);
 }
 
@@ -348,11 +351,22 @@ function translationFrom(tail: string): string | undefined {
 
 function parseHostAnnotationBlocks(
 	text: string,
+	withoutContextTags: string,
 	byN: Map<number, AnnotationSnapshot>,
 ) {
-	const markerAt = text.lastIndexOf(USER_REQUEST_MARKER);
-	if (markerAt < 0) return;
-	const region = text.slice(0, markerAt);
+	for (const block of extractAgenteroContextBlocks(text)) {
+		parseHostAnnotationRegion(block, byN);
+	}
+	const markerAt = withoutContextTags.lastIndexOf(USER_REQUEST_MARKER);
+	if (markerAt >= 0) {
+		parseHostAnnotationRegion(withoutContextTags.slice(0, markerAt), byN);
+	}
+}
+
+function parseHostAnnotationRegion(
+	region: string,
+	byN: Map<number, AnnotationSnapshot>,
+) {
 	if (!region.includes("Quoted text:")) return;
 	const matches = [...region.matchAll(HOST_HEADING_RE)];
 	for (let i = 0; i < matches.length; i++) {

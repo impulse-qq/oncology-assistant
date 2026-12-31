@@ -595,9 +595,8 @@ export function useAgentComposer({
 		return filterMentionOptions({
 			candidates: mentionCandidates,
 			query: mentionQuery,
-			// Only skip paths the user already attached as mentions. The
-			// focused paper is auto-attached and must still be searchable.
-			exclude: mentionChipPaths,
+			// Allow referencing the same resource multiple times in one prompt;
+			// attachments are deduplicated while each inline position is kept.
 			recent: recentMentionPaths,
 			labelsByPath: mentionSearchLabels,
 			browseRoot: mentionBrowseRoot,
@@ -605,7 +604,6 @@ export function useAgentComposer({
 			limit: mentionQuery ? 50 : undefined,
 		});
 	}, [
-		mentionChipPaths,
 		mentionBrowseRoot,
 		mentionCandidates,
 		showMentionMenu,
@@ -649,9 +647,8 @@ export function useAgentComposer({
 					`${skill.id} ${skill.name} ${skill.description}`.toLocaleLowerCase();
 				return searchable.includes(skillQuery);
 			})
-			.filter((skill) => !selectedSkillIds.includes(skill.id))
 			.slice(0, 6);
-	}, [selectedSkillIds, skillMatch, skillQuery, skills]);
+	}, [skillMatch, skillQuery, skills]);
 
 	const slashMatch = triggerText.match(/(^|\s|\uFFFC)\/([^\s]*)$/);
 	const slashQuery = slashMatch?.[2]?.toLocaleLowerCase() ?? "";
@@ -667,17 +664,9 @@ export function useAgentComposer({
 	const slashOptions = useMemo(() => {
 		if (!slashMatch) return [];
 		return buildSlashOptions(slashCommands, skills, slashQuery, {
-			selectedSkillIds: new Set(selectedSkillIds),
 			builtInCommands: builtInSlashCommands,
 		});
-	}, [
-		builtInSlashCommands,
-		slashCommands,
-		slashMatch,
-		slashQuery,
-		selectedSkillIds,
-		skills,
-	]);
+	}, [builtInSlashCommands, slashCommands, slashMatch, slashQuery, skills]);
 
 	const showSkillMenu =
 		!showMentionMenu && !composerMenuDismissed && skillOptions.length > 0;
@@ -741,7 +730,7 @@ export function useAgentComposer({
 			let caret = prev.length;
 			for (const path of normalized) {
 				const token = encodeMentionToken(path);
-				if (next.includes(token)) continue;
+				if (!trigger && next.includes(token)) continue;
 				if (trigger) {
 					const result = replaceMentionTrigger(prev, trigger, `${token} `);
 					next = result.text;
@@ -896,14 +885,6 @@ export function useAgentComposer({
 			setComposerMenuDismissed(true);
 			setComposerText((prev) => {
 				const token = encodeSkillToken(skill.id);
-				if (prev.includes(token)) {
-					composerInputRef.current?.focusAtEnd();
-					setSelectedSkillIds(extractSkillIds(prev));
-					return prev.replace(
-						/(^|\s)[/$][^\s]*$/,
-						(_m, prefix: string) => `${prefix}`,
-					);
-				}
 				const next = replaceTrailingTriggerWithToken(prev, "skill", token);
 				composerInputRef.current?.setPendingCaret(next.length, next);
 				setSelectedSkillIds(extractSkillIds(next));
@@ -1099,6 +1080,21 @@ export function useAgentComposer({
 			selectionEnd: isBrowsing ? 0 : composerText.trim() === "" ? 0 : 1,
 		};
 
+		const sanitizeRecalledPrompt = (raw: string) => {
+			let next = raw;
+			for (const id of extractVisualIds(next)) {
+				if (!visualDrafts.some((draft) => draft.id === id)) {
+					next = removeVisualToken(next, id);
+				}
+			}
+			return next.trim();
+		};
+		const applyRecalledPrompt = (recalled: string) => {
+			setComposerText(recalled);
+			setMentionedPaths(extractMentionPaths(recalled));
+			setSelectedSkillIds(extractSkillIds(recalled));
+		};
+
 		if (shouldNavigateHistoryUp(event, historyTarget, isBrowsing)) {
 			if (history.length === 0) return;
 			event.preventDefault();
@@ -1110,10 +1106,10 @@ export function useAgentComposer({
 				promptHistoryIndexRef.current,
 			);
 			if (nextIndex === null) return;
-			const text = history[nextIndex] ?? "";
+			const text = sanitizeRecalledPrompt(history[nextIndex] ?? "");
 			promptHistoryIndexRef.current = nextIndex;
 			promptHistoryAppliedRef.current = text;
-			setComposerText(text);
+			applyRecalledPrompt(text);
 			return;
 		}
 
@@ -1133,13 +1129,13 @@ export function useAgentComposer({
 				promptHistoryIndexRef.current = null;
 				promptHistoryDraftRef.current = "";
 				promptHistoryAppliedRef.current = null;
-				setComposerText(draft);
+				applyRecalledPrompt(draft);
 				return;
 			}
-			const text = history[nextIndex] ?? "";
+			const text = sanitizeRecalledPrompt(history[nextIndex] ?? "");
 			promptHistoryIndexRef.current = nextIndex;
 			promptHistoryAppliedRef.current = text;
-			setComposerText(text);
+			applyRecalledPrompt(text);
 		}
 	};
 
