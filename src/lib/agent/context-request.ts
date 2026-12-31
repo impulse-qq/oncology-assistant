@@ -6,6 +6,7 @@
 import { isPlazaMentionPath } from "@/lib/agent/plaza-mention";
 import { isVaultSelection } from "@/lib/agent/selection-source-kind";
 import type { SelectionContext } from "@/lib/agent/selection-store";
+import { isValidVaultEntryName, joinVaultPath } from "@/lib/vault/path";
 
 export type ContextSurface = "quick_chat" | "sidebar";
 
@@ -36,13 +37,33 @@ export type ContextRequest = {
 	mode?: "read_only";
 };
 
+/** PDF quote anchors and their Locate Source action share the same file. */
+export function attachmentPdfPath(
+	paperPath?: string,
+	sourcePdfKey?: string,
+): string | undefined {
+	if (!paperPath || !sourcePdfKey?.startsWith("attachments/")) return;
+	if (
+		!/\.pdf$/i.test(sourcePdfKey) ||
+		!sourcePdfKey.split("/").every(isValidVaultEntryName)
+	)
+		return;
+	return /\.pdf$/i.test(paperPath)
+		? paperPath
+		: joinVaultPath(paperPath, sourcePdfKey);
+}
+
 function selectionAnchor(
 	selection: SelectionContext,
 	annotation?: number,
 ): ContextAnchor {
 	return {
 		kind: "selection",
-		filePath: selection.sourcePath,
+		filePath:
+			selection.origin === "pdf"
+				? (attachmentPdfPath(selection.sourcePath, selection.sourcePdfKey) ??
+					selection.sourcePath)
+				: selection.sourcePath,
 		page: selection.page,
 		section: selection.context?.heading,
 		quote: selection.text,

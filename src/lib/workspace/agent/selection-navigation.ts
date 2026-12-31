@@ -3,6 +3,7 @@ import {
 	agentSessionStore,
 	getActiveLines,
 } from "@/lib/agent/agent-session-store";
+import { attachmentPdfPath } from "@/lib/agent/context-request";
 import { selectionNavigationStore } from "@/lib/agent/selection-navigation-state";
 import {
 	matchesChatSource,
@@ -56,9 +57,8 @@ export async function navigateToSelection(
 			openExternalUrl(selection.sourceUrl);
 			return;
 		}
-		const { openVaultRel, openPaper, scheduleCitationJump } = await import(
-			"@/lib/workspace/actions"
-		);
+		const { openVaultRel, openPaper, openPath, scheduleCitationJump } =
+			await import("@/lib/workspace/actions");
 		if (selection.origin === "pdf" && selection.page) {
 			if (!current()) return;
 			const paper =
@@ -70,10 +70,14 @@ export async function navigateToSelection(
 			const y = rects.length ? Math.min(...rects.map((r) => r.y)) : 0;
 			const w = rects.length ? Math.max(...rects.map((r) => r.x + r.w)) - x : 1;
 			const h = rects.length ? Math.max(...rects.map((r) => r.y + r.h)) - y : 1;
-			openPaper(paper);
-			scheduleCitationJump(paper, {
+			const attachment = attachmentPdfPath(paper, selection.sourcePdfKey);
+			if (attachment) openPath(attachment);
+			else openPaper(paper);
+			scheduleCitationJump(attachment ?? paper, {
 				paperPath: toVaultRelative(vaultPath, paper),
-				path: selection.sourcePath,
+				path: attachment
+					? toVaultRelative(vaultPath, attachment)
+					: selection.sourcePath,
 				fragment: `page=${selection.page}`,
 				pageIndex: selection.page - 1,
 				bbox: { x, y, w, h },

@@ -401,6 +401,19 @@ fn raw_region(r: &layout_index::RawLayoutRegion) -> Value {
         "score": round4(r.score),
     })
 }
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+fn pdf_page_fragments(bytes: &[u8], pages: Option<&[u32]>) -> Result<Vec<Fragment>> {
+    let extracted = crate::features::pdf::text::extract_text(bytes, pages, usize::MAX)?;
+    if pages.is_some_and(|pages| pages.iter().any(|n| *n > extracted.page_count)) {
+        return Err(missing("page outside PDF"));
+    }
+    Ok(extracted
+        .pages
+        .into_iter()
+        .map(|page| Fragment::new(page.text, json!({"page": page.page})))
+        .collect())
+}
+
 fn physical(
     vault: &Path,
     paper: &str,
@@ -482,21 +495,7 @@ fn physical(
         #[cfg(not(any(target_os = "ios", target_os = "android")))]
         {
             let pdf = std::fs::read(pdf_file(vault, paper)?)?;
-            let result =
-                crate::features::pdf::text::extract_text(&pdf, input.pages.as_deref(), usize::MAX)?;
-            if input
-                .pages
-                .as_ref()
-                .is_some_and(|p| p.iter().any(|n| *n > result.page_count))
-            {
-                return Err(missing("page outside PDF"));
-            }
-            fragments.extend(
-                result
-                    .pages
-                    .into_iter()
-                    .map(|p| Fragment::new(p.text, json!({"page":p.page}))),
-            );
+            fragments = pdf_page_fragments(&pdf, input.pages.as_deref())?;
         }
         #[cfg(any(target_os = "ios", target_os = "android"))]
         return Err(missing("native PDF text is unavailable on this platform"));
@@ -1297,9 +1296,6 @@ pub(super) fn read_bounded(
     } else if part != "auto" {
         return Err(usage("part applies to paper directories"));
     }
-    if input.region.is_some() || input.pages.is_some() {
-        return Err(usage("physical page and region selectors require a paper"));
-    }
     if !permitted_file(&source) {
         return Err(denied());
     }
@@ -1309,11 +1305,39 @@ pub(super) fn read_bounded(
         return Err(denied());
     }
     let kind = source_kind(vault, &source)?;
-    if kind == "body" && !full_text {
+    let is_pdf = path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"));
+    if (kind == "body" || is_pdf) && !full_text {
         return Err(AppError::domain(
             "full_text_required",
             "paper asset requires full-text access",
         ));
+    }
+    // A file-scoped PDF citation refers to its own physical pages. Never
+    // use the parent paper's layout, region ids, or main PDF as a fallback.
+    if is_pdf {
+        if input.pages.is_none() {
+            return Err(usage("read a PDF file by page: pass --page (pages)"));
+        }
+        #[cfg(not(any(target_os = "ios", target_os = "android")))]
+        {
+            let bytes = std::fs::read(&path)?;
+            let revision = content_revision(&bytes);
+            let mut fragments = pdf_page_fragments(&bytes, input.pages.as_deref())?;
+            if locator.get("char_from").is_some() {
+                let [fragment] = fragments.as_mut_slice() else {
+                    return Err(usage("a character span selects one page or region"));
+                };
+                *fragment = selected_text(&fragment.text, &input, locator)?;
+            }
+            return window.render(&source, kind, &revision, fragments);
+        }
+        #[cfg(any(target_os = "ios", target_os = "android"))]
+        return Err(missing("native PDF text is unavailable on this platform"));
+    }
+    if input.region.is_some() || input.pages.is_some() {
+        return Err(usage("physical page and region selectors require a paper"));
     }
     let text = read_text(&path)?;
     let revision = content_revision(text.as_bytes());

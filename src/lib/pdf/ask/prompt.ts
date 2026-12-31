@@ -1,4 +1,7 @@
-import type { ContextRequest } from "@/lib/agent/context-request";
+import {
+	attachmentPdfPath,
+	type ContextRequest,
+} from "@/lib/agent/context-request";
 import type { PdfAskThread } from "@/lib/pdf/ask/types";
 
 const pairedAskTranslations = new Map<string, string>();
@@ -62,6 +65,7 @@ export { buildTranslatePrompt } from "@/lib/translate/prompt";
 /** PDF Quick Chat: the open paper, page, and quote. The host adds the title. */
 export function pdfAskContextRequest(thread: PdfAskThread): ContextRequest {
 	const translation = pairedAskTranslation(thread.id);
+	const filePath = attachmentPdfPath(thread.paperPath, thread.sourcePdfKey);
 	return {
 		surface: "quick_chat",
 		question: "",
@@ -70,6 +74,7 @@ export function pdfAskContextRequest(thread: PdfAskThread): ContextRequest {
 			{
 				kind: "selection",
 				paperPath: thread.paperPath || undefined,
+				...(filePath ? { filePath } : {}),
 				page: thread.anchor.page,
 				quote: thread.anchor.quote,
 				translation,
