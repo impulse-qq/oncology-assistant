@@ -8,6 +8,7 @@ use crate::features::paper::catalog::papers::{self, PaperRecord};
 use crate::fs::{normalize_rel, sanitize_vault_rel};
 use serde_json::json;
 use sha2::{Digest, Sha256};
+use std::collections::HashMap;
 use std::path::Path;
 
 /// Catalog facts the resolver needs. The prompt does not receive the abstract.
@@ -92,9 +93,11 @@ pub fn plan_from_facts(
     for fact in facts {
         // A mention of a file inside a paper authorizes that exact file.
         // An annotated passage still resolves against its parent paper.
-        if let Some(file) = fact.file_path.as_ref().filter(|_| {
-            fact.paper.is_none() || fact.anchor.kind == ContextAnchorKind::Mention
-        }) {
+        if let Some(file) = fact
+            .file_path
+            .as_ref()
+            .filter(|_| fact.paper.is_none() || fact.anchor.kind == ContextAnchorKind::Mention)
+        {
             push_source(
                 &mut allowed,
                 AllowedSource {
@@ -211,6 +214,24 @@ impl ImmediateEvidence {
             && self.after.is_none()
             && self.translation.is_none()
     }
+
+    /// True when this evidence item represents a passively auto-attached whole
+    /// file or directory with no selection, line range, or annotation details.
+    pub fn is_whole_passive_file(&self) -> bool {
+        self.passive
+            && (self.file_path.is_some() || self.directory_path.is_some())
+            && self.source.is_none()
+            && self.annotation.is_none()
+            && self.page.is_none()
+            && self.section.is_none()
+            && self.line_from.is_none()
+            && self.line_to.is_none()
+            && self.quote.is_none()
+            && self.comment.is_none()
+            && self.before.is_none()
+            && self.after.is_none()
+            && self.translation.is_none()
+    }
 }
 
 fn clip_quote(quote: Option<&str>) -> (Option<String>, bool) {
@@ -267,6 +288,84 @@ impl AllowedSource {
     }
 }
 
+/// Options for rendering the compact per-turn context block used inside
+/// trailing `<agentero_context>...</agentero_context>` when static guidance
+/// lives in the ACP session `systemPrompt`.
+#[derive(Debug, Default)]
+pub struct SlimContextRender<'a> {
+    /// Omit the last unchanged passive source only for a verified continuation.
+    pub omit_passive: bool,
+    /// Optional concise asset summary keyed by paper path (e.g. `"TeX, PDF, layout"`).
+    pub paper_assets: Option<&'a HashMap<String, String>>,
+    /// True when the passive background source changed from a prior turn in this session.
+    pub passive_changed: bool,
+}
+
+/// Compact context block for trailing `<agentero_context>...</agentero_context>`.
+/// Omits static CLI/citation prose already delivered via ACP `systemPrompt`,
+/// merges paper asset capabilities inline, and separates passive background
+/// files into a single concise line.
+pub fn render_slim_context_block(plan: &ContextPlan, opts: &SlimContextRender<'_>) -> String {
+    if plan.immediate.is_empty() && plan.allowed.is_empty() {
+        return String::new();
+    }
+    let mut lines: Vec<String> = Vec::new();
+    if plan.expansion == ContextExpansion::PromptOnly {
+        lines.push(
+            "Context expansion is unavailable. Answer only from the supplied evidence and identify any gaps."
+                .to_string(),
+        );
+    }
+
+    let (passive_sources, explicit_sources): (Vec<&AllowedSource>, Vec<&AllowedSource>) = plan
+        .allowed
+        .iter()
+        .partition(|source| source.passive && source.source.is_none());
+
+    if plan.expansion == ContextExpansion::Cli {
+        lines.push(format!(
+            "Read-only evidence grant ({} characters per read, {} hits per search).",
+            plan.budget.read_chars, plan.budget.search_limit
+        ));
+    }
+    if !explicit_sources.is_empty() {
+        lines.push("Sources authorized for this turn:".to_string());
+        for source in explicit_sources {
+            let kind = source_kind_label(source.kind);
+            let title = format_source_title(source);
+            let id = format_source_id(source);
+            let prefix = match source.source {
+                Some(n) => format!("[Source {n}] "),
+                None => String::new(),
+            };
+            let assets = format_paper_assets(source, opts.paper_assets);
+            lines.push(format!(
+                "- {prefix}{kind} `{path}`{id}{title}{assets}",
+                path = source.path
+            ));
+        }
+    }
+
+    for source in passive_sources.into_iter().filter(|_| !opts.omit_passive) {
+        let kind = source_kind_label(source.kind);
+        let label = if opts.passive_changed {
+            format!("Active {kind} changed (background)")
+        } else {
+            format!("Active {kind} (background)")
+        };
+        let title = format_source_title(source);
+        let id = format_source_id(source);
+        let assets = format_paper_assets(source, opts.paper_assets);
+        lines.push(format!(
+            "{label}: `{path}`{id}{title}{assets}",
+            path = source.path
+        ));
+    }
+
+    append_immediate_evidence(&mut lines, plan);
+    lines.join("\n")
+}
+
 /// Prompt block inserted ahead of the user request. It names the paper and the
 /// quote. It does not include the abstract or the body.
 pub fn render_prompt_block(plan: &ContextPlan) -> String {
@@ -294,23 +393,9 @@ pub fn render_prompt_block(plan: &ContextPlan) -> String {
     if !plan.allowed.is_empty() {
         lines.push("Sources authorized for this turn:".to_string());
         for source in &plan.allowed {
-            let kind = match source.kind {
-                AllowedSourceKind::Paper => "paper",
-                AllowedSourceKind::File => "file",
-                AllowedSourceKind::Directory => "directory",
-            };
-            let title = source
-                .title
-                .as_deref()
-                .filter(|text| !text.is_empty())
-                .map(|text| format!(" — {text}"))
-                .unwrap_or_default();
-            let id = source
-                .paper_id
-                .as_deref()
-                .filter(|text| !text.is_empty())
-                .map(|text| format!(" (id {text})"))
-                .unwrap_or_default();
+            let kind = source_kind_label(source.kind);
+            let title = format_source_title(source);
+            let id = format_source_id(source);
             let prefix = match source.source {
                 Some(n) => format!("[Source {n}] "),
                 None => String::new(),
@@ -326,11 +411,61 @@ pub fn render_prompt_block(plan: &ContextPlan) -> String {
             ));
         }
     }
+    append_immediate_evidence(&mut lines, plan);
+    lines.join("\n")
+}
+
+fn source_kind_label(kind: AllowedSourceKind) -> &'static str {
+    match kind {
+        AllowedSourceKind::Paper => "paper",
+        AllowedSourceKind::File => "file",
+        AllowedSourceKind::Directory => "directory",
+    }
+}
+
+fn format_source_title(source: &AllowedSource) -> String {
+    source
+        .title
+        .as_deref()
+        .filter(|text| !text.is_empty())
+        .map(|text| format!(" — {text}"))
+        .unwrap_or_default()
+}
+
+fn format_source_id(source: &AllowedSource) -> String {
+    source
+        .paper_id
+        .as_deref()
+        .filter(|text| !text.is_empty())
+        .map(|text| format!(" (id {text})"))
+        .unwrap_or_default()
+}
+
+fn format_paper_assets(
+    source: &AllowedSource,
+    paper_assets: Option<&HashMap<String, String>>,
+) -> String {
+    if source.kind != AllowedSourceKind::Paper {
+        return String::new();
+    }
+    paper_assets
+        .and_then(|map| map.get(&source.path))
+        .map(|summary| summary.trim())
+        .filter(|summary| !summary.is_empty())
+        .map(|summary| format!(" ({summary})"))
+        .unwrap_or_default()
+}
+
+fn append_immediate_evidence(lines: &mut Vec<String>, plan: &ContextPlan) {
     for item in &plan.immediate {
-        if plan.expansion == ContextExpansion::Cli && item.is_whole_paper() {
+        if plan.expansion == ContextExpansion::Cli
+            && (item.is_whole_paper() || item.is_whole_passive_file())
+        {
             continue;
         }
-        lines.push(String::new());
+        if !lines.is_empty() {
+            lines.push(String::new());
+        }
         if let Some(n) = item.annotation {
             lines.push(format!("Annotation {n}"));
         } else if let Some(n) = item.source {
@@ -394,7 +529,6 @@ pub fn render_prompt_block(plan: &ContextPlan) -> String {
             ));
         }
     }
-    lines.join("\n")
 }
 
 fn facts_for_anchor(vault: &Path, anchor: &ContextAnchor) -> Result<Option<AnchorFacts>, AppError> {

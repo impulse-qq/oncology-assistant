@@ -15,7 +15,7 @@ use crate::acp::updates::{
     ToolUpdateState,
 };
 use crate::budget::ACP_TIMEOUT;
-use crate::context_turn::{insert_context_block, insert_resume_transcript, prepare_context};
+use crate::context_turn::{insert_context_block, prepare_context};
 use crate::hosted_turn::{HostedTurn, TurnLease};
 use crate::models::{
     AgentCost, AgentDescriptor, AgentFailedEvent, AgentResultPayload, AgentStatusEvent,
@@ -94,8 +94,7 @@ pub struct RunOnceParams {
     pub warm_pool: Option<Arc<AgentWarmPool>>,
     /// Vault anchors for this turn. Empty means the historical prompt path.
     pub context: Option<agentero_core::features::context::ContextRequest>,
-    /// Earlier chat turns. Used only when the context fingerprint refuses to
-    /// resume `resume_session_id`, so the new session still sees the conversation.
+    /// Local history for a changed grant or an explicit refusal to continue, never a post-send retry.
     pub resume_transcript: Option<String>,
 }
 
@@ -106,11 +105,28 @@ struct TurnPrompts {
     static_system_prompt: Option<String>,
     slim_user_prompt: String,
     fallback_user_prompt: String,
+    /// Variants without local replay, only valid after native continuation.
+    continued: Option<ContinuedPrompts>,
+}
+
+#[derive(Clone, Debug)]
+struct ContinuedPrompts {
+    slim: String,
+    fallback: String,
 }
 
 impl TurnPrompts {
-    fn select_user_prompt(&self, supports_system_prompt: bool) -> String {
-        if supports_system_prompt && self.static_system_prompt.is_some() {
+    fn select_user_prompt(&self, supports_system_prompt: bool, continued: bool) -> String {
+        let slim = supports_system_prompt && self.static_system_prompt.is_some();
+        if let Some(prompts) = self.continued.as_ref().filter(|_| continued) {
+            return if slim {
+                &prompts.slim
+            } else {
+                &prompts.fallback
+            }
+            .clone();
+        }
+        if slim {
             self.slim_user_prompt.clone()
         } else {
             self.fallback_user_prompt.clone()
@@ -239,6 +255,7 @@ struct RunTurnPrep {
     mcp_servers: Vec<agent_client_protocol::v1::schema::McpServer>,
     /// Provider session to continue after the context fingerprint check.
     resume_session_id: Option<String>,
+    next_passive: Option<String>,
     context_fingerprint: Option<String>,
     prefetched_sources: Vec<String>,
     context_vault: Option<PathBuf>,
@@ -288,6 +305,32 @@ pub(crate) fn prompt_was_not_delivered(error: &str) -> bool {
         || lower.contains("failed to send outgoing request")
 }
 
+// Only an explicit capability refusal permits replay. Authentication, transport
+// and post-prompt failures must never cause a second submission.
+fn rejects_continuation(error: &str) -> bool {
+    let message = error.to_ascii_lowercase();
+    message.contains("method not found")
+        || ([
+            "system prompt",
+            "systemprompt",
+            "session/resume",
+            "session/load",
+            "instructions",
+        ]
+        .iter()
+        .any(|s| message.contains(s))
+            && [
+                "unsupported",
+                "not supported",
+                "immutable",
+                "cannot change",
+                "cannot update",
+                "fixed",
+            ]
+            .iter()
+            .any(|s| message.contains(s)))
+}
+
 /// Error from the prompt phase tagged by whether the `PromptRequest` was
 /// already dispatched: only pre-prompt failures let the pooled path hand off
 /// to the cold retry; post-prompt failures are terminal.
@@ -332,8 +375,21 @@ async fn prepare_run_turn(params: &RunOnceParams) -> Result<RunTurnPrep, AppErro
         }
     };
     let skill_style = skill_mention_style(&params.desc.template);
-    let (native_skill_ids, skill_instructions) = if params.is_acp_command {
-        (Vec::new(), String::new())
+    let (native_skill_ids, injected_skill_ids) = if params.is_acp_command {
+        // ACP slash commands must keep their command prefix at byte 0, so never
+        // prepend native skill triggers ahead of them. Any explicitly attached
+        // local skills still deduplicate and inject their bodies after the command text.
+        match plan_skill_dispatch(
+            &params.skill_ids,
+            crate::prompt::SkillMentionStyle::InjectedOnly,
+            &std::collections::HashSet::new(),
+        ) {
+            Ok(plan) => (plan.native_ids, plan.injected_ids),
+            Err(error) => {
+                emit_run_failed(&params.app, &params.session_id, &error);
+                return Err(error);
+            }
+        }
     } else {
         let scope = command_scope_key(&params.desc.id, &cwd, params.remote.as_ref());
         let available_commands = params
@@ -341,35 +397,33 @@ async fn prepare_run_turn(params: &RunOnceParams) -> Result<RunTurnPrep, AppErro
             .as_ref()
             .map(|pool| pool.available_commands(&scope))
             .unwrap_or_default();
-        let dispatch =
-            match plan_skill_dispatch(&params.skill_ids, skill_style, &available_commands) {
-                Ok(plan) => plan,
-                Err(error) => {
-                    emit_run_failed(&params.app, &params.session_id, &error);
-                    return Err(error);
-                }
-            };
-        let instructions = if dispatch.injected_ids.is_empty() {
-            String::new()
-        } else {
-            // Skills: local vault path, or remote work_root after materializing SKILL.md from SFTP.
-            let skill_vault = if let Some(ref r) = params.remote {
-                if let Err(e) = r.materialize_skills().await {
-                    log::warn!(target: "agentero::agent", "materialize remote skills: {e}");
-                }
-                Some(r.work_root().to_string_lossy().into_owned())
-            } else {
-                params.vault_path.clone()
-            };
-            match load_skill_instructions(&dispatch.injected_ids, skill_vault.as_deref()) {
-                Ok(instructions) => instructions,
-                Err(error) => {
-                    emit_run_failed(&params.app, &params.session_id, &error);
-                    return Err(error);
-                }
+        match plan_skill_dispatch(&params.skill_ids, skill_style, &available_commands) {
+            Ok(plan) => (plan.native_ids, plan.injected_ids),
+            Err(error) => {
+                emit_run_failed(&params.app, &params.session_id, &error);
+                return Err(error);
             }
+        }
+    };
+    let skill_instructions = if injected_skill_ids.is_empty() {
+        String::new()
+    } else {
+        // Skills: local vault path, or remote work_root after materializing SKILL.md from SFTP.
+        let skill_vault = if let Some(ref r) = params.remote {
+            if let Err(e) = r.materialize_skills().await {
+                log::warn!(target: "agentero::agent", "materialize remote skills: {e}");
+            }
+            Some(r.work_root().to_string_lossy().into_owned())
+        } else {
+            params.vault_path.clone()
         };
-        (dispatch.native_ids, instructions)
+        match load_skill_instructions(&injected_skill_ids, skill_vault.as_deref()) {
+            Ok(instructions) => instructions,
+            Err(error) => {
+                emit_run_failed(&params.app, &params.session_id, &error);
+                return Err(error);
+            }
+        }
     };
     let activated_user_prompt = if params.is_acp_command {
         params.prompt.clone()
@@ -406,23 +460,34 @@ async fn prepare_run_turn(params: &RunOnceParams) -> Result<RunTurnPrep, AppErro
         cli.as_deref(),
         params.is_acp_command,
     );
-    let mut prepared = if params.is_acp_command {
-        prepare_context(
-            &params.session_id,
-            None,
-            None,
-            None,
-            params.resume_session_id.clone(),
-        )
+    let prior_passive = if params.is_acp_command {
+        None
     } else {
-        prepare_context(
-            &params.session_id,
-            params.vault_path.as_deref(),
-            cli.as_deref(),
-            params.context.as_ref(),
-            params.resume_session_id.clone(),
-        )
+        params.warm_pool.as_ref().and_then(|pool| {
+            params
+                .resume_session_id
+                .as_deref()
+                .and_then(|rid| pool.last_passive_context(&params.desc.id, rid))
+        })
     };
+    // Commands without explicit materials keep their original provider session
+    // (notably /compact). Attached sources still use the scoped planner.
+    let context_vault =
+        if params.is_acp_command && params.context.as_ref().is_none_or(|c| c.anchors.is_empty()) {
+            None
+        } else {
+            params.vault_path.as_deref()
+        };
+    let mut prepared = prepare_context(
+        &params.session_id,
+        context_vault,
+        cli.as_deref(),
+        params.context.as_ref(),
+        params.resume_session_id.clone(),
+        prior_passive
+            .as_ref()
+            .and_then(|previous| previous.as_deref()),
+    );
     let resumed_chat_fallback = prepared.resume_session_id.is_some()
         && !params.is_acp_command
         && static_system_prompt.is_some()
@@ -490,75 +555,92 @@ async fn prepare_run_turn(params: &RunOnceParams) -> Result<RunTurnPrep, AppErro
     } else {
         None
     };
-    let effective_resume_transcript =
-        if params.resume_session_id.is_some() && prepared.resume_session_id.is_none() {
-            params
-                .resume_transcript
-                .as_deref()
-                .filter(|text| !text.trim().is_empty())
-        } else {
-            None
-        };
-    let fallback_user_prompt = if resumed_chat_fallback {
-        let mut ctx_parts = Vec::new();
-        if !prepared.block.trim().is_empty() {
-            ctx_parts.push(prepared.block.trim().to_owned());
-        }
-        if let Some(inst) = fallback_instruction.as_deref() {
-            ctx_parts.push(inst.to_owned());
-        }
-        build_slim_user_prompt(
-            &activated_user_prompt,
-            params.target.as_deref(),
-            &ctx_parts.join("\n\n"),
-            None,
-            &skill_instructions,
-            None,
-        )
+    // Build the fresh-session prompts with the full authorized evidence and
+    // local history. They are never sent to a session that resumed successfully.
+    let history = replay_history(params);
+    let fallback_body = if params.is_acp_command {
+        format_acp_command_prompt(&params.prompt, &prepared.block, &skill_instructions)
     } else {
-        let mut prompt = if params.is_acp_command {
-            params.prompt.clone()
-        } else {
-            format!(
-                "{}{}",
-                build_prompt(
-                    params.workflow.as_deref(),
-                    vault_instructions,
-                    &activated_user_prompt,
-                    params.target.as_deref(),
-                    skill_style,
-                    &params.skill_ids,
-                    params.response_language.as_deref(),
-                    params.personal_prompt.as_deref(),
-                ),
-                skill_instructions
-            )
-        };
+        let mut prompt = format!(
+            "{}{}",
+            build_prompt(
+                params.workflow.as_deref(),
+                vault_instructions,
+                &activated_user_prompt,
+                params.target.as_deref(),
+                skill_style,
+                &params.skill_ids,
+                params.response_language.as_deref(),
+                params.personal_prompt.as_deref(),
+            ),
+            skill_instructions
+        );
         if let Some(inst) = fallback_instruction.as_deref() {
             prompt = insert_context_block(&prompt, inst);
         }
-        prompt = insert_context_block(&prompt, &prepared.block);
-        if let Some(transcript) = effective_resume_transcript {
-            prompt = insert_resume_transcript(&prompt, transcript);
-        }
-        prompt
+        insert_context_block(&prompt, &prepared.block)
     };
-    let slim_user_prompt = if params.is_acp_command || static_system_prompt.is_none() {
-        fallback_user_prompt.clone()
-    } else {
+    let fallback_user_prompt = match history {
+        Some(transcript) if static_system_prompt.is_none() => {
+            format!("{transcript}\n\n{fallback_body}")
+        }
+        Some(transcript) => insert_context_block(&fallback_body, transcript),
+        None => fallback_body.clone(),
+    };
+    let slim = |block: &str, transcript: Option<&str>| {
         build_slim_user_prompt(
             &activated_user_prompt,
             params.target.as_deref(),
-            &prepared.block,
-            effective_resume_transcript,
+            block,
+            transcript,
             &skill_instructions,
             turn_footer.as_deref(),
         )
     };
+    let slim_user_prompt = if static_system_prompt.is_none() {
+        fallback_user_prompt.clone()
+    } else {
+        slim(&prepared.slim_block, history)
+    };
+    let continued = prepared
+        .resume_session_id
+        .as_ref()
+        .filter(|_| !params.is_acp_command)
+        .map(|_| {
+            let fallback = if resumed_chat_fallback {
+                // A provider without systemPrompt still needs the full guidance.
+                let mut context = prepared.block.clone();
+                if let Some(inst) = fallback_instruction.as_deref() {
+                    context.push_str("\n\n");
+                    context.push_str(inst);
+                }
+                build_slim_user_prompt(
+                    &activated_user_prompt,
+                    params.target.as_deref(),
+                    &context,
+                    None,
+                    &skill_instructions,
+                    None,
+                )
+            } else {
+                fallback_body
+            };
+            ContinuedPrompts {
+                slim: slim(
+                    prepared
+                        .resumed_block
+                        .as_deref()
+                        .unwrap_or(&prepared.slim_block),
+                    None,
+                ),
+                fallback,
+            }
+        });
     let prompts = TurnPrompts {
         static_system_prompt,
         slim_user_prompt,
         fallback_user_prompt,
+        continued,
     };
     let prompt_images = params.images.clone();
     let mcp_servers = Vec::new();
@@ -568,6 +650,7 @@ async fn prepare_run_turn(params: &RunOnceParams) -> Result<RunTurnPrep, AppErro
         cwd,
         mcp_servers,
         resume_session_id: prepared.resume_session_id,
+        next_passive: prepared.next_passive,
         context_fingerprint: prepared.fingerprint,
         prefetched_sources: prepared.prefetched_sources,
         turn,
@@ -575,6 +658,36 @@ async fn prepare_run_turn(params: &RunOnceParams) -> Result<RunTurnPrep, AppErro
         context_vault: prepared.vault,
         skip_warm_pool: prepared.skip_warm_pool,
     })
+}
+
+/// Keep an ACP command prefix at byte 0 while attaching explicit context and
+/// fallback skill bodies underneath when present.
+fn format_acp_command_prompt(
+    prompt: &str,
+    context_block: &str,
+    skill_instructions: &str,
+) -> String {
+    let mut out = prompt.to_string();
+    let trimmed_context = context_block.trim();
+    if !trimmed_context.is_empty() {
+        out.push_str("\n\n");
+        out.push_str(trimmed_context);
+    }
+    if !skill_instructions.is_empty() {
+        out.push_str(skill_instructions);
+    }
+    out
+}
+
+fn replay_history(params: &RunOnceParams) -> Option<&str> {
+    if params.is_acp_command || params.resume_session_id.is_none() {
+        return None;
+    }
+    params
+        .resume_transcript
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
 }
 
 /// Shared state for one `run_once` turn, cloned into the ACP notification /
@@ -602,6 +715,7 @@ pub(crate) struct RunOnceContext {
     tools: Arc<Mutex<ToolUpdateState>>,
     /// Terminal capability: headless command execution on behalf of the agent.
     terminals: Arc<tokio::sync::Mutex<AcpTerminalManager>>,
+    next_passive: Option<String>,
     context_fingerprint: Option<String>,
     prefetched_sources: Vec<String>,
     context_vault: Option<PathBuf>,
@@ -614,6 +728,8 @@ pub(crate) struct RunOnceContext {
     run_controller: Option<AgentRunController>,
     warm_pool: Option<Arc<AgentWarmPool>>,
     command_scope: CommandScopeKey,
+    can_replay: bool,
+    is_acp_command: bool,
 }
 
 #[derive(Default)]
@@ -880,6 +996,9 @@ impl RunOnceContext {
             } else {
                 acp_terminals(Some(cwd))
             },
+            next_passive: None,
+            can_replay: replay_history(params).is_some(),
+            is_acp_command: params.is_acp_command,
             context_fingerprint: None,
             prefetched_sources: Vec::new(),
             context_vault: None,
@@ -906,6 +1025,7 @@ impl RunOnceContext {
     }
 
     fn bind_context(&mut self, prep: &RunTurnPrep) {
+        self.next_passive = prep.next_passive.clone();
         self.context_fingerprint = prep.context_fingerprint.clone();
         self.prefetched_sources = prep.prefetched_sources.clone();
         self.turn = prep.turn.as_ref().map(|lease| lease.0.clone());
@@ -1256,7 +1376,16 @@ impl RunOnceContext {
             TurnPhase::Ready(session) => session,
             TurnPhase::Cancelled(payload) => return Ok(payload),
         };
-        let full_prompt = prompts.select_user_prompt(session.supports_system_prompt);
+        let continued = session.resume_id.is_some();
+        if !continued && self.can_replay {
+            self.app
+                .emit(crate::host::AgentWindowEvent::Status(AgentStatusEvent {
+                    session_id: self.session_id.clone(),
+                    phase: "notice-info".into(),
+                    detail: Some("agentero:session-replaced".into()),
+                }));
+        }
+        let full_prompt = prompts.select_user_prompt(session.supports_system_prompt, continued);
         self.prompt_phase(
             &connection,
             &mut cancellation,
@@ -1322,7 +1451,7 @@ impl RunOnceContext {
         // After session/load|resume, drop any history-replay chunks that
         // arrived before this turn's prompt so completed.content and the
         // UI stream only reflect the new answer.
-        if session.resume_id.is_some() {
+        if session.resume_id.is_some() || self.can_replay {
             if let Ok(mut buf) = self.content_buf.lock() {
                 buf.clear();
             }
@@ -1339,6 +1468,11 @@ impl RunOnceContext {
             .map_err(|e| PromptPhaseError::pre_prompt(acp_err(e.to_string())))?;
         }
         self.live_stream.store(true, Ordering::SeqCst);
+        // If the turn is cancelled or errors mid-stream, the next turn must
+        // re-announce its background. Finalize records only completed turns.
+        if let Some(pool) = &self.warm_pool {
+            pool.clear_passive_context(&self.agent_id, &session.acp_session_id.to_string());
+        }
         self.prompt_sent.store(true, Ordering::SeqCst);
 
         let mut content_blocks: Vec<ContentBlock> =
@@ -1492,59 +1626,39 @@ impl RunOnceContext {
         let supports_steering =
             sync_steering_capability(self.app.host().as_ref(), &self.agent_id, init.meta.as_ref());
 
-        let resume_id = if let Some(rid) = &resume_session_id {
+        if let Some(rid) = resume_session_id {
             if can_resume || can_load {
-                resume_session_id
-            } else {
-                return Err(acp_err(format!(
-                    "Agent does not support continuing session {rid} \
-                     (no session/resume or session/load capability)"
-                )));
+                match self
+                    .open_resume_on(
+                        connection,
+                        cancellation,
+                        &rid,
+                        cwd,
+                        can_resume,
+                        supports_steering,
+                        supports_system_prompt,
+                        static_system_prompt,
+                        mcp_servers.clone(),
+                    )
+                    .await
+                {
+                    Err(error) if self.can_replay && rejects_continuation(&error.to_string()) => {}
+                    result => return result,
+                }
+            } else if !self.can_replay {
+                return Err(acp_err(format!("Agent does not support continuing session {rid} (no session/resume or session/load capability)")));
             }
-        } else {
-            None
-        };
-
-        let (acp_session_id, config_options) = if let Some(ref rid) = resume_id {
-            let session = match self
-                .open_resume_on(
-                    connection,
-                    cancellation,
-                    rid,
-                    cwd,
-                    can_resume,
-                    supports_steering,
-                    supports_system_prompt,
-                    static_system_prompt,
-                    mcp_servers.clone(),
-                )
-                .await?
-            {
-                TurnPhase::Ready(session) => session,
-                TurnPhase::Cancelled(payload) => return Ok(TurnPhase::Cancelled(payload)),
-            };
-            (session.acp_session_id, session.config_options)
-        } else {
-            return self
-                .open_new_on(
-                    connection,
-                    cancellation,
-                    cwd,
-                    supports_steering,
-                    supports_system_prompt,
-                    static_system_prompt,
-                    mcp_servers,
-                )
-                .await;
-        };
-
-        Ok(TurnPhase::Ready(ConnectedSession {
-            acp_session_id,
-            config_options,
-            resume_id,
+        }
+        self.open_new_on(
+            connection,
+            cancellation,
+            cwd,
             supports_steering,
             supports_system_prompt,
-        }))
+            static_system_prompt,
+            mcp_servers,
+        )
+        .await
     }
 
     /// Open a fresh session on an established connection via `session/new`.
@@ -1663,6 +1777,13 @@ impl RunOnceContext {
     /// Finalize phase: snapshot the streamed buffers into the result payload and
     /// emit `agent:completed`.
     fn finalize(&self, acp_session_id: &SessionId) -> AgentResultPayload {
+        if let Some(pool) = self.warm_pool.as_ref().filter(|_| !self.is_acp_command) {
+            pool.record_passive_context(
+                &self.agent_id,
+                &acp_session_id.to_string(),
+                self.next_passive.clone(),
+            );
+        }
         let content = self
             .content_buf
             .lock()
@@ -2052,9 +2173,10 @@ async fn run_on_pooled(
         params.prefer_highest_reasoning_effort,
         params.fast_mode,
     );
-    let full_prompt = prep
-        .prompts
-        .select_user_prompt(session.supports_system_prompt);
+    let full_prompt = prep.prompts.select_user_prompt(
+        session.supports_system_prompt,
+        prep.resume_session_id.is_some(),
+    );
     let result = state
         .prompt_phase(
             &slot.connection,
@@ -2345,6 +2467,7 @@ mod cancelled_payload_tests {
         use std::path::PathBuf;
 
         let prompts = super::TurnPrompts {
+            continued: None,
             static_system_prompt: Some("Static vault instructions".to_string()),
             slim_user_prompt: "Summarize this paper".to_string(),
             fallback_user_prompt:
@@ -2352,7 +2475,10 @@ mod cancelled_payload_tests {
         };
 
         // Agent supports systemPrompt -> slim user prompt + Append SystemPrompt on lifecycle RPCs.
-        assert_eq!(prompts.select_user_prompt(true), "Summarize this paper");
+        assert_eq!(
+            prompts.select_user_prompt(true, false),
+            "Summarize this paper"
+        );
         let new_req = super::build_new_session_request(
             PathBuf::from("/vault"),
             Vec::new(),
@@ -2389,7 +2515,7 @@ mod cancelled_payload_tests {
 
         // Agent does NOT support systemPrompt -> fallback user envelope + system_prompt: None.
         assert_eq!(
-            prompts.select_user_prompt(false),
+            prompts.select_user_prompt(false, false),
             prompts.fallback_user_prompt
         );
         assert!(super::build_new_session_request(
@@ -2422,10 +2548,11 @@ mod cancelled_payload_tests {
         // Closed workflow (static_system_prompt = None) stays untouched even when supported.
         let translate = super::TurnPrompts {
             static_system_prompt: None,
+            continued: None,
             slim_user_prompt: "Translate this".to_string(),
             fallback_user_prompt: "Translate this".to_string(),
         };
-        assert_eq!(translate.select_user_prompt(true), "Translate this");
+        assert_eq!(translate.select_user_prompt(true, false), "Translate this");
         assert!(super::build_new_session_request(
             PathBuf::from("/vault"),
             Vec::new(),
@@ -2464,5 +2591,28 @@ mod cancelled_payload_tests {
             choose_pooled_session_action(Some("other-2"), "warm-1", true),
             PooledSessionAction::Resume("other-2")
         );
+    }
+
+    #[test]
+    fn format_acp_command_prompt_keeps_command_first_and_appends_explicit_context() {
+        assert_eq!(
+            super::format_acp_command_prompt("/compact", "", ""),
+            "/compact"
+        );
+        let with_context = super::format_acp_command_prompt(
+            "/review [Source 1]",
+            "Research context for this turn.\nAttached vault sources:\n- [Source 1] file `notes/a.md`",
+            "",
+        );
+        assert!(with_context.starts_with("/review [Source 1]\n\nResearch context"));
+        assert!(with_context.contains("- [Source 1] file `notes/a.md`"));
+
+        let with_skill = super::format_acp_command_prompt(
+            "/review [Source 1] [Skill: custom]",
+            "Attached vault sources:\n- [Source 1] file `notes/a.md`",
+            "\n\n<agentero_skill id=\"custom\">\nBody\n</agentero_skill>",
+        );
+        assert!(with_skill.starts_with("/review [Source 1] [Skill: custom]\n\n"));
+        assert!(with_skill.ends_with("</agentero_skill>"));
     }
 }

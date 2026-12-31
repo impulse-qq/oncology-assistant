@@ -1,4 +1,5 @@
 {
+	"sessionReplaced": "The agent could not resume its previous session. A new session is using this conversation’s history.",
 	"promptOnlySources": "This Agent only uses the sources attached to your message — it can't look up more on its own.",
 	"acpStatus": {
 		"ready": "ACP ready",

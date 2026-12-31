@@ -197,12 +197,21 @@ impl<T> SlotMap<T> {
 /// The two persisted hidden-session sets: see `session/visibility.rs`.
 use crate::session::visibility::SessionVisibility;
 
+/// Maximum number of `(agent_id, acp_session_id)` entries retained for passive
+/// background-file delta tracking in memory.
+const MAX_PASSIVE_CONTEXT_ENTRIES: usize = 512;
+
 /// Registry of pooled warm connections (at most one per agent).
 pub struct AgentWarmPool {
     slots: Mutex<SlotMap<PooledSlot>>,
     tasks: Mutex<HashMap<Uuid, WarmState>>,
     available_commands: Mutex<HashMap<CommandScopeKey, HashSet<String>>>,
     available_command_specs: Mutex<HashMap<CommandScopeKey, Vec<crate::models::AgentCommand>>>,
+    /// Last passive background source announced to each live `(agent_id, session_id)`.
+    /// Absent key means no turn has been recorded in this process yet (fresh,
+    /// restarted, forked, or compacted session); `Some(None)` means the prior
+    /// turn explicitly had no active passive source.
+    passive_context_by_session: Mutex<HashMap<(String, String), Option<String>>>,
     closed: AtomicBool,
     changed: Notify,
     visibility: SessionVisibility,
@@ -250,6 +259,7 @@ impl AgentWarmPool {
             tasks: Mutex::new(HashMap::new()),
             available_commands: Mutex::new(HashMap::new()),
             available_command_specs: Mutex::new(HashMap::new()),
+            passive_context_by_session: Mutex::new(HashMap::new()),
             closed: AtomicBool::new(false),
             changed: Notify::new(),
             visibility: SessionVisibility::open_default(),
@@ -300,6 +310,64 @@ impl AgentWarmPool {
         cache.get(scope).cloned()
     }
 
+    /// Look up the last passive background source sent on `(agent_id, session_id)`.
+    /// Returns `None` when no turn has been recorded for this session in memory.
+    pub(crate) fn last_passive_context(
+        &self,
+        agent_id: &str,
+        session_id: &str,
+    ) -> Option<Option<String>> {
+        let session_id = session_id.trim();
+        if session_id.is_empty() {
+            return None;
+        }
+        let cache = self
+            .passive_context_by_session
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        cache
+            .get(&(agent_id.to_string(), session_id.to_string()))
+            .cloned()
+    }
+
+    /// Record the active passive background source delivered on `(agent_id, session_id)`.
+    pub(crate) fn record_passive_context(
+        &self,
+        agent_id: &str,
+        session_id: &str,
+        passive: Option<String>,
+    ) {
+        let session_id = session_id.trim();
+        if session_id.is_empty() {
+            return;
+        }
+        let key = (agent_id.to_string(), session_id.to_string());
+        let mut cache = self
+            .passive_context_by_session
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        if cache.len() >= MAX_PASSIVE_CONTEXT_ENTRIES && !cache.contains_key(&key) {
+            if let Some(evict_key) = cache.keys().next().cloned() {
+                cache.remove(&evict_key);
+            }
+        }
+        cache.insert(key, passive);
+    }
+
+    /// Forget cached passive background state for `(agent_id, session_id)` (e.g.
+    /// after `/compact` or session deletion) so the next turn re-announces it.
+    pub(crate) fn clear_passive_context(&self, agent_id: &str, session_id: &str) {
+        let session_id = session_id.trim();
+        if session_id.is_empty() {
+            return;
+        }
+        let mut cache = self
+            .passive_context_by_session
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        cache.remove(&(agent_id.to_string(), session_id.to_string()));
+    }
+
     /// Hide a warm session until a user prompt is delivered on it.
     pub(crate) fn track_unprompted(&self, session_id: &str) {
         self.visibility.track_unprompted(session_id);
@@ -331,6 +399,7 @@ impl AgentWarmPool {
         if session_id.is_empty() {
             return;
         }
+        self.clear_passive_context(agent_id, session_id);
         let mut slots = self.slots.lock().unwrap_or_else(|e| e.into_inner());
         let matches = slots
             .entries
@@ -476,6 +545,10 @@ impl AgentWarmPool {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .retain(|scope, _| scope.agent_id != agent_id);
+        self.passive_context_by_session
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .retain(|(aid, _), _| aid != agent_id);
         if dropped > 0 || cancelled > 0 {
             log::debug!(
                 target: "agentero::agent",
@@ -500,6 +573,10 @@ impl AgentWarmPool {
             .unwrap_or_else(|e| e.into_inner())
             .clear();
         self.available_command_specs
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clear();
+        self.passive_context_by_session
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .clear();
@@ -979,5 +1056,38 @@ mod slot_map_tests {
         pool.discard_agent("codex");
         assert!(pool.available_commands(&vault_a).is_empty());
         assert!(pool.available_commands(&claude_a).contains("paper-reader"));
+    }
+
+    #[test]
+    fn passive_context_cache_tracks_session_and_resets_on_drop_and_discard() {
+        let pool = super::AgentWarmPool::new();
+        assert_eq!(pool.last_passive_context("codex", "s1"), None);
+
+        pool.record_passive_context("codex", "s1", Some("notes/a.md".into()));
+        pool.record_passive_context("codex", "s2", None);
+        pool.record_passive_context("claude", "s1", Some("notes/b.md".into()));
+
+        assert_eq!(
+            pool.last_passive_context("codex", "s1"),
+            Some(Some("notes/a.md".into()))
+        );
+        assert_eq!(pool.last_passive_context("codex", "s2"), Some(None));
+        assert_eq!(
+            pool.last_passive_context("claude", "s1"),
+            Some(Some("notes/b.md".into()))
+        );
+
+        // Dropping a session clears its tracked passive state.
+        pool.drop_session("codex", "s1");
+        assert_eq!(pool.last_passive_context("codex", "s1"), None);
+        assert_eq!(pool.last_passive_context("codex", "s2"), Some(None));
+
+        // Discarding an agent clears only that agent's sessions.
+        pool.discard_agent("codex");
+        assert_eq!(pool.last_passive_context("codex", "s2"), None);
+        assert_eq!(
+            pool.last_passive_context("claude", "s1"),
+            Some(Some("notes/b.md".into()))
+        );
     }
 }

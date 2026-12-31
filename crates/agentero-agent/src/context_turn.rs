@@ -1,14 +1,20 @@
 //! Attach one turn's context plan to the ACP prompt and bind its local evidence CLI.
 
 use agentero_core::features::context::{
-    facts_from_anchors, plan_from_facts, render_prompt_block, resolve_in_vault, resume_allowed,
-    session_fingerprint, ContextExpansion, ContextGrant, ContextRequest, GRANT_SCHEMA_VERSION,
+    facts_from_anchors, plan_from_facts, render_prompt_block, render_slim_context_block,
+    resolve_in_vault, resume_allowed, session_fingerprint, ContextExpansion, ContextGrant,
+    ContextRequest, SlimContextRender, GRANT_SCHEMA_VERSION,
 };
 use std::path::{Path, PathBuf};
 
 /// What `run_once` needs from the context layer. Absent when the turn has no anchors.
 pub(crate) struct PreparedContext {
     pub block: String,
+    /// First send (also used if the provider rejects native continuation).
+    pub slim_block: String,
+    /// Only used when the provider actually resumes the authorized session.
+    pub resumed_block: Option<String>,
+    pub next_passive: Option<String>,
     pub grant: Option<ContextGrant>,
     pub whole_paper: bool,
     pub prefetched_sources: Vec<String>,
@@ -55,10 +61,19 @@ pub(crate) fn prepare_context(
     cli: Option<&Path>,
     request: Option<&ContextRequest>,
     resume_session_id: Option<String>,
+    prior_passive: Option<&str>,
 ) -> PreparedContext {
     let Some(request) = request.filter(|request| !request.anchors.is_empty()) else {
+        // A previously scoped session cannot silently acquire an unscoped
+        // CLI when the last source is removed. Continue from the local chat.
+        let resume_session_id = resume_session_id.filter(|id| {
+            vault_path.is_none_or(|vault| session_fingerprint(Path::new(vault), id).is_none())
+        });
         return PreparedContext {
             block: String::new(),
+            slim_block: String::new(),
+            resumed_block: prior_passive.map(|_| "Active file cleared.".to_owned()),
+            next_passive: None,
             grant: None,
             whole_paper: false,
             prefetched_sources: Vec::new(),
@@ -108,9 +123,12 @@ pub(crate) fn prepare_context(
     };
     let mut block = render_prompt_block(&plan);
     let mut prefetched_sources = Vec::new();
+    let mut excerpts = String::new();
+    let mut paper_assets = std::collections::HashMap::new();
     let grant = if plan.expansion == ContextExpansion::PromptOnly {
         if let Some(authority) = &grant {
-            prefetched_sources = prefetch(authority, &plan, &request.question, &mut block);
+            prefetched_sources = prefetch(authority, &plan, &request.question, &mut excerpts);
+            block.push_str(&excerpts);
         }
         None
     } else {
@@ -125,6 +143,10 @@ pub(crate) fn prepare_context(
             if dir.is_dir() {
                 let caps = agentero_core::features::paper::capabilities::probe_paper_caps(&dir);
                 let layout = dir.join("source/layout.json").is_file();
+                paper_assets.insert(
+                    source.path.clone(),
+                    compact_paper_assets(caps.has_tex, caps.has_paper_md, caps.has_pdf(), layout),
+                );
                 let label = if grant.allowed.len() == 1 {
                     "Assets"
                 } else {
@@ -142,8 +164,54 @@ pub(crate) fn prepare_context(
             }
         }
     }
+    // Never remove a source from the grant, fingerprint, budget or evidence
+    // prefetch. Suppress only a single plain background entry in the rendered
+    // continuation. Ambiguous input and explicit selections always travel.
+    let mut passive = plan
+        .allowed
+        .iter()
+        .filter(|source| source.passive && source.source.is_none());
+    let next_passive = passive
+        .next()
+        .filter(|_| {
+            passive.next().is_none()
+                && plan
+                    .immediate
+                    .iter()
+                    .filter(|item| item.passive)
+                    .all(|item| {
+                        item.source.is_none()
+                            && (item.is_whole_passive_file() || item.is_whole_paper())
+                    })
+        })
+        .map(|s| s.path.clone());
+    let render = |omit_passive, passive_changed| {
+        let mut text = render_slim_context_block(
+            &plan,
+            &SlimContextRender {
+                paper_assets: Some(&paper_assets),
+                omit_passive,
+                passive_changed,
+            },
+        );
+        text.push_str(&excerpts);
+        text
+    };
+    let slim_block = render(false, false);
+    let resumed_block = match (prior_passive, next_passive.as_deref()) {
+        (Some(prev), Some(path)) if resume_session_id.is_some() => {
+            Some(render(prev == path, prev != path))
+        }
+        (Some(prev), None) if !plan.allowed.iter().any(|s| s.path == prev) => {
+            Some(format!("{slim_block}\nActive file cleared."))
+        }
+        _ => None,
+    };
     PreparedContext {
         block,
+        slim_block,
+        resumed_block,
+        next_passive,
         whole_paper: plan.allowed.len() == 1
             && !plan.immediate.is_empty()
             && plan.immediate.iter().all(|item| item.is_whole_paper()),
@@ -153,6 +221,27 @@ pub(crate) fn prepare_context(
         vault,
         skip_warm_pool: plan.expansion == ContextExpansion::Cli,
         resume_session_id,
+    }
+}
+
+fn compact_paper_assets(has_tex: bool, has_paper_md: bool, has_pdf: bool, layout: bool) -> String {
+    let mut present = Vec::new();
+    if has_tex {
+        present.push("TeX");
+    }
+    if has_paper_md {
+        present.push("PAPER.md");
+    }
+    if has_pdf {
+        present.push("PDF");
+    }
+    if layout {
+        present.push("layout");
+    }
+    if present.is_empty() {
+        "abstract-only; read metadata once and qualify conclusions".to_string()
+    } else {
+        present.join(", ")
     }
 }
 
@@ -245,7 +334,11 @@ pub(crate) fn insert_context_block(prompt: &str, block: &str) -> String {
         return prompt.to_string();
     }
     const MARKER: &str = crate::prompt::envelope::USER_REQUEST_MARKER;
-    match prompt.rfind(MARKER) {
+    let search_end = prompt
+        .to_ascii_lowercase()
+        .find(crate::prompt::envelope::CONTEXT_TAG_OPEN)
+        .unwrap_or(prompt.len());
+    match prompt[..search_end].rfind(MARKER) {
         Some(index) => {
             let mut out = String::with_capacity(prompt.len() + block.len() + 2);
             out.push_str(&prompt[..index]);
@@ -254,36 +347,13 @@ pub(crate) fn insert_context_block(prompt: &str, block: &str) -> String {
             out.push_str(&prompt[index..]);
             out
         }
-        None => format!("{block}\n\n{prompt}"),
-    }
-}
-
-/// Prior turns for a session the fingerprint refused to resume. They sit inside
-/// the user request, after the evidence block, so the new session still has the
-/// conversation.
-pub(crate) fn insert_resume_transcript(prompt: &str, transcript: &str) -> String {
-    let transcript = transcript.trim();
-    if transcript.is_empty() {
-        return prompt.to_string();
-    }
-    const MARKER: &str = crate::prompt::envelope::USER_REQUEST_MARKER;
-    match prompt.rfind(MARKER) {
-        Some(index) => {
-            let at = index + MARKER.len();
-            let mut out = String::with_capacity(prompt.len() + transcript.len() + 2);
-            out.push_str(&prompt[..at]);
-            out.push_str(transcript);
-            out.push_str("\n\n");
-            out.push_str(&prompt[at..]);
-            out
-        }
-        None => format!("{transcript}\n\n{prompt}"),
+        None => format!("{block}\n\n{MARKER}{prompt}"),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{insert_context_block, insert_resume_transcript};
+    use super::insert_context_block;
 
     #[test]
     fn evidence_stays_above_the_user_request() {
@@ -296,12 +366,12 @@ mod tests {
     }
 
     #[test]
-    fn rejected_resume_keeps_earlier_turns_inside_the_request() {
+    fn rejected_resume_keeps_history_out_of_the_displayed_request() {
         let prompt = insert_context_block(
             "You are an assistant.\n\nUser request:\nwhat next?",
             "Paper ref: attention",
         );
-        let out = insert_resume_transcript(
+        let out = insert_context_block(
             &prompt,
             "Earlier turns in this conversation:\n\nUser: hello",
         );
@@ -309,6 +379,19 @@ mod tests {
         let earlier = out.find("Earlier turns").unwrap();
         let question = out.find("what next?").unwrap();
         assert!(out.find("Paper ref: attention").unwrap() < request);
-        assert!(request < earlier && earlier < question);
+        assert!(earlier < request && request < question);
+        assert_eq!(
+            crate::prompt::envelope::strip_prompt_envelope_for_display(&out),
+            "what next?"
+        );
+    }
+
+    #[test]
+    fn insert_context_block_ignores_marker_inside_trailing_agentero_context() {
+        let slim = "Summarize [Source 1]\n\n<agentero_context>\nQuoted text:\n> User request:\n> nested\n</agentero_context>";
+        let out = insert_context_block(slim, "Earlier turns in this conversation:\nUser: hi");
+        assert!(out.starts_with(
+            "Earlier turns in this conversation:\nUser: hi\n\nUser request:\nSummarize [Source 1]"
+        ));
     }
 }
