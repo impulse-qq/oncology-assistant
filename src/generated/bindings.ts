@@ -3907,6 +3907,10 @@ export type ContextAnchor_Deserialize = {
 	translation?: string | null,
 	/**  Composer annotation number, when the quote sits inline as `[Annotation N]`. */
 	annotation?: number | null,
+	/**  Composer source number, when an `@` mention sits inline as `[Source N]`. */
+	source?: number | null,
+	/**  True when this anchor was passively auto-attached (e.g. open file) rather than explicitly `@`-mentioned. */
+	passive?: boolean,
 };
 
 /**  One piece of user-supplied location: a selection, the open paper, or an @ mention. */
@@ -3926,6 +3930,10 @@ export type ContextAnchor_Serialize = {
 	translation?: string,
 	/**  Composer annotation number, when the quote sits inline as `[Annotation N]`. */
 	annotation?: number,
+	/**  Composer source number, when an `@` mention sits inline as `[Source N]`. */
+	source?: number,
+	/**  True when this anchor was passively auto-attached (e.g. open file) rather than explicitly `@`-mentioned. */
+	passive?: boolean,
 };
 
 /**  First phase is read-only. Write tools are not part of this grant. */

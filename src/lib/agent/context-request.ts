@@ -25,6 +25,8 @@ export type ContextAnchor = {
 	after?: string;
 	translation?: string;
 	annotation?: number;
+	source?: number;
+	passive?: boolean;
 };
 
 export type ContextRequest = {
@@ -83,15 +85,41 @@ export function sidebarContextRequest(input: {
 	contextPaths: string[];
 	selections: SelectionContext[];
 	selectionAnnotations?: ReadonlyMap<string, number>;
+	/** Inline `@` mention path → `[Source N]` ordinal. */
+	sourceNumbers?: ReadonlyMap<string, number>;
+	/** Passively auto-attached open file (not explicitly `@`-mentioned). */
+	passiveFilePath?: string | null;
 }): ContextRequest | null {
 	const anchors: ContextAnchor[] = input.selections
 		.filter(isVaultSelection)
 		.map((selection) =>
 			selectionAnchor(selection, input.selectionAnnotations?.get(selection.id)),
 		);
+	const seenMentionPaths = new Set<string>();
+	const numberedVaultMentions = [...(input.sourceNumbers?.entries() ?? [])]
+		.filter(([path]) => path.trim() && !isPlazaMentionPath(path))
+		.sort((a, b) => a[1] - b[1]);
+	for (const [path, source] of numberedVaultMentions) {
+		const trimmed = path.trim();
+		if (!trimmed || seenMentionPaths.has(trimmed)) continue;
+		seenMentionPaths.add(trimmed);
+		anchors.push({ kind: "mention", filePath: trimmed, source });
+	}
+	const passivePath = input.passiveFilePath?.trim() || null;
 	for (const path of input.contextPaths) {
-		if (!path.trim() || isPlazaMentionPath(path)) continue;
-		anchors.push({ kind: "mention", filePath: path });
+		const trimmed = path.trim();
+		if (
+			!trimmed ||
+			isPlazaMentionPath(trimmed) ||
+			seenMentionPaths.has(trimmed)
+		)
+			continue;
+		seenMentionPaths.add(trimmed);
+		anchors.push({
+			kind: "mention",
+			filePath: trimmed,
+			...(passivePath && trimmed === passivePath ? { passive: true } : {}),
+		});
 	}
 	if (!anchors.length) return null;
 	return {

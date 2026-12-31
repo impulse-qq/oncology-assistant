@@ -90,7 +90,23 @@ pub fn plan_from_facts(
     let mut allowed: Vec<AllowedSource> = Vec::new();
     let mut immediate = Vec::new();
     for fact in facts {
-        if let Some(paper) = &fact.paper {
+        // A mention of a file inside a paper authorizes that exact file.
+        // An annotated passage still resolves against its parent paper.
+        if let Some(file) = fact.file_path.as_ref().filter(|_| {
+            fact.paper.is_none() || fact.anchor.kind == ContextAnchorKind::Mention
+        }) {
+            push_source(
+                &mut allowed,
+                AllowedSource {
+                    kind: AllowedSourceKind::File,
+                    path: file.clone(),
+                    paper_id: fact.paper.as_ref().map(|paper| paper.id.clone()),
+                    title: None,
+                    source: fact.anchor.source,
+                    passive: fact.anchor.passive,
+                },
+            );
+        } else if let Some(paper) = &fact.paper {
             push_source(
                 &mut allowed,
                 AllowedSource {
@@ -98,6 +114,8 @@ pub fn plan_from_facts(
                     path: paper.path.clone(),
                     paper_id: Some(paper.id.clone()),
                     title: Some(paper.title.clone()),
+                    source: fact.anchor.source,
+                    passive: fact.anchor.passive,
                 },
             );
         } else if let Some(dir) = &fact.directory_path {
@@ -108,21 +126,20 @@ pub fn plan_from_facts(
                     path: dir.clone(),
                     paper_id: None,
                     title: None,
-                },
-            );
-        } else if let Some(file) = &fact.file_path {
-            push_source(
-                &mut allowed,
-                AllowedSource {
-                    kind: AllowedSourceKind::File,
-                    path: file.clone(),
-                    paper_id: None,
-                    title: None,
+                    source: fact.anchor.source,
+                    passive: fact.anchor.passive,
                 },
             );
         }
         immediate.push(immediate_from(fact));
     }
+    // Keep explicitly numbered inline sources first in `[Source N]` order,
+    // followed by unnumbered explicit sources and passive background files last.
+    allowed.sort_by_key(|source| match (source.source, source.passive) {
+        (Some(n), _) => (0u8, n),
+        (None, false) => (1u8, 0),
+        (None, true) => (2u8, 0),
+    });
     if allowed.is_empty() {
         expansion = ContextExpansion::PromptOnly;
     }
@@ -139,10 +156,16 @@ pub fn plan_from_facts(
 }
 
 fn push_source(allowed: &mut Vec<AllowedSource>, source: AllowedSource) {
-    if allowed
-        .iter()
-        .any(|existing| existing.kind == source.kind && existing.path == source.path)
+    if let Some(existing) = allowed
+        .iter_mut()
+        .find(|existing| existing.kind == source.kind && existing.path == source.path)
     {
+        if existing.source.is_none() && source.source.is_some() {
+            existing.source = source.source;
+        }
+        if existing.passive && !source.passive {
+            existing.passive = false;
+        }
         return;
     }
     allowed.push(source);
@@ -152,6 +175,8 @@ fn immediate_from(fact: &AnchorFacts) -> ImmediateEvidence {
     let (quote, quote_truncated) = clip_quote(fact.anchor.quote.as_deref());
     ImmediateEvidence {
         annotation: fact.anchor.annotation,
+        source: fact.anchor.source,
+        passive: fact.anchor.passive,
         paper_id: fact.paper.as_ref().map(|paper| paper.id.clone()),
         paper_path: fact.paper.as_ref().map(|paper| paper.path.clone()),
         file_path: fact.file_path.clone(),
@@ -286,7 +311,19 @@ pub fn render_prompt_block(plan: &ContextPlan) -> String {
                 .filter(|text| !text.is_empty())
                 .map(|text| format!(" (id {text})"))
                 .unwrap_or_default();
-            lines.push(format!("- {kind} `{path}`{id}{title}", path = source.path));
+            let prefix = match source.source {
+                Some(n) => format!("[Source {n}] "),
+                None => String::new(),
+            };
+            let role = if source.passive && source.source.is_none() {
+                " (currently open; background context)"
+            } else {
+                ""
+            };
+            lines.push(format!(
+                "- {prefix}{kind} `{path}`{id}{title}{role}",
+                path = source.path
+            ));
         }
     }
     for item in &plan.immediate {
@@ -296,6 +333,8 @@ pub fn render_prompt_block(plan: &ContextPlan) -> String {
         lines.push(String::new());
         if let Some(n) = item.annotation {
             lines.push(format!("Annotation {n}"));
+        } else if let Some(n) = item.source {
+            lines.push(format!("Source {n}"));
         }
         if let Some(id) = item.paper_id.as_deref().filter(|text| !text.is_empty()) {
             lines.push(format!("Paper ref: {id}"));
@@ -381,7 +420,13 @@ fn facts_for_anchor(vault: &Path, anchor: &ContextAnchor) -> Result<Option<Ancho
     } else {
         vault_rel(vault, raw)
     };
+    // A numbered mention identifies the exact entry the user chose. A paper
+    // and its child directory can have separate [Source N] markers.
+    let numbered_mention = anchor.kind == ContextAnchorKind::Mention && anchor.source.is_some();
     let paper = match rel.as_deref() {
+        Some(path) if numbered_mention && vault.join(path).is_dir() => {
+            papers::get_by_path(vault, path)?
+        }
         Some(path) => paper_for_rel(vault, path)?,
         None => None,
     };
@@ -397,30 +442,17 @@ fn facts_for_anchor(vault: &Path, anchor: &ContextAnchor) -> Result<Option<Ancho
     {
         return Ok(None);
     }
-    let citation_file = anchor
-        .file_path
-        .as_deref()
-        .and_then(|p| vault_rel(vault, p))
-        .filter(|p| {
-            paper
-                .as_ref()
-                .is_none_or(|r| Path::new(p).starts_with(&r.path))
-        });
-    // A sidebar @mention arrives as filePath, even for a paper directory.
-    // Keep a specific note or source file distinct from the whole paper.
+    // Explicit PDF mentions keep their file path and citation. PDF selections
+    // and background context still refer to the paper and its page locators.
     let file_path = file_path.or_else(|| {
-        citation_file.clone().filter(|path| {
-            paper.is_some()
-                && vault.join(path).is_file()
-                && !path.to_ascii_lowercase().ends_with(".pdf")
-        })
+        let paper = paper.as_ref()?;
+        let path = vault_rel(vault, anchor.file_path.as_deref()?)?;
+        (Path::new(&path).starts_with(&paper.path)
+            && (numbered_mention || !path.to_ascii_lowercase().ends_with(".pdf"))
+            && vault.join(&path).is_file())
+        .then_some(path)
     });
-    let citation_uri = citation_for(
-        vault,
-        paper.as_ref(),
-        citation_file.as_deref().or(rel.as_deref()),
-        anchor,
-    );
+    let citation_uri = citation_for(vault, paper.as_ref(), file_path.as_deref(), anchor);
     Ok(Some(AnchorFacts {
         anchor: anchor.clone(),
         paper: paper.as_ref().map(PaperBrief::from_record),
@@ -480,9 +512,7 @@ fn citation_for(
     let (path, kind, locator) = if let Some(paper) = paper {
         if let Some(page) = anchor.page {
             (paper.path.as_str(), "body", json!({"page": page}))
-        } else if let Some(file) = file_path
-            .filter(|f| vault.join(f).is_file() && !f.to_ascii_lowercase().ends_with(".pdf"))
-        {
+        } else if let Some(file) = file_path {
             (
                 file,
                 evidence::source_kind(vault, file).ok()?,
@@ -671,5 +701,69 @@ mod tests {
         assert!(block.contains("directory `notes`"));
         assert!(block.contains("Directory: notes"));
         assert!(block.contains("File: Makefile"));
+    }
+
+    #[test]
+    fn numbered_sources_keep_inline_order_and_separate_passive_background_file() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("notes")).unwrap();
+        std::fs::write(dir.path().join("notes/example.md"), "open note").unwrap();
+        std::fs::write(dir.path().join("notes/target.md"), "target note").unwrap();
+        let request = ContextRequest {
+            surface: ContextSurface::Sidebar,
+            question: String::new(),
+            mode: ContextMode::ReadOnly,
+            anchors: vec![
+                ContextAnchor {
+                    kind: ContextAnchorKind::Mention,
+                    file_path: Some("notes/example.md".into()),
+                    passive: true,
+                    ..ContextAnchor::default()
+                },
+                ContextAnchor {
+                    kind: ContextAnchorKind::Mention,
+                    file_path: Some("notes/target.md".into()),
+                    source: Some(1),
+                    ..ContextAnchor::default()
+                },
+            ],
+        };
+        let plan = resolve_in_vault(dir.path(), &request, ContextExpansion::Cli).unwrap();
+        assert_eq!(plan.allowed.len(), 2);
+        assert_eq!(plan.allowed[0].path, "notes/target.md");
+        assert_eq!(plan.allowed[0].source, Some(1));
+        assert!(!plan.allowed[0].passive);
+        assert_eq!(plan.allowed[1].path, "notes/example.md");
+        assert_eq!(plan.allowed[1].source, None);
+        assert!(plan.allowed[1].passive);
+        let block = render_prompt_block(&plan);
+        assert!(block.contains("- [Source 1] file `notes/target.md`"));
+        assert!(block.contains("- file `notes/example.md` (currently open; background context)"));
+        assert!(block.find("[Source 1]").unwrap() < block.find("notes/example.md").unwrap());
+    }
+
+    #[test]
+    fn explicit_mention_upgrades_selection_source_with_source_number() {
+        let selection = paper_fact("scaled dot-product");
+        let mention = AnchorFacts {
+            anchor: ContextAnchor {
+                kind: ContextAnchorKind::Mention,
+                file_path: Some("papers/attention".into()),
+                source: Some(1),
+                ..ContextAnchor::default()
+            },
+            paper: Some(PaperBrief {
+                id: "attention".into(),
+                path: "papers/attention".into(),
+                title: "Attention Is All You Need".into(),
+            }),
+            file_path: None,
+            directory_path: None,
+            citation_uri: None,
+        };
+        let plan = plan_from_facts(&request(), &[selection, mention], ContextExpansion::Cli);
+        assert_eq!(plan.allowed.len(), 1);
+        assert_eq!(plan.allowed[0].source, Some(1));
+        assert!(render_prompt_block(&plan).contains("- [Source 1] paper `papers/attention`"));
     }
 }

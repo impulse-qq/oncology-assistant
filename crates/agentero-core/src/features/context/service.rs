@@ -94,6 +94,8 @@ fn vault_with_paper() -> (tempfile::TempDir, ContextGrant, PaperRecord) {
             path: "papers/attention".into(),
             paper_id: Some("attention".into()),
             title: Some(stored.title.clone()),
+            source: None,
+            passive: false,
         }],
         budget: ContextBudget::default(),
         mode: ContextMode::ReadOnly,
@@ -113,6 +115,8 @@ fn grant_at(dir: &std::path::Path, rel: &str, kind: AllowedSourceKind) -> Contex
             path: rel.into(),
             paper_id: None,
             title: None,
+            source: None,
+            passive: false,
         }],
         budget: ContextBudget::default(),
         mode: ContextMode::ReadOnly,
@@ -310,6 +314,8 @@ fn cited_by_uses_a_catalog_match_instead_of_the_seed() {
         path: follow.path.clone(),
         paper_id: None,
         title: None,
+        source: None,
+        passive: false,
     });
     let (cited, sources) = execute_scoped(
         &grant,
