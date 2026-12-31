@@ -11,10 +11,10 @@ import {
 } from "../evidence.ts";
 import {
 	type Anchor,
-	builtins,
 	fold,
 	matchesAnchor,
 	scanTerms,
+	sensesOf,
 	type TermScan,
 } from "../knowledge/lexicon.ts";
 import { refKey, type Source, sourceKey } from "./notebook.ts";
@@ -116,6 +116,9 @@ function offset(text: string, quote: string) {
 function surrounding(text: string, quote: string) {
 	const index = text.indexOf(quote);
 	if (index < 0) return "";
+	// Modeling can keep every qualifier on a short page when its hash
+	// matches the full context. The highlighted passage remains unchanged.
+	if (text.length <= 850) return text;
 	const start = Math.max(0, index - 320);
 	return text.slice(start, index + quote.length + 320).trim();
 }
@@ -156,7 +159,7 @@ function widen(
 		if (from !== breaks[a] || to - breaks[i] > 500) break;
 		const previous = text.slice(breaks[i], from);
 		if (
-			names.some((word) => contains(searchable(previous), word)) ||
+			names.some((word) => contains(searchable(previous), word, true)) ||
 			numbers.some((n) => new RegExp(`\\b${n}\\b`).test(previous)) ||
 			(i === a - 1 &&
 				/^(?:this|these|those|such|they|we also)\b/i.test(
@@ -367,7 +370,7 @@ export async function readEvidence(
 		result.terminology = await scanTerms(
 			article.ref,
 			body,
-			scope.senses ?? builtins,
+			sensesOf(scope),
 			async (page) => {
 				const hash =
 					hashes.get(page.page) ??
@@ -383,7 +386,7 @@ export async function readEvidence(
 	);
 	if (!parts.length) return result;
 	const local = terms(query, scope.expand, scope);
-	result.missing = missingNamedTerms(parts, query).filter(
+	result.missing = missingNamedTerms(parts, query, scope).filter(
 		(name) =>
 			!local.phrases.some(
 				(p) =>
@@ -394,11 +397,11 @@ export async function readEvidence(
 			),
 	);
 	if (result.missing.length) {
-		const sides = comparisonNames(query);
+		const sides = comparisonNames(query, scope);
 		if (
 			!sides.length ||
 			!parts.some((p) =>
-				sides.some((word) => contains(searchable(p.text), word)),
+				sides.some((word) => contains(searchable(p.text), word, true)),
 			)
 		)
 			return result;
@@ -431,12 +434,12 @@ export async function readEvidence(
 	const first = result.quotes[start];
 	if (first) {
 		const key = searchable(first.source.quote);
-		const missing = local.names.filter((w) => !contains(key, w));
+		const missing = local.names.filter((w) => !contains(key, w, true));
 		const found = missing.length
 			? result.quotes.findIndex(
 					(q, i) =>
 						i > start &&
-						missing.some((w) => contains(searchable(q.source.quote), w)),
+						missing.some((w) => contains(searchable(q.source.quote), w, true)),
 				)
 			: -1;
 		if (found > start + 1)

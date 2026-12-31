@@ -40,6 +40,12 @@ const fixed = [
 	"INCLUDES",
 	"PRIMARY_RESULT",
 	"PROJECT_STATUS",
+	"USES_DATA",
+	"MEASURED_BY",
+	"ADDRESSES",
+	"EVALUATED_ON",
+	"TRAINED_ON",
+	"USES_METHOD",
 ] as const;
 export function predicateLabel(
 	t: ReturnType<typeof useModel>,

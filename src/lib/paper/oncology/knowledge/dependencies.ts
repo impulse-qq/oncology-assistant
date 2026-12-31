@@ -2,7 +2,7 @@ import { type PaperRef, type Source, sourceKey } from "../dialogue/notebook.ts";
 import type { Shelf } from "../dialogue/shelf.ts";
 import type { Reader } from "../dialogue/sources.ts";
 import { verifyRelations } from "./connections.ts";
-import type { Research } from "./state.ts";
+import { type Research, studyLinks } from "./state.ts";
 import {
 	applies,
 	linkSignature,
@@ -31,7 +31,9 @@ export async function unavailable(
 		passages.flatMap((p) => p.required?.links.map((l) => l.id) ?? []),
 	);
 	const links = new Map(
-		data.links?.filter((r) => ids.has(r.id)).map((r) => [r.id, r]),
+		studyLinks(data)
+			.filter((r) => ids.has(r.id))
+			.map((r) => [r.id, r]),
 	);
 	const live =
 		verified ??

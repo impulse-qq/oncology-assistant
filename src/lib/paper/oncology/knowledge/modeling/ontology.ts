@@ -1,12 +1,13 @@
+import { type DomainId, domainOf, profile } from "../../../domains.ts";
 import { refKey, type Source } from "../../dialogue/notebook.ts";
 import { digest } from "../directory.ts";
 import type { Research } from "../state.ts";
-import { type definitions, shapes } from "./catalog.ts";
+import type { definitions } from "./catalog.ts";
 import type { Candidate, NodeType, Shape } from "./contract.ts";
 import { checkedGraph, type Entity, type Step } from "./query.ts";
 import type { LibraryAccess } from "./workflow.ts";
 
-const prefixes = `@prefix oa: <urn:agentero:oncology:> .
+const prefixes = (domain: DomainId) => `@prefix oa: <urn:agentero:${domain}:> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -56,7 +57,9 @@ function predicate(step: Step) {
 	const binding = record.plan.bindings.find((b) => b.symbol === row.predicate);
 	if (/^R\d+$/.test(row.predicate))
 		return binding ? `property_${binding.candidate}` : undefined;
-	const shape = shapes.find((s) => s.id === row.predicate);
+	const shape = profile(record.plan.domain).relations.find(
+		(s) => s.id === row.predicate,
+	);
 	if (!binding && shape?.from === from.type && shape.to === to.type)
 		return shape.id;
 }
@@ -66,6 +69,7 @@ async function serialize(
 	entries: Entry[],
 	steps: Step[],
 	entities: Map<string, Entity>,
+	domain: DomainId,
 ) {
 	const classes = new Set<NodeType>();
 	const blocks = new Set<string>();
@@ -110,7 +114,7 @@ async function serialize(
 		const { candidate, source, from, to, row } = step;
 		const id = predicate(step);
 		if (!id) throw Error("Missing relation");
-		const fixed = shapes.find((s) => s.id === id);
+		const fixed = profile(domain).relations.find((s) => s.id === id);
 		if (fixed) blocks.add(property(id, fixed));
 		const report = await document(source);
 		const subject = entity(from, report),
@@ -125,7 +129,7 @@ async function serialize(
 		blocks.add(provenance(claim, candidate, source, report));
 	}
 	return `${[
-		prefixes,
+		prefixes(domain),
 		...[...classes].sort().map((name) => `oa:${name} a owl:Class .`),
 		...blocks,
 	].join("\n\n")}\n`;
@@ -137,7 +141,7 @@ export async function ontology(access: LibraryAccess, data: Research) {
 	const checked = await checkedGraph(access, data);
 	const live = checked.entries;
 	const facts = checked.steps.filter((s) => predicate(s));
-	const text = await serialize(live, facts, checked.entities);
+	const text = await serialize(live, facts, checked.entities, domainOf(data));
 	access.signal.throwIfAborted();
 	return {
 		text,

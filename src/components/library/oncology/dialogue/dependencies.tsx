@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Picked, Thread } from "@/lib/paper/oncology/dialogue/session";
 import type { Relation } from "@/lib/paper/oncology/knowledge/relations";
+import { studyLinks } from "@/lib/paper/oncology/knowledge/state";
 import { applies } from "@/lib/paper/oncology/knowledge/tracking";
 import { researchTime } from "@/lib/paper/oncology/workspace";
+import { usePaperDomain } from "../domain-context";
 import { useLinks } from "../knowledge/common";
 import { Comparisons } from "../knowledge/comparison";
 import { useMonitor } from "../knowledge/impact";
@@ -79,7 +81,7 @@ export function History({ thread }: { thread: Thread }) {
 						</small>
 						<blockquote>{h.source.quote}</blockquote>
 						{h.required?.links.map((r) => {
-							const link = workspace.research?.links?.find(
+							const link = studyLinks(workspace.research).find(
 								(v) => v.id === r.id,
 							);
 							return (
@@ -122,7 +124,12 @@ export function Dependencies({
 	const changed =
 		selected.length !== bound.length ||
 		selected.some((id) => !bound.includes(id));
-	const all = workspace.research?.links ?? [];
+	const { domain } = usePaperDomain();
+	if (!domain.clinical)
+		return bound.length ? (
+			<p className="kb-warning">{m("clinicalBasis")}</p>
+		) : null;
+	const all = studyLinks(workspace.research);
 	const options = all.filter((link) =>
 		applies(link, thread.subject, item.source),
 	);

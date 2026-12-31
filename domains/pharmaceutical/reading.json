@@ -1,0 +1,34 @@
+{
+	"clinical": true,
+	"examples": [
+		"\"pharmacokinetics\" AND \"dose response\"",
+		"\"type 2 diabetes\" AND randomized controlled trial[pt]",
+		"\"heart failure\" AND safety"
+	],
+	"modes": ["clinical", "basic", "review", "compare", "question"],
+	"focus": {
+		"clinical": "Study design, population, comparator, primary endpoint, follow-up, effect size and uncertainty, harms, limitations.",
+		"basic": "Hypothesis, model system, controls, assays, reproducibility, observations and limits of generalization.",
+		"review": "Review scope, inclusion criteria, sources of bias, primary versus secondary evidence and evidence gaps.",
+		"compare": "Compare populations, interventions, endpoints and follow-up, conflicting findings and limitations. Never assume cohorts are independent.",
+		"question": "Answer only the specific question. Each finding must answer it directly. Omit background facts and neighboring outcomes."
+	},
+	"keywords": "methods results conclusion limitations survival endpoint",
+	"guard": "Do not provide individual medical advice. Check the population, outcome, time and comparison in the surrounding text. Keep plans separate from observations, and regression associations separate from changes over time. Do not infer causation, equivalence or independent samples without direct support.",
+	"fields": {
+		"design": "\\b(randomi[zs]ed|prospective|retrospective|cross-sectional|cohort|case.control|meta.analysis|systematic review|phase [123IV]+)\\b|随机(?:对照|分组|分配)|前瞻性|回顾性|队列研究|横断面|系统(?:综述|评价)|[一二三四ⅠⅡⅢⅣ1-4]期(?:临床)?(?:研究|试验)",
+		"population": "\\b(enrolled|inclusion criteria|eligible|participants|patients (?:with|aged|were))\\b|入组|纳入(?:标准|患者|研究)|受试者|研究对象",
+		"intervention": "\\b(assigned|allocated|received|intervention group|treatment group|control group|placebo)\\b|干预组|治疗组|对照组|安慰剂|随机分配|接受.{0,15}治疗",
+		"endpoint": "\\b(primary (?:outcome|endpoint|end point|objective)|main outcome|primary measure)\\b|主要(?:结局|终点|研究终点|评价指标)",
+		"followUp": "\\b(follow[ -]?up|followed for|months? after)\\b|随访",
+		"estimate": "\\b(hazard ratio|odds ratio|relative risk|confidence interval|HR[ =:]|95% ?CI|mean difference)\\b|风险比|比值比|置信区间|相对危险度|平均差",
+		"limitation": "\\b(limitation|limited by|not statistically significant|did not|no significant|failed to|not powered)\\b|局限性|未达(?:到)?|无统计学意义|未见显著|无显著"
+	},
+	"prefer": {
+		"followUp": "(?:\\d+(?:\\.\\d+)?|[一二三四五六七八九十百两半]+)\\s*[-–]?\\s*(?:年|个月|月|周|天|日|小时|(?:years?|months?|weeks?|days?|hours?)\\b)"
+	},
+	"digest": {
+		"zh": "制药研究文献周报",
+		"en": "Pharmaceutical research digest"
+	}
+}

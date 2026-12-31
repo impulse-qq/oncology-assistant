@@ -28,7 +28,8 @@ for root in debian pacman squashfs-root; do
     [[ -x bin/oncology-assistant && -x "$app/cli/agentero-cli" && ! -e bin/agentero-cli ]]
     for file in dictionary/lexicon.sqlite pdfium/libpdfium.so pdfium/PDFium-NOTICES.txt \
       tessdata/eng.traineddata tessdata/chi_sim.traineddata notices/Tesseract-Data-LICENSE.txt \
-      notices/THIRD_PARTY.md notices/Agentero-LICENSE.txt practice/reading-practice.pdf practice/scanned-reading.pdf
+      notices/THIRD_PARTY.md notices/Agentero-LICENSE.txt practice/reading-practice.pdf practice/scanned-reading.pdf \
+      practice/llm-orion.pdf practice/llm-vega.pdf
     do
       [[ -s "$app/$file" ]] || { echo "Missing $root resource $file" >&2; exit 1; }
     done

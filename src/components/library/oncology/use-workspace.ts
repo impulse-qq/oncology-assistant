@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { errorText } from "@/lib/core/error";
 import { matchesVault } from "@/lib/core/path";
+import { profile } from "@/lib/paper/domains";
 import { discover, load, persist } from "@/lib/paper/oncology/api";
 import {
 	dateKey,
@@ -95,7 +96,13 @@ export function useReadingWorkspace(vault: string) {
 	// revision, preserving any notes, pins and review dates changed meanwhile.
 	const refresh = useCallback(
 		async (topic: Topic) => {
-			if (request.current || !current.current || !active.current) return;
+			if (
+				request.current ||
+				!current.current ||
+				!active.current ||
+				!profile(current.current.state.research?.domain).clinical
+			)
+				return;
 			const ticket = { ...topic };
 			request.current = ticket;
 			tried.current.set(topic.id, dateKey());
@@ -110,7 +117,8 @@ export function useReadingWorkspace(vault: string) {
 				while (pending.current) await pending.current;
 				if (
 					request.current !== ticket ||
-					!current.current?.state.topics.some((t) => t.id === topic.id)
+					!current.current?.state.topics.some((t) => t.id === topic.id) ||
+					!profile(current.current.state.research?.domain).clinical
 				)
 					return;
 				await run(apply);
@@ -128,7 +136,14 @@ export function useReadingWorkspace(vault: string) {
 	);
 
 	useEffect(() => {
-		if (!state || busy || searching || error) return;
+		if (
+			!state ||
+			busy ||
+			searching ||
+			error ||
+			!profile(state.research?.domain).clinical
+		)
+			return;
 		const next = state.topics.find(
 			(t) => t.enabled && t.last !== today && tried.current.get(t.id) !== today,
 		);

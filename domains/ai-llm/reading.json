@@ -1,0 +1,38 @@
+{
+	"examples": [
+		"retrieval-augmented generation",
+		"LoRA",
+		"long context evaluation"
+	],
+	"modes": ["llm", "reproduction", "review", "compare", "question"],
+	"focus": {
+		"llm": "Identify the task, model version, architecture, parameter count, training or fine-tuning data, benchmarks, metrics, baselines, ablations, resource use and limitations.",
+		"reproduction": "Check available code, checkpoint, license, data splits, preprocessing, prompt template, shots, decoding, seeds, hardware, compute budget, evaluation scripts, uncertainty and missing information. Never invent missing settings.",
+		"compare": "Compare model versions, training data, task, benchmark version, test split, prompt, shots, decoding, metric, baselines, ablations and cost. Report which comparisons are unsupported."
+	},
+	"keywords": "architecture parameters training data benchmark evaluation metrics accuracy baseline ablation prompt compute limitations",
+	"guard": "Keep pretraining, fine-tuning and evaluation separate. Match model version, dataset split, prompt, shot count, decoding, metric and baseline before comparing scores. Flag contamination risks, missing conditions and uncertainty. Do not infer superiority from incompatible setups.",
+	"fields": {
+		"architecture": "\\b(?:architecture|transformers?|decoder[- ]only|attention|mixture[- ]of[- ]experts|MoE|parameters?|layers?|(?:\\d+(?:\\.\\d+)?)[BM] parameters?|context (?:length|window))\\b|架构|参数量|注意力|层数|上下文(?:窗口|长度)|混合专家",
+		"training": "\\b(?:pre[- ]?train(?:ed|ing)?|post[- ]?train(?:ed|ing)?|train(?:ed|ing)|fine[- ]?tun(?:e[ds]?|ing)|alignment|LoRA|RLHF|DPO|SFT|learning rate|batch size)\\b|预训练|后训练|微调|对齐|学习率|批大小",
+		"data": "\\b(?:train(?:ing)? (?:data|set|corpus)|data(?:[ -]?sets?)?|corpus|corpora|tokens?|validation set|test set|data split|deduplicat(?:ed|ion))\\b|数据集|训练集|测试集|验证集|语料|词元|去重",
+		"benchmark": "\\b(?:benchmarks?|evaluat(?:e[sd]?|ion) (?:on|using)|MMLU(?:-Pro)?|GSM8K|HumanEval|GPQA|SWE-Bench|HellaSwag|MT-Bench|TruthfulQA|IFEval)\\b|基准|评测集|测试集|评测任务",
+		"protocol": "\\b(?:prompt(?:s|ing)?|(?:zero|few|one|\\d+)[- ]shot|chain[- ]of[- ]thought|temperature|top[- ]?[pk]|decoding|sampling|greedy|random seeds?)\\b|提示词|提示模板|解码|采样|温度|随机种子|少样本|零样本",
+		"metric": "\\b(?:metrics?|measur(?:e[sd]?|ement)|scores?|accuracy|performance|error rate|precision|recall|F1|perplexity|BLEU|pass@\\d+)\\b|指标|衡量|得分|准确率|精确率|召回率|困惑度|\\b(?:achiev(?:e[sd]?)|ROUGE|exact match|win rate)\\b|胜率|精确匹配",
+		"baseline": "\\b(?:baselines?|controls?|compared (?:to|with)|versus|outperform(?:s|ed)?)\\b|基线|对照|相比|优于",
+		"ablation": "\\b(?:ablati(?:ons?|ve)|ablate[sd]?|removing|without (?:the )?(?:adapter|module|retrieval))\\b|消融|去除模块",
+		"resources": "\\b(?:compute|FLOPs|GPUs?|TPUs?|GPU[- ]hours?|latency|throughput|memory|tokens? per second|tokens?/s|costs?|inference time|A100|H100)\\b|算力|计算成本|显存|延迟|吞吐量|推理时间",
+		"limitation": "\\b(limitations?|limited by|not statistically significant|did not|no significant|failed to|not powered)\\b|局限性|未达(?:到)?|无统计学意义|未见显著|无显著|\\b(?:limitations?|threats to validity|cannot|unable to|restrict(?:s|ed)?|fails? to)\\b|局限|不足|无法|未能|\\b(?:contamination|leakage|overlap|hallucinations?|bias)\\b|数据污染|泄漏|幻觉"
+	},
+	"prefer": {
+		"metric": "(?:^|[\\s=:(（约为到达])\\d+(?:\\.\\d+)?(?:\\s?%|％|分|\\b)",
+		"training": "\\b(?:trained|fine[- ]?tun(?:ing|ed)|pre[- ]?training|training data|training set|learning rate|batch size)\\b|预训练|后训练|微调|训练数据|学习率",
+		"data": "\\b(?:trained on|training (?:data|set)|test set|validation set|corpus|corpora|dataset|tokens)\\b|训练集|数据集|训练语料|测试集|验证集",
+		"benchmark": "\\b(?:evaluated on|tested on|benchmarked on)\\b|上(?:评测|评估|测试)",
+		"resources": "\\d+\\s*(?:[TGM]B|GPUs?|[TG]?FLOPs|ms|s|tokens?|seconds?|hours?|秒|小时|毫秒)"
+	},
+	"digest": {
+		"zh": "大语言模型论文周报",
+		"en": "Large language model reading digest"
+	}
+}

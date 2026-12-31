@@ -36,3 +36,21 @@ export function completeName(text: string, start: number, length: number) {
 		!(part.test(text[stop - 1]) && dash.test(text[stop] ?? ""))
 	);
 }
+
+// Match names at word boundaries. "MET" alone must not match "methods".
+export function contains(text: string, term: string, strict = false) {
+	if (!term) return false;
+	if (/\p{Script=Han}/u.test(term)) return text.includes(term);
+	for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
+		if (strict || /\d/.test(term)) {
+			if (completeName(text, i, term.length)) return true;
+			continue;
+		}
+		if (
+			!/[a-z0-9]/.test(text[i - 1] ?? "") &&
+			!/[a-z0-9]/.test(text[i + term.length] ?? "")
+		)
+			return true;
+	}
+	return false;
+}

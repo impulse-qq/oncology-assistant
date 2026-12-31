@@ -96,7 +96,11 @@ function matches(article: Article, query: Terms, personal: boolean) {
 	) {
 		if (!text) return;
 		const value = searchable(text);
-		let words = all.filter((w) => value.includes(w) && contains(value, w));
+		let words = all.filter(
+			(w) =>
+				value.includes(w) &&
+				contains(value, w, query.names.includes(w) || query.codes.includes(w)),
+		);
 		if (query.phrases.length || query.raw.length) {
 			const match = phraseMatch(text, query);
 			if (match.exact.length) direct = true;

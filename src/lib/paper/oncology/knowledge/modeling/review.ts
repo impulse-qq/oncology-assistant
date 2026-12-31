@@ -1,3 +1,4 @@
+import { domainOf, shortLabel } from "../../../domains.ts";
 import { cutsToken } from "../../boundaries.ts";
 import { refKey, type Source, sourceKey } from "../../dialogue/notebook.ts";
 import {
@@ -75,7 +76,7 @@ export function canIndex(c: Candidate) {
 	const r = c.row;
 	return (
 		r.kind === "concept" &&
-		/^[A-Z]{2,8}$/.test(r.name) &&
+		shortLabel.safeParse(r.name).success &&
 		!!r.alias &&
 		r.alias.length >= 3 &&
 		/[A-Za-z]/.test(r.alias)
@@ -228,7 +229,7 @@ export async function reviewCandidate(
 		!candidate ||
 		run.closed ||
 		run.status !== "complete" ||
-		(v.action !== "retire" && !currentPolicy(run.plan)) ||
+		(v.action !== "retire" && !currentPolicy(run.plan, domainOf(data))) ||
 		!v.reason.trim()
 	)
 		throw Error("Invalid review");

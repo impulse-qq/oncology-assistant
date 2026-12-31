@@ -4,6 +4,7 @@ import type {
 	ClueScope,
 	FileClue_Serialize as FileClue,
 } from "@/generated/bindings";
+import { domainOf, profile } from "../../domains.ts";
 import type { PaperLibraryRow } from "../../types";
 import type { ReadingTarget } from "../api";
 import { lookupClaims } from "../knowledge/claims.ts";
@@ -13,7 +14,7 @@ import {
 	verifyRelations,
 } from "../knowledge/connections.ts";
 import { unavailable } from "../knowledge/dependencies.ts";
-import { choices, type Occurrence, vocabulary } from "../knowledge/lexicon.ts";
+import { choices, lexicon, type Occurrence } from "../knowledge/lexicon.ts";
 import { verifyReviewSource } from "../knowledge/modeling/review.ts";
 import { acknowledge, type Issue, type Watch } from "../knowledge/monitor.ts";
 import {
@@ -27,6 +28,7 @@ import {
 	personalTerm,
 	researchOf,
 	revise,
+	studyLinks,
 } from "../knowledge/state.ts";
 import {
 	applies,
@@ -144,8 +146,11 @@ export class Dialogue {
 			prev?.state.notebook !== env.state.notebook ||
 			prev.today !== env.today;
 		const researched = prev?.state.research !== env.state.research;
+		const switched =
+			prev && domainOf(prev.state.research) !== domainOf(env.state.research);
 		const languageChanged = prev?.zh !== env.zh;
 		if (changed) this.shelf = buildShelf(env.state, env.library);
+		if (switched) return this.clear();
 		const { thread, pending } = this.state;
 		if (pending === "writing") return;
 		// Configuring a recipient in the Settings window does not edit the
@@ -259,7 +264,7 @@ export class Dialogue {
 	private retrieval() {
 		return {
 			...this.state.scope,
-			senses: vocabulary(this.env?.state.research?.terms),
+			...lexicon(this.env?.state.research),
 		};
 	}
 	input(value: string) {
@@ -580,6 +585,7 @@ export class Dialogue {
 			const related = { ...set, search, query };
 			this.modify({ related, reading: undefined });
 			const records = researchOf(env.state);
+			if (!profile(records.domain).clinical) return;
 			const candidates = connected(
 				shelf,
 				records,
@@ -636,6 +642,7 @@ export class Dialogue {
 	}
 
 	saveLink(draft: Association) {
+		if (!profile(this.env?.state.research?.domain).clinical) return;
 		const { thread, scope } = this.state;
 		if (!thread) return;
 		return this.run("checking", async (shelf, env, signal) => {
@@ -746,7 +753,7 @@ export class Dialogue {
 			return;
 		return this.run("checking", async (shelf, env, signal) => {
 			const data = researchOf(env.state);
-			const selected = (data.links ?? []).filter(
+			const selected = studyLinks(data).filter(
 				(r) => ids.includes(r.id) && applies(r, thread.subject, source),
 			);
 			if (selected.length !== ids.length) return this.modify({}, "unverified");
@@ -1020,6 +1027,7 @@ export class Dialogue {
 			currentTask(thread),
 			chosenTexts(thread),
 			this.env.zh,
+			this.retrieval(),
 		);
 		this.modify(
 			{ preview, earlierOnly: true },
@@ -1051,8 +1059,9 @@ export class Dialogue {
 				currentTask(live),
 				chosenTexts(live),
 				request.zh,
+				this.retrieval(),
 			);
-			if (now?.input !== request.input) return;
+			if (now?.input !== request.input || now.missing.length) return;
 			// A confirmed request consumes its selection, including when the
 			// service returns late or with an error. Never resend by default.
 			this.modify({ send: [] });

@@ -24,6 +24,7 @@ import type { PaperLibraryRow } from "@/lib/paper/types";
 import { notifyError } from "@/lib/platform/notify";
 import { openExternalUrl } from "@/lib/platform/open-external";
 import { joinVaultPath } from "@/lib/vault";
+import { usePaperDomain } from "./domain-context";
 import { EvidenceLocation } from "./evidence-location";
 import { type MarkLocation, ReaderMarks } from "./reader-marks";
 
@@ -45,11 +46,10 @@ function NoteOutline({
 }) {
 	const { t } = useTranslation("oncology");
 	const existing = new Set(draft.memo.split("\n"));
-	const outlines = [
-		[t("clinical"), t("clinicalOutline")],
-		[t("basic"), t("basicOutline")],
-		[t("reviewMode"), t("reviewOutline")],
-	];
+	const { domain } = usePaperDomain();
+	const outlines = domain.modes
+		.filter((m) => m !== "compare" && m !== "question")
+		.map((m) => [t(m === "review" ? "reviewMode" : m), t(`${m}Outline`)]);
 	return (
 		<div className="oa-line">
 			<small>{t("appendOutline")}</small>

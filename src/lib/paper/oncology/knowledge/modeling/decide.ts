@@ -1,9 +1,11 @@
+import { profile } from "../../../domains.ts";
 import { cutsToken } from "../../boundaries.ts";
 import type { Checked } from "../../dialogue/sources.ts";
 import { fold, partialAlias } from "../lexicon.ts";
 import { studyId } from "../relations.ts";
 import { hasName } from "./catalog.ts";
 import {
+	allowedDefinition,
 	type Candidate,
 	type Decision,
 	type Fact,
@@ -16,6 +18,7 @@ import {
 	resultSchema,
 	type Unit,
 } from "./contract.ts";
+import { relationsIn } from "./research-rules.ts";
 import {
 	background,
 	evaluated,
@@ -55,6 +58,32 @@ function typed(p: Packet, row: Fact, u: Unit) {
 // result into an apparently complete review.
 export function validate(p: Packet, raw: unknown) {
 	const result = resultSchema.parse(raw);
+	const domain = profile(p.domain);
+	const types = new Set<string>([
+		...domain.categories,
+		"Report",
+		...(domain.clinical ? ["Result", "Status"] : []),
+	]);
+	if (
+		p.nodes.some((node) => !types.has(node.type)) ||
+		new Set(p.nodes.map((n) => n.id)).size !== p.nodes.length ||
+		new Set(p.shapes.map((r) => r.id)).size !== p.shapes.length ||
+		p.shapes.some((shape) => {
+			if (/^R\d+$/.test(shape.id))
+				return !(
+					domain.categories.some((type) => type === shape.from) &&
+					domain.categories.some((type) => type === shape.to)
+				);
+			return !domain.relations.some(
+				(s) =>
+					s.id === shape.id &&
+					s.from === shape.from &&
+					s.to === shape.to &&
+					s.name === shape.name,
+			);
+		})
+	)
+		throw Error("Symbols outside paper domain");
 	const seen = new Set<string>();
 	if (
 		result.task !== p.task ||
@@ -71,7 +100,9 @@ export function validate(p: Packet, raw: unknown) {
 				seen.has(key) ||
 				seen.size >= maxRows ||
 				(row.kind === "fact") !== (p.task === "facts") ||
-				(row.kind === "fact" && !typed(p, row, u))
+				(row.kind === "fact"
+					? !typed(p, row, u)
+					: !allowedDefinition(row, p.domain))
 			)
 				throw Error("Out-of-scope row");
 			seen.add(key);
@@ -143,6 +174,16 @@ function classify(
 	if (planned.test(sentence)) return hold("planned");
 	if (uncertain(sentence, row.predicate)) return hold("indirect");
 	if (!grounded(row, row.span)) return hold("qualifiers");
+	const domain = profile(p.domain);
+	if (!domain.clinical && !/^R\d+$/.test(row.predicate)) {
+		const linked = [...relationsIn(domain.id, row.span)].some(
+			(r) =>
+				r.id === row.predicate &&
+				r.subject === subject.name &&
+				r.object === object.name,
+		);
+		return linked ? { gate: "EXPERT", reason: "human" } : hold("indirect");
+	}
 	switch (row.predicate) {
 		case "REPORTS":
 			if (!studyId.safeParse(object.name).success) return hold("qualifiers");

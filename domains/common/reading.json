@@ -1,0 +1,29 @@
+{
+	"clinical": false,
+	"examples": ["systematic review", "reproducibility", "data quality"],
+	"modes": ["general", "review", "compare", "question"],
+	"focus": {
+		"general": "Identify the research question, method, data, comparison, evidence, findings and limitations. Distinguish reported observations from interpretation.",
+		"review": "Review scope, inclusion criteria, sources of bias, primary versus secondary evidence and evidence gaps.",
+		"compare": "Compare research questions, methods, datasets, metrics, findings, limitations and contradictory evidence. Flag incompatible conditions.",
+		"question": "Answer only the specific question. Each finding must answer it directly. Omit background facts and neighboring outcomes."
+	},
+	"keywords": "methods results conclusion limitations",
+	"guard": "Check data, methods, assumptions, measurements and comparisons. Separate plans from observations. Do not infer causation, equivalence or independent samples without direct support.",
+	"fields": {
+		"problem": "\\b(?:research question|objective|aim|hypothes[ie]s|we (?:ask|investigate|study|address|propose))\\b|研究问题|本文(?:旨在|提出|研究)|研究目标|假设",
+		"method": "\\b(?:method|approach|procedure|we (?:used?|propose|introduce|developed)|experiment(?:s|al design)?)\\b|方法|实验设计|我们(?:提出|采用)",
+		"data": "\\b(?:data(?:[ -]?sets?)?|samples?|corpus|corpora|observations?|collected)\\b|数据|语料|样本|资料来源",
+		"metric": "\\b(?:metrics?|measur(?:e[sd]?|ement)|scores?|accuracy|performance|error rate|precision|recall|F1|perplexity|BLEU|pass@\\d+)\\b|指标|衡量|得分|准确率|精确率|召回率|困惑度",
+		"baseline": "\\b(?:baselines?|controls?|compared (?:to|with)|versus|outperform(?:s|ed)?)\\b|基线|对照|相比|优于",
+		"finding": "\\b(?:we (?:found|report|observed|show)|results? (?:show|suggest|indicate)|achiev(?:es?|ed)|improv(?:e[sd]?|ement)|increas(?:ed?|es))\\b|结果表明|研究发现|提高了|达到|提升",
+		"limitation": "\\b(limitations?|limited by|not statistically significant|did not|no significant|failed to|not powered)\\b|局限性|未达(?:到)?|无统计学意义|未见显著|无显著|\\b(?:limitations?|threats to validity|cannot|unable to|restrict(?:s|ed)?|fails? to)\\b|局限|不足|无法|未能"
+	},
+	"prefer": {
+		"metric": "(?:^|[\\s=:(（约为到达])\\d+(?:\\.\\d+)?(?:\\s?%|％|分|\\b)"
+	},
+	"digest": {
+		"zh": "科研文献周报",
+		"en": "Research reading digest"
+	}
+}

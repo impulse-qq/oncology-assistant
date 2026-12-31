@@ -6,6 +6,7 @@ import {
 	isLocationClue,
 	type Thread,
 } from "@/lib/paper/oncology/dialogue/session";
+import { usePaperDomain } from "../domain-context";
 import { History, WatchChoice } from "./dependencies";
 import { Results } from "./lookup";
 import { ClaimField, ReviewDigest, Selected } from "./review";
@@ -48,6 +49,7 @@ function DateField({ thread }: { thread: Thread }) {
 export function RelatedPanel({ thread }: { thread: Thread }) {
 	const { controller } = useDialogue();
 	const { related } = thread;
+	const { domain } = usePaperDomain();
 	const anyTime = thread.panel === "other";
 	const t = useLabels();
 	return (
@@ -117,7 +119,9 @@ export function RelatedPanel({ thread }: { thread: Thread }) {
 							</b>
 						)}
 					</div>
-					{!!related.eligible.length && <TeamSupplements thread={thread} />}
+					{domain.clinical && !!related.eligible.length && (
+						<TeamSupplements thread={thread} />
+					)}
 					{!!related.eligible.length && (
 						<Results
 							key={related.query}

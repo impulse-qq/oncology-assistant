@@ -1,0 +1,123 @@
+{
+	"glossary": {
+		"随机": "randomized",
+		"对照": "control",
+		"反例": "no significant",
+		"未改善": "no improvement",
+		"局限": "limitations",
+		"评分": "score",
+		"样本量": "sample size",
+		"亚组": "subgroup",
+		"随机分配": "randomization allocation",
+		"区组": "block",
+		"分层": "stratified stratification",
+		"置信区间": "confidence interval CI",
+		"显著": "significant significantly",
+		"交互作用": "interaction",
+		"相关性": "association correlation",
+		"评估": "assessment",
+		"时间": "time",
+		"纳入": "inclusion eligible",
+		"排除": "excluded exclusion",
+		"延迟": "delay delays",
+		"未显著改善": "not significantly improved",
+		"无显著": "no significant",
+		"未达到": "not met",
+		"基线": "baseline",
+		"研究问题": "research question",
+		"方法": "methods methodology",
+		"数据集": "dataset datasets",
+		"指标": "metric metrics",
+		"实验": "experiments",
+		"基准": "benchmark benchmarks",
+		"对比": "comparison",
+		"结论": "conclusion conclusions",
+		"局限性": "limitations",
+		"复现": "reproduce reproducibility",
+		"结果": "results",
+		"消融": "ablation ablations",
+		"数据来源": "data source",
+		"偏差": "bias",
+		"误差": "error",
+		"假设": "hypothesis"
+	},
+	"aliases": [
+		["综述", "review|reviews"],
+		["系统评价|系统综述", "systematic review|meta-analysis"],
+		["检索式|检索策略|文献检索", "search strategy|literature search"],
+		["检索|搜文献|搜索", "search|searched"],
+		["数据集", "dataset|datasets"],
+		["回归", "regression"],
+		["变量", "covariates|variables"],
+		["调查", "survey|surveys"],
+		["样本", "sample|participants"],
+		["分数|计分|打分|得分", "score|scoring|scores"],
+		["预测|预测模型", "prediction|predictive"],
+		["外部验证", "external validation"],
+		["优点|优势|长处", "strength|strengths|advantages"],
+		["局限性|不足|局限", "limitations|limitation"]
+	],
+	"related": [
+		["抽样|取样|抽取样本|sampling", "sampling sample"],
+		["试点|先导|预试验|可行性|探索性", "pilot feasibility"],
+		[
+			"评估|测量|测几|测一次|测了|几次|几回|assessment|how often",
+			"assessments assessment assessed measures time intervals"
+		],
+		[
+			"间隔|每隔|多久|频率|how often|frequency",
+			"intervals duration frequency months"
+		],
+		["计时|用时|耗时", "duration time timed timer"],
+		[
+			"起作用|效果|有效果|有没有用|有用吗|影响|changed",
+			"effects effect impact change"
+		],
+		["改善|好转|变好|提升|improvement", "improved improvement improvements"],
+		[
+			"降低|减轻|下降|减少|变少|decrease|decreased",
+			"decreased reduction lower reduced"
+		],
+		[
+			"联系|关系|关联|相关|相关性|link|linked|relationship|association|related",
+			"associated association associations correlations correlated"
+		],
+		[
+			"差异|差别|区别|明显不同|不一样|differ|differed|difference|differences",
+			"differences difference different"
+		],
+		[
+			"有明显|明显差|不显著|不明显|clear|clearly|nonsignificant",
+			"statistically significant"
+		],
+		[
+			"整体|合并样本|汇总|综合分析|combined|pooled",
+			"combined pooled overall meta-analysis"
+		],
+		["矛盾|不相符|分歧|不一致", "inconsistent differences heterogeneity"],
+		["不确定|可信范围", "uncertainty confidence interval"],
+		["误差|偏差|偏倚|偏误", "bias biased"],
+		["随机", "randomised randomized randomization"],
+		[
+			"完整性|数据缺失|资料缺失|资料缺漏|资料不全|数据不全|缺失数据|缺漏|missing data",
+			"missing data excluded completeness"
+		],
+		["定性|质性|访谈|interviewing", "qualitative interview interviews"],
+		["双语|多语种", "bilingual"],
+		["大学|高校", "university"],
+		["达标|成功|阈值|判定标准|界定", "criteria threshold success"],
+		["匹配|配对|倾向评分", "matching matched propensity"],
+		["比例|几成|百分之几", "proportion percentages percentage"],
+		["中位数|中位值|中值", "median"],
+		["置信范围|可信区间|置信限", "confidence interval intervals"],
+		["总体评价|整体状况|综合评分", "overall global total"],
+		["异质性|一致性", "heterogeneity consistency"],
+		["复现|重现|可重复性", "replication reproducible reproducibility"],
+		["数据集|资料集", "dataset datasets corpus"],
+		["实验方法|研究方法", "method approach methodology"]
+	],
+	"names": {},
+	"identifiers": [],
+	"senses": [["interval", "CI", "置信区间", "confidence interval"]],
+	"cues": []
+}

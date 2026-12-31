@@ -1,10 +1,16 @@
+import {
+	type DomainId,
+	domainOf,
+	legacyDomain,
+	profile,
+} from "../../../domains.ts";
 import { completeName } from "../../boundaries.ts";
 import { refKey, type Source } from "../../dialogue/notebook.ts";
 import { digest } from "../directory.ts";
-import { edition } from "../lexicon.ts";
 import type { Research } from "../state.ts";
 import {
 	accepted,
+	allowedDefinition,
 	type Candidate,
 	currentPolicy,
 	type Definition,
@@ -18,51 +24,21 @@ import {
 	type Plan,
 	parser,
 	planSchema,
-	policy,
 	type Run,
 	type Shape,
 	shape,
 	sourceAt,
 } from "./contract.ts";
 
-export const shapes: readonly Shape[] = [
-	{
-		id: "MENTIONS",
-		name: "Mentions a study identifier",
-		from: "Report",
-		to: "Study",
-	},
-	{
-		id: "REPORTS",
-		name: "Reports an analysis of the study",
-		from: "Report",
-		to: "Study",
-	},
-	{
-		id: "INCLUDES",
-		name: "Project includes this study",
-		from: "Project",
-		to: "Study",
-	},
-	{
-		id: "EVALUATED",
-		name: "Study actually evaluated the intervention",
-		from: "Study",
-		to: "Intervention",
-	},
-	{
-		id: "PRIMARY_RESULT",
-		name: "Primary endpoint result",
-		from: "Study",
-		to: "Result",
-	},
-	{
-		id: "PROJECT_STATUS",
-		name: "Explicit status of this project",
-		from: "Project",
-		to: "Status",
-	},
-];
+export function domainShapes(domain?: DomainId): Shape[] {
+	return profile(domain).relations.map(({ id, name, from, to }) => ({
+		id,
+		name,
+		from,
+		to,
+	}));
+}
+export const shapes: readonly Shape[] = domainShapes();
 
 export function hasName(text: string, word: string) {
 	// No expansion, case folding or substring match inside a longer code.
@@ -96,13 +72,14 @@ export function definitions(data: Research) {
 			run.status !== "complete" ||
 			run.closed ||
 			run.plan.task !== "catalog" ||
-			!currentPolicy(run.plan)
+			!currentPolicy(run.plan, domainOf(data))
 		)
 			continue;
 		for (const candidate of run.candidates) {
 			const row = candidate.row;
 			if (
 				row.kind === "fact" ||
+				!allowedDefinition(row, data.domain) ||
 				!accepted(candidate) ||
 				(run.engine === "worker" && !candidate.team?.approved)
 			)
@@ -139,6 +116,7 @@ export function studyIdentifiers(sources: Source[]) {
 export function symbols(
 	sources: Source[],
 	active: ReturnType<typeof relevant>,
+	domain?: DomainId,
 ) {
 	const documents = [...new Set(sources.map((s) => refKey(s.ref)))];
 	const nodes: Node[] = documents.map((_, i) => ({
@@ -146,7 +124,7 @@ export function symbols(
 		name: `Document ${i + 1}`,
 		type: "Report",
 	}));
-	const predicates: Shape[] = [...shapes];
+	const predicates = domainShapes(domain);
 	const bindings: Plan["bindings"] = [];
 	// Prefer a single paper's own approved definition over a homonym.
 	// Preserve the symbol order and all unrelated bindings in older plans.
@@ -159,11 +137,13 @@ export function symbols(
 			if (!local.has(key)) local.set(key, candidate.id);
 		}
 	}
-	const names = studyIdentifiers(sources);
+	const names = profile(domain).clinical ? studyIdentifiers(sources) : [];
 	let n = 0,
 		r = 0;
 	for (const name of names) nodes.push({ id: `E${++n}`, name, type: "Study" });
 	for (const { row, candidate } of active) {
+		if (!allowedDefinition(row, domain))
+			throw Error("Definition outside domain");
 		if (row.kind === "concept") {
 			if (nodes.some((a) => a.name === row.name && a.type === row.type))
 				continue;
@@ -207,16 +187,12 @@ export function symbols(
 	};
 }
 
-export async function makePlan(
-	task: Mode,
-	sources: Source[],
-	entries: ReturnType<typeof relevant>,
-): Promise<Plan> {
-	const schema =
-		task === "catalog"
-			? { nodes: [], shapes: [], bindings: [] }
-			: symbols(sources, entries);
-	const release = await digest(
+export function releaseFor(
+	domain: DomainId,
+	schema: Pick<Plan, "nodes" | "shapes">,
+) {
+	const { policy, edition } = profile(domain);
+	return digest(
 		JSON.stringify([
 			policy,
 			parser,
@@ -226,7 +202,24 @@ export async function makePlan(
 			schema.shapes,
 		]),
 	);
+}
+
+export async function makePlan(
+	task: Mode,
+	sources: Source[],
+	entries: ReturnType<typeof relevant>,
+	domain: DomainId = legacyDomain,
+): Promise<Plan> {
+	const { policy } = profile(domain);
+	const schema =
+		task === "catalog"
+			? { nodes: [], shapes: [], bindings: [] }
+			: symbols(sources, entries, domain);
+	const release = await releaseFor(domain, schema);
+	// Preserve the exact original plan and wire representation for old approvals
+	// and the existing oncology worker. Other releases explicitly identify their domain.
 	return planSchema.parse({
+		...(domain === legacyDomain ? {} : { domain }),
 		version: 1,
 		task,
 		policy,
@@ -242,6 +235,7 @@ export function packet(plan: Plan): Packet {
 	const documents = [...new Set(plan.sources.map((s) => refKey(s.ref)))];
 	const { version, task, release, nodes, shapes } = plan;
 	return {
+		...(plan.domain ? { domain: plan.domain } : {}),
 		version,
 		task,
 		release,

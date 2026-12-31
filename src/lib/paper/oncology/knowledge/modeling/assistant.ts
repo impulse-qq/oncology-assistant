@@ -1,3 +1,4 @@
+import { domainOf, profile } from "../../../domains.ts";
 import { refKey, type Source } from "../../dialogue/notebook.ts";
 import { fold, type Sense, spellings, vocabulary } from "../lexicon.ts";
 import type { Research } from "../state.ts";
@@ -29,7 +30,7 @@ export function termHints(data: Research, sources: Source[]) {
 	const groups = new Map<string, Sense[]>();
 	const text = sources.map((s) => fold(s.quote)).join("\n");
 	const lower = text.toLowerCase();
-	for (const sense of vocabulary(data.terms)) {
+	for (const sense of vocabulary(data.terms, data.domain)) {
 		if (
 			!hasName(text, sense.short) &&
 			!spellings(sense).some((word) => hasName(lower, word))
@@ -59,7 +60,7 @@ export function checkpoint(
 	};
 	if (
 		run.closed ||
-		!currentPolicy(run.plan) ||
+		!currentPolicy(run.plan, domainOf(data)) ||
 		(run.status !== "complete" && run.status !== "empty")
 	)
 		return state;
@@ -79,7 +80,9 @@ export function checkpoint(
 		meanings.add(signature(row));
 		known.set(row.name, meanings);
 	}
-	const registry = studyIdentifiers(run.plan.sources);
+	const registry = profile(data.domain).clinical
+		? studyIdentifiers(run.plan.sources)
+		: new Set<string>();
 	for (const [name, meanings] of known) {
 		if (
 			meanings.size > 1 ||

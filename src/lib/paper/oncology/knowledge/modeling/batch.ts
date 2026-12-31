@@ -1,16 +1,11 @@
+import { profile } from "../../../domains.ts";
 import { refKey } from "../../dialogue/notebook.ts";
 import { type Article, abstractOf, type Shelf } from "../../dialogue/shelf.ts";
 import { digest } from "../directory.ts";
 import type { Research } from "../state.ts";
 import { checkpoint, localStep } from "./assistant.ts";
 import { definitions } from "./catalog.ts";
-import {
-	type ModelBatch,
-	maxRuns,
-	parser,
-	policy,
-	type Run,
-} from "./contract.ts";
+import { type ModelBatch, maxRuns, parser, type Run } from "./contract.ts";
 import { previousDecisions } from "./repeats.ts";
 import { scanArticle } from "./scan.ts";
 import type { LibraryAccess } from "./workflow.ts";
@@ -49,7 +44,7 @@ async function manifest(
 	return digest(
 		JSON.stringify([
 			"library/1",
-			policy,
+			profile(data.domain).policy,
 			parser,
 			access.ocr,
 			catalog,

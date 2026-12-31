@@ -1,0 +1,59 @@
+{
+	"edition": "pharmaceutical-terms/1",
+	"policy": "pharmaceutical-research/1",
+	"categories": [
+		"Project",
+		"Study",
+		"Intervention",
+		"Endpoint",
+		"Population",
+		"Term"
+	],
+	"relations": [
+		{
+			"id": "MENTIONS",
+			"name": "Mentions a study identifier",
+			"from": "Report",
+			"to": "Study"
+		},
+		{
+			"id": "REPORTS",
+			"name": "Reports an analysis of the study",
+			"from": "Report",
+			"to": "Study"
+		},
+		{
+			"id": "INCLUDES",
+			"name": "Project includes this study",
+			"from": "Project",
+			"to": "Study"
+		},
+		{
+			"id": "EVALUATED",
+			"name": "Study actually evaluated the intervention",
+			"from": "Study",
+			"to": "Intervention"
+		},
+		{
+			"id": "PRIMARY_RESULT",
+			"name": "Primary endpoint result",
+			"from": "Study",
+			"to": "Result"
+		},
+		{
+			"id": "PROJECT_STATUS",
+			"name": "Explicit status of this project",
+			"from": "Project",
+			"to": "Status"
+		}
+	],
+	"example": "Study ST-101 evaluated drug RX-01. Study ST-101 did not meet its primary endpoint.",
+	"queryHints": {
+		"PRIMARY_RESULT": "终点|结果|疗效|\\b(?:end ?points?|results?|outcomes?)\\b",
+		"EVALUATED": "评估|干预|药物|治疗|\\b(?:evaluated|tested|interventions?|drugs?|treatments?)\\b",
+		"INCLUDES": "包含|包括|\\b(?:includes?|included|comprises?)\\b",
+		"PROJECT_STATUS": "项目状态|终止|\\b(?:status|terminated)\\b",
+		"REPORTS": "报告|\\breports?\\b",
+		"MENTIONS": "提及|\\bmentions?\\b"
+	}
+}

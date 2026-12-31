@@ -1,3 +1,4 @@
+import { profile } from "../../../domains.ts";
 import { cutsToken } from "../../boundaries.ts";
 import {
 	MAX_MODEL_SOURCES,
@@ -9,7 +10,7 @@ import { bodyPages, fingerprint } from "../../dialogue/sources.ts";
 import { normalize } from "../../evidence.ts";
 import type { Research } from "../state.ts";
 import { definitions, hasName, studyIdentifiers, symbols } from "./catalog.ts";
-import { maxRows, type Packet, policy } from "./contract.ts";
+import { maxRows, type Packet } from "./contract.ts";
 import { ended, rules, sentences } from "./rules.ts";
 import type { LibraryAccess } from "./workflow.ts";
 
@@ -50,18 +51,21 @@ function candidateBudget(data: Research) {
 		const packet: Packet = {
 			version: 1,
 			task: "catalog",
-			release: policy,
+			release: profile(data.domain).policy,
+			domain: data.domain,
 			nodes: [],
 			shapes: [],
 			units: [{ id: "S1", doc: "D1", kind, text }],
 		};
 		const count = rules(packet).units[0].rows.length;
-		const registry = studyIdentifiers([s]).size;
+		const registry = profile(data.domain).clinical
+			? studyIdentifiers([s]).size
+			: 0;
 		if (count + registry > maxRows) return count + registry;
 		if (registry) {
 			// NCT identifiers can produce facts before any definition is
 			// approved. Budget for these immediately, including reports.
-			const { nodes, shapes } = symbols([s], []);
+			const { nodes, shapes } = symbols([s], [], data.domain);
 			const facts = rules({ ...packet, task: "facts", nodes, shapes });
 			return count + facts.units[0].rows.length;
 		}

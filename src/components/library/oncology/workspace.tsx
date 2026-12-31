@@ -15,7 +15,7 @@ import {
 	Radio,
 	Table2,
 } from "lucide-react";
-import { useEffectEvent, useLayoutEffect, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import { useLibraryStore } from "@/hooks/use-app-stores";
 import { useReadingModels } from "@/hooks/use-reading-models";
 import { errorText } from "@/lib/core/error";
 import { matchesVault } from "@/lib/core/path";
+import { type DomainId, profile } from "@/lib/paper/domains";
 import { enqueueLookup, importLocalPdf } from "@/lib/paper/import-actions";
 import {
 	consumeReadingIntent,
@@ -46,8 +47,10 @@ import {
 	type Source,
 } from "@/lib/paper/oncology/dialogue/notebook";
 import { type EvidenceEntry, normalize } from "@/lib/paper/oncology/evidence";
+import { lexicon } from "@/lib/paper/oncology/knowledge/lexicon";
 import { restoreWorkspace } from "@/lib/paper/oncology/knowledge/restore";
 import { disconnected } from "@/lib/paper/oncology/knowledge/sharing";
+import { revise, switchDomain } from "@/lib/paper/oncology/knowledge/state";
 import {
 	commitReading,
 	libraryRef,
@@ -64,17 +67,15 @@ import {
 	matches,
 	type Paper,
 	patchPaper,
-	replayBatch,
-	type Topic,
 	type Workspace,
 	weekly,
 } from "@/lib/paper/oncology/workspace";
+import type { PaperLibraryRow } from "@/lib/paper/types";
 import {
 	notifyError,
 	notifySuccess,
 	notifyWarning,
 } from "@/lib/platform/notify";
-import { openExternalUrl } from "@/lib/platform/open-external";
 import { openSettingsWindow } from "@/lib/shell/settings-window";
 import { joinVaultPath } from "@/lib/vault";
 import { getVaultPath } from "@/lib/vault/store";
@@ -84,10 +85,13 @@ import { closeAgentWindow } from "@/lib/workspace/agent/agent-window";
 import { openTab, selectLibrary } from "@/lib/workspace/navigation";
 import { COMPARISON_PATH, RESEARCH_PATH } from "@/lib/workspace/reading-paths";
 import { openOrActivateSidebarTarget } from "@/lib/workspace/sidebar-tabs";
+import { PubmedDiscovery } from "./clinical/pubmed-discovery";
 import { Comparison, type TrialSession } from "./comparison";
 import { LibraryDialogue } from "./dialogue/library-dialogue";
+import { PaperDomainContext, usePaperDomain } from "./domain-context";
 import { feedback } from "./feedback";
 import { ResearchDesk } from "./knowledge/desk";
+import { LocalDiscovery } from "./local-discovery";
 import type { ReadingSlots } from "./panels";
 import { type Draft, PaperCard } from "./papers";
 import type { MarkLocation } from "./reader-marks";
@@ -130,6 +134,7 @@ const walkthrough = [
 
 function QuickGuide({ go }: { go: (to: Tab) => void }) {
 	const { t } = useTranslation("oncology");
+	const { domain } = usePaperDomain();
 	return (
 		<div className="oa-stack">
 			<h3>{t("guideStart")}</h3>
@@ -141,23 +146,30 @@ function QuickGuide({ go }: { go: (to: Tab) => void }) {
 							<span className="oa-badge">{i + 1}</span>
 							<Button variant="outline" size="sm" onClick={() => go(target)}>
 								<Icon size={15} />
-								{t(target)}
+								{t(
+									target === "analysis" && !domain.clinical
+										? "reader.analysis"
+										: target,
+								)}
 								<ChevronRight size={14} />
 							</Button>
 						</div>
-						<p>{t(text)}</p>
+						<p>
+							{t(
+								!domain.clinical &&
+									(text === "guideDiscover" ||
+										text === "guideCompare" ||
+										text === "guideResearch")
+									? `domains.${text}`
+									: text,
+							)}
+						</p>
 					</section>
 				);
 			})}
 		</div>
 	);
 }
-const examples = [
-	'"non-small cell lung cancer" AND immunotherapy',
-	'"breast cancer" AND randomized controlled trial[pt]',
-	'"colorectal cancer" AND ctDNA',
-];
-const filters = ["all", "unread", "queue", "read"] as const;
 const chunk = 25;
 
 export function OncologyWorkspace({
@@ -182,6 +194,8 @@ export function OncologyWorkspace({
 		today,
 		failures,
 	} = useReadingWorkspace(vault);
+	const domain = profile(state?.research?.domain);
+	const scope = useMemo(() => lexicon(state?.research), [state?.research]);
 	const library = useLibraryStore((s) => s.papers);
 	const libraryBusy = useLibraryStore((s) => Boolean(s.ioBusy));
 	const intent = useLibraryStore((s) => s.readingIntent);
@@ -203,12 +217,7 @@ export function OncologyWorkspace({
 				report: (err) => notifyError(feedback(errorText(err), t)),
 			}),
 	);
-	const [query, setQuery] = useState("");
-	const [days, setDays] = useState(7);
-	const [topic, setTopic] = useState("");
-	const [batch, setBatch] = useState<Workspace["runs"][number]>();
 	const [filter, setFilter] = useState("");
-	const [stage, setStage] = useState<(typeof filters)[number]>("all");
 	const [limit, setLimit] = useState(chunk);
 	const [selected, select] = useState<string[]>([]);
 	const [trialSession, setTrialSession] = useState<TrialSession>();
@@ -227,9 +236,9 @@ export function OncologyWorkspace({
 	const [modelSources, setModelSources] = useState<Source[]>();
 	const [modelTopic, setModelTopic] = useState<string>();
 	const [imports, setImports] = useState<Set<string>>(new Set());
-	const [confirmRemove, setConfirmRemove] = useState("");
 	const [drafts, setDrafts] = useState(new Map<string, Draft>());
-	const issue = state?.topics.some((item) => failures.has(item.id));
+	const issue =
+		domain.clinical && state?.topics.some((item) => failures.has(item.id));
 	const papers = state?.papers || [];
 	const chosen = selected.flatMap((id) => papers.filter((p) => p.id === id));
 	const compared = resolveReadingScope(comparison, papers, library, today);
@@ -393,31 +402,6 @@ export function OncologyWorkspace({
 				.catch(() => notifyWarning(t("pageOnly")));
 		else openPaper(joinVaultPath(vault, path));
 	}
-	async function addTopic(subscribe: boolean) {
-		const value = query.trim();
-		if (!value || !state) return;
-		const existing = state.topics.find(
-			(s) => s.query === value && s.days === days,
-		);
-		const next: Topic = existing
-			? { ...existing, enabled: subscribe || existing.enabled }
-			: { id: crypto.randomUUID(), query: value, days, enabled: subscribe };
-		if (!existing || next.enabled !== existing.enabled) {
-			if (
-				!(await run((s) => ({
-					...s,
-					topics: [next, ...s.topics.filter((t) => t.id !== next.id)],
-				})))
-			)
-				return;
-		}
-		setTopic(next.id);
-		setBatch(undefined);
-		setFilter("");
-		setStage("all");
-		setLimit(chunk);
-		await refresh(next);
-	}
 	async function importPaper(p: Paper) {
 		const input = p.pmid ? `PMID:${p.pmid}` : p.doi;
 		if (!input || imports.has(p.id)) return;
@@ -437,49 +421,54 @@ export function OncologyWorkspace({
 			});
 		}
 	}
-	async function practice(scanned = false) {
+	async function practice(type: "reading" | "scan" | "llm" = "reading") {
 		try {
 			setMessage("");
-			const filePath = await resolveResource(
-				scanned
-					? "practice/scanned-reading.pdf"
-					: "practice/reading-practice.pdf",
+			const examples = {
+				reading: [["reading-practice", t("practiceTitle")]],
+				scan: [["scanned-reading", t("scanTitle")]],
+				llm: [
+					["llm-orion", t("domains.orion")],
+					["llm-vega", t("domains.vega")],
+				],
+			};
+			const entries = await Promise.all(
+				examples[type].map(async ([name, title]) => ({
+					filePath: await resolveResource(`practice/${name}.pdf`),
+					title,
+				})),
 			);
 			if (!matchesVault(vault, getVaultPath())) return;
 			setFilter("");
-			await importLocalPdf({
-				entries: [
-					{ filePath, title: t(scanned ? "scanTitle" : "practiceTitle") },
-				],
-				parentDir: "papers",
-				vaultPath: vault,
-			});
+			await importLocalPdf({ entries, parentDir: "papers", vaultPath: vault });
 		} catch (e) {
 			setMessage(feedback(errorText(e), t));
 		}
 	}
+	const demo =
+		domain.id === "ai-llm" ? (
+			<Button
+				variant="outline"
+				disabled={libraryBusy}
+				onClick={() => void practice("llm")}
+			>
+				{t("domains.practice")}
+			</Button>
+		) : null;
 	const list =
-		tab === "discover" && batch
-			? replayBatch(papers, batch.ids)
-			: tab === "queue"
-				? queue
-				: tab === "review"
-					? due
-					: tab === "digest" && state
-						? weekly(state, today)
-						: papers;
+		tab === "queue"
+			? queue
+			: tab === "review"
+				? due
+				: tab === "digest" && state
+					? weekly(state, today)
+					: papers;
 	const search = filter.trim().toLowerCase();
-	const results = list.filter(
-		(p) =>
-			(tab !== "discover" ||
-				((batch || (topic ? p.topics.includes(topic) : !!p.pmid)) &&
-					(stage === "all" ||
-						p.stage === (stage === "unread" ? "new" : stage)))) &&
-			[p.title, p.journal, p.doi, p.pmid].some((v) =>
-				v?.toLowerCase().includes(search),
-			),
+	const results = list.filter((p) =>
+		[p.title, p.journal, p.doi, p.pmid].some((v) =>
+			v?.toLowerCase().includes(search),
+		),
 	);
-	const latest = batch ?? state?.runs.find((r) => !topic || r.topic === topic);
 	const local =
 		tab === "library"
 			? library.filter((row) =>
@@ -517,25 +506,73 @@ export function OncologyWorkspace({
 			onPatch={(changed) => run((s) => patchPaper(s, changed))}
 		/>
 	);
+	const libraryCard = (row: PaperLibraryRow) => {
+		const tracked =
+			papers.find((p) => p.libraryId === row.id) ??
+			papers.find((p) => !p.libraryId && matches(p, row));
+		if (tracked && linked(tracked, library)?.id === row.id)
+			return paperCard(tracked);
+		const p = fromLibrary(row, today);
+		return (
+			<article key={row.id} className="oa-paper">
+				<h3 className="font-medium">{row.title || row.path}</h3>
+				<div className="oa-line mt-2">
+					<small>
+						{row.has_pdf ? "PDF" : row.abstract ? t("abstract") : t("metadata")}
+					</small>
+					<Button size="sm" variant="outline" onClick={() => openSource(p)}>
+						{t("open")}
+					</Button>
+					<Button
+						size="sm"
+						disabled={busy || !!tracked}
+						onClick={async () => {
+							if (
+								(await run((s) => patchPaper(s, p))) &&
+								selected.length < READING_LIMIT
+							)
+								toggle(p.id);
+						}}
+					>
+						{t("enqueue")}
+					</Button>
+				</div>
+			</article>
+		);
+	};
+	function clearTransient(restored = false) {
+		dialogue.clear(restored ? "restored" : undefined);
+		setService(disconnected());
+		setModelSources(undefined);
+		setModelTopic(undefined);
+		setDialogueQuery(undefined);
+		setResume(undefined);
+		setTrialSession(undefined);
+		setFocus({ view: "dialogue" });
+		setRefs([]);
+		resetAssistant((n) => n + 1);
+		setFilter("");
+		setLimit(chunk);
+		setMessage("");
+	}
+	async function changeDomain(next: DomainId) {
+		if (!state || searching || busy || next === domain.id) return false;
+		const ok = await run((before) =>
+			revise(before, (d) => switchDomain(d, next)),
+		);
+		if (ok) {
+			clearTransient();
+			notifySuccess(t("domains.changed", { name: t(`domains.${next}.name`) }));
+		}
+		return ok;
+	}
 	async function restore(next: Workspace) {
 		const ok = await run((before) => restoreWorkspace(before, next));
 		if (ok) {
+			clearTransient(true);
 			setDrafts(new Map());
-			dialogue.clear("restored");
-			setService(disconnected());
-			setModelSources(undefined);
-			setModelTopic(undefined);
-			setDialogueQuery(undefined);
-			setResume(undefined);
 			select([]);
 			libraryStore.setState({ readingComparison: [] });
-			setTrialSession(undefined);
-			setFocus({ view: "dialogue" });
-			setRefs([]);
-			resetAssistant((n) => n + 1);
-			setTopic("");
-			setBatch(undefined);
-			setStage("all");
 			setMessage(t("saved"));
 		}
 		return ok;
@@ -568,10 +605,15 @@ export function OncologyWorkspace({
 		</div>
 	);
 	return (
-		<>
+		<PaperDomainContext.Provider value={scope}>
 			{slots.navigation &&
 				createPortal(
 					<ReadingNavigation
+						picker={
+							state
+								? { disabled: busy || !!searching, change: changeDomain }
+								: undefined
+						}
 						page={tab}
 						counts={counts}
 						issue={!!issue || !!error}
@@ -585,7 +627,7 @@ export function OncologyWorkspace({
 						<ResearchHeader page={tab} go={go} />
 						{storageIssue || status}
 						{state && (
-							<div key={tab} className="oa-main agentero-scroll">
+							<div key={domain.id + tab} className="oa-main agentero-scroll">
 								{tab === "research" && (
 									<ResearchDesk
 										resume={(id, paper) => {
@@ -618,280 +660,31 @@ export function OncologyWorkspace({
 										}
 									/>
 								)}
-								{tab === "discover" && (
-									<>
-										<section className="oa-card">
-											<form
-												onSubmit={(e) => {
-													e.preventDefault();
-													void addTopic(false);
-												}}
-												className="oa-line"
-											>
-												<input
-													type="search"
-													className="min-w-40 flex-1"
-													aria-label={t("query")}
-													placeholder={t("query")}
-													maxLength={500}
-													value={query}
-													onChange={(e) => setQuery(e.target.value)}
-												/>
-												<select
-													aria-label={t("days")}
-													value={days}
-													onChange={(e) => setDays(Number(e.target.value))}
-												>
-													{[1, 7, 14, 30, 90].map((n) => (
-														<option key={n} value={n}>
-															{n} {t("days")}
-														</option>
-													))}
-												</select>
-												<Button
-													type="submit"
-													variant="outline"
-													disabled={busy || !!searching || !query.trim()}
-												>
-													{t("search")}
-												</Button>
-												<Button
-													type="button"
-													disabled={busy || !!searching || !query.trim()}
-													onClick={() => void addTopic(true)}
-												>
-													{t("subscribe")}
-												</Button>
-											</form>
-											<p>
-												{t("subscribeHint")}{" "}
-												<button
-													type="button"
-													className="cursor-pointer underline underline-offset-2"
-													onClick={() =>
-														openExternalUrl(
-															"https://www.ncbi.nlm.nih.gov/home/about/policies/",
-														)
-													}
-												>
-													{t("ncbiNotice")}
-												</button>
-											</p>
-											{!state.topics.length && (
-												<>
-													<p>{t("begin")}</p>
-													{examples.map((item) => (
-														<button
-															key={item}
-															type="button"
-															className="oa-example"
-															onClick={() => setQuery(item)}
-														>
-															{item}
-														</button>
-													))}
-												</>
-											)}
-											{state.topics.map((item) => (
-												<div key={item.id} className="oa-line border-t pt-2">
-													<button
-														type="button"
-														className="min-w-0 flex-1 text-left"
-														aria-pressed={topic === item.id}
-														onClick={() => {
-															setTopic(topic === item.id ? "" : item.id);
-															setBatch(undefined);
-															setQuery(item.query);
-															setDays(item.days);
-															setLimit(chunk);
-															setStage("all");
-															setFilter("");
-														}}
-													>
-														<span className="block font-medium">
-															{item.query}
-														</span>
-														<small>
-															{item.days} {t("days")} · {item.last || "—"}{" "}
-															{!item.enabled && ` · ${t("paused")}`}
-														</small>
-														{failures.has(item.id) && (
-															<span
-																role="alert"
-																className="block text-xs text-destructive"
-															>
-																{feedback(failures.get(item.id) || "", t)} ·{" "}
-																{t("retryPubmed")}
-															</span>
-														)}
-													</button>
-													<Button
-														size="sm"
-														variant="outline"
-														disabled={busy || !!searching}
-														onClick={() => {
-															setTopic(item.id);
-															setBatch(undefined);
-															void refresh(item);
-														}}
-													>
-														{t("refresh")}
-													</Button>
-													<Button
-														size="sm"
-														variant="ghost"
-														disabled={busy || !!searching}
-														onClick={() =>
-															void run((s) => ({
-																...s,
-																topics: s.topics.map((x) =>
-																	x.id === item.id
-																		? { ...x, enabled: !x.enabled }
-																		: x,
-																),
-															}))
-														}
-													>
-														{t(item.enabled ? "pause" : "resume")}
-													</Button>
-													{confirmRemove === item.id ? (
-														<>
-															<Button
-																size="sm"
-																variant="destructive"
-																disabled={busy || !!searching}
-																onClick={async () => {
-																	if (
-																		await run((s) => ({
-																			...s,
-																			topics: s.topics.filter(
-																				(x) => x.id !== item.id,
-																			),
-																			papers: s.papers.map((p) => ({
-																				...p,
-																				topics: p.topics.filter(
-																					(id) => id !== item.id,
-																				),
-																			})),
-																		}))
-																	) {
-																		setConfirmRemove("");
-																		setTopic("");
-																		setBatch(undefined);
-																	}
-																}}
-															>
-																{t("remove")}?
-															</Button>
-															<Button
-																size="sm"
-																variant="ghost"
-																onClick={() => setConfirmRemove("")}
-															>
-																{t("cancel")}
-															</Button>
-														</>
-													) : (
-														<Button
-															size="sm"
-															variant="ghost"
-															onClick={() => setConfirmRemove(item.id)}
-														>
-															{t("remove")}
-														</Button>
-													)}
-												</div>
-											))}
-											{latest && (
-												<div className="oa-line text-xs">
-													<span>
-														EDAT {latest.start} – {latest.end}
-													</span>
-													<span>
-														{t("found")} {latest.total} · {t("returned")}{" "}
-														{latest.returned} · {t("added")} {latest.added}
-													</span>
-													{latest.returned < latest.total && (
-														<strong>{t("partial")}</strong>
-													)}
-													{latest.warnings.map((w) => (
-														<span key={w}>{w}</span>
-													))}
-												</div>
-											)}
-											{state.runs.length > 0 && (
-												<details>
-													<summary>{t("history")}</summary>
-													<div className="mt-2 grid max-h-52 gap-1 overflow-y-auto">
-														{state.runs.map((r, index) => (
-															<div
-																key={r.topic + r.end + String(index)}
-																className="oa-line border-t py-2"
-															>
-																<div className="min-w-0 flex-1 break-words">
-																	<p>
-																		{r.start} – {r.end} · {r.returned}/{r.total}{" "}
-																		· {r.query}
-																	</p>
-																	<small>{r.translated}</small>
-																</div>
-																<Button
-																	variant="outline"
-																	size="sm"
-																	onClick={(e) => {
-																		setBatch(r);
-																		setTopic("");
-																		setFilter("");
-																		setStage("all");
-																		setLimit(chunk);
-																		e.currentTarget
-																			.closest("details")
-																			?.removeAttribute("open");
-																	}}
-																>
-																	{t("replayBatch")}
-																</Button>
-															</div>
-														))}
-													</div>
-												</details>
-											)}
-										</section>
-										<div className="oa-line">
-											{batch && (
-												<div className="w-full break-words text-sm">
-													{t("batchHint")} · {batch.query}
-												</div>
-											)}
-											{(topic || batch) && (
-												<Button
-													size="sm"
-													variant="outline"
-													onClick={() => {
-														setTopic("");
-														setBatch(undefined);
-													}}
-												>
-													{t("all")} · PubMed
-												</Button>
-											)}
-											{filters.map((f) => (
-												<Button
-													size="sm"
-													key={f}
-													variant={stage === f ? "default" : "ghost"}
-													onClick={() => {
-														setStage(f);
-														setLimit(chunk);
-													}}
-												>
-													{t(f)}
-												</Button>
-											))}
-										</div>
-									</>
-								)}
-								{["discover", "queue", "library", "review"].includes(tab) && (
+								{tab === "discover" &&
+									(domain.clinical ? (
+										<PubmedDiscovery
+											key={assistantEpoch}
+											state={state}
+											busy={busy}
+											run={run}
+											refresh={refresh}
+											searching={searching}
+											failures={failures}
+											paperCard={paperCard}
+										/>
+									) : (
+										<LocalDiscovery
+											vault={vault}
+											state={state}
+											busy={busy}
+											run={run}
+											library={library}
+											card={libraryCard}
+											showLibrary={() => go("library")}
+											demo={demo}
+										/>
+									))}
+								{["queue", "library", "review"].includes(tab) && (
 									<input
 										type="search"
 										className="w-full"
@@ -910,6 +703,7 @@ export function OncologyWorkspace({
 											<p className="flex-1 text-muted-foreground">
 												{t("pickLocal")}
 											</p>
+											{demo}
 											<Button
 												variant="outline"
 												disabled={libraryBusy}
@@ -920,7 +714,7 @@ export function OncologyWorkspace({
 											<Button
 												variant="outline"
 												disabled={libraryBusy}
-												onClick={() => void practice(true)}
+												onClick={() => void practice("scan")}
 											>
 												{t("scanPractice")}
 											</Button>
@@ -934,56 +728,13 @@ export function OncologyWorkspace({
 												{t("importPdf")}
 											</Button>
 										</div>
-										{local.slice(0, limit).map((row) => {
-											const tracked =
-												papers.find((p) => p.libraryId === row.id) ??
-												papers.find((p) => !p.libraryId && matches(p, row));
-											if (tracked && linked(tracked, library)?.id === row.id)
-												return paperCard(tracked);
-											const p = fromLibrary(row, today);
-											return (
-												<article key={row.id} className="oa-paper">
-													<h3 className="font-medium">
-														{row.title || row.path}
-													</h3>
-													<div className="oa-line mt-2">
-														<small>
-															{row.has_pdf
-																? "PDF"
-																: row.abstract
-																	? t("abstract")
-																	: t("metadata")}
-														</small>
-														<Button
-															size="sm"
-															variant="outline"
-															onClick={() => openSource(p)}
-														>
-															{t("open")}
-														</Button>
-														<Button
-															size="sm"
-															disabled={busy || !!tracked}
-															onClick={async () => {
-																if (
-																	(await run((s) => patchPaper(s, p))) &&
-																	selected.length < READING_LIMIT
-																)
-																	toggle(p.id);
-															}}
-														>
-															{t("enqueue")}
-														</Button>
-													</div>
-												</article>
-											);
-										})}
+										{local.slice(0, limit).map(libraryCard)}
 										{!local.length && (
 											<p className="oa-empty">{t("noMatch")}</p>
 										)}
 									</>
 								)}
-								{["discover", "queue", "review"].includes(tab) && (
+								{["queue", "review"].includes(tab) && (
 									<>
 										{results.slice(0, limit).map(paperCard)}
 										{!results.length && (
@@ -993,7 +744,7 @@ export function OncologyWorkspace({
 										)}
 									</>
 								)}
-								{["discover", "queue", "library", "review"].includes(tab) &&
+								{["queue", "library", "review"].includes(tab) &&
 									(tab === "library" ? local : results).length > limit && (
 										<Button
 											variant="outline"
@@ -1093,7 +844,7 @@ export function OncologyWorkspace({
 											</Button>
 										)}
 										<Button size="sm" onClick={() => go("analysis")}>
-											{t("analysis")}
+											{t(domain.clinical ? "analysis" : "reader.analysis")}
 										</Button>
 									</div>
 									<div className="oa-line">
@@ -1161,10 +912,10 @@ export function OncologyWorkspace({
 								</div>
 								<div className="oa-main agentero-scroll">
 									<Comparison
-										key={contextKey}
+										key={domain.id + contextKey}
 										contextKey={contextKey}
 										checks={
-											trialSession?.contextKey === contextKey
+											domain.clinical && trialSession?.contextKey === contextKey
 												? trialSession.checks
 												: undefined
 										}
@@ -1193,7 +944,7 @@ export function OncologyWorkspace({
 					slots.comparison,
 				)}
 			<ReadingAssistant
-				key={assistantEpoch}
+				key={domain.id + assistantEpoch}
 				container={slots.assistant}
 				vault={vault}
 				today={today}
@@ -1239,6 +990,6 @@ export function OncologyWorkspace({
 					/>
 				)}
 			</ReadingAssistant>
-		</>
+		</PaperDomainContext.Provider>
 	);
 }

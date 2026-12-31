@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+	type DomainId,
+	domainIds,
+	profile,
+	shortLabel,
+} from "../../domains.ts";
 import { splitsToken } from "../boundaries.ts";
 import { type PaperRef, paperRef, refKey } from "../dialogue/notebook.ts";
 
@@ -11,7 +17,7 @@ export const anchorSchema = z
 		ocr: z.literal(true).optional(),
 		pageHash: z.string().regex(/^[a-f0-9]{64}$/),
 		start: z.number().int().nonnegative().max(100_000_000),
-		short: z.string().regex(/^[A-Z]{2,8}$/),
+		short: shortLabel,
 		before: z.string().max(160),
 		after: z.string().max(100),
 	})
@@ -20,10 +26,7 @@ export const anchorSchema = z
 export type Anchor = z.infer<typeof anchorSchema>;
 
 const labels = {
-	short: z
-		.string()
-		.trim()
-		.regex(/^[A-Z]{2,8}$/),
+	short: shortLabel,
 	zh: z.string().trim().max(80),
 	en: z
 		.string()
@@ -56,38 +59,34 @@ export const checkSchema = z
 	.refine((c) => !c.sense || c.sense.short === c.anchor.short);
 export type TermCheck = z.infer<typeof checkSchema>;
 
-export const edition = "oncology-terms/1";
-export const builtins: Sense[] = [
-	["receptor", "HR", "激素受体", "hormone receptor"],
-	["ratio", "HR", "风险比", "hazard ratio"],
-	["progression", "PFS", "无进展生存", "progression-free survival"],
-	["piper", "PFS", "Piper 疲乏量表", "Piper Fatigue Scale"],
-	["survival", "OS", "总生存", "overall survival"],
-	["response", "ORR", "客观缓解率", "objective response rate"],
-	["complete", "CR", "完全缓解", "complete response"],
-	["partial", "PR", "部分缓解", "partial response"],
-	["progesterone", "PR", "孕激素受体", "progesterone receptor"],
-	["estrogen", "ER", "雌激素受体", "estrogen receptor"],
-	["risk", "RR", "相对风险", "relative risk"],
-	["risk-ratio", "RR", "风险比值", "risk ratio"],
-	["interval", "CI", "置信区间", "confidence interval"],
-	["disease-free", "DFS", "无病生存", "disease-free survival"],
-	["event-free", "EFS", "无事件生存", "event-free survival"],
-	["quality", "QOL", "生活质量", "quality of life"],
-	["patient", "PRO", "患者报告结局", "patient-reported outcome"],
-	[
-		"receptor-egfr",
-		"EGFR",
-		"表皮生长因子受体",
-		"epidermal growth factor receptor",
-	],
-	["lung", "NSCLC", "非小细胞肺癌", "non-small cell lung cancer"],
-	["study", "RCT", "随机对照试验", "randomized controlled trial"],
-].map(([id, short, zh, en]) => ({ id: `${edition}/${id}`, short, zh, en }));
+// The old exports are kept for the oncology replay tools. A live workspace
+// always passes its own domain and personal entries.
+export const edition = profile().edition;
+export const builtins: Sense[] = profile().senses;
+export type LexicalScope = {
+	domain?: DomainId;
+	sense?: string;
+	senses?: Sense[];
+};
 
-export function vocabulary(personal: PersonalTerm[] = []): Sense[] {
-	return [...builtins, ...personal.filter((s) => !s.withdrawn)];
+export function vocabulary(
+	personal: PersonalTerm[] = [],
+	domain?: DomainId,
+): Sense[] {
+	return [...profile(domain).senses, ...personal.filter((s) => !s.withdrawn)];
 }
+export function lexicon(data?: { domain?: DomainId; terms: PersonalTerm[] }) {
+	return {
+		domain: data?.domain,
+		senses: vocabulary(data?.terms, data?.domain),
+	};
+}
+export const sensesOf = (scope: LexicalScope) =>
+	scope.senses ?? profile(scope.domain).senses;
+const editions = domainIds.map((id) => profile(id));
+const cues = editions.flatMap((p) => p.cues);
+export const isBuiltin = (sense: Sense) =>
+	editions.some((p) => sense.id.startsWith(`${p.edition}/`));
 
 export function fold(value: string) {
 	return value
@@ -99,13 +98,14 @@ export function fold(value: string) {
 export function spellings(s: Sense) {
 	const english = fold(s.en).toLowerCase();
 	const forms = new Set([english, english.replaceAll("-", " ")]);
-	if (s.id.startsWith(`${edition}/`)) {
+	if (isBuiltin(s)) {
 		if (english.endsWith(" trial")) forms.add(english.replace("ized", "ised"));
 		if (/ (receptor|ratio|interval|outcome|trial|response|rate)$/.test(english))
 			for (const f of [...forms]) forms.add(`${f}s`);
-		if (["HR", "QOL"].includes(s.short))
+		if (/ (?:receptor|ratio|life)$/.test(english))
 			for (const f of [...forms]) forms.add(f.replaceAll(" ", "-"));
 	}
+	if (english.endsWith(" model")) forms.add(`${english}s`);
 	if (s.zh) forms.add(fold(s.zh).toLowerCase());
 	return [...forms];
 }
@@ -179,14 +179,21 @@ export function definitionAt(text: string, offset: number, short: string) {
 	return proposed(text, offset, short) ?? undefined;
 }
 
-export function interpretation(short: string, after: string) {
-	if (short !== "HR") return;
-	if (/^(?:[- ]?(?:positive|negative)\b|\(\+\)|\+|阳性|阴性)/i.test(after))
-		return `${edition}/receptor`;
-	if (/^(?:\s*=\s*|,\s*)\d/.test(after)) return `${edition}/ratio`;
+export function interpretation(
+	short: string,
+	after: string,
+	domain?: DomainId,
+) {
+	return profile(domain).cues.find(
+		(c) => c.short === short && c.pattern.test(after),
+	)?.id;
 }
 
-const code = /\b[A-Z]{2,8}\b/g;
+// Keep identifiers intact (GSM8K, GLP-1, QLoRA). Ordinary capitalized words
+// are not automatically learned, and partial compound names stay excluded.
+const code =
+	/\b[A-Za-z][A-Za-z0-9]*(?:-(?!(?:positive|negative)\b)[A-Za-z0-9]+)*\b/gi;
+const acronym = /^[A-Z]{2,8}$/;
 
 function token(text: string, start: number, short: string) {
 	// HR-positive describes HR. PFS-R, PFS-2 and non-PFS need their own lookup.
@@ -211,7 +218,8 @@ export async function scanTerms(
 	const material = pages.map((page) => ({ page, text: fold(page.text) }));
 	for (const { text } of material) {
 		for (const m of text.matchAll(code)) {
-			if (proposed(text, m.index, m[0]) !== undefined) shorts.add(m[0]);
+			if (acronym.test(m[0]) && proposed(text, m.index, m[0]) !== undefined)
+				shorts.add(m[0]);
 		}
 	}
 	for (const { page, text } of material) {
@@ -233,14 +241,32 @@ export async function scanTerms(
 				before: text.slice(Math.max(0, start - 160), start),
 				after: text.slice(end, end + 100),
 			};
-			const definition = definitionAt(text, start, short);
+			const left = text.slice(Math.max(0, start - 170), start - 1).trimEnd();
+			const defined =
+				/[([]/.test(text[start - 1] ?? "") && /[)\]]/.test(text[end] ?? "")
+					? senses
+							.filter((s) => s.short === short)
+							.flatMap(spellings)
+							.find(
+								(f) =>
+									left.toLowerCase().endsWith(f) &&
+									!splitsToken(left, left.length - f.length),
+							)
+					: undefined;
+			const definition = defined
+				? left.slice(-defined.length)
+				: definitionAt(text, start, short);
 			const matches = definition
 				? senses.filter(
 						(s) =>
 							s.short === short &&
 							spellings(s).includes(definition.toLowerCase()),
 					)
-				: builtins.filter((s) => s.id === interpretation(short, anchor.after));
+				: senses.filter(
+						(s) =>
+							s.short === short &&
+							cues.some((c) => s.id === c.id && c.pattern.test(anchor.after)),
+					);
 			items.push({
 				anchor,
 				definition,
@@ -274,13 +300,21 @@ export function choices(input: string, senses: Sense[]) {
 
 export function shortForms(text: string) {
 	const value = fold(text);
-	return [...value.matchAll(code)].filter((m) => token(value, m.index, m[0]));
+	return [...value.matchAll(code)].filter(
+		(m) =>
+			m[0].length >= 2 &&
+			m[0].length <= 24 &&
+			/[A-Z]/.test(m[0]) &&
+			token(value, m.index, m[0]),
+	);
 }
 export function cueIn(text: string, id: string) {
-	if (!id.startsWith(`${edition}/`) || !text.includes("HR")) return false;
+	const cue = cues.find((c) => c.id === id);
+	if (!cue || !text.includes(cue.short)) return false;
 	const value = fold(text);
 	return shortForms(value).some(
 		(m) =>
-			m[0] === "HR" && interpretation(m[0], value.slice(m.index + 2)) === id,
+			m[0] === cue.short &&
+			cue.pattern.test(value.slice(m.index + m[0].length)),
 	);
 }

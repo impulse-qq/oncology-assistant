@@ -5,9 +5,8 @@ import { errorText } from "@/lib/core/error";
 import { checkTrials, exportText, readPages } from "@/lib/paper/oncology/api";
 import {
 	abstractColumn,
-	abstractKeys,
+	comparisonKeys,
 	csv,
-	fields,
 	type PdfColumn,
 	type PdfCue,
 	pdfColumn,
@@ -16,6 +15,7 @@ import { sharedTrials, type TrialCheck } from "@/lib/paper/oncology/trials";
 import { linked, type Paper } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 import { openExternalUrl } from "@/lib/platform/open-external";
+import { usePaperDomain } from "./domain-context";
 import { EvidenceLocation } from "./evidence-location";
 import { feedback } from "./feedback";
 
@@ -84,6 +84,9 @@ export function Comparison({
 }) {
 	const { t, i18n } = useTranslation("oncology");
 	const zh = i18n.language.startsWith("zh");
+	const { domain } = usePaperDomain();
+	const { fields } = domain;
+	const abstractKeys = comparisonKeys(domain.id);
 	const [mode, setMode] = useState<"notes" | "pdf" | "abstracts">();
 	const [pdfs, setPdfs] = useState(new Map<string, LoadedColumn>());
 	const rowsByPaper = papers.map((p) => linked(p, library));
@@ -102,7 +105,7 @@ export function Comparison({
 			try {
 				const pages = await readPages(vault, row.path, false);
 				if (cancelled()) return;
-				column = pdfColumn(pages);
+				column = pdfColumn(pages, domain.id);
 			} catch (error) {
 				if (cancelled()) return;
 				column = { cues: {}, error: errorText(error) };
@@ -158,7 +161,7 @@ export function Comparison({
 	const withAbstracts = papers.map((p, i) =>
 		p.summary ? p : { ...p, summary: rowsByPaper[i]?.abstract || null },
 	);
-	const columns = withAbstracts.map(abstractColumn);
+	const columns = withAbstracts.map((p) => abstractColumn(p, domain.id));
 	const pdfValues = new Map<string, string>();
 	for (const [id, { cues }] of pdfs) {
 		pdfValues.set(
@@ -366,25 +369,31 @@ export function Comparison({
 						{t("compareNotes")}
 					</Button>
 				)}
-				<Button
-					variant="outline"
-					className="ml-auto"
-					size="sm"
-					disabled={checking || pending}
-					aria-pressed={!!checks}
-					onClick={() => (checks ? cache(undefined) : void check())}
-				>
-					{t(
-						checking ? "checkingTrials" : checks ? "hideTrials" : "checkTrials",
-					)}
-				</Button>
+				{domain.clinical && (
+					<Button
+						variant="outline"
+						className="ml-auto"
+						size="sm"
+						disabled={checking || pending}
+						aria-pressed={!!checks}
+						onClick={() => (checks ? cache(undefined) : void check())}
+					>
+						{t(
+							checking
+								? "checkingTrials"
+								: checks
+									? "hideTrials"
+									: "checkTrials",
+						)}
+					</Button>
+				)}
 				<Button
 					variant="outline"
 					size="sm"
 					disabled={checking || pending}
 					onClick={() =>
 						void exportText(
-							"oncology-comparison",
+							`${domain.id}-comparison`,
 							"csv",
 							csv(
 								withAbstracts,
@@ -394,6 +403,7 @@ export function Comparison({
 								hasPdfs
 									? { label: t("reader.pdf"), values: pdfValues }
 									: undefined,
+								domain.id,
 							),
 						).catch((e) => report(errorText(e)))
 					}

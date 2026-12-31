@@ -1,0 +1,5 @@
+{
+	"edition": "oncology-terms/1",
+	"policy": "oa-research/4",
+	"example": "Study ST-101 evaluated drug RX-01. Study ST-101 did not meet its primary endpoint."
+}

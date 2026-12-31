@@ -1,7 +1,7 @@
 .oa-nav {
 	margin: 0 8px 5px;
 	padding-block: 3px 8px;
-	max-height: min(36vh, 240px);
+	max-height: min(40vh, 270px);
 	overflow: auto;
 	border-bottom: 1px solid var(--border);
 	color: var(--sidebar-foreground);
@@ -29,6 +29,13 @@
 	width: 15px;
 	height: 15px;
 	flex-shrink: 0;
+}
+.oa-domain {
+	color: var(--sidebar-foreground);
+}
+.oa-domain:disabled {
+	opacity: 0.6;
+	cursor: default;
 }
 .oa-nav-label:hover,
 .oa-nav-link:hover,

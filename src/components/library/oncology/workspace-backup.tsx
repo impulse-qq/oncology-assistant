@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/core/error";
+import { domainOf } from "@/lib/paper/domains";
 import { exportText, selectBackup } from "@/lib/paper/oncology/api";
 import {
 	encodeWorkspace,
@@ -39,7 +40,9 @@ export function WorkspaceBackup({
 	return (
 		<div className="oa-stack">
 			<section className="oa-card">
-				<h3>{t("backup")}</h3>
+				<h3>
+					{t("backup")} · {t(`domains.${domainOf(state.research)}.name`)}
+				</h3>
 				<p>{t("scope")}</p>
 				{hasNotebook && <p>{t("notebookBackup")}</p>}
 				{state.research && <p>{t("researchBackup")}</p>}
@@ -116,6 +119,11 @@ export function WorkspaceBackup({
 				</div>
 				{backup && (
 					<div className="oa-line">
+						<p>
+							{t("domains.incoming", {
+								name: t(`domains.${domainOf(backup.research)}.name`),
+							})}
+						</p>
 						{(state.research || backup.research) && (
 							<p>
 								{t(backup.research ? "replaceResearch" : "withoutResearch")}

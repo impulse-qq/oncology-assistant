@@ -1,5 +1,6 @@
+import { type DomainId, profile } from "../../domains.ts";
 import { completeName } from "../boundaries.ts";
-import { glossary, missingNamedTerms, searchable } from "../evidence.ts";
+import { missingNamedTerms, nameForms, searchable } from "../evidence.ts";
 import { relatedTerms } from "../related.ts";
 import {
 	contains,
@@ -9,54 +10,6 @@ import {
 } from "./phrases.ts";
 
 export { contains };
-
-// Retrieval cues only. The original question is never rewritten for the model.
-const aliases: [string, string][] = [
-	["表皮生长因子受体", "EGFR|epidermal growth factor receptor"],
-	["非小细胞肺癌", "NSCLC|non-small cell lung cancer"],
-	["耐药|抗药", "resistance|resistant"],
-	["乳癌|乳腺癌", "breast cancer"],
-	["免疫检查点", "checkpoint|PD-1|PD-L1"],
-	["放射治疗", "radiotherapy|radiation"],
-	["肿瘤|癌症", "cancer|oncology|tumor|tumour"],
-	["影像|影像学", "imaging|radiology"],
-	["中位生存期", "median survival"],
-	["队列", "cohort|cohorts"],
-	["病例报告", "case report|case reports"],
-	["综述", "review|reviews"],
-	["系统评价|系统综述", "systematic review|meta-analysis"],
-	["检索式|检索策略|文献检索", "search strategy|literature search"],
-	["检索|搜文献|搜索", "search|searched"],
-	[
-		"纳入排除|纳排|入选标准",
-		"eligibility|inclusion criteria|exclusion criteria",
-	],
-	["数据集", "dataset|datasets"],
-	["回归", "regression"],
-	["变量", "covariates|variables"],
-	["调查", "survey|surveys"],
-	["失访", "lost to follow-up|attrition"],
-	["样本|受试者", "sample|participants"],
-	["访视", "visits|visit"],
-	["症状负担", "symptom burden"],
-	["疲乏|疲劳", "fatigue"],
-	["再入院|重新住院", "readmission|rehospitalization"],
-	["预康复|术前康复", "prehabilitation"],
-	["生活质量|生活品质", "quality of life|QOL|HRQOL"],
-	["照护者|照顾者|照料者|照看病人", "caregivers|caregiver"],
-	["分数|计分|打分|得分", "score|scoring|scores"],
-	["分量表|维度", "subscale|subscales|domains"],
-	["恐惧|害怕", "fear"],
-	["生存分析", "survival analysis"],
-	["患者报告结局", "patient-reported outcomes|PROs"],
-	["预测|预测模型", "prediction|predictive"],
-	["外部验证", "external validation"],
-	["年龄", "age"],
-	["优点|优势|长处", "strength|strengths|advantages"],
-	["局限性|不足|局限", "limitations|limitation"],
-	["复发恐惧", "fear of cancer recurrence|FCR"],
-	["时间负担", "time burden|time toxicity"],
-];
 
 const common = new Set(
 	(
@@ -84,28 +37,9 @@ export type Terms = PhrasePlan & {
 	pmids: string[];
 };
 
-// These are alternative spellings of the name itself. A related term such
-// as "resistance" alone must not stand in for the requested EGFR paper.
-const names: Record<string, string[]> = {
-	egfr: ["表皮生长因子受体", "epidermal growth factor receptor"],
-	nsclc: [
-		"非小细胞肺癌",
-		"non-small cell lung cancer",
-		"non small cell lung cancer",
-	],
-	qol: ["生活质量", "生活品质", "quality of life", "quality-of-life"],
-	hrqol: ["健康相关生活质量", "health-related quality of life"],
-	orr: ["客观缓解率", "objective response rate"],
-	pfs: ["无进展生存", "progression-free survival", "progression free survival"],
-	rct: [
-		"随机对照试验",
-		"randomized controlled trial",
-		"randomised controlled trial",
-	],
-};
-
 function words(value: string): string[] {
-	const parts = value.match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? [];
+	const parts =
+		value.match(/[a-z0-9]+(?:-[a-z0-9]+|\.(?=\d)[a-z0-9]+)*/g) ?? [];
 	return parts
 		.flatMap((word) =>
 			/^[a-z]+(?:-[a-z]+)+$/.test(word)
@@ -127,7 +61,8 @@ function chinese(value: string) {
 	return [...result].slice(0, 48);
 }
 
-export function medicalHints(input: string) {
+export function domainHints(input: string, domain?: DomainId) {
+	const { aliases, glossary } = profile(domain);
 	const value = searchable(input);
 	const tokens = ` ${value.replace(/[^a-z0-9-]+/g, " ")} `;
 	const extra = new Set<string>();
@@ -149,20 +84,20 @@ export function medicalHints(input: string) {
 			for (const word of words(en.toLowerCase())) extra.add(word);
 		if (tokens.includes(` ${en.toLowerCase()} `)) extra.add(zh);
 	}
-	for (const word of relatedTerms(input)) extra.add(word.toLowerCase());
+	for (const word of relatedTerms(input, domain)) extra.add(word.toLowerCase());
 	return [...extra].slice(0, 40);
 }
 
 // Comparisons may name several disjoint samples. Capitalised names inside
 // the question are useful here even when they aren't all-caps study codes.
-export function comparisonNames(input: string) {
+export function comparisonNames(input: string, scope: LexicalScope = {}) {
 	if (
 		!/比较|对比|各如何|各自|分别|两篇|\b(?:compare|contrast|versus|vs|differ|compared)\b/i.test(
 			input,
 		)
 	)
 		return [];
-	const names = new Set(missingNamedTerms([], input).map(searchable));
+	const names = new Set(missingNamedTerms([], input, scope).map(searchable));
 	for (const m of input.matchAll(/\b[A-Z][a-z]{2,}\b/g)) {
 		const word = searchable(m[0]);
 		if (m.index && !common.has(word)) names.add(word);
@@ -234,12 +169,9 @@ export function terms(
 		? [query]
 		: [...query.matchAll(pmidPattern)].map((m) => m[1]);
 	const codes = studyCodes(query);
-	const named = new Set(missingNamedTerms([], input).map(searchable));
-	if (named.size) for (const name of comparisonNames(input)) named.add(name);
-	for (const term of query.match(
-		/\b(?:egfr|nsclc|her2|brca[12]?|braf|kras|pd-l1|pd-1)\b/g,
-	) ?? [])
-		named.add(term);
+	const named = new Set(missingNamedTerms([], input, scope).map(searchable));
+	if (named.size)
+		for (const name of comparisonNames(input, scope)) named.add(name);
 	for (const id of codes) named.delete(id);
 	if (plan.selected) named.delete(plan.selected.short.toLowerCase());
 	const rest = plan.phrases.length ? plan.rest : query;
@@ -252,8 +184,8 @@ export function terms(
 	]);
 	const alternatives = expand
 		? [...named].flatMap((name) =>
-				Object.hasOwn(names, name) && !plan.raw.includes(name.toUpperCase())
-					? names[name]
+				!plan.raw.some((short) => short.toLowerCase() === name)
+					? nameForms(name, scope)
 					: [],
 			)
 		: [];
@@ -263,7 +195,7 @@ export function terms(
 					...new Set([
 						...plan.phrases.flatMap((p) => p.forms),
 						...alternatives,
-						...medicalHints(rest),
+						...domainHints(rest, scope.domain),
 					]),
 				].filter((word) => !literal.has(word))
 			: [];
@@ -281,18 +213,24 @@ export function terms(
 
 // Recheck explicit codes and names across the *selected text*. A term on
 // another page of this PDF does not identify the excerpts being sent.
-export function absentNames(input: string, texts: string[]) {
-	const query = terms(input, false);
+export function absentNames(
+	input: string,
+	texts: string[],
+	scope: LexicalScope = {},
+) {
+	const query = terms(input, false, scope);
 	const labels = new Map(
-		missingNamedTerms([], input).map((v) => [searchable(v), v]),
+		missingNamedTerms([], input, scope).map((v) => [searchable(v), v]),
 	);
 	const content = texts.map(searchable);
 	const missing: string[] = [];
 	for (const name of new Set([...query.names, ...query.codes])) {
-		const spelling = Object.hasOwn(names, name)
-			? [name, ...names[name]]
-			: [name];
-		if (!content.some((text) => spelling.some((word) => contains(text, word))))
+		const spelling = [name, ...nameForms(name, scope)];
+		if (
+			!content.some((text) =>
+				spelling.some((word) => contains(text, word, word === name)),
+			)
+		)
 			missing.push(labels.get(name) ?? name);
 	}
 	return missing;

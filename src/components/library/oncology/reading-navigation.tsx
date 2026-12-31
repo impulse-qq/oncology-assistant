@@ -25,6 +25,7 @@ import {
 import { useWorkspaceStore } from "@/hooks/use-app-stores";
 import type { ResearchPage } from "@/lib/paper/oncology/reader";
 import { RESEARCH_PATH } from "@/lib/workspace/reading-paths";
+import { DomainPicker, type DomainPickerProps } from "./domain-picker";
 
 const shortcuts = {
 	discover: Radio,
@@ -59,7 +60,9 @@ export function ReadingNavigation({
 	counts,
 	go,
 	issue,
+	picker,
 }: {
+	picker?: DomainPickerProps;
 	page: ResearchPage;
 	counts: Counts;
 	go: Go;
@@ -101,6 +104,7 @@ export function ReadingNavigation({
 			</div>
 			{expanded && (
 				<>
+					{picker && <DomainPicker {...picker} />}
 					{(Object.keys(shortcuts) as (keyof typeof shortcuts)[]).map((key) => {
 						const Icon = shortcuts[key];
 						return (

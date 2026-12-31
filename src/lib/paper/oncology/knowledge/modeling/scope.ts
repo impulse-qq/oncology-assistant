@@ -1,3 +1,4 @@
+import { domainIds, profile } from "../../../domains.ts";
 import { hasName, markName } from "./catalog.ts";
 import type { Fact, Packet } from "./contract.ts";
 import {
@@ -15,9 +16,12 @@ export const tentative =
 	/[?？]|是否|能否|如果|假如|若|并非|否认|尚未|疑似|可能|假设|尚不清楚|不能|无法|未(?:确认|证实|证明|明确)|没有证据|无证据|不一定|据称|不代表|\b(?:if|whether|unless|may|might|possible|potentially|unknown|uncertain|unclear|hypothes\w+|unconfirmed|unverified|no evidence|cannot|could|not yet|not excluded)\b/i;
 const denial =
 	/并未|没有|不是|不含|未被|未能|未终止|未达到|未纳入|不包括|不包含|并不|\b(?:no|not|neither|nor|never|without|(?:is|are|was|were|did|does|do|has|have|had|ca|could|would|should)n['’]t)\b/i;
+const researchDenial =
+	/未(?:在|使用|采用|经过|评估|评测|测试|训练|执行|完成)|不(?:在|使用|采用|是|适用)/;
 export function uncertain(text: string, predicate: string) {
 	return (
 		tentative.test(text) ||
+		(researchPredicates.has(predicate) && researchDenial.test(text)) ||
 		denial.test(
 			predicate === "PRIMARY_RESULT" ? text.replace(missed, "") : text,
 		)
@@ -31,7 +35,13 @@ const ongoing =
 const absent =
 	/不(?:包含|包括|纳入)|未(?:纳入|包含)|\b(?:not (?:include[ds]?|part of|in)|excluded)\b/i;
 
+const researchPredicates = new Set(
+	domainIds.flatMap((id) =>
+		profile(id).clinical ? [] : profile(id).relations.map((r) => r.id),
+	),
+);
 export function checksAllUnits(predicate: string) {
+	if (researchPredicates.has(predicate)) return true;
 	return ["PRIMARY_RESULT", "PROJECT_STATUS", "INCLUDES", "EVALUATED"].includes(
 		predicate,
 	);
@@ -48,11 +58,17 @@ export function conflict(
 ) {
 	const pred = row.predicate;
 	if (!checksAllUnits(pred)) return false;
-	const paired = pred === "EVALUATED" || pred === "INCLUDES";
+	const paired =
+		researchPredicates.has(pred) || pred === "EVALUATED" || pred === "INCLUDES";
 	const relevant = p.units
 		.flatMap((u) => sentences(u.text))
 		.map((s) => s.span)
 		.filter((text) => hasName(text, from) && (!paired || hasName(text, to)));
+	if (researchPredicates.has(pred)) {
+		return relevant.some(
+			(text) => text !== whole && (exclude.test(text) || uncertain(text, pred)),
+		);
+	}
 	if (pred === "PRIMARY_RESULT")
 		return relevant.some((text) => !missed.test(text) && met.test(text));
 	if (pred === "PROJECT_STATUS")

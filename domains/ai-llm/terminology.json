@@ -1,0 +1,190 @@
+{
+	"glossary": {
+		"大语言模型": "large language model LLM LLMs",
+		"语言模型": "language model",
+		"基础模型": "foundation model",
+		"大模型": "large language models LLM",
+		"多模态": "multimodal",
+		"预训练": "pretraining pre-training pretrained",
+		"后训练": "post-training posttraining",
+		"微调": "fine-tuning finetuning",
+		"指令微调": "instruction tuning SFT",
+		"对齐": "alignment",
+		"偏好": "preference",
+		"检索增强": "retrieval augmented generation RAG",
+		"低秩": "low rank LoRA",
+		"蒸馏": "distillation",
+		"量化": "quantization quantized",
+		"稀疏": "sparse sparsity",
+		"混合专家": "mixture experts MoE",
+		"上下文": "context window length",
+		"注意力": "attention",
+		"分词": "tokenization tokenizer",
+		"词元": "tokens",
+		"训练集": "training set",
+		"测试集": "test set",
+		"验证集": "validation set",
+		"困惑度": "perplexity PPL",
+		"准确率": "accuracy",
+		"召回率": "recall",
+		"精确率": "precision",
+		"解码": "decoding",
+		"温度": "temperature",
+		"提示词": "prompt prompts prompting",
+		"少样本": "few-shot",
+		"零样本": "zero-shot",
+		"数据泄漏": "leakage",
+		"数据污染": "contamination",
+		"评测": "evaluation benchmark",
+		"参数量": "parameters billion",
+		"架构": "architecture Transformer",
+		"推理": "inference reasoning",
+		"显存": "memory GPU",
+		"延迟": "latency",
+		"吞吐量": "throughput",
+		"算力": "compute FLOPs",
+		"幻觉": "hallucination hallucinations",
+		"随机种子": "random seed seeds",
+		"思维链": "chain of thought CoT",
+		"安全性": "safety alignment",
+		"长文本": "long-context"
+	},
+	"aliases": [
+		[
+			"大语言模型|大模型",
+			"large language model|large language models|LLM|LLMs"
+		],
+		["低秩适配|低秩自适应", "LoRA|low-rank adaptation|low rank adaptation"],
+		[
+			"检索增强生成|检索增强",
+			"retrieval-augmented generation|retrieval augmented generation|RAG"
+		],
+		["注意力机制|自注意力", "attention|self-attention"],
+		["指令微调|监督微调", "instruction tuning|supervised fine-tuning|SFT"],
+		["人类反馈强化学习", "reinforcement learning from human feedback|RLHF"],
+		["直接偏好优化", "direct preference optimization|DPO"],
+		["基准测试|评测集", "benchmark|benchmarks|evaluation set"],
+		["消融实验|消融研究", "ablation|ablation study|ablations"],
+		["提示词|提示模板", "prompts|prompt|prompt template"],
+		["数据污染|测试集泄漏", "data contamination|test leakage"],
+		["算力|计算预算", "compute|compute budget|FLOPs"],
+		["训练语料|语料库", "training corpus|corpora|pretraining data"],
+		["混合专家|专家混合", "mixture of experts|MoE"],
+		["上下文窗口|上下文长度", "context window|context length"],
+		["思维链", "chain-of-thought|chain of thought|CoT"]
+	],
+	"related": [
+		["训练|训练方法|training", "training pretraining optimization"],
+		[
+			"推理速度|推理开销|推理成本|inference",
+			"latency throughput inference memory"
+		],
+		["速度|每秒|吞吐量|throughput", "latency tokens throughput decoding"],
+		["显存|显卡|算力|硬件|计算成本", "GPU memory GPUs compute FLOPs hours"],
+		["量化|压缩|quantization", "precision bits quantization compression"],
+		[
+			"评测|性能|表现|benchmark",
+			"evaluation benchmarks scores accuracy performance"
+		],
+		["消融|去掉|移除|ablation", "ablation ablations removed without"],
+		[
+			"提示|几样本|零样本|少样本|prompting",
+			"prompt prompting prompts zero-shot few-shot"
+		],
+		["上下文|长文本|长序列", "context length window sequence"],
+		[
+			"数据泄露|泄漏|污染|contamination",
+			"leakage contamination overlap deduplication"
+		],
+		["偏好|人类反馈|对齐", "alignment preference reward feedback"],
+		["指令|微调|finetuning", "instruction tuning fine-tuning SFT finetuning"],
+		["基线|对比模型|baseline", "baselines comparisons compared"],
+		[
+			"复现|超参数|随机种子",
+			"seeds hyperparameters checkpoint code implementation"
+		],
+		["不确定性|方差|误差条", "variance deviation confidence intervals"]
+	],
+	"names": {
+		"llm": ["llms", "large language models", "大模型"],
+		"llms": [
+			"llm",
+			"large language model",
+			"large language models",
+			"大语言模型",
+			"大模型"
+		],
+		"rag": ["retrieval augmented generation"],
+		"lora": ["low rank adaptation", "低秩自适应"],
+		"moe": ["mixture-of-experts", "专家混合"],
+		"cot": ["chain of thought"],
+		"sft": ["supervised finetuning"],
+		"mmlu": ["massive multitask language understanding"]
+	},
+	"identifierPatterns": [
+		"[a-z][a-z0-9]+(?:-[a-z0-9]+)*[-.][a-z]{0,2}\\d[a-z0-9]*(?:[-.][a-z0-9]+)*"
+	],
+	"identifiers": [
+		"llms",
+		"mmlu",
+		"mmlu-pro",
+		"gsm8k",
+		"humaneval",
+		"hellaswag",
+		"arc-c",
+		"truthfulqa",
+		"mt-bench",
+		"bbh",
+		"gpqa",
+		"swe-bench",
+		"ifeval"
+	],
+	"senses": [
+		["llm", "LLM", "大语言模型", "large language model"],
+		["lm", "LM", "语言模型", "language model"],
+		["nlp", "NLP", "自然语言处理", "natural language processing"],
+		["vlm", "VLM", "视觉语言模型", "vision-language model"],
+		["rag", "RAG", "检索增强生成", "retrieval-augmented generation"],
+		["lora", "LoRA", "低秩适配", "low-rank adaptation"],
+		["qlora", "QLoRA", "量化低秩适配", "quantized low-rank adaptation"],
+		["moe", "MoE", "混合专家", "mixture of experts"],
+		[
+			"rlhf",
+			"RLHF",
+			"人类反馈强化学习",
+			"reinforcement learning from human feedback"
+		],
+		["dpo", "DPO", "直接偏好优化", "direct preference optimization"],
+		["ppo", "PPO", "近端策略优化", "proximal policy optimization"],
+		["grpo", "GRPO", "组相对策略优化", "group relative policy optimization"],
+		["sft", "SFT", "监督微调", "supervised fine-tuning"],
+		["peft", "PEFT", "参数高效微调", "parameter-efficient fine-tuning"],
+		["icl", "ICL", "上下文学习", "in-context learning"],
+		["cot", "CoT", "思维链", "chain-of-thought"],
+		["gqa", "GQA", "分组查询注意力", "grouped-query attention"],
+		["mqa", "MQA", "多查询注意力", "multi-query attention"],
+		["mha", "MHA", "多头注意力", "multi-head attention"],
+		["kv", "KV", "键值", "key-value"],
+		["rope", "RoPE", "旋转位置编码", "rotary position embedding"],
+		["bpe", "BPE", "字节对编码", "byte pair encoding"],
+		["mlp", "MLP", "多层感知机", "multilayer perceptron"],
+		["ffn", "FFN", "前馈网络", "feed-forward network"],
+		[
+			"mmlu",
+			"MMLU",
+			"大规模多任务语言理解",
+			"massive multitask language understanding"
+		],
+		["gsm8k", "GSM8K", "小学数学应用题数据集", "grade school math 8K"],
+		["f1", "F1", "F1 分数", "F1 score"],
+		["ppl", "PPL", "困惑度", "perplexity"],
+		["em", "EM", "精确匹配", "exact match"],
+		["bleu", "BLEU", "双语评测替代指标", "bilingual evaluation understudy"],
+		["flops", "FLOPs", "浮点运算次数", "floating point operations"],
+		["gpu", "GPU", "图形处理器", "graphics processing unit"],
+		["ttft", "TTFT", "首词元延迟", "time to first token"],
+		["kl", "KL", "相对熵", "Kullback-Leibler divergence"],
+		["ood", "OOD", "分布外", "out-of-distribution"]
+	],
+	"cues": []
+}

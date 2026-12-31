@@ -35,6 +35,8 @@ for (const [name, expected] of Object.entries(model.sha256)) {
 for (const name of [
 	"practice/reading-practice.pdf",
 	"practice/scanned-reading.pdf",
+	"practice/llm-orion.pdf",
+	"practice/llm-vega.pdf",
 	"pdfium/PDFium-NOTICES.txt",
 	"notices/THIRD_PARTY.md",
 	"notices/Agentero-LICENSE.txt",
@@ -79,7 +81,12 @@ function checkReader(program, kind) {
 	delete env.PDFIUM_INCLUDE_PATH;
 	try {
 		writeFileSync(blocked, "");
-		for (const name of ["reading-practice", "scanned-reading"]) {
+		for (const [name, marker] of Object.entries({
+			"reading-practice": /READ-204/,
+			"scanned-reading": /READ-204/,
+			"llm-orion": /Orion-7B/,
+			"llm-vega": /Vega-3B/,
+		})) {
 			const response = join(scratch, `${name}.json`);
 			execFileSync(
 				program,
@@ -92,7 +99,7 @@ function checkReader(program, kind) {
 			);
 			const result = JSON.parse(readFileSync(response, "utf8"));
 			assert.equal(result.status, "ok", result.message);
-			assert.match(result.markdown, /READ-204/);
+			assert.match(result.markdown, marker);
 			if (name === "scanned-reading") {
 				assert.match(result.markdown.replace(/\s/g, ""), /核对原文/);
 				const index = join(env.XDG_CACHE_HOME, "oncology-assistant", "ocr");

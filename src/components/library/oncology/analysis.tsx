@@ -37,12 +37,12 @@ import {
 	startReadingChat,
 } from "@/lib/workspace/agent/reading-chat";
 import { subscribeSidebarLayout } from "@/lib/workspace/sidebar-tabs";
+import { usePaperDomain } from "./domain-context";
 import { feedback } from "./feedback";
 import { Findings } from "./findings";
 import { PassagePicker } from "./passage-picker";
 import { ReadingRecipient } from "./reading-recipient";
 
-const modes = ["clinical", "basic", "review", "compare", "question"] as const;
 export type ReviewSession = {
 	contextKey: string;
 	initialQuestion?: string;
@@ -92,6 +92,8 @@ export function EvidencePanel({
 	busy: boolean;
 }) {
 	const { t, i18n } = useTranslation("oncology");
+	const { domain, scope } = usePaperDomain();
+	const { modes } = domain;
 	const zh = i18n.language.startsWith("zh");
 	const [notice, report] = useState("");
 	const [unavailable, setUnavailable] = useState(session?.unavailable ?? []);
@@ -104,11 +106,11 @@ export function EvidencePanel({
 	const [mode, setMode] = useState<ReadingMode>(
 		excerpt || questionOnly
 			? "question"
-			: (session?.mode ?? (papers.length > 1 ? "compare" : "clinical")),
+			: (session?.mode ?? (papers.length > 1 ? "compare" : modes[0])),
 	);
 	const [passages, setPassages] = useState<Passage[]>(session?.passages ?? []);
 	const [related, setRelated] = useState(session?.related);
-	const hints = offline && !excerpt ? relatedTerms(question) : [];
+	const hints = offline && !excerpt ? relatedTerms(question, domain.id) : [];
 	const withHints = [question, ...hints].join(" ");
 	const visible = offline && related?.active ? related.hits : passages;
 	const focusQuery = offline && related?.active ? withHints : question;
@@ -122,7 +124,13 @@ export function EvidencePanel({
 	const viaAgent = profile && "agentId" in profile;
 	const requestText =
 		question.trim().slice(0, 1000) ||
-		(viaAgent ? t(`templateHint.${mode}`) : "");
+		(viaAgent
+			? t(
+					mode === "compare"
+						? `domains.${domain.id}.compare`
+						: `templateHint.${mode}`,
+				)
+			: "");
 	const preview = chosen.length
 		? prompt(
 				papers,
@@ -131,10 +139,11 @@ export function EvidencePanel({
 				requestText,
 				zh,
 				viaAgent ? "chat" : "structured",
+				domain.id,
 			)
 		: "";
 	const absent =
-		!excerpt && chosen.length ? missingNamedTerms(chosen, question) : [];
+		!excerpt && chosen.length ? missingNamedTerms(chosen, question, scope) : [];
 	const [result, setResult] = useState<Analysis | null>(
 		session?.result ?? null,
 	);
@@ -278,18 +287,20 @@ export function EvidencePanel({
 			}
 			setUnavailable(missingPapers);
 			if (!all.length) return;
-			const missing = missingNamedTerms(all, question);
+			const missing = missingNamedTerms(all, question, scope);
 			if (missing.length) {
 				report(t("missingTerms", { terms: missing.join(", ") }));
 				return;
 			}
 			const hits = offline
-				? rank(all, question, hop)
-				: readingPassages(all, papers, mode, question);
+				? rank(all, question, hop, 10, true, scope)
+				: readingPassages(all, papers, mode, question, scope);
 			// Keep both lists so a broader query cannot hide the original matches.
 			// Expanded words never enter the identifier check or the model prompt.
 			const extra =
-				alsoRelated && hints.length ? rank(all, withHints, hop) : [];
+				alsoRelated && hints.length
+					? rank(all, withHints, hop, 10, true, scope)
+					: [];
 			if (!hits.length && !extra.length) {
 				report(t("noHits"));
 				return;
@@ -439,7 +450,13 @@ export function EvidencePanel({
 									</Button>
 								))}
 							</div>
-							<p aria-live="polite">{t(`templateHint.${mode}`)}</p>
+							<p aria-live="polite">
+								{t(
+									mode === "compare"
+										? `domains.${domain.id}.compare`
+										: `templateHint.${mode}`,
+								)}
+							</p>
 						</fieldset>
 					)}
 					<textarea
@@ -447,7 +464,9 @@ export function EvidencePanel({
 						maxLength={1000}
 						value={question}
 						aria-label={t(offline ? "evidence" : "question")}
-						placeholder={t(offline ? "reader.searchHint" : "ask")}
+						placeholder={t(
+							offline ? "reader.searchHint" : `domains.${domain.id}.ask`,
+						)}
 						onChange={(e) => {
 							clear();
 							setQuestion(e.target.value);
@@ -687,7 +706,9 @@ export function EvidencePanel({
 			)}
 			{!excerpt &&
 				visible.map((s) => {
-					const quote = offline ? focusedExcerpt(s, focusQuery) : s.text;
+					const quote = offline
+						? focusedExcerpt(s, focusQuery, true, scope)
+						: s.text;
 					const start = s.text.indexOf(quote);
 					const paper = papers.find((p) => p.id === s.paper);
 					const libraryId =

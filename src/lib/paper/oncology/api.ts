@@ -11,9 +11,9 @@ import {
 	collect,
 	dateKey,
 	decodeWorkspace,
-	empty,
 	encodeWorkspace,
 	linked,
+	newWorkspace,
 	type Paper,
 	type Topic,
 	type Workspace,
@@ -24,7 +24,8 @@ export async function load(vault: string) {
 	const data = await callCommand(() => commands.oncologyLoad(vault));
 	return {
 		revision: data.revision,
-		state: data.content === null ? empty() : decodeWorkspace(data.content),
+		state:
+			data.content === null ? newWorkspace() : decodeWorkspace(data.content),
 	};
 }
 export function searchFiles(vault: string, scope: ClueScope, phrase: string) {

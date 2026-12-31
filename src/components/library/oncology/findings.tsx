@@ -13,6 +13,8 @@ import { inlineText } from "@/lib/paper/oncology/markdown";
 import { linked, type Paper, sourceLink } from "@/lib/paper/oncology/workspace";
 import type { PaperLibraryRow } from "@/lib/paper/types";
 
+import { usePaperDomain } from "./domain-context";
+
 type Finding = Analysis["accepted"][number];
 
 function QuotedContext({ finding }: { finding: Finding }) {
@@ -65,6 +67,7 @@ export function Findings({
 	report: (message: string) => void;
 }) {
 	const { t, i18n } = useTranslation("oncology");
+	const { domain } = usePaperDomain();
 	const zh = i18n.language.startsWith("zh");
 	const unique = new Map(
 		result.accepted.map((f) => [
@@ -148,7 +151,19 @@ export function Findings({
 					)}
 				</div>
 			)}
-			{entries.length ? <p>{t("reviewChoice")}</p> : <p>{t("noFinding")}</p>}
+			{entries.length ? (
+				<p>
+					{t(
+						domain.clinical
+							? "reviewChoice"
+							: domain.id === "ai-llm"
+								? "domains.reviewModels"
+								: "domains.reviewResults",
+					)}
+				</p>
+			) : (
+				<p>{t("noFinding")}</p>
+			)}
 			{result.rejected > 0 && (
 				<strong role="alert">
 					{t("rejected")} · {result.rejected}

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { buildShelf } from "@/lib/paper/oncology/dialogue/shelf";
 import { acknowledge } from "@/lib/paper/oncology/knowledge/monitor";
 import { revise } from "@/lib/paper/oncology/knowledge/state";
+import { usePaperDomain } from "../domain-context";
 import { Agenda } from "./agenda";
 import type { DeskProps } from "./common";
 import { Directory } from "./directory";
@@ -25,6 +26,7 @@ const sections = [
 export function ResearchDesk(props: DeskProps) {
 	const { t } = useTranslation("oncology");
 	const { state, library } = props;
+	const { domain } = usePaperDomain();
 	const [section, choose] = useState<(typeof sections)[number]>(
 		props.modelSources?.length || props.modelTopic !== undefined
 			? "modeling.title"
@@ -35,23 +37,29 @@ export function ResearchDesk(props: DeskProps) {
 	return (
 		<div className="oa-research oa-stack">
 			<div className="oa-line">
-				{sections.map((tab) => (
-					<Button
-						type="button"
-						size="sm"
-						key={tab}
-						variant={tab === section ? "default" : "outline"}
-						aria-pressed={section === tab}
-						onClick={() => {
-							if (section !== tab) {
-								review(undefined);
-								choose(tab);
-							}
-						}}
-					>
-						{t(tab)}
-					</Button>
-				))}
+				{sections
+					.filter(
+						(tab) =>
+							domain.clinical ||
+							(tab !== "links.directory" && tab !== "team.title"),
+					)
+					.map((tab) => (
+						<Button
+							type="button"
+							size="sm"
+							key={tab}
+							variant={tab === section ? "default" : "outline"}
+							aria-pressed={section === tab}
+							onClick={() => {
+								if (section !== tab) {
+									review(undefined);
+									choose(tab);
+								}
+							}}
+						>
+							{t(tab)}
+						</Button>
+					))}
 			</div>
 			{state.research?.restored && <p>{t("links.restored")}</p>}
 			{section === "modeling.title" && (
@@ -67,11 +75,13 @@ export function ResearchDesk(props: DeskProps) {
 					}
 				/>
 			)}
-			{section === "team.title" && (
+			{domain.clinical && section === "team.title" && (
 				<KnowledgeService {...props} shelf={shelf} />
 			)}
 			{section === "terms.tab" && <TermLibrary {...props} />}
-			{section === "links.directory" && <Directory {...props} shelf={shelf} />}
+			{domain.clinical && section === "links.directory" && (
+				<Directory {...props} shelf={shelf} />
+			)}
 			{section === "links.tab" && (
 				<Agenda
 					desk={{ ...props, shelf }}
@@ -85,7 +95,9 @@ export function ResearchDesk(props: DeskProps) {
 					}}
 				/>
 			)}
-			{section === "links.tab" && <PersonalLinks {...props} shelf={shelf} />}
+			{domain.clinical && section === "links.tab" && (
+				<PersonalLinks {...props} shelf={shelf} />
+			)}
 		</div>
 	);
 }

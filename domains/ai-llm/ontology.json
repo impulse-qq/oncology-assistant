@@ -1,0 +1,89 @@
+{
+	"edition": "ai-llm-terms/1",
+	"policy": "ai-llm-research/1",
+	"categories": [
+		"Model",
+		"Benchmark",
+		"Method",
+		"Dataset",
+		"Metric",
+		"Task",
+		"Term"
+	],
+	"example": "Orion-7B uses LoRA. Orion-7B was evaluated on MMLU. Orion-7B was trained on Corpus-A.",
+	"relations": [
+		{
+			"id": "EVALUATED_ON",
+			"name": "Evaluated on the benchmark",
+			"from": "Model",
+			"to": "Benchmark",
+			"patterns": [
+				"$S (?:was |is |has been )?(?:evaluated|tested|benchmarked) on (?:the )?(?:benchmark )?$O",
+				"(?:we|We) (?:evaluated?|test(?:ed)?|benchmark(?:ed)?) $S on (?:the )?$O",
+				"$S\\s*在\\s*$O\\s*(?:基准(?:测试)?|测试集|数据集)?上(?:进行(?:了)?|接受(?:了)?)?(?:评估|评测|测试)",
+				"在\\s*$O\\s*上(?:对|评测了?)\\s*$S\\s*(?:进行(?:了)?)?(?:评估|评测|测试)"
+			]
+		},
+		{
+			"id": "TRAINED_ON",
+			"name": "Trained on the dataset",
+			"from": "Model",
+			"to": "Dataset",
+			"patterns": [
+				"$S (?:was |is |has been )?(?:pre[- ]?trained|trained|fine[- ]?tuned) on (?:the )?(?:dataset )?$O",
+				"(?:we|We) (?:(?:pre[- ]?)?train(?:ed)?|fine[- ]?tuned?) $S on (?:the )?$O",
+				"$S\\s*在\\s*$O\\s*(?:数据集|语料库)?上(?:进行(?:了)?)?(?:预训练|训练|微调)"
+			]
+		},
+		{
+			"id": "USES_METHOD",
+			"name": "Uses the method",
+			"from": "Model",
+			"to": "Method",
+			"patterns": [
+				"$S (?:uses|used|employs|adopts|incorporates|was fine[- ]?tuned (?:with|using)) (?!the dataset |dataset )$O",
+				"$S\\s*(?:采用|使用)(?:了)?\\s*$O"
+			]
+		},
+		{
+			"id": "USES_DATA",
+			"name": "Uses the dataset",
+			"from": "Model",
+			"to": "Dataset",
+			"patterns": [
+				"$S (?:uses?|used) (?:the )?(?:dataset )?$O dataset",
+				"$S (?:uses?|used) (?:the )?dataset $O",
+				"$S\\s*使用了?\\s*数据集\\s*$O",
+				"$S\\s*使用了?\\s*$O\\s*数据集"
+			]
+		},
+		{
+			"id": "MEASURED_BY",
+			"name": "Measured using the metric",
+			"from": "Model",
+			"to": "Metric",
+			"patterns": [
+				"$S (?:was |is )?(?:evaluated|measured|scored) (?:using|by|with) (?:the )?(?:metric )?$O",
+				"$S\\s*(?:以|采用|用)\\s*$O\\s*(?:作为|为|进行)?(?:评估指标|评价指标|衡量指标|评估|衡量)"
+			]
+		},
+		{
+			"id": "ADDRESSES",
+			"name": "Addresses the task",
+			"from": "Model",
+			"to": "Task",
+			"patterns": [
+				"$S (?:addresses|solves|performs) (?:the )?(?:task (?:of )?)?$O",
+				"$S\\s*(?:解决|执行|完成)(?:了)?\\s*$O\\s*任务"
+			]
+		}
+	],
+	"queryHints": {
+		"MEASURED_BY": "指标|衡量|metric|measur",
+		"TRAINED_ON": "训练|微调|train|fine[- ]?tun",
+		"EVALUATED_ON": "基准|评测集|测试集|评测|评估|benchmark|evaluat|tested on",
+		"USES_DATA": "数据|语料|dataset|corpus",
+		"ADDRESSES": "任务|解决|task|address",
+		"USES_METHOD": "采用|使用|方法|uses?|method"
+	}
+}

@@ -1,35 +1,27 @@
+import { contains } from "../boundaries.ts";
+
+export { contains };
+
 import { searchable } from "../evidence.ts";
 import {
-	builtins,
 	choices,
 	cueIn,
-	edition,
+	isBuiltin,
+	type LexicalScope,
 	type Sense,
+	sensesOf,
 	shortForms,
 	spellings,
 } from "../knowledge/lexicon.ts";
 
-export type LexicalScope = { sense?: string; senses?: Sense[] };
-export type Phrase = { sense: Sense; forms: string[]; cues: boolean };
+export type { LexicalScope };
+export type Phrase = {
+	sense: Sense;
+	forms: string[];
+	cues: boolean;
+	unique?: boolean;
+};
 export type PhrasePlan = { phrases: Phrase[]; raw: string[] };
-
-// Match names at word boundaries. "MET" alone must not match "methods".
-export function contains(text: string, term: string) {
-	if (!term) return false;
-	if (/\p{Script=Han}/u.test(term)) return text.includes(term);
-	for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
-		if (
-			!/[a-z0-9]/.test(text[i - 1] ?? "") &&
-			!/[a-z0-9]/.test(text[i + term.length] ?? "") &&
-			!(
-				term === "pfs" &&
-				(text[i - 1] === "-" || text[i + term.length] === "-")
-			)
-		)
-			return true;
-	}
-	return false;
-}
 
 // Keep multi-word terms intact and separate clues from direct spellings.
 // Bare ambiguous abbreviations stay literal until the reader chooses a sense.
@@ -38,7 +30,10 @@ export function phrasePlan(
 	expand: boolean,
 	scope: LexicalScope,
 ) {
-	const senses = scope.senses ?? builtins;
+	const senses = sensesOf(scope);
+	const ambiguous = (sense: Sense) =>
+		!isBuiltin(sense) ||
+		senses.some((s) => s.short === sense.short && s.id !== sense.id);
 	const possible = choices(input, senses);
 	const selected = expand
 		? possible.find((s) => s.id === scope.sense)
@@ -46,12 +41,7 @@ export function phrasePlan(
 	const raw = [
 		...new Set(
 			possible
-				.filter(
-					(s) =>
-						s.short !== selected?.short &&
-						(["HR", "PFS", "PR", "RR"].includes(s.short) ||
-							!s.id.startsWith(`${edition}/`)),
-				)
+				.filter((s) => s.short !== selected?.short && ambiguous(s))
 				.map((s) => s.short),
 		),
 	];
@@ -75,12 +65,7 @@ export function phrasePlan(
 		if (!choice && !explicit.length) continue;
 		// Generic vocabulary in a longer natural-language query retains the
 		// existing broad search behavior unless it is explicitly disambiguated.
-		if (
-			!choice &&
-			!["HR", "PFS", "PR", "RR"].includes(sense.short) &&
-			sense.id.startsWith(`${edition}/`) &&
-			!explicit.includes(rest.trim())
-		)
+		if (!choice && !ambiguous(sense) && !explicit.includes(rest.trim()))
 			continue;
 		for (const f of explicit) {
 			direct.add(f);
@@ -91,7 +76,12 @@ export function phrasePlan(
 			rest = rest.replace(new RegExp(`\\b${short}\\b`, "g"), " ");
 			direct.add(short);
 		}
-		phrases.push({ sense, forms: expand ? forms : explicit, cues: expand });
+		phrases.push({
+			sense,
+			forms: expand ? forms : explicit,
+			cues: expand,
+			unique: expand && !ambiguous(sense),
+		});
 		if (phrases.length >= 12) break;
 	}
 	return { phrases, raw, direct: [...direct], rest, selected };
@@ -103,7 +93,12 @@ export function phraseMatch(text: string, plan: PhrasePlan) {
 		p.forms.filter((f) => contains(value, f)),
 	);
 	const short = plan.phrases
-		.filter((p) => p.cues && cueIn(text, p.sense.id))
+		.filter(
+			(p) =>
+				p.cues &&
+				(cueIn(text, p.sense.id) ||
+					(p.unique && choices(text, [p.sense]).length > 0)),
+		)
 		.map((p) => p.sense.short.toLowerCase());
 	const raw = plan.raw.length
 		? shortForms(text)

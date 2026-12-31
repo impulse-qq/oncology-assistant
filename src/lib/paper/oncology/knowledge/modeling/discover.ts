@@ -14,7 +14,7 @@ import {
 } from "../../dialogue/sources.ts";
 import { passageQuery, studyCodes } from "../../dialogue/terms.ts";
 import { searchable } from "../../evidence.ts";
-import { vocabulary } from "../lexicon.ts";
+import { lexicon } from "../lexicon.ts";
 import type { Research } from "../state.ts";
 import { hasName } from "./catalog.ts";
 import type { LibraryAccess } from "./workflow.ts";
@@ -75,7 +75,7 @@ export async function discoverSources(
 	const scope = {
 		personal: false,
 		expand: true,
-		senses: vocabulary(data.terms),
+		...lexicon(data),
 		ocr,
 	};
 	const library = shelf.articles.filter(

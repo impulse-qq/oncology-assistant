@@ -1,3 +1,4 @@
+import { profile } from "../../domains.ts";
 import { fold } from "./lexicon.ts";
 import { hasName } from "./modeling/catalog.ts";
 import { type Entity, matchingSteps, type Step } from "./modeling/query.ts";
@@ -30,24 +31,6 @@ export type ClaimResult = {
 	unchecked: number;
 };
 
-// Hints only reorder existing relations. They cannot create or approve one.
-function preferredRelation(query: string) {
-	if (/终点|结果|疗效|\b(?:end ?points?|results?|outcomes?)\b/u.test(query))
-		return "PRIMARY_RESULT";
-	if (
-		/评估|干预|药物|治疗|\b(?:evaluated|tested|interventions?|drugs?|treatments?)\b/u.test(
-			query,
-		)
-	)
-		return "EVALUATED";
-	if (/包含|包括|\b(?:includes?|included|comprises?)\b/u.test(query))
-		return "INCLUDES";
-	if (/项目状态|终止|\b(?:status|terminated)\b/u.test(query))
-		return "PROJECT_STATUS";
-	if (/报告|\breports?\b/u.test(query)) return "REPORTS";
-	if (/提及|\bmentions?\b/u.test(query)) return "MENTIONS";
-}
-
 export async function lookupClaims(
 	access: LibraryAccess,
 	data: Research,
@@ -68,7 +51,10 @@ export async function lookupClaims(
 		cache.set(entity, hit);
 		return hit;
 	}
-	const preferred = preferredRelation(query);
+	// Hints only reorder reviewed relations. They cannot create a new one.
+	const preferred = profile(data.domain).queryHints.find((h) =>
+		h.test.test(query),
+	)?.id;
 	const result = await matchingSteps(
 		access,
 		data,

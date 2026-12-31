@@ -1,3 +1,4 @@
+import { profile } from "../../domains.ts";
 import type { Question } from "../dialogue/notebook.ts";
 import { currentPolicy, type Run } from "./modeling/contract.ts";
 import { previousDecisions } from "./modeling/repeats.ts";
@@ -25,7 +26,9 @@ export function workload(data?: Research) {
 			unresolved++;
 		unchecked += pending(r);
 	}
-	for (const receipt of data?.shares ?? []) {
+	for (const receipt of profile(data?.domain).clinical
+		? (data?.shares ?? [])
+		: []) {
 		if (receipt.phase === "retract") withdrawals++;
 		else if (receipt.phase === "checking" || receipt.phase === "waiting")
 			receipts++;

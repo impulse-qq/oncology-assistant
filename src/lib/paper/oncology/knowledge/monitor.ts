@@ -1,3 +1,4 @@
+import { profile } from "../../domains.ts";
 import {
 	type Question,
 	refKey,
@@ -21,7 +22,7 @@ import { unavailable } from "./dependencies.ts";
 import { digest, digestSchema, nctSchema } from "./directory.ts";
 import { lineage } from "./modeling/lineage.ts";
 import { canDependOn, type Relation } from "./relations.ts";
-import type { Research } from "./state.ts";
+import { type Research, studyLinks } from "./state.ts";
 import { linkSignature, type Tracking } from "./tracking.ts";
 
 export const pageSize = 20;
@@ -70,7 +71,7 @@ function trialScope(q: Question): TrialScope | undefined {
 	for (const field of [q.text, q.claim]) {
 		const text = field.normalize("NFKC").replace(/[‐‑‒–—−]/g, "-");
 		for (const m of text.matchAll(/\bNCT\s*[-:#]?\s*(\d\w*)/gi)) {
-			const id = "NCT" + m[1];
+			const id = `NCT${m[1]}`;
 			if (nctSchema.safeParse(id).success) trials.add(id);
 			else invalid = true;
 		}
@@ -149,11 +150,12 @@ export async function scanChanges(
 	const read = options.read ?? noPages;
 	signal.throwIfAborted();
 	const ambiguous = identities(shelf);
-	const directory = permitted(data);
+	const clinical = profile(data.domain).clinical;
+	const directory = clinical ? permitted(data) : undefined;
 	const registry = new Map<string, string[]>();
 	for (const [study, id, role] of directory?.directory.registry ?? [])
 		if (role === "RESULT") add(registry, id, study);
-	const records = new Map((data.links ?? []).map((l) => [l.id, l]));
+	const records = new Map(studyLinks(data).map((l) => [l.id, l]));
 
 	// Index questions by their own evidence. A PDF-only link must not make
 	// every other question on its page appear incompletely checked.
@@ -180,7 +182,7 @@ export async function scanChanges(
 		index(cited, target, q.id);
 		const origin = shelf.byRef.get(target);
 		if (q.asked && q.asked <= today) {
-			const scope = trialScope(q);
+			const scope = clinical ? trialScope(q) : undefined;
 			if (scope) scopes.set(q.id, scope);
 		}
 		if (origin && !ambiguous.has(origin) && q.asked && q.asked <= today) {

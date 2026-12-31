@@ -1,3 +1,4 @@
+import { domainOf, legacyDomain } from "../../../domains.ts";
 import { cutsToken } from "../../boundaries.ts";
 import {
 	MAX_MODEL_SOURCES,
@@ -75,7 +76,7 @@ export async function checkPlan(
 	)
 		throw Error("Select allowed evidence");
 	const entries = task === "catalog" ? [] : relevant(data, sources);
-	const plan = await makePlan(task, sources, entries);
+	const plan = await makePlan(task, sources, entries, domainOf(data));
 	if (prior && JSON.stringify(plan) !== JSON.stringify(prior))
 		throw Error("Changed vocabulary or policy");
 	const allowed = new Set(plan.bindings.map((b) => b.candidate));
@@ -115,6 +116,8 @@ export async function prepare(
 	sources: Source[],
 	target: Destination,
 ): Promise<Preview> {
+	if (target.engine === "worker" && domainOf(data) !== legacyDomain)
+		throw Error("The connected worker supports only the oncology release");
 	const provider = receiver(target);
 	const { plan, checked } = await checkPlan(access, data, task, sources);
 	// The saved-question and rerun entry points can contain historical
@@ -179,6 +182,7 @@ export function existing(data: Research, key: string) {
 }
 export function reserve(data: Research, run: Run): Research {
 	if (
+		domainOf(run.plan) !== domainOf(data) ||
 		existing(data, run.key) ||
 		run.status !== "reserved" ||
 		run.closed ||

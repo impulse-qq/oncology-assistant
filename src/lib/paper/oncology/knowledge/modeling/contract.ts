@@ -1,3 +1,15 @@
+import {
+	category,
+	type DomainId,
+	domainIds,
+	domainOf,
+	domainSchema,
+	nodeType,
+	profile,
+} from "../../../domains.ts";
+
+export { categories, category, nodeType } from "../../../domains.ts";
+
 import { z } from "zod";
 import {
 	MAX_MODEL_SOURCES,
@@ -12,7 +24,7 @@ import {
 
 // The release is part of each immutable run. Changing a validator, source
 // normalizer or demonstration requires a new version, even for local runs.
-export const policy = "oa-research/4";
+export const policy = profile().policy;
 export const parser = "page-utf16/1";
 export const instructions = "extract/1";
 export const maxRows = 48;
@@ -22,17 +34,7 @@ export const maxShapes = 16;
 export const modes = ["catalog", "facts"] as const;
 const mode = z.enum(modes);
 export type Mode = z.infer<typeof mode>;
-export const categories = [
-	"Project",
-	"Study",
-	"Intervention",
-	"Endpoint",
-	"Population",
-	"Term",
-] as const;
-export const category = z.enum(categories);
 export type Category = z.infer<typeof category>;
-export const nodeType = z.enum([...categories, "Report", "Result", "Status"]);
 export type NodeType = z.infer<typeof nodeType>;
 const label = z
 	.string()
@@ -41,11 +43,12 @@ const label = z
 	.max(100)
 	.regex(/^[^\p{Cc}\p{Cf}]+$/u);
 const nodeId = z.string().regex(/^(?:D[1-4]|E[1-9]\d?|MISSED|TERMINATED)$/);
+const predicates = new Set(
+	domainIds.flatMap((id) => profile(id).relations.map((r) => r.id)),
+);
 const predicate = z
 	.string()
-	.regex(
-		/^(?:REPORTS|MENTIONS|INCLUDES|EVALUATED|PRIMARY_RESULT|PROJECT_STATUS|R[1-9]\d?)$/,
-	);
+	.refine((id) => predicates.has(id) || /^R[1-9]\d?$/.test(id));
 export const node = z.strictObject({ id: nodeId, type: nodeType, name: label });
 export type Node = z.infer<typeof node>;
 export const shape = z.strictObject({
@@ -63,6 +66,7 @@ export type Unit = {
 	text: string;
 };
 export type Packet = {
+	domain?: DomainId;
 	version: 1;
 	task: Mode;
 	release: string;
@@ -104,6 +108,13 @@ const proposal = z.discriminatedUnion("kind", [
 export type Proposal = z.infer<typeof proposal>;
 export type Fact = Extract<Proposal, { kind: "fact" }>;
 export type Definition = Exclude<Proposal, Fact>;
+
+export function allowedDefinition(row: Definition, domain?: DomainId) {
+	const allowed = profile(domain).categories;
+	return row.kind === "concept"
+		? allowed.includes(row.type)
+		: allowed.includes(row.from) && allowed.includes(row.to);
+}
 
 // All units, including empty ones, have to be acknowledged. No model field
 // can address a vault, specify permissions, or set a review status.
@@ -185,6 +196,7 @@ const candidate = z
 	);
 export type Candidate = z.infer<typeof candidate>;
 export const planSchema = z.strictObject({
+	domain: domainSchema.optional(),
 	version: z.literal(1),
 	task: mode,
 	release: digestSchema,
@@ -205,9 +217,10 @@ export const planSchema = z.strictObject({
 		.refine((rows) => new Set(rows.map(sourceKey)).size === rows.length),
 });
 export type Plan = z.infer<typeof planSchema>;
-export function currentPolicy(plan: Plan) {
+export function currentPolicy(plan: Plan, domain: DomainId = domainOf(plan)) {
 	return (
-		plan.policy === policy &&
+		domainOf(plan) === domain &&
+		plan.policy === profile(domain).policy &&
 		plan.parser === parser &&
 		plan.prompt === instructions
 	);

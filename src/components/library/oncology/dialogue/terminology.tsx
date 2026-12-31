@@ -28,7 +28,10 @@ export function senseName(s: Sense) {
 export function SensePicker({ input }: { input: string }) {
 	const { session, controller, workspace } = useDialogue();
 	const t = useTerms();
-	const options = choices(input, vocabulary(workspace.research?.terms));
+	const options = choices(
+		input,
+		vocabulary(workspace.research?.terms, workspace.research?.domain),
+	);
 	if (!session.scope.expand || !options.length) return null;
 	const current = options.some((o) => o.id === session.scope.sense)
 		? session.scope.sense
@@ -193,7 +196,10 @@ export function Terminology({ scan }: { scan: TermScan }) {
 	const [only, setOnly] = useState(false);
 	const [focus, setFocus] = useState<Occurrence>();
 	const [limit, setLimit] = useState(5);
-	const senses = vocabulary(workspace.research?.terms);
+	const senses = vocabulary(
+		workspace.research?.terms,
+		workspace.research?.domain,
+	);
 	const active = new Set(senses.map((s) => s.id));
 	const reviewed = currentChecks(workspace.research?.checks);
 	const numbers = new Map<string, number>();
@@ -301,7 +307,10 @@ export function CheckedTerms({
 	const { offset, source } = item;
 	if (offset === undefined || !workspace.research?.checks.length) return null;
 	const quote = fold(source.quote);
-	const senses = vocabulary(workspace.research.terms);
+	const senses = vocabulary(
+		workspace.research.terms,
+		workspace.research.domain,
+	);
 	const rows = [...currentChecks(workspace.research.checks).values()]
 		.filter(({ anchor: a, sense }) => {
 			const start = a.start - offset;

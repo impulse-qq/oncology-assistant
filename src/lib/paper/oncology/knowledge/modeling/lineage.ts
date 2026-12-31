@@ -1,3 +1,4 @@
+import { domainOf } from "../../../domains.ts";
 import { type Source, sourceKey } from "../../dialogue/notebook.ts";
 import type { Relation } from "../relations.ts";
 import type { Research } from "../state.ts";
@@ -23,7 +24,11 @@ export function lineage(data: Research) {
 	const facts = new Map<string, { run: Run; candidate: Candidate }>();
 	for (const run of data.extractions ?? []) {
 		const { plan } = run;
-		if (run.status !== "complete" || run.closed || !currentPolicy(plan))
+		if (
+			run.status !== "complete" ||
+			run.closed ||
+			!currentPolicy(plan, domainOf(data))
+		)
 			continue;
 		for (const candidate of run.candidates)
 			if (

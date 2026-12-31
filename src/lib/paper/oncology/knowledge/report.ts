@@ -16,7 +16,7 @@ import { inlineText } from "../markdown.ts";
 import { unavailable } from "./dependencies.ts";
 import { lineage } from "./modeling/lineage.ts";
 import type { Analysis } from "./relations.ts";
-import type { Research } from "./state.ts";
+import { type Research, studyLinks } from "./state.ts";
 import { linkSignature, tracking } from "./tracking.ts";
 
 export type ReportOptions = {
@@ -49,7 +49,7 @@ export async function buildReport(
 ) {
 	signal.throwIfAborted();
 	const record = tracking(q.id, data.tracking);
-	const links = new Map(data.links?.map((r) => [r.id, r]));
+	const links = new Map(studyLinks(data).map((r) => [r.id, r]));
 	const ocr = o.pages && o.ocr;
 	const canRead = (s: Source) =>
 		s.page === null || (o.pages && (!s.ocr || ocr));

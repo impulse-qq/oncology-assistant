@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { PaperLibraryRow } from "@/lib/paper/types";
+import { profile } from "../domains.ts";
 import {
 	type Notebook,
 	notebookSchema,
@@ -145,6 +146,13 @@ export const empty = (): Workspace => ({
 	topics: [],
 	papers: [],
 	runs: [],
+});
+
+// Only a genuinely new vault starts in general research. Previously saved
+// v1, v2 and untagged v3 workspaces keep the original oncology behavior.
+export const newWorkspace = (): Workspace => ({
+	...empty(),
+	research: { version: 1, domain: "common", terms: [], checks: [] },
 });
 
 export function dateKey(date = new Date()) {
@@ -422,7 +430,8 @@ export function sourceLink(p: Paper) {
 }
 export function digest(s: Workspace, today: string, zh: boolean) {
 	const list = weekly(s, today);
-	const title = zh ? "肿瘤学文献周报" : "Oncology reading digest";
+	const domain = profile(s.research?.domain);
+	const title = zh ? domain.digest.zh : domain.digest.en;
 	const lines = [
 		`# ${title} · ${shift(today, -6)} – ${today}`,
 		"",
@@ -431,7 +440,7 @@ export function digest(s: Workspace, today: string, zh: boolean) {
 			: "By date added. Verify abstracts against the original papers.",
 		"",
 	];
-	for (const r of s.runs.filter(
+	for (const r of (domain.clinical ? s.runs : []).filter(
 		(r) => r.end >= shift(today, -6) && r.end <= today,
 	)) {
 		lines.push(

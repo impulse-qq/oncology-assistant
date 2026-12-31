@@ -27,6 +27,7 @@ import {
 	type Thread,
 } from "@/lib/paper/oncology/dialogue/session";
 import { readingAgentPrompt } from "@/lib/paper/oncology/reading-agent";
+import { usePaperDomain } from "../domain-context";
 import { useMonitor } from "../knowledge/impact";
 import { ReadingRecipient } from "../reading-recipient";
 import { AssociationForm } from "./association";
@@ -419,6 +420,7 @@ function AIAnswer({ answer, thread }: { answer: Answer; thread: Thread }) {
 }
 
 export function ReviewPanel({ thread }: { thread: Thread }) {
+	const { domain } = usePaperDomain();
 	const t = useLabels();
 	const { controller, profile, settings, workspace, modelSources } =
 		useDialogue();
@@ -517,10 +519,12 @@ export function ReviewPanel({ thread }: { thread: Thread }) {
 					</small>
 				</div>
 			)}
-			<AssociationForm
-				key={workspace.research?.links?.length ?? 0}
-				thread={thread}
-			/>
+			{domain.clinical && (
+				<AssociationForm
+					key={workspace.research?.links?.length ?? 0}
+					thread={thread}
+				/>
+			)}
 			{!preview && (
 				<div className="kb-box">
 					<div className="kb-row">

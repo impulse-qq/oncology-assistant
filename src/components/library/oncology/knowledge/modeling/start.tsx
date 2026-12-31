@@ -29,6 +29,7 @@ import {
 } from "@/lib/paper/oncology/knowledge/sharing";
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
 import { notifyError } from "@/lib/platform/notify";
+import { usePaperDomain } from "../../domain-context";
 import { access, type Panel, useModel } from "./shared";
 
 export type ManualTask = { sources: Source[]; task: Mode; engine?: "direct" };
@@ -48,6 +49,7 @@ export function Start({
 }: Input) {
 	const t = useModel();
 	const { modelSources, state, profile, run, current } = desk;
+	const { domain } = usePaperDomain();
 	const saved = state.notebook?.questions.filter((q) => q.sources.length) ?? [];
 	const [origin, chooseOrigin] = useState(
 		previous
@@ -285,12 +287,20 @@ export function Start({
 							>
 								<option value="rules">{t("rules")}</option>
 								<option value="direct">{t("direct")}</option>
-								<option value="worker">{t("worker")}</option>
+								{domain.id === "oncology" && (
+									<option value="worker">{t("worker")}</option>
+								)}
 							</select>
 						</label>
 					</div>
 					<p>
-						{t(task === "facts" ? "factsInfo" : "draftInfo")}{" "}
+						{t(
+							task === "facts"
+								? domain.clinical
+									? "factsInfo"
+									: "researchFacts"
+								: "draftInfo",
+						)}{" "}
 						{engine === "rules" && t("local")}
 					</p>
 					{engine === "worker" && !team ? (

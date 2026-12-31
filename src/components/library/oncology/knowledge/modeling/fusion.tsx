@@ -13,6 +13,7 @@ import {
 import type { ReviewSource } from "@/lib/paper/oncology/knowledge/modeling/review";
 import { researchOf, revise } from "@/lib/paper/oncology/knowledge/state";
 import { researchTime } from "@/lib/paper/oncology/workspace";
+import { usePaperDomain } from "../../domain-context";
 import { useLinks } from "../common";
 import { SourceCheck } from "./review";
 import { access, Label, type Panel, useModel } from "./shared";
@@ -223,6 +224,7 @@ export function Fusion({ panel, show }: Props) {
 		l = useLinks();
 	const { perform, desk, ocr } = panel;
 	const { library, state } = desk;
+	const { domain } = usePaperDomain();
 	const review = useMemo(() => fusionReview(researchOf(state)), [state]);
 	const [mode, select] = useState<"suggestions" | "history">("suggestions");
 	const [query, search] = useState("");
@@ -238,7 +240,9 @@ export function Fusion({ panel, show }: Props) {
 			? "identity.noHistory"
 			: review.history.length
 				? "identity.complete"
-				: "identity.empty";
+				: domain.clinical
+					? "identity.empty"
+					: "identity.noConcepts";
 	const text = query.trim().toLowerCase();
 	const rows = review[mode].filter(
 		({ left, right }) =>

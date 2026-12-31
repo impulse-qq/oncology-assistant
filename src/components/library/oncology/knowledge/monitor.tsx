@@ -18,6 +18,7 @@ import {
 import { researchOf } from "@/lib/paper/oncology/knowledge/state";
 import { researchTime } from "@/lib/paper/oncology/workspace";
 import { notifyError } from "@/lib/platform/notify";
+import { usePaperDomain } from "../domain-context";
 import { type DeskProps, useLinks } from "./common";
 import { Comparisons } from "./comparison";
 import { useMonitor } from "./impact";
@@ -193,6 +194,7 @@ export function Monitor({
 	mark,
 }: Props) {
 	const t = useMonitor();
+	const { domain } = usePaperDomain();
 	const watches = useMemo(
 		() => watched(state.notebook?.questions ?? [], researchOf(state)),
 		[state],
@@ -303,9 +305,17 @@ export function Monitor({
 			</div>
 			{expanded && (
 				<>
-					<p>{t("range")}</p>
+					<p>{t(domain.clinical ? "range" : "sourceRange")}</p>
 					<div className="oa-line">
-						<small>{t(task.open ? "fullDone" : "quick")}</small>
+						<small>
+							{t(
+								task.open
+									? "fullDone"
+									: domain.clinical
+										? "quick"
+										: "sourceQuick",
+							)}
+						</small>
 						{pending ? (
 							<Button
 								size="sm"

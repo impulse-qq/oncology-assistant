@@ -16,6 +16,7 @@ import {
 	papersWithMemos,
 } from "@/lib/paper/oncology/dialogue/shelf";
 import { additionalPapers } from "@/lib/paper/oncology/knowledge/connections";
+import { usePaperDomain } from "../domain-context";
 import { useLinks } from "../knowledge/common";
 import { Monitor } from "../knowledge/monitor";
 import { ReviewedClaims } from "./claims";
@@ -488,6 +489,7 @@ export function Results({
 }
 
 export function Lookup() {
+	const { domain } = usePaperDomain();
 	const {
 		controller,
 		modelTopic,
@@ -552,7 +554,7 @@ export function Lookup() {
 						<button
 							className="kb-link"
 							type="button"
-							onClick={() => controller.input(t("example"))}
+							onClick={() => controller.input(t(`examples.${domain.id}`))}
 						>
 							{t("tryExample")}
 						</button>

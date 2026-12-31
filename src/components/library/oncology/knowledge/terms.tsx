@@ -1,10 +1,9 @@
 import { BookOpenText, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { profile } from "@/lib/paper/domains";
 import {
-	builtins,
 	currentChecks,
-	edition,
 	fold,
 	type PersonalTerm,
 	type Sense,
@@ -28,6 +27,7 @@ const blank = { short: "", zh: "", en: "" };
 export function TermLibrary({ state, busy, run }: WorkProps) {
 	const t = useTerms();
 	const data = researchOf(state);
+	const { edition, senses: builtins } = profile(data.domain);
 	const [draft, setDraft] = useState(blank);
 	const [problem, setProblem] = useState("");
 	const [filter, setFilter] = useState("");
@@ -49,12 +49,12 @@ export function TermLibrary({ state, busy, run }: WorkProps) {
 		.filter((r) =>
 			r.sense
 				? matches(r.sense)
-				: r.anchor.short.includes(filter.toUpperCase()),
+				: r.anchor.short.toUpperCase().includes(filter.toUpperCase()),
 		)
 		.reverse();
 
 	async function create() {
-		const labels = { ...draft, short: draft.short.trim().toUpperCase() };
+		const labels = { ...draft, short: draft.short.trim() };
 		const valid = termSchema.safeParse({
 			...labels,
 			id: crypto.randomUUID(),
@@ -62,7 +62,7 @@ export function TermLibrary({ state, busy, run }: WorkProps) {
 		});
 		if (!valid.success) return setProblem(t("invalid"));
 		const term = personalTerm(labels);
-		if (vocabulary(data.terms).some((s) => sameTerm(s, term)))
+		if (vocabulary(data.terms, data.domain).some((s) => sameTerm(s, term)))
 			return setProblem(t("duplicate"));
 		if (await run((s) => revise(s, (d) => addTerm(d, term)))) {
 			setDraft(blank);
@@ -86,7 +86,7 @@ export function TermLibrary({ state, busy, run }: WorkProps) {
 							{t(key)}
 							<input
 								value={draft[key]}
-								maxLength={key === "short" ? 8 : key === "en" ? 160 : 80}
+								maxLength={key === "short" ? 24 : key === "en" ? 160 : 80}
 								onChange={(e) => {
 									setProblem("");
 									setDraft({ ...draft, [key]: e.target.value });

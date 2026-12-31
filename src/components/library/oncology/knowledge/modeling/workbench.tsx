@@ -15,6 +15,7 @@ import { closeAttempt } from "@/lib/paper/oncology/knowledge/modeling/workflow";
 import { configured, serviceKey } from "@/lib/paper/oncology/knowledge/sharing";
 import { revise } from "@/lib/paper/oncology/knowledge/state";
 import { researchTime } from "@/lib/paper/oncology/workspace";
+import { usePaperDomain } from "../../domain-context";
 import { useLinks, type ViewProps } from "../common";
 import { useRequest } from "../request";
 import { Assistant, Guidance } from "./assistant";
@@ -362,6 +363,7 @@ export function Modeling(
 	desk: ViewProps & { inbox?: "unchecked" | "unresolved" },
 ) {
 	const t = useModel();
+	const { domain } = usePaperDomain();
 	const owner = useMemo(
 		() => [desk.library, desk.service, desk.profile],
 		[desk.library, desk.service, desk.profile],
@@ -412,7 +414,7 @@ export function Modeling(
 		go("new");
 	}
 	function loadPolicy() {
-		if (!configured(desk.service)) return;
+		if (domain.id !== "oncology" || !configured(desk.service)) return;
 		setPolicy(undefined);
 		void perform(async (signal) => {
 			const scope = await serviceKey(desk.service);
@@ -442,23 +444,25 @@ export function Modeling(
 			)}
 			<fieldset className="oa-stack" disabled={desk.busy || loading}>
 				<div className="oa-line">
-					{tabs.map((key) => (
-						<Button
-							variant={tab === key ? "secondary" : "ghost"}
-							key={key}
-							aria-pressed={tab === key}
-							size="sm"
-							onClick={() => {
-								go(key);
-								setLatest(false);
-								if (picked?.candidate) select(picked.id);
-								focusJob(undefined);
-								repeat(false);
-							}}
-						>
-							{t(key)}
-						</Button>
-					))}
+					{tabs
+						.filter((key) => key !== "jobs" || domain.id === "oncology")
+						.map((key) => (
+							<Button
+								variant={tab === key ? "secondary" : "ghost"}
+								key={key}
+								aria-pressed={tab === key}
+								size="sm"
+								onClick={() => {
+									go(key);
+									setLatest(false);
+									if (picked?.candidate) select(picked.id);
+									focusJob(undefined);
+									repeat(false);
+								}}
+							>
+								{t(key)}
+							</Button>
+						))}
 				</div>
 				<label className="oa-line">
 					<input

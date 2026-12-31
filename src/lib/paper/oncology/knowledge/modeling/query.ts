@@ -1,3 +1,4 @@
+import { domainOf } from "../../../domains.ts";
 import { refKey, type Source, sourceKey } from "../../dialogue/notebook.ts";
 import {
 	type Checked,
@@ -5,7 +6,7 @@ import {
 	verifySources,
 } from "../../dialogue/sources.ts";
 import type { Research } from "../state.ts";
-import { definitions, packet } from "./catalog.ts";
+import { definitions, packet, releaseFor } from "./catalog.ts";
 import {
 	type Candidate,
 	type Fact,
@@ -146,8 +147,17 @@ export function personalGraph(data: Research) {
 // Validate a stored response once per run, then repeat the gate and offset
 // checks for each individual claim against the current text. Never cache
 // evidence or a validation result across separate reads of the library.
-function replay(current: Map<string, Checked>) {
+async function replay(current: Map<string, Checked>, records: Set<Run>) {
 	const packets = new Map<Run, Packet | null>();
+	// Check the original policy, vocabulary edition and symbols even for
+	// approvals restored from a backup. Compare once per run, not per row.
+	await Promise.all(
+		[...records].map(async (record) => {
+			const { plan } = record;
+			if (plan.release !== (await releaseFor(domainOf(plan), plan)))
+				packets.set(record, null);
+		}),
+	);
 	function validated(record: Run) {
 		if (packets.has(record)) return packets.get(record);
 		packets.set(record, null);
@@ -220,7 +230,9 @@ export async function verifyGraph(
 			.filter((c) => evidenceStatus(c) === "current")
 			.map((c) => [sourceKey(c.source), c]),
 	);
-	const unchanged = replay(current);
+	const records = new Set([...entries, ...steps].map((row) => row.record));
+	const unchanged = await replay(current, records);
+	signal.throwIfAborted();
 	const live = entries.filter(unchanged);
 	const ids = new Set(live.map((d) => d.candidate.id));
 	const facts = steps.filter(

@@ -1,0 +1,14 @@
+{
+	"examples": [
+		"\"non-small cell lung cancer\" AND immunotherapy",
+		"\"breast cancer\" AND randomized controlled trial[pt]",
+		"\"colorectal cancer\" AND ctDNA"
+	],
+	"focus": {
+		"clinical": "Study design, population, comparator, primary endpoint, follow-up, effect size and uncertainty, harms, limitations. Check disease stage, biomarker status, line of treatment and endpoint definitions where reported."
+	},
+	"digest": {
+		"zh": "肿瘤学文献周报",
+		"en": "Oncology reading digest"
+	}
+}

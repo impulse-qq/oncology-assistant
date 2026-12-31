@@ -1,0 +1,94 @@
+{
+	"glossary": {
+		"非小细胞肺癌": "NSCLC non small cell lung cancer",
+		"肺癌": "lung cancer",
+		"乳腺癌": "breast cancer",
+		"结直肠癌": "colorectal cancer",
+		"肝癌": "liver cancer HCC",
+		"免疫治疗": "immunotherapy",
+		"化疗": "chemotherapy",
+		"放疗": "radiotherapy",
+		"总生存": "overall survival OS",
+		"无进展生存": "progression free survival PFS",
+		"缓解率": "response rate ORR",
+		"复发": "recurrence relapse",
+		"内分泌治疗": "endocrine therapy",
+		"靶向治疗": "targeted therapy",
+		"进展": "progression",
+		"耐药": "resistance",
+		"转移": "metastasis metastatic"
+	},
+	"aliases": [
+		["表皮生长因子受体", "EGFR|epidermal growth factor receptor"],
+		["非小细胞肺癌", "NSCLC|non-small cell lung cancer"],
+		["耐药|抗药", "resistance|resistant"],
+		["乳癌|乳腺癌", "breast cancer"],
+		["免疫检查点", "checkpoint|PD-1|PD-L1"],
+		["放射治疗", "radiotherapy|radiation"],
+		["肿瘤|癌症", "cancer|oncology|tumor|tumour"],
+		["中位生存期", "median survival"],
+		["复发恐惧", "fear of cancer recurrence|FCR"]
+	],
+	"related": [
+		["晚期肿瘤|早期肿瘤|几期|早期|晚期", "stage"],
+		["临床分期|病理分期|分期", "stage staging"],
+		["肿块|病灶|瘤体", "tumor tumour lesion"],
+		["淋巴结", "node nodes nodal lymph"],
+		["复发|再发|复发率", "recurrent recurrence recurrence-free relapse"],
+		["术前|新辅助", "preoperative neoadjuvant"],
+		["辅助治疗|术后辅助", "adjuvant"]
+	],
+	"names": {
+		"egfr": ["表皮生长因子受体", "epidermal growth factor receptor"],
+		"nsclc": [
+			"非小细胞肺癌",
+			"non-small cell lung cancer",
+			"non small cell lung cancer"
+		],
+		"orr": ["客观缓解率", "objective response rate", "overall response rate"],
+		"pfs": [
+			"无进展生存",
+			"progression-free survival",
+			"progression free survival"
+		]
+	},
+	"identifiers": [
+		"egfr",
+		"nsclc",
+		"her2",
+		"brca",
+		"brca1",
+		"brca2",
+		"braf",
+		"kras",
+		"pd-l1",
+		"pd-1"
+	],
+	"senses": [
+		["receptor", "HR", "激素受体", "hormone receptor"],
+		["progression", "PFS", "无进展生存", "progression-free survival"],
+		["piper", "PFS", "Piper 疲乏量表", "Piper Fatigue Scale"],
+		["survival", "OS", "总生存", "overall survival"],
+		["response", "ORR", "客观缓解率", "objective response rate"],
+		["complete", "CR", "完全缓解", "complete response"],
+		["partial", "PR", "部分缓解", "partial response"],
+		["progesterone", "PR", "孕激素受体", "progesterone receptor"],
+		["estrogen", "ER", "雌激素受体", "estrogen receptor"],
+		["disease-free", "DFS", "无病生存", "disease-free survival"],
+		["event-free", "EFS", "无事件生存", "event-free survival"],
+		[
+			"receptor-egfr",
+			"EGFR",
+			"表皮生长因子受体",
+			"epidermal growth factor receptor"
+		],
+		["lung", "NSCLC", "非小细胞肺癌", "non-small cell lung cancer"]
+	],
+	"cues": [
+		[
+			"HR",
+			"receptor",
+			"^(?:[- ]?(?:positive|negative)\\b|\\(\\+\\)|\\+|阳性|阴性)"
+		]
+	]
+}

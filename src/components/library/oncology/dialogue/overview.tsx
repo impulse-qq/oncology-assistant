@@ -11,7 +11,11 @@ export function Overview() {
 	const t = useLabels();
 	const { shelf } = controller;
 	const terms = workspace.research?.terms;
-	const stats = useMemo(() => libraryOverview(shelf, terms), [shelf, terms]);
+	const domain = workspace.research?.domain;
+	const stats = useMemo(
+		() => libraryOverview(shelf, terms, domain),
+		[shelf, terms, domain],
+	);
 	const { count, pdf, abstracts, neither, earliest, latest, recent } = stats;
 	return (
 		<section className="kb-box kb-overview">

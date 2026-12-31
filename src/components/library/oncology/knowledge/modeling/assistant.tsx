@@ -23,6 +23,7 @@ import {
 	researchOf,
 } from "@/lib/paper/oncology/knowledge/state";
 import { useSubmit } from "../../dialogue/shared";
+import { usePaperDomain } from "../../domain-context";
 import { access, type Panel, useModel } from "./shared";
 import type { ManualTask } from "./start";
 
@@ -146,6 +147,7 @@ export function Guidance({
 export function Assistant({ panel, show, manual }: Action) {
 	const { desk, perform, ocr } = panel;
 	const { state, library } = desk;
+	const { domain } = usePaperDomain();
 	const t = useModel();
 	const [goal, setGoal] = useState(desk.modelTopic ?? "");
 	const [batch, setBatch] = useState<{
@@ -214,7 +216,13 @@ export function Assistant({ panel, show, manual }: Action) {
 					<input
 						type="search"
 						value={goal}
-						placeholder={t("guide.example")}
+						placeholder={t(
+							domain.clinical
+								? "guide.example"
+								: domain.id === "ai-llm"
+									? "guide.aiExample"
+									: "guide.generalExample",
+						)}
 						maxLength={500}
 						onChange={(e) => setGoal(e.currentTarget.value)}
 					/>
@@ -321,7 +329,12 @@ export function Assistant({ panel, show, manual }: Action) {
 									))}
 								</details>
 							)}
-							<p>{t("guide.rule")}</p>
+							<p>{t(domain.clinical ? "guide.rule" : "guide.researchRule")}</p>
+							{!domain.clinical && (
+								<p>
+									<code>{domain.example}</code>
+								</p>
+							)}
 							<div className="oa-line">
 								<Advance panel={panel} selection={chosen} show={show} />
 								<Button

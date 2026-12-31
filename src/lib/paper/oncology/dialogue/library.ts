@@ -1,3 +1,4 @@
+import { type DomainId, profile } from "../../domains.ts";
 import type { PaperLibraryRow } from "../../types";
 import {
 	type PersonalTerm,
@@ -82,8 +83,14 @@ function labels(row: PaperLibraryRow) {
 
 // Base totals on the live catalog only. Unlinked PubMed hits and detached
 // notes are also searchable in the reading desk, but are not library papers.
-export function libraryOverview(shelf: Shelf, personal?: PersonalTerm[]) {
-	const abbreviations = new Set(vocabulary(personal).map((s) => s.short));
+export function libraryOverview(
+	shelf: Shelf,
+	personal?: PersonalTerm[],
+	domain?: DomainId,
+) {
+	const abbreviations = new Set(
+		vocabulary(personal, domain).map((s) => s.short),
+	);
 	const topics = new Map<string, number>();
 	const tags = new Map<string, number>(),
 		venues = new Map<string, number>();
@@ -109,7 +116,9 @@ export function libraryOverview(shelf: Shelf, personal?: PersonalTerm[]) {
 		for (const tag of labels(row)) tags.set(tag, (tags.get(tag) ?? 0) + 1);
 		// Report literal title matches per paper, without choosing a meaning
 		// for an ambiguous abbreviation or treating a mention as a finding.
-		const terms = new Set(studyCodes(row.title));
+		const terms = new Set(
+			profile(domain).clinical ? studyCodes(row.title) : [],
+		);
 		for (const [short] of shortForms(row.title))
 			if (abbreviations.has(short)) terms.add(short);
 		for (const term of terms) topics.set(term, (topics.get(term) ?? 0) + 1);

@@ -1,0 +1,45 @@
+{
+	"edition": "common-terms/1",
+	"policy": "common-research/1",
+	"categories": ["Method", "Dataset", "Metric", "Task", "Term"],
+	"relations": [
+		{
+			"id": "USES_DATA",
+			"name": "Uses the dataset",
+			"from": "Method",
+			"to": "Dataset",
+			"patterns": [
+				"$S (?:uses?|used) (?:the )?(?:dataset )?$O dataset",
+				"$S (?:uses?|used) (?:the )?dataset $O",
+				"$S\\s*使用了?\\s*数据集\\s*$O",
+				"$S\\s*使用了?\\s*$O\\s*数据集"
+			]
+		},
+		{
+			"id": "MEASURED_BY",
+			"name": "Measured using the metric",
+			"from": "Method",
+			"to": "Metric",
+			"patterns": [
+				"$S (?:was |is )?(?:evaluated|measured|scored) (?:using|by|with) (?:the )?(?:metric )?$O",
+				"$S\\s*(?:以|采用|用)\\s*$O\\s*(?:作为|为|进行)?(?:评估指标|评价指标|衡量指标|评估|衡量)"
+			]
+		},
+		{
+			"id": "ADDRESSES",
+			"name": "Addresses the task",
+			"from": "Method",
+			"to": "Task",
+			"patterns": [
+				"$S (?:addresses|solves|performs) (?:the )?(?:task (?:of )?)?$O",
+				"$S\\s*(?:解决|执行|完成)(?:了)?\\s*$O\\s*任务"
+			]
+		}
+	],
+	"example": "Atlas uses dataset Corpus-A. Atlas was measured using F1.",
+	"queryHints": {
+		"MEASURED_BY": "指标|衡量|度量|metric|measur",
+		"USES_DATA": "数据|样本|材料|dataset|data\\b|sample",
+		"ADDRESSES": "任务|解决|task|address"
+	}
+}
