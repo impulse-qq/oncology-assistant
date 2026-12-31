@@ -480,7 +480,11 @@ export function useAgentPanelActions({
 		if (!session) return;
 		try {
 			await removeHistorySession(session);
-			if (workspace && scopeId?.startsWith("zen:")) {
+			if (
+				workspace &&
+				scopeId?.startsWith("zen:") &&
+				!sessionStore.getState().sessions.length
+			) {
 				zenStore.getState().removeSlot(scopeId.slice(4));
 			}
 		} catch (error) {
@@ -488,7 +492,14 @@ export function useAgentPanelActions({
 				error instanceof Error ? error.message : t("history.deleteFailed"),
 			);
 		}
-	}, [getActiveSession, removeHistorySession, scopeId, t, workspace]);
+	}, [
+		getActiveSession,
+		removeHistorySession,
+		scopeId,
+		sessionStore,
+		t,
+		workspace,
+	]);
 
 	const handleOpenChildSession = useCallback(
 		(childSessionId: string, label: string) => {

@@ -2,6 +2,7 @@ import { History, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import {
 	type ReactNode,
 	useEffect,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -9,6 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+	currentHistorySession,
 	type HistoryStatus,
 	hydrateSessionTitles,
 	mergeImportedSessions,
@@ -38,6 +40,7 @@ import {
 import { useSessionMetaStore } from "@/hooks/use-app-stores";
 import { useImeGuard } from "@/hooks/use-ime-guard";
 import type { AgentSessionRecord } from "@/lib/agent/agent-session-store";
+import { holdSessionDeletion } from "@/lib/agent/agent-session-store";
 import type { AcpDeleteSessionResult, AcpSessionInfo } from "@/lib/agent/api";
 import {
 	type ChatLine,
@@ -166,6 +169,13 @@ export function HistorySessionList({
 	const [deleteTarget, setDeleteTarget] =
 		useState<ChatSessionHistoryItem | null>(null);
 	const [deleting, setDeleting] = useState(false);
+	useLayoutEffect(() => {
+		if (!deleteTarget) return;
+		return holdSessionDeletion(
+			sessionStore,
+			currentHistorySession(sessionStore, deleteTarget).id,
+		);
+	}, [sessionStore, deleteTarget]);
 	// compositionend can fire before the confirming Enter (see useImeGuard).
 	const { isBlockedByIme, compositionProps } = useImeGuard();
 

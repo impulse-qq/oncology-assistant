@@ -2,7 +2,7 @@
  * Composer pieces that read the `usePromptInputAttachments` context — they must
  * stay rendered inside the `PromptInput` provider subtree.
  */
-import { SendHorizontal } from "lucide-react";
+import { ListPlus, SendHorizontal } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -16,7 +16,6 @@ import {
 	pickComposerImageFiles,
 } from "@/lib/agent/prompt-image";
 import { canSteerComposerText } from "@/lib/agent/steering";
-import { cn } from "@/lib/core/utils";
 import { notifyError } from "@/lib/platform/notify";
 
 /** Shared by the "+" menu image row; must run inside the PromptInput subtree. */
@@ -82,48 +81,46 @@ export function ComposerSubmitControl({
 	switching,
 	submitting,
 	activeTabIsRunning,
-	compact = false,
-	className,
+	hasQueuedMessages,
 	onCancelRun,
 }: {
 	canSubmitBase: boolean;
 	switching: boolean;
 	submitting: boolean;
 	activeTabIsRunning: boolean;
-	compact?: boolean;
-	className?: string;
+	hasQueuedMessages?: boolean;
 	onCancelRun: () => void;
 }) {
+	const { t } = useTranslation(["agent", "aiElements"]);
 	const attachments = usePromptInputAttachments();
 	const canSubmit = canSubmitBase || attachments.files.length > 0;
-	// Streaming + empty composer → stop; with text/images/drafts → queue follow-up.
-	const stop = activeTabIsRunning && !canSubmit;
-	const idleEmpty = !stop && !canSubmit;
+	const willQueue = activeTabIsRunning || hasQueuedMessages;
+	const action = willQueue
+		? t("composer.queueSubmit")
+		: t("aiElements:promptInput.submit");
 	return (
-		<PromptInputSubmit
-			className={cn(
-				// Filled circle: match attach/context footprint (`size-7`); solid fill like ChatGPT send.
-				"size-7 shrink-0 rounded-full border-0 shadow-none disabled:opacity-100",
-				// Compact: vertically centered in the single-line row.
-				// Expanded: footer end. Shared bottom inset via py-2.5 / pb-2.5.
-				compact ? "self-center" : "ml-auto",
-				idleEmpty
-					? "bg-muted text-muted-foreground/55 hover:bg-muted"
-					: "bg-foreground text-background hover:bg-foreground/90",
-				className,
+		<>
+			{activeTabIsRunning && (
+				<PromptInputSubmit
+					status="streaming"
+					onStop={onCancelRun}
+					title={t("aiElements:promptInput.stop")}
+					className="size-7 shrink-0 rounded-full"
+				/>
 			)}
-			size="icon-xs"
-			variant="ghost"
-			status={
-				stop
-					? "streaming"
-					: submitting && !activeTabIsRunning
-						? "submitted"
-						: "ready"
-			}
-			onStop={stop ? onCancelRun : undefined}
-			disabled={switching || (submitting && !activeTabIsRunning) || idleEmpty}
-		/>
+			{(!activeTabIsRunning || canSubmit) && (
+				<PromptInputSubmit
+					className="size-7 shrink-0 rounded-full"
+					status={submitting && !activeTabIsRunning ? "submitted" : "ready"}
+					variant={activeTabIsRunning ? "secondary" : "default"}
+					disabled={switching || submitting || !canSubmit}
+					aria-label={action}
+					title={action}
+				>
+					{willQueue ? <ListPlus aria-hidden /> : undefined}
+				</PromptInputSubmit>
+			)}
+		</>
 	);
 }
 

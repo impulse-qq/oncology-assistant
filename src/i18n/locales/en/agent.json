@@ -72,6 +72,7 @@
 		"renameAria": "Session title",
 		"delete": "Delete",
 		"deleteConfirmTitle": "Delete this session?",
+		"busy": "Wait for the current message or window transfer to finish, then try again.",
 		"deleteFailed": "Could not delete this session.",
 		"deleteAgentFailed": "Hidden here. The Agent kept its own copy.",
 		"status": {
@@ -102,7 +103,12 @@
 	},
 	"composer": {
 		"placeholder": "How can I help you today?",
+		"followUpPlaceholder": "Queue a follow-up…",
+		"queueSubmit": "Add to queue",
 		"queueLabel": "Queued",
+		"queueSending": "Sending",
+		"queuePaused": "Unsent",
+		"queueRetry": "Retry queued message",
 		"queueToggle": "Toggle queued messages",
 		"queueEdit": "Edit queued message",
 		"queueSave": "Save",

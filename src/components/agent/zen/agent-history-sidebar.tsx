@@ -41,6 +41,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { AgentLogo } from "@/components/agent/agent-logo";
+import { deleteHistorySession } from "@/components/agent/hooks/use-agent-history";
 import { AgentRailSurfaces } from "@/components/agent/zen/agent-rail-surfaces";
 import { useZenMultiVaultHistory } from "@/components/agent/zen/use-zen-history";
 import {
@@ -88,14 +89,11 @@ import {
 } from "@/hooks/use-app-stores";
 import { agentDock } from "@/lib/agent/agent-dock-registry";
 import {
-	type AcpSessionInfo,
-	type AgentTemplate,
-	deleteSession,
-} from "@/lib/agent/api";
-import {
-	rememberDismissedAcpSession,
-	setUserHistoryTitle,
-} from "@/lib/agent/history-title-cache";
+	holdSessionDeletion,
+	isQueueSending,
+} from "@/lib/agent/agent-session-store";
+import type { AcpSessionInfo, AgentTemplate } from "@/lib/agent/api";
+import { setUserHistoryTitle } from "@/lib/agent/history-title-cache";
 import { displayHistoryTitle } from "@/lib/agent/prompt-display";
 import { invalidateHarnessHistory } from "@/lib/agent/session-history-cache";
 import {
@@ -1260,22 +1258,57 @@ export function AgentHistorySidebar({ active }: { active: boolean }) {
 	};
 
 	const deleteRow = async (row: SidebarSessionRow) => {
-		if (row.slotId) closeRow(row);
-		if (row.agentId) {
-			rememberDismissedAcpSession(row.agentId, row.durableId);
-			try {
-				await deleteSession({
+		if (!row.agentId) {
+			closeRow(row);
+			return;
+		}
+		const store = zenStore
+			.getState()
+			.slots.find((slot) => slot.id === row.slotId)?.store;
+		const state = store?.getState();
+		const session = state?.sessions.find(
+			(item) =>
+				item.agentId === row.agentId &&
+				(item.id === row.sessionId || item.providerSessionId === row.durableId),
+		);
+		if (
+			state?.handingOff ||
+			isQueueSending(session?.queuedPrompts) ||
+			state?.pendingDeletes.some((entry) => entry.sessionId === session?.id)
+		) {
+			notifyError(t("history.busy"));
+			return;
+		}
+		// Keep the slot and its unsent prompts until the host accepts deletion.
+		const release =
+			store && session ? holdSessionDeletion(store, session.id) : undefined;
+		try {
+			const result = await deleteHistorySession(
+				session ?? {
 					agentId: row.agentId,
-					sessionId: row.durableId,
-					vaultPath: row.vaultPath ?? undefined,
-				});
-			} catch (error) {
-				notifyError(
-					error instanceof Error ? error.message : t("history.deleteFailed"),
-				);
+					id: row.durableId,
+					providerSessionId: row.durableId,
+					status: "completed",
+				},
+				row.vaultPath,
+				null,
+			);
+			if (row.slotId)
+				closeRow(session ? { ...row, sessionId: session.id } : row);
+			else {
+				invalidateHarnessHistory(row.agentId);
+				void refreshHistory();
 			}
-			invalidateHarnessHistory(row.agentId);
-			void refreshHistory();
+			if (result.agentError)
+				notifyError(t("history.deleteAgentFailed"), {
+					description: result.agentError,
+				});
+		} catch (error) {
+			notifyError(
+				error instanceof Error ? error.message : t("history.deleteFailed"),
+			);
+		} finally {
+			release?.();
 		}
 	};
 

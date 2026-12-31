@@ -72,6 +72,7 @@
 		"renameAria": "会话标题",
 		"delete": "删除",
 		"deleteConfirmTitle": "删除这个会话？",
+		"busy": "请等待消息发送或窗口移交完成后再试。",
 		"deleteFailed": "无法删除这个会话。",
 		"deleteAgentFailed": "已在此隐藏，Agent 仍保留自己的会话记录。",
 		"status": {
@@ -102,7 +103,12 @@
 	},
 	"composer": {
 		"placeholder": "今天想做些什么？",
+		"followUpPlaceholder": "输入追问，按回车加入队列…",
+		"queueSubmit": "加入队列",
 		"queueLabel": "等待发送",
+		"queueSending": "正在发送",
+		"queuePaused": "未发送",
+		"queueRetry": "重试发送队列消息",
 		"queueToggle": "展开或收起队列",
 		"queueEdit": "编辑队列消息",
 		"queueSave": "保存",

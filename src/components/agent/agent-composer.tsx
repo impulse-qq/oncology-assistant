@@ -50,7 +50,7 @@ import {
 	usePromptInputAttachments,
 } from "@/components/agent/composer/prompt-input";
 import { useComposerFileDrag } from "@/components/agent/hooks/use-composer-file-drag";
-import type { QueuedPrompt } from "@/components/agent/types";
+import type { QueueAction, QueuedPrompt } from "@/components/agent/types";
 import { Popover, PopoverAnchor } from "@/components/ui/popover";
 import {
 	useAgentSessionScope,
@@ -283,8 +283,7 @@ export type AgentComposerProps = {
 	onComposerDrop: (e: ReactDragEvent) => void;
 	onDismissComposerMenu: () => void;
 	messageQueue: QueuedPrompt[];
-	onRemoveQueuedMessage: (id: string) => void;
-	onUpdateQueuedMessage?: (id: string, text: string) => void;
+	onQueueAction: (id: string, action: QueueAction) => void;
 	currentFilePath: string | null;
 	currentFileLabel: string;
 	mentionChipPaths: string[];
@@ -409,8 +408,7 @@ export function AgentComposer(props: AgentComposerProps) {
 				switching={switching}
 				submitting={submitting}
 				activeTabIsRunning={activeTabIsRunning}
-				compact={isCompact}
-				className="ml-0 self-auto"
+				hasQueuedMessages={hasQueuedMessages}
 				onCancelRun={onCancelRun}
 			/>
 		</div>
@@ -611,8 +609,8 @@ export function AgentComposer(props: AgentComposerProps) {
 					className={shellRadiusClass}
 					compact={compact}
 					messageQueue={props.messageQueue}
-					onRemoveQueuedMessage={props.onRemoveQueuedMessage}
-					onUpdateQueuedMessage={props.onUpdateQueuedMessage}
+					onQueueAction={props.onQueueAction}
+					disabled={switching}
 					canSteer={props.canSteerCurrentRun}
 					steering={props.steering}
 					onSteerQueued={props.onSteerQueued}
@@ -846,7 +844,9 @@ export function AgentComposer(props: AgentComposerProps) {
 															: undefined
 											}
 											placeholder={
-												activeTabIsRunning ? "" : t("composer.placeholder")
+												activeTabIsRunning || hasQueuedMessages
+													? t("composer.followUpPlaceholder")
+													: t("composer.placeholder")
 											}
 										/>
 										{compact ? renderSubmitControls(true) : null}
