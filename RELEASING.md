@@ -5,7 +5,7 @@
 | 入口 | 结果 |
 | --- | --- |
 | 推送 `main` | 触发 [CI](.github/workflows/ci.yml)，包含文档、前端和原生检查 |
-| `pnpm desktop:preview`（日常默认） | 推送已提交的代码到 `build/desktop`，确认云端接收后返回运行编号和状态。后续新提交会取消该分支尚未完成的试打包 |
+| `pnpm desktop:preview`（完整试打包） | 推送已提交的代码到 `build/desktop`，确认云端接收后返回运行编号和状态。后续新提交会取消该分支尚未完成的试打包 |
 | `pnpm desktop:preview --status` | 查询当前提交的运行状态。成功后列出四个下载链接 |
 | `pnpm desktop:preview --fast` | 仅推送到 `build/windows-fast`，生成 Windows x64 测试 ZIP。加 `--status` 查询同一提交 |
 | 手动运行 `Desktop release`，保持 `publish=false` | 在指定云端分支试打包，适合重打同一提交 |
@@ -13,7 +13,9 @@
 
 ## 默认发布流程
 
-收到“发布”或“发一版”的请求时，准备好版本号和更新记录，确保目标提交已进入 `main`。在目标提交上创建与 Tauri 版本一致的新标签（如 `v0.2.6`），用 `git push origin refs/tags/<标签名>` 只推送该标签。不要覆盖已有标签，也无需再手动触发工作流。
+在本项目中，“推送”“推送到远程”“发布”和“发一版”默认都表示发布新版。明确要求只同步代码、只试打包或不发布时，按指定范围执行。
+
+更新 `src-tauri/tauri.conf.json` 中的桌面版本号，在 `src/lib/update/changelog.json` 顶部添加中英文更新记录。用 `node scripts/validate-release-changelog.mjs vX.Y.Z` 校验目标版本。将目标提交推至 `main` 后，在该提交上创建与桌面版本一致的新标签，用 `git push origin refs/tags/<标签名>` 只推送该标签。不要覆盖已有标签，也无需再手动触发工作流。
 
 推送成功即告知标签名和[构建入口](https://github.com/impulse-qq/oncology-assistant/actions/workflows/release.yml)，到此结束。GitHub Actions 会自动构建、验收、发布并检查公开下载。只有用户明确要求时，才继续等待、下载复验、更新首页或跟进后续 CI。
 
