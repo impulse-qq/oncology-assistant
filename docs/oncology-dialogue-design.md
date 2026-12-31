@@ -2,7 +2,7 @@
 
 2026-12-27 · 开发前方案。依据见[现状、对照和桌面实测](oncology-dialogue-research.md)和[复现实验](../evaluation/oncology/dialogue/protocol.md)。本文写的是拟实现的行为，交付时用实际验收记录逐项核对。所有示例均为虚构。
 
-开发完成后的取舍和验证结果见[开发版实测与局限](oncology-dialogue-evaluation.md)。具体操作见[工作台说明](oncology-workspace.md#3-知识库对话)。
+开发完成后的取舍和验证结果见[开发版实测与局限](oncology-dialogue-evaluation.md)。具体操作见[工作台说明](oncology-workspace.md#3-知识库对话)。下文保留早期肿瘤药物示例。开发版的术语和关系范围见[论文领域与证据核查](paper-domains.md)。
 
 ## 要解决的阅读中断
 

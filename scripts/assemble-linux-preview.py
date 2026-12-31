@@ -80,13 +80,12 @@ def companion_links(markdown):
     for source, section in (
         ("DEPLOYMENT.md", "deployment"),
         ("docs/oncology-research-desk.md", "research-desk"),
+        ("docs/paper-domains.md", "paper-domains"),
         ("services/knowledge/DEPLOYMENT.md", "service-deployment"),
     ):
         markdown = markdown.replace(f"]({source})", f"](../开始使用.html#{section})")
-    return markdown.replace(
-        "](DEPLOYMENT.md#区分服务地址和凭据)",
-        "](../开始使用.html#deployment-区分服务地址和凭据)",
-    )
+        markdown = markdown.replace(f"]({source}#", f"](../开始使用.html#{section}-")
+    return markdown
 
 
 def handbook(folder, screens):
@@ -111,6 +110,11 @@ def handbook(folder, screens):
     manual = manual.replace("](docs/oncology-dialogue-evaluation.md)", "](检索评测.md#知识库对话)")
     manual = manual.replace("](src-tauri/practice/scanned-reading.pdf)", "](扫描演练.pdf)")
     manual = manual.replace("](src-tauri/practice/reading-practice.pdf)", "](阅读演练.pdf)")
+    for name in ("semantic-modeling.pdf", "semantic-modeling.ttl"):
+        manual = manual.replace(f"](docs/public/assets/{name})", f"]({name})")
+    for page in ("menu", "comparison", "source"):
+        name = f"oncology-reader-{page}.png"
+        manual = manual.replace(f"](.github/readme/{name})", f"]({name})")
     (docs / "ONCOLOGY.md").write_text(companion_links(manual))
     preview = (ROOT / "PREVIEW.md").read_text()
     if not preview.startswith("# Oncology Assistant " + VERSION + " "):

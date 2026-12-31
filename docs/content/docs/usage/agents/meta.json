@@ -2,5 +2,5 @@
 	"title": "和 Agent 做研究",
 	"collapsible": true,
 	"defaultOpen": false,
-	"pages": ["ask-pdf", "library-dialogue", "team-library", "multi-paper", "sessions", "quick-actions", "deep-read", "skills", "swarm"]
+	"pages": ["ask-pdf", "paper-domains", "library-dialogue", "team-library", "multi-paper", "sessions", "quick-actions", "deep-read", "skills", "swarm"]
 }

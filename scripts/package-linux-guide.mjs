@@ -21,6 +21,18 @@ const dialogueShots = ["oncology-practice-recall", "oncology-dialogue"];
 const exercises = new Map([
 	["src-tauri/practice/reading-practice.pdf", "阅读演练.pdf"],
 	["src-tauri/practice/scanned-reading.pdf", "扫描演练.pdf"],
+	["src-tauri/practice/llm-orion.pdf", "Orion-7B.pdf"],
+	["src-tauri/practice/llm-vega.pdf", "Vega-3B.pdf"],
+	[
+		"docs/public/assets/screenshots/llm-practice-comparison.png",
+		"llm-practice-comparison.png",
+	],
+	["docs/public/assets/semantic-modeling.pdf", "semantic-modeling.pdf"],
+	["docs/public/assets/semantic-modeling.ttl", "semantic-modeling.ttl"],
+	...["menu", "comparison", "source"].map((name) => [
+		`.github/readme/oncology-reader-${name}.png`,
+		`oncology-reader-${name}.png`,
+	]),
 	[
 		"services/knowledge/examples/public-trials.sample.json",
 		"public-trials.sample.json",
@@ -127,12 +139,16 @@ const guide = read("ONCOLOGY.md").split("\n## ").slice(1);
 const supplements = new Map([
 	["DEPLOYMENT.md", "deployment"],
 	["docs/oncology-research-desk.md", "research-desk"],
+	["docs/paper-domains.md", "paper-domains"],
 	["services/knowledge/DEPLOYMENT.md", "service-deployment"],
 	["services/knowledge/README.md", "service-reference"],
 ]);
 const onlineReferences = new Set([
 	"RELEASING.md",
 	"LINUX-PREVIEW.md",
+	"README.md",
+	"docs/ROADMAP.md",
+	"domains/README.md",
 	"docs/oncology-workspace.md",
 	"services/knowledge/knowledge/api.py",
 	"services/knowledge/knowledge/admin.py",
