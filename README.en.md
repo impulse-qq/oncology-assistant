@@ -1,5 +1,9 @@
 # Oncology Assistant
 
+The workbench started as a personal tool for studying papers. Pharmaceutical research teams brought a need for traceable evidence across reports. Oncology was the first example. Literature search, notes, source verification and review are shared across disciplines.
+
+**Development build**　Choose **Research tools → Paper domain** for the current vault. General research, pharmaceutical research, oncology and AI – large language models share the same reader. See the [domain guide (Chinese)](docs/paper-domains.md) for examples and upgrade behavior.
+
 **[Project principles and roadmap (Chinese)](docs/ROADMAP.md)**　Our goal is enterprise knowledge infrastructure for AI agents, grounded in a domain ontology and original publications. A knowledge graph connects claims, and an evidence trail makes them verifiable.
 
 **The current source keeps the paper and Agent replies side by side.** Check the preview and choose **Send and analyze** to start a new chat in the right sidebar. If you switch back to the preview, choose **Continue in Agent** to return to the open chat without resending the excerpts.
