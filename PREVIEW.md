@@ -1,21 +1,26 @@
-# Oncology Assistant 0.2.8 · Windows 与 Linux 桌面预览
+# Oncology Assistant 0.2.9 · Windows 与 Linux 桌面预览
 
-使用已有 Agent 精读和提问时，核对材料后点 **确认发送并分析**，即可在新对话里查看回答、继续追问。当前源码会在右侧打开对话，方便对照原文。点右上角齿轮，在 **设置 → 阅读助手** 核对模型。也可以在本机检索、对比和预览材料。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
+使用已有 Agent 精读和提问时，核对材料后点 **确认发送并分析**，即可在右侧新开的对话标签页里对照论文查看回答、继续追问。点右上角齿轮，在 **设置 → 阅读助手** 核对模型。也可以在本机检索、对比和预览材料。建议先在空库演练。参见[桌面与团队部署](DEPLOYMENT.md)、[研究档案手册](docs/oncology-research-desk.md)与[检索评测](evaluation/oncology/README.md)。
 
 ## 怎样核对版本和安装文件
 
-0.2.8 包含五个桌面安装包。Windows 标准版为 `Oncology-Assistant_0.2.8_x64-standard-setup.exe`，缺少 WebView2 时需联网安装。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
+0.2.9 包含五个桌面安装包。Windows 标准版为 `Oncology-Assistant_0.2.9_x64-standard-setup.exe`，缺少 WebView2 时需联网安装。请在[公开发布页](https://github.com/impulse-qq/oncology-assistant/releases/latest)核对实际版本，下载相同版本的安装包和 SHA256SUMS。使用试用构建时，从同一次运行提取文件。安装后在 **设置 → 关于** 核对版本。
 
 | 使用环境 | 打开方式 |
 | --- | --- |
-| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.2.8_x64-setup.exe`，按向导安装 |
-| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.2.8_amd64.deb` |
-| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.8-1-x86_64.pkg.tar.zst` |
-| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.8-x86_64.AppImage` 设为允许执行，直接打开 |
+| Windows 64 位（Intel / AMD） | 双击 `Oncology-Assistant_0.2.9_x64-setup.exe`，按向导安装 |
+| Ubuntu 24.04 等兼容系统 | 用图形安装器打开 `Oncology-Assistant_0.2.9_amd64.deb` |
+| Arch 或 CachyOS | 用图形软件管理器打开 `oncology-assistant-bin-0.2.9-1-x86_64.pkg.tar.zst` |
+| 已有运行环境的 Linux 桌面 | 将 `Oncology-Assistant-0.2.9-x86_64.AppImage` 设为允许执行，直接打开 |
 
 Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次编译结果。Windows 离线版包含 WebView2 离线安装程序，Linux 依赖系统提供 WebKitGTK、GTK 和字体。随包的 PDFium、词典、离线 OCR 语言文件、阅读演练和内部助手由应用调用。无需自行运行后台进程。初次联网检索会向 NCBI 提交主题和日期。使用已有 Agent 或自定义 API 时，费用和授权取决于所选服务。请勿提交可识别患者身份的材料。
 
 ## 版本变化
+
+### 0.2.9
+
+- 修复用 Agent 精读或提问时自动切换到完整 Agent 界面的问题。确认后，右侧会在 **阅读助手** 旁打开独立对话，PDF 保持原来的页码、缩放和滚动位置。
+- 核对片段后，点 **回到 Agent 继续追问** 即可返回原对话。切回不会重发材料，切换论文也不会自动把新论文附到追问中。
 
 ### 0.2.8
 
@@ -111,6 +116,10 @@ Windows 与 Linux 由同一份源码分别构建。三个 Linux 包共用一次�
 **恢复会替换目标工作台。** 有研究档案时请保留 v3，旧版无法导入。v2 支持疑问、出处和已记录的笔记修改日期，但不含研究档案。给 0.1.5 的 v1 还会省略疑问和修改日期。参照[备份格式表](ONCOLOGY.md#备份迁移与恢复)，先在副本检查订阅、关联、摘录与页码。
 
 每个工作台最多保留 50 个检索主题、10,000 条题录、5,000 条疑问，序列化内容合计上限 48 MiB。导入文件上限为 64 MiB。接近上限时请导出备份，另建知识库存放新资料。
+
+## 0.2.9 本地验证
+
+在 Linux 的 WebKitGTK 中用三页演练 PDF 和模拟 Agent 核对了确认发送、切回对话、连续追问和失败提示。从第 2 页开始精读后，原文位置和缩放保持不变。切回同一对话不会重发材料。未调用真实模型服务，未在本机验证桌面安装包。
 
 ## 0.2.8 本地验证
 

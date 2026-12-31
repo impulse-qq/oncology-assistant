@@ -2,6 +2,14 @@
 	"schemaVersion": 1,
 	"releases": [
 		{
+			"tag": "v0.2.9",
+			"releaseDate": "2026-12-31",
+			"summary": {
+				"zh-CN": "### 对照论文继续追问\n\n- 用 Agent 精读或提问时，点「确认发送并分析」会在右侧「阅读助手」旁打开新的对话标签页。PDF 保持原来的页码、缩放和滚动位置，可以边看原文边追问。\n- 切回「阅读助手」核对片段后，点「回到 Agent 继续追问」即可返回仍打开的对话，无需重新发送材料。快速连点确认也只提交一次。\n- 切换论文时，追问不会自动附上新打开的论文。使用自定义 API 时，回答仍显示在阅读助手里。",
+				"en": "### Ask follow-up questions alongside the paper\n\n- When using an Agent, choose **Send and analyze** to open a new chat beside the reading assistant in the right sidebar. The PDF keeps its page, zoom and scroll position so you can check the original text as you ask questions.\n- After reviewing the excerpts, choose **Continue in Agent** to return to the open chat without resending them. Double-clicking the confirmation button submits the request only once.\n- Switching papers no longer automatically attaches the newly opened paper to a follow-up in the reading chat. Replies from a custom API still appear in the reading assistant."
+			}
+		},
+		{
 			"tag": "v0.2.8",
 			"releaseDate": "2026-12-31",
 			"summary": {
